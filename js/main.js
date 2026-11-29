@@ -8,7 +8,7 @@ import LEVEL_DEF from './levels/test-street.js';
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.3.0';
+export const VERSION = '0.3.1';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 
 const canvas = document.getElementById('view');
@@ -100,6 +100,7 @@ const vmCamera = new THREE.PerspectiveCamera(60, 1, 0.01, 10);
 vmScene.add(new THREE.HemisphereLight(0xffffff, 0x404050, 1.6));
 const vmSun = new THREE.DirectionalLight(0xffffff, 1.5); vmSun.position.set(1, 2, 1); vmScene.add(vmSun);
 const loaded = [];
+const mixers = [];
 let viewmodel = null;
 // Objets du niveau : [nom, fichier, hauteur, x, z, rotation, réduction de la boîte de collision]
 const PROPS = LEVEL_DEF.props || [];
@@ -111,11 +112,18 @@ function addCollider(obj, shrink) {
   level.boxes.push({ minX: cx - hx, maxX: cx + hx, minZ: cz - hz, maxZ: cz + hz });
 }
 const assetsReady = Promise.all([
-  ...PROPS.map(async ([name, path, h, x, z, rot, shrink]) => {
-    const m = await loadModel(path, h);
-    m.position.set(x, groundAt(level, x, z, 0.01), z); m.rotation.y = rot; m.name = name;
+  ...PROPS.map(async ([name, path, h, x, z, rot, shrink, opt = {}]) => {
+    const m = await loadModel(path, h, opt);
+    m.position.set(x, groundAt(level, x, z, 0.01) + (opt.fly || 0), z); m.rotation.y = rot; m.name = name;
     scene.add(m); loaded.push(name);
-    addCollider(m, shrink);
+    if (!opt.fly) addCollider(m, shrink);
+    const clip = m.userData.clips.find(c => c.name === opt.anim) || m.userData.clips[0];
+    if (clip) {
+      const mixer = new THREE.AnimationMixer(m);
+      mixer.clipAction(clip).play();
+      mixer.setTime(Math.random() * clip.duration);
+      mixers.push(mixer);
+    }
   }),
   loadModel('assets/blaster/blaster-c.json', 0.24).then(m => {
     viewmodel = m; m.name = 'viewmodel';
@@ -171,6 +179,7 @@ function frame(now) {
     acc += dt;
     while (acc >= STEP) { player.update(STEP, input, level); acc -= STEP; }
   } else { acc = 0; input.consumeMouse(); }
+  for (const m of mixers) m.update(dt);
   camera.position.set(player.x, player.y + PLAYER.eye + (player.stepOffset || 0), player.z);
   camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
   renderer.clear();

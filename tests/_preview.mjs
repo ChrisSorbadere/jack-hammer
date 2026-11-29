@@ -1,0 +1,10 @@
+import { start } from './browser.js';
+const [out, ...models] = process.argv.slice(2);
+const b = await start();
+await b.page.setViewportSize({ width: 1400, height: 800 });
+await b.page.goto(b.url + 'tmp-preview/index.html?m=' + models.join(','));
+await b.page.waitForFunction(() => window.done, null, { timeout: 60000 });
+await b.page.screenshot({ path: out });
+console.log((await b.page.evaluate(() => window.anims)).join('\n'));
+console.log(b.errors.slice(0, 3).join('\n'));
+await b.close();

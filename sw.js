@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'jh-0.3.0';
+const CACHE_VERSION = 'jh-0.3.1';
 const ASSETS = ['./', './index.html', './style.css', './manifest.json',
   './js/main.js', './js/level.js', './js/physics.js', './js/player.js', './js/input.js',
   './lib/three.module.js', './lib/three.core.js', './js/assets.js', './js/perf.js', './js/levelmesh.js', './js/levels/test-street.js',

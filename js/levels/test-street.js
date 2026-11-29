@@ -48,6 +48,12 @@ export default {
     ['truck', 'assets/urban/truck-green.json', 3.0, 34, 19, Math.PI / 2, 0.95],
     ['dumpster', 'assets/urban/detail-dumpster-closed.json', 1.4, 8, 15.2, 0, 1],
     ['barrier', 'assets/urban/detail-barrier-strong-type-a.json', 1.0, 22, 18, 0, 1],
-    ['alien', 'assets/space/alien.json', 1.9, 30, 26, Math.PI, 0.6],
+    // Vitrine des envahisseurs (immobiles jusqu'à T7) : [.., options { anim, fly, tint, glow }]
+    ['drone', 'assets/scifi/drone.json', 1.0, 18, 19, -Math.PI / 2, 0.8, { anim: 'Idle', fly: 2.4 }],
+    ['soldat', 'assets/scifi/quadshell.json', 1.5, 27, 18, -Math.PI / 2, 0.7, { anim: 'Idle' }],
+    ['rampant', 'assets/scifi/quadshell.json', 0.7, 13, 22.6, -2.4, 0.7, { anim: 'Look', tint: 0xff7060, glow: 0xff3020 }],
+    ['rampant2', 'assets/scifi/quadshell.json', 0.7, 15, 23.2, -2.0, 0.7, { anim: 'Idle', tint: 0xff7060, glow: 0xff3020 }],
+    ['brute', 'assets/scifi/trilobite.json', 3.0, 42, 18.5, -Math.PI / 2, 0.7, { anim: 'Idle' }],
+    ['boss', 'assets/scifi/trilobite.json', 6.0, 35, 27, Math.PI, 0.5, { anim: 'Look', tint: 0x9a8080, glow: 0xff2010 }],
   ],
 };

@@ -8,7 +8,7 @@ test('T5 — modèles Kenney chargés (arme en main, alien, décor) sans 404', a
     await b.page.goto(b.url + '?test');
     await b.page.waitForFunction(() => window.__jh?.assetsReady, null, { timeout: 20000 });
     const names = await b.page.evaluate(() => window.__jh.loadedModels());
-    for (const n of ['viewmodel', 'alien', 'dumpster', 'barrier', 'truck'])
+    for (const n of ['viewmodel', 'drone', 'soldat', 'rampant', 'brute', 'boss', 'dumpster', 'barrier', 'truck'])
       assert.ok(names.includes(n), `${n} manquant (${names})`);
     await b.page.click('#btn-new');
     await b.page.evaluate(() => { const p = window.__jh.player; p.x = 5; p.z = 19; p.yaw = -1.9; p.pitch = 0.05; });

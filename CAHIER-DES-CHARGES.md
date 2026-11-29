@@ -1,5 +1,5 @@
 # Jack Hammer — Cahier des charges
-Version : 1.1 — 29 novembre 2026
+Version : 1.2 — 29 novembre 2026
 
 ## 1. But
 Recréer le plaisir d'un FPS des années 90 dans l'esprit de Duke Nukem 3D, sans copie (ni personnage, ni nom, ni visuels d'origine). Les versions existantes ont mal vieilli : l'objectif est un jeu fluide, lisible et amusant à rejouer.
@@ -35,7 +35,7 @@ Action la plus fréquente : jouer. Le chargement d'une sauvegarde doit se faire 
 - Contenus fournis par Chris :
   - musiques en MP3 ;
   - répliques du héros en MP3, générées par Chris sur ElevenLabs à partir des textes écrits par Claude ;
-  - packs graphiques Kenney (licence CC0), en .zip.
+  - packs graphiques Kenney et Quaternius (licence CC0), en .zip.
 
 ## 6. Contraintes techniques
 - Rendu : vraie 3D WebGL avec Three.js, style low-poly lisse.
@@ -54,12 +54,12 @@ Action la plus fréquente : jouer. Le chargement d'une sauvegarde doit se faire 
   3. Spatioport
   4. Vaisseau-mère en orbite, avec l'arène du boss à la fin
 - Armes : coup de pied, fusil à pompe (au départ), mitrailleuse, lance-roquettes.
-- 4 types d'ennemis + 1 boss (validé) :
-  - fantassin alien (tir à distance)
-  - rampant (corps à corps, rapide)
-  - drone volant
-  - brute blindée (lente, résistante)
-  - boss : commandant de l'invasion
+- 4 types d'ennemis + 1 boss — une invasion de robots (choix du 29/11, modèles Quaternius Sci-Fi Essentials Kit) :
+  - soldat : robot araignée tireur (tir à distance)
+  - rampant : mini-araignée rouge (corps à corps, rapide, en groupe)
+  - drone volant : drone-œil
+  - brute blindée : grand marcheur (lent, résistant)
+  - boss : marcheur géant, commandant de l'invasion
 - Jetpack avec carburant limité (les plafonds empêchent de survoler les niveaux).
 - Objets interactifs : portes, interrupteurs, ascenseurs, écrans, distributeurs, toilettes…
 - Clés de couleur et portes verrouillées.

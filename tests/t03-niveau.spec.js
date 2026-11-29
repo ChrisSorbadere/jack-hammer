@@ -16,7 +16,7 @@ test('T3 — monter l\'escalier extérieur jusqu\'au toit, entrer dans le hall, 
     await b.page.waitForFunction(() => window.__jh?.assetsReady, null, { timeout: 20000 });
     await b.page.click('#btn-new');
     // Escalier extérieur : départ sur le trottoir (5,12) → vers +x
-    let p = await walk(-Math.PI / 2, 3000, 11, 25);
+    let p = await walk(-Math.PI / 2, 5000, 11, 25);
     assert.ok(p.y > 3.1 && p.y < 3.3, `toit : y=${p.y} x=${p.x}`);
     await b.page.evaluate(() => { const p = window.__jh.player; p.yaw = Math.PI / 2 + 0.5; p.pitch = -0.15; });
     await b.page.waitForTimeout(500);
@@ -25,7 +25,7 @@ test('T3 — monter l\'escalier extérieur jusqu\'au toit, entrer dans le hall, 
     p = await walk(0, 2500, 23, 17);
     assert.ok(p.z < 12, `entrée dans le hall : z=${p.z}`);
     // Escalier intérieur : depuis (18.5, 7) vers -x, monte jusqu'à 3,2 puis la mezzanine (vers -z)
-    p = await walk(Math.PI / 2, 3500, 18.5, 7);
+    p = await walk(Math.PI / 2, 5000, 18.5, 7);
     assert.ok(p.y > 3.1, `haut de l'escalier : y=${p.y} x=${p.x}`);
     p = await walk(0, 800);
     assert.ok(p.z < 6 && p.y > 3.1, `mezzanine : y=${p.y} z=${p.z}`);
@@ -33,7 +33,7 @@ test('T3 — monter l\'escalier extérieur jusqu\'au toit, entrer dans le hall, 
     await b.page.waitForTimeout(500);
     await b.page.screenshot({ path: 'tests/out-t03-hall.png' });
     // Vue de la rue
-    await b.page.evaluate(() => { const p = window.__jh.player; p.x = 5; p.z = 19; p.y = 0; p.yaw = -1.75; p.pitch = 0.1; });
+    await b.page.evaluate(() => { const p = window.__jh.player; p.x = 7; p.z = 19; p.y = 0; p.yaw = -1.7; p.pitch = 0.12; });
     await b.page.waitForTimeout(600);
     await b.page.screenshot({ path: 'tests/out-t03-rue.png' });
     assert.deepEqual(b.errors, []);

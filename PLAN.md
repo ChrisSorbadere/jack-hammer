@@ -103,3 +103,4 @@ Critères : 8.1, 8.15
 - 29/11 : les packs ne contiennent qu'un modèle d'alien (space-kit/alien.glb), sans animation. Ennemis à construire par variantes (taille, couleur, équipement) et animation procédurale ; un pack de personnages supplémentaire pourra être proposé à T7.
 - 29/11 : modèles convertis de .glb en glTF .json (tools/glb2json.mjs) : la page d'aperçu Claude ne sert pas les .glb.
 - 29/11 : 27 i/s mini chez Chris. Mesure : le coût vient surtout du nombre de pixels (résolution -25 % ≈ -48 % de temps), puis des lumières et du rendu PBR. Ajout d'une résolution adaptative (js/perf.js) et passage des matériaux en Lambert.
+- 29/11 : ennemis = invasion de robots (Sci-Fi Essentials Kit, Quaternius). Les monstres de l'Ultimate Monsters Pack, trop « dessin animé », sont écartés. Vitrine animée dans la rue d'essai ; textures ramenées à 1024 px, normal/ORM retirées (tools/prep-gltf.mjs).
