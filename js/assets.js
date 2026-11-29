@@ -17,6 +17,13 @@ export async function loadModel(path, height) {
   const wrap = new THREE.Group();
   obj.position.set(-(box.min.x + size.x / 2) * s, -box.min.y * s, -(box.min.z + size.z / 2) * s);
   wrap.add(obj);
-  obj.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  obj.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = true; o.receiveShadow = true;
+    // Lambert : nettement moins coûteux que le rendu PBR, rendu quasi identique pour ce style
+    const m = o.material;
+    o.material = new THREE.MeshLambertMaterial({ map: m.map, color: m.color, vertexColors: m.vertexColors,
+      transparent: m.transparent, opacity: m.opacity, side: m.side });
+  });
   return wrap;
 }

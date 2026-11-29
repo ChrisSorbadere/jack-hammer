@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { loadModel } from './assets.js';
+import { ResolutionScaler } from './perf.js';
 import { parseLevel } from './level.js';
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.2.1';
+export const VERSION = '0.2.2';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 
 const TEST_ROOM = [
@@ -50,10 +51,10 @@ function buildLevel(lvl) {
   const group = new THREE.Group();
   const c = lvl.cell, W = lvl.width * c, H = lvl.height * c, wallH = 3.2;
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, H),
-    new THREE.MeshStandardMaterial({ map: tex('concrete.png', lvl.width, lvl.height), roughness: 0.95 }));
+    new THREE.MeshLambertMaterial({ map: tex('concrete.png', lvl.width, lvl.height) }));
   floor.rotation.x = -Math.PI / 2; floor.position.set(W / 2, 0, H / 2); floor.receiveShadow = true;
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, H),
-    new THREE.MeshStandardMaterial({ map: tex('roof_plates.png', lvl.width, lvl.height), color: 0x8a8f9c, roughness: 1 }));
+    new THREE.MeshLambertMaterial({ map: tex('roof_plates.png', lvl.width, lvl.height), color: 0x8a8f9c }));
   ceil.rotation.x = Math.PI / 2; ceil.position.set(W / 2, wallH, H / 2);
   group.add(floor, ceil);
 
@@ -65,7 +66,7 @@ function buildLevel(lvl) {
   const geo = new THREE.BoxGeometry(c, wallH, c);
   const m = new THREE.Matrix4();
   for (const [cells, map] of [[outer, tex('wall.png')], [inner, tex('metal_wall.png')]]) {
-    const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ map, roughness: 0.85 }), cells.length);
+    const mesh = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ map }), cells.length);
     cells.forEach(([i, j], k) => { m.makeTranslation((i + 0.5) * c, wallH / 2, (j + 0.5) * c); mesh.setMatrixAt(k, m); });
     mesh.castShadow = mesh.receiveShadow = true;
     group.add(mesh);
@@ -87,17 +88,20 @@ function buildLevel(lvl) {
 const level = parseLevel(TEST_ROOM, 2);
 
 // --- Qualité graphique (Basse / Moyenne / Haute), mémorisée ---
+// La résolution s'adapte entre min et max pour viser 60 images/s.
 const QUALITIES = [
-  { name: 'Basse', ratio: 0.6, shadows: false },
-  { name: 'Moyenne', ratio: 1, shadows: false },
-  { name: 'Haute', ratio: 2, shadows: true },
+  { name: 'Basse', min: 0.4, max: 0.6, shadows: false },
+  { name: 'Moyenne', min: 0.5, max: 1, shadows: false },
+  { name: 'Haute', min: 0.7, max: 2, shadows: true },
 ];
+const scaler = new ResolutionScaler();
 let quality = 1;
 try { const q = +localStorage.getItem('jh-quality'); if (q >= 0 && q < 3 && localStorage.getItem('jh-quality') !== null) quality = q; } catch {}
 const qualityBtn = document.getElementById('btn-quality');
 function applyQuality() {
   const q = QUALITIES[quality];
-  renderer.setPixelRatio(Math.min(devicePixelRatio, q.ratio));
+  scaler.setRange(q.min, Math.min(devicePixelRatio, q.max));
+  renderer.setPixelRatio(scaler.ratio);
   renderer.shadowMap.enabled = q.shadows;
   scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
   qualityBtn.textContent = 'Qualité : ' + q.name;
@@ -202,13 +206,21 @@ function frame(now) {
     renderer.render(vmScene, vmCamera);
   }
   frames++; fpsT += dt;
-  if (fpsT >= 0.5) { fpsEl.textContent = Math.round(frames / fpsT) + ' i/s'; frames = 0; fpsT = 0; }
+  if (fpsT >= 0.5) {
+    const fps = frames / fpsT;
+    if (state === 'playing') {
+      const before = scaler.ratio;
+      if (scaler.update(fps) !== before) renderer.setPixelRatio(scaler.ratio);
+    }
+    fpsEl.textContent = Math.round(fps) + ' i/s · ' + Math.round(scaler.ratio * 100) + ' %';
+    frames = 0; fpsT = 0;
+  }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 setState('title');
 
-window.__jh = { player, level, get state() { return state; }, assetsReady: false, loadedModels: () => [...loaded] };
+window.__jh = { THREE, player, level, renderer, scene, camera, get state() { return state; }, assetsReady: false, loadedModels: () => [...loaded] };
 assetsReady.then(() => { window.__jh.assetsReady = true; }).catch(e => console.error('Modèles : ' + e.message));
 
 if ('serviceWorker' in navigator && !TEST_MODE && location.protocol === 'https:')
