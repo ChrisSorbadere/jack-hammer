@@ -1,0 +1,99 @@
+# Jack Hammer — Plan
+Cahier des charges : v1.0 (29/11/2026) — répliques en anglais, niveaux et ennemis proposés validés.
+Date : 29 novembre 2026
+
+Principe : chaque tâche donne un résultat jouable et testable. Logique pure (collisions, niveaux, dégâts, sauvegarde) dans des modules testés avec `node --test` ; parcours testés avec Playwright.
+
+## Phase 1 — Moteur
+
+### T1 — Squelette
+But : page qui s'ouvre, écran titre, version affichée, manifest, service worker, Three.js embarqué.
+Fichiers : index.html, style.css, manifest.json, sw.js, lib/three*.js
+Critères : 8.1
+Test : tests/t01-squelette.spec.js — page sans erreur console, titre « Jack Hammer », version visible
+- [x] fait
+
+### T2 — Salle test et déplacement
+But : salle 3D, ZQSD/WASD + souris (verrouillage du pointeur), collisions avec les murs, saut, gravité.
+Fichiers : js/main.js, js/player.js, js/input.js, js/physics.js, js/level.js
+Critères : 8.2, 8.3
+Test : tests/physics.test.js (collisions) + tests/t02-deplacement.spec.js (avancer, buter contre un mur)
+- [x] fait
+
+### T3 — Constructeur de niveaux (plan texte + hauteurs)
+But : décrire un niveau en texte (murs, sols/plafonds à hauteurs variables, escaliers, départ, sortie).
+Test : tests/level.test.js + rendu d'une carte test avec escalier
+- [ ] fait
+
+### T4 — Portes, clés de couleur, interrupteurs, ascenseurs (touche E)
+Critères : 8.9
+- [ ] fait
+
+### T5 — Sonde graphisme : charger un modèle Kenney (GLB) et une texture
+But : prouver l'intégration des packs avant de bâtir dessus. Dépend des .zip fournis par Chris.
+- [ ] fait
+
+## Phase 2 — Combat
+
+### T6 — Fusil à pompe + coup de pied (arme visible, tir, impacts)
+Critères : 8.4, 8.5
+- [ ] fait
+
+### T7 — Premier ennemi : fantassin alien (patrouille, alerte, poursuite, tir, mort)
+Critères : 8.4
+- [ ] fait
+
+### T8 — HUD, santé, armure, dégâts du joueur, mort
+Critères : 8.12
+- [ ] fait
+
+### T9 — Ramassables + mitrailleuse + lance-roquettes (dégâts de zone)
+Critères : 8.6, 8.7
+- [ ] fait
+
+### T10 — Ennemis : rampant, drone volant, brute blindée
+- [ ] fait
+
+## Phase 3 — Mécaniques
+
+### T11 — Jetpack (carburant, plafonds)
+Critères : 8.8
+- [ ] fait
+
+### T12 — Secrets et objets interactifs décoratifs
+Critères : 8.10
+- [ ] fait
+
+### T13 — Sauvegarde / chargement libres + options
+Critères : 8.11, 8.12
+- [ ] fait
+
+### T14 — Difficulté (Facile / Normal / Brutal)
+Critères : 8.17
+- [ ] fait
+
+### T15 — Audio : bruitages générés, musique MP3, répliques MP3 + sous-titres
+Critères : 8.16
+- [ ] fait
+
+## Phase 4 — Contenu
+
+### T16 — Niveau 1 : centre-ville envahi
+### T17 — Niveau 2 : métro et souterrains
+### T18 — Niveau 3 : spatioport
+### T19 — Niveau 4 : vaisseau-mère
+### T20 — Boss : commandant de l'invasion (arène)
+Critères : 8.13, 8.14
+- [ ] fait (une case par niveau au moment venu)
+
+## Phase 5 — Finitions
+
+### T21 — Bilans de niveau, écrans de victoire et de mort, menus complets
+Critères : 8.13, 8.18
+- [ ] fait
+
+### T22 — Hors ligne, icônes, performance, déploiement GitHub Pages
+Critères : 8.1, 8.15
+- [ ] fait
+
+## Écarts

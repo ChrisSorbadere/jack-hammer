@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jack Hammer</title>
+<meta name="theme-color" content="#1b1f2e">
+<link rel="icon" href="data:,">
+<link rel="manifest" href="./manifest.json">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<section id="title" class="screen">
+  <h1>JACK<span>HAMMER</span></h1>
+  <p class="tagline">Ils ont envahi ma ville. Grosse erreur.</p>
+  <nav>
+    <button id="btn-new" type="button">Nouvelle partie</button>
+    <button type="button" disabled>Charger</button>
+    <button type="button" disabled>Options</button>
+  </nav>
+  <p class="help">ZQSD / WASD : se déplacer · Souris : viser · Maj : courir · Espace : sauter · Échap : pause</p>
+  <p class="version"></p>
+</section>
+
+<section id="pause" class="screen" hidden>
+  <h2>Pause</h2>
+  <nav>
+    <button id="btn-resume" type="button">Reprendre</button>
+    <button id="btn-quit" type="button">Quitter</button>
+  </nav>
+  <p class="version"></p>
+</section>
+
+<div id="hud" hidden>
+  <div class="crosshair"></div>
+  <div id="fps"></div>
+</div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

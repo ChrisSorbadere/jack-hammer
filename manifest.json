@@ -1,0 +1,12 @@
+{
+  "id": "/jack-hammer/",
+  "name": "Jack Hammer",
+  "short_name": "Jack Hammer",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1b1f2e",
+  "theme_color": "#1b1f2e",
+  "icons": []
+}

@@ -1,0 +1,31 @@
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #1b1f2e; color: #f3eee4;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 1.2rem; background: rgba(15, 17, 26, 0.72); backdrop-filter: blur(3px);
+  text-align: center; padding: 1rem; }
+.screen[hidden], #hud[hidden] { display: none; }
+h1 { font-size: clamp(3rem, 10vw, 7rem); font-weight: 900; letter-spacing: 0.04em; line-height: 0.9;
+  color: #f2a33a; text-shadow: 0 6px 0 #8a3b1c, 0 12px 30px rgba(0,0,0,.6); text-wrap: balance; }
+h1 span { display: block; color: #f3eee4; text-shadow: 0 6px 0 #c0643a, 0 12px 30px rgba(0,0,0,.6); }
+h2 { font-size: 3rem; color: #f2a33a; }
+.tagline { font-style: italic; opacity: .85; text-wrap: pretty; }
+nav { display: flex; flex-direction: column; gap: .6rem; min-width: 260px; }
+button { font: inherit; font-size: 1.15rem; font-weight: 700; padding: .8rem 1.4rem; min-height: 44px;
+  border: 2px solid #f2a33a; background: #2a2d38; color: #f3eee4; border-radius: 6px; cursor: pointer;
+  transition: background-color 150ms ease-out, transform 150ms ease-out; }
+button:hover:not(:disabled) { background: #c0643a; }
+button:active:not(:disabled) { transform: scale(0.96); }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: not-allowed; border-color: #6b7389; }
+.help { font-size: .9rem; opacity: .8; max-width: 40rem; }
+.version { position: absolute; bottom: .8rem; right: 1rem; font-size: .8rem; opacity: .7;
+  font-variant-numeric: tabular-nums; }
+#hud { position: fixed; inset: 0; pointer-events: none; }
+.crosshair { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; transform: translate(-50%, -50%); }
+.crosshair::before, .crosshair::after { content: ""; position: absolute; background: #f3eee4;
+  box-shadow: 0 0 2px #000; }
+.crosshair::before { left: 8px; top: 0; width: 2px; height: 18px; }
+.crosshair::after { top: 8px; left: 0; height: 2px; width: 18px; }
+#fps { position: absolute; top: .5rem; left: .7rem; font-size: .8rem; opacity: .6; font-variant-numeric: tabular-nums; }
