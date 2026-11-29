@@ -150,4 +150,4 @@ setState('title');
 window.__jh = { player, level, get state() { return state; } };
 
 if ('serviceWorker' in navigator && !TEST_MODE && location.protocol === 'https:')
-  navigator.serviceWorker.register('./sw.js');
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
