@@ -1,4 +1,4 @@
-import { moveCircle } from './physics.js';
+import { moveCircle, groundAt, ceilAt, HEAD } from './physics.js';
 
 export const PLAYER = { radius: 0.35, eye: 1.6, walk: 5, run: 8.5, jump: 5.2, gravity: 16 };
 
@@ -30,13 +30,20 @@ export class Player {
     // Avant = -Z quand yaw = 0 (convention Three.js)
     const dx = ((-sin * f) + (cos * s)) / len * speed * dt;
     const dz = ((-cos * f) - (sin * s)) / len * speed * dt;
-    const p = moveCircle(lvl, this, dx, dz, PLAYER.radius);
+    const p = moveCircle(lvl, this, dx, dz, PLAYER.radius, this.y);
     this.vx = (p.x - this.x) / dt; this.vz = (p.z - this.z) / dt;
     this.x = p.x; this.z = p.z;
 
+    const ground = groundAt(lvl, this.x, this.z, PLAYER.radius);
+    if (this.y < ground) { this.stepOffset = (this.stepOffset || 0) - (ground - this.y); this.y = ground; }  // marche montée
     if (input.down('Space') && this.onGround) { this.vy = PLAYER.jump; this.onGround = false; }
     this.vy -= PLAYER.gravity * dt;
     this.y += this.vy * dt;
-    if (this.y <= 0) { this.y = 0; this.vy = 0; this.onGround = true; }
+    if (this.y <= ground) { this.y = ground; this.vy = 0; this.onGround = true; }
+    else if (this.y > ground + 0.05) this.onGround = false;
+    const ceil = ceilAt(lvl, this.x, this.z, PLAYER.radius);
+    if (this.y + HEAD > ceil) { this.y = Math.max(ground, ceil - HEAD); this.vy = Math.min(this.vy, 0); }
+    // lissage de la caméra quand on monte une marche
+    this.stepOffset = (this.stepOffset || 0) * Math.max(0, 1 - dt * 14);
   }
 }

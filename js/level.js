@@ -1,15 +1,49 @@
-// Parse un niveau décrit en texte. '#' = mur, '.' = sol, 'P' = départ du joueur.
-export function parseLevel(rows, cell = 2) {
+// Niveau décrit en texte.
+//   '#' mur plein · '.' sol (hauteur 0) · '1'..'9' sol surélevé de n × 0,4 m · 'P' départ
+//   Toute autre lettre : définie dans def.legend → { floor, ceil, solid, top, floorTex, ceilTex, wallTex }
+//   ceil = Infinity : extérieur (ciel). top : hauteur d'un mur plein (bâtiment).
+export const DEFAULT_CEIL = 3.2;
+
+const BASE = {
+  '#': { solid: true },
+  '.': { floor: 0 },
+  'P': { floor: 0 },
+};
+
+export function parseLevel(def, cellSize = 2) {
+  if (Array.isArray(def)) def = { rows: def, cell: cellSize };
+  const rows = def.rows, cell = def.cell ?? 2;
+  const ceilH = def.ceilHeight ?? DEFAULT_CEIL;
   const height = rows.length;
   const width = Math.max(...rows.map(r => r.length));
-  const solid = [];
+  const cells = [];
   let start = { x: cell * 1.5, z: cell * 1.5 };
   for (let j = 0; j < height; j++) {
     for (let i = 0; i < width; i++) {
-      const c = rows[j][i] ?? '#';
-      solid.push(c === '#');
-      if (c === 'P') start = { x: (i + 0.5) * cell, z: (j + 0.5) * cell };
+      const ch = rows[j][i] ?? '#';
+      let spec = def.legend?.[ch] ?? BASE[ch];
+      if (!spec && ch >= '1' && ch <= '9') spec = { floor: (ch - '0') * 0.4 };
+      if (!spec) spec = { floor: 0 };
+      const floor = spec.floor ?? 0;
+      cells.push({
+        ch,
+        solid: !!spec.solid,
+        floor,
+        ceil: spec.ceil ?? floor + ceilH,
+        top: spec.top ?? def.wallTop ?? ceilH,
+        floorTex: spec.floorTex ?? def.floorTex,
+        ceilTex: spec.ceilTex ?? def.ceilTex,
+        wallTex: spec.wallTex ?? def.wallTex,
+      });
+      if (ch === 'P') start = { x: (i + 0.5) * cell, z: (j + 0.5) * cell };
     }
   }
-  return { width, height, cell, solid, start, rows, boxes: [] };
+  return { width, height, cell, cells, start, rows, boxes: [], def,
+    get solid() { return cells.map(c => c.solid); } };
+}
+
+const OUTSIDE = { solid: true, floor: 0, ceil: 0, top: 0 };
+export function cellAt(lvl, i, j) {
+  if (i < 0 || j < 0 || i >= lvl.width || j >= lvl.height) return OUTSIDE;
+  return lvl.cells[j * lvl.width + i];
 }

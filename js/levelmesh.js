@@ -1,0 +1,81 @@
+import * as THREE from 'three';
+import { cellAt } from './level.js';
+
+// Construit la géométrie d'un niveau à hauteurs : sols, plafonds, murs, contremarches, linteaux.
+// Une géométrie fusionnée par texture (peu d'appels de dessin).
+const STOREY = 3.2;   // hauteur d'un motif de mur
+const TILE = 2;       // taille d'un motif de sol
+
+export function buildLevelMesh(lvl, tex) {
+  const buckets = new Map();
+  const bucket = key => {
+    if (!buckets.has(key)) buckets.set(key, { pos: [], nor: [], uv: [] });
+    return buckets.get(key);
+  };
+  const push = (b, verts, n, uvs) => {
+    for (const k of [0, 1, 2, 0, 2, 3]) {
+      b.pos.push(...verts[k]); b.nor.push(...n); b.uv.push(...uvs[k]);
+    }
+  };
+  // Face horizontale (sol si up = true, plafond sinon)
+  const flat = (key, x0, z0, x1, z1, y, up) => {
+    const v = up ? [[x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]] : [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]];
+    push(bucket(key), v, [0, up ? 1 : -1, 0], v.map(p => [p[0] / TILE, p[2] / TILE]));
+  };
+  // Face verticale entre a et b (points au sol), de y0 à y1, tournée vers la normale n
+  const wall = (key, a, b, y0, y1, n) => {
+    if (y1 - y0 < 1e-3) return;
+    const ab = [b[0] - a[0], b[1] - a[1]];
+    // sens anti-horaire vu depuis la normale
+    if (ab[0] * n[2] - ab[1] * n[0] < 0) [a, b] = [b, a];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const u0 = (a[0] + a[1]) / TILE;
+    const v = [[a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]]];
+    const uvs = [[u0, y0 / STOREY], [u0 + len / TILE, y0 / STOREY], [u0 + len / TILE, y1 / STOREY], [u0, y1 / STOREY]];
+    push(bucket(key), v, n, uvs);
+  };
+
+  const c = lvl.cell;
+  const def = lvl.def || {};
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  for (let j = 0; j < lvl.height; j++) for (let i = 0; i < lvl.width; i++) {
+    const cell = cellAt(lvl, i, j);
+    const x0 = i * c, x1 = x0 + c, z0 = j * c, z1 = z0 + c;
+    if (cell.solid) {
+      // toit d'un bloc plein s'il touche le ciel
+      if (dirs.some(([di, dj]) => { const n = cellAt(lvl, i + di, j + dj); return !n.solid && n.ceil === Infinity; }))
+        flat(def.roofTex ?? 'roof_plates.png', x0, z0, x1, z1, cell.top, true);
+      continue;
+    }
+    flat(cell.floorTex ?? 'concrete.png', x0, z0, x1, z1, cell.floor, true);
+    if (cell.ceil !== Infinity) flat(cell.ceilTex ?? 'roof_plates.png', x0, z0, x1, z1, cell.ceil, false);
+    for (const [di, dj] of dirs) {
+      const n = cellAt(lvl, i + di, j + dj);
+      // segment de frontière et normale tournée vers l'intérieur de la case
+      const a = di === 1 ? [x1, z0] : di === -1 ? [x0, z0] : dj === 1 ? [x0, z1] : [x0, z0];
+      const b = di === 1 ? [x1, z1] : di === -1 ? [x0, z1] : dj === 1 ? [x1, z1] : [x1, z0];
+      const inward = [-di, 0, -dj], outward = [di, 0, dj];
+      if (n.solid) {
+        const top = cell.ceil === Infinity ? n.top : cell.ceil;
+        wall(n.wallTex ?? 'wall.png', a, b, cell.floor, top, inward);
+        continue;
+      }
+      if (n.floor > cell.floor) wall(n.stepTex ?? def.stepTex ?? 'concrete.png', a, b, cell.floor, n.floor, inward);
+      if (cell.ceil !== Infinity && n.ceil > cell.ceil)
+        wall(cell.wallTex ?? 'wall.png', a, b, cell.ceil, Math.min(n.ceil, Math.max(cell.top, cell.ceil + 0.3)), outward);
+    }
+  }
+
+  const group = new THREE.Group();
+  for (const [key, b] of buckets) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(b.nor, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
+    const mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: tex(key) }));
+    mesh.receiveShadow = mesh.castShadow = true;
+    mesh.name = 'level:' + key;
+    group.add(mesh);
+  }
+  return group;
+}

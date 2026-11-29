@@ -22,8 +22,8 @@ Test : tests/physics.test.js (collisions) + tests/t02-deplacement.spec.js (avanc
 
 ### T3 — Constructeur de niveaux (plan texte + hauteurs)
 But : décrire un niveau en texte (murs, sols/plafonds à hauteurs variables, escaliers, départ, sortie).
-Test : tests/level.test.js + rendu d'une carte test avec escalier
-- [ ] fait
+Test : tests/level.test.js + tests/t03-niveau.spec.js (escalier extérieur → toit, porte → hall, escalier → mezzanine)
+- [x] fait (rue d'essai : js/levels/test-street.js)
 
 ### T4 — Portes, clés de couleur, interrupteurs, ascenseurs (touche E)
 Critères : 8.9
@@ -52,7 +52,7 @@ Critères : 8.12
 Critères : 8.6, 8.7
 - [ ] fait
 
-### T10 — Ennemis : rampant, drone volant, brute blindée
+### T10 — Ennemis : rampant, drone volant, brute blindée (packs Quaternius demandés à Chris le 29/11)
 - [ ] fait
 
 ## Phase 3 — Mécaniques

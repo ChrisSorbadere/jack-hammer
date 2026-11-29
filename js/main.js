@@ -2,30 +2,14 @@ import * as THREE from 'three';
 import { loadModel } from './assets.js';
 import { ResolutionScaler } from './perf.js';
 import { parseLevel } from './level.js';
+import { buildLevelMesh } from './levelmesh.js';
+import { groundAt } from './physics.js';
+import LEVEL_DEF from './levels/test-street.js';
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.2.2';
+export const VERSION = '0.3.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
-
-const TEST_ROOM = [
-  '################',
-  '#..............#',
-  '#.P............#',
-  '#......##......#',
-  '#......##......#',
-  '#..............#',
-  '#..#........#..#',
-  '#..............#',
-  '#.....####.....#',
-  '#.....#..#.....#',
-  '#.....#........#',
-  '#..............#',
-  '#..#........#..#',
-  '#..............#',
-  '#..............#',
-  '################',
-];
 
 const canvas = document.getElementById('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -33,13 +17,27 @@ renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.autoClear = false;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x1b1f2e);
-scene.fog = new THREE.Fog(0x1b1f2e, 12, 40);
-const camera = new THREE.PerspectiveCamera(75, 1, 0.05, 200);
+scene.fog = new THREE.Fog(0x1c2236, 25, 90);
+const camera = new THREE.PerspectiveCamera(75, 1, 0.05, 300);
+
+// Ciel de nuit urbaine : dégradé dessiné sur un canevas
+{
+  const cv = document.createElement('canvas'); cv.width = 4; cv.height = 256;
+  const g = cv.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, '#05060d'); gr.addColorStop(0.42, '#1a2140'); gr.addColorStop(0.5, '#5a3a4a'); gr.addColorStop(0.56, '#1c2236'); gr.addColorStop(1, '#1c2236');
+  g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
+  const sky = new THREE.CanvasTexture(cv);
+  sky.mapping = THREE.EquirectangularReflectionMapping; sky.colorSpace = THREE.SRGBColorSpace;
+  scene.background = sky;
+}
 
 const texLoader = new THREE.TextureLoader();
+const texCache = new Map();
 function tex(name, rx = 1, ry = 1) {
+  const key = name + rx + 'x' + ry;
+  if (texCache.has(key)) return texCache.get(key);
   const t = texLoader.load('assets/urban/Textures/' + name);
+  texCache.set(key, t);
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(rx, ry);
@@ -48,44 +46,26 @@ function tex(name, rx = 1, ry = 1) {
 }
 
 function buildLevel(lvl) {
-  const group = new THREE.Group();
-  const c = lvl.cell, W = lvl.width * c, H = lvl.height * c, wallH = 3.2;
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, H),
-    new THREE.MeshLambertMaterial({ map: tex('concrete.png', lvl.width, lvl.height) }));
-  floor.rotation.x = -Math.PI / 2; floor.position.set(W / 2, 0, H / 2); floor.receiveShadow = true;
-  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, H),
-    new THREE.MeshLambertMaterial({ map: tex('roof_plates.png', lvl.width, lvl.height), color: 0x8a8f9c }));
-  ceil.rotation.x = Math.PI / 2; ceil.position.set(W / 2, wallH, H / 2);
-  group.add(floor, ceil);
-
-  const outer = [], inner = [];
-  for (let j = 0; j < lvl.height; j++) for (let i = 0; i < lvl.width; i++) {
-    if (!lvl.solid[j * lvl.width + i]) continue;
-    (i === 0 || j === 0 || i === lvl.width - 1 || j === lvl.height - 1 ? outer : inner).push([i, j]);
+  const group = buildLevelMesh(lvl, name => tex(name));
+  group.add(new THREE.HemisphereLight(0x8fa6d8, 0x2a2420, 0.75));
+  const moon = new THREE.DirectionalLight(0xaabbe0, 0.6);
+  moon.position.set(lvl.width * lvl.cell * 0.3, 40, -20);
+  moon.target.position.set(lvl.width * lvl.cell / 2, 0, lvl.height * lvl.cell / 2);
+  moon.castShadow = true; moon.shadow.mapSize.set(1024, 1024);
+  Object.assign(moon.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, far: 120 });
+  group.add(moon, moon.target);
+  for (const l of lvl.def.lights || []) {
+    const pl = new THREE.PointLight(l.color, l.intensity, l.distance, 1.6);
+    pl.position.set(l.x, l.y, l.z);
+    group.add(pl);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), new THREE.MeshBasicMaterial({ color: l.color }));
+    bulb.position.copy(pl.position); group.add(bulb);
   }
-  const geo = new THREE.BoxGeometry(c, wallH, c);
-  const m = new THREE.Matrix4();
-  for (const [cells, map] of [[outer, tex('wall.png')], [inner, tex('metal_wall.png')]]) {
-    const mesh = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ map }), cells.length);
-    cells.forEach(([i, j], k) => { m.makeTranslation((i + 0.5) * c, wallH / 2, (j + 0.5) * c); mesh.setMatrixAt(k, m); });
-    mesh.castShadow = mesh.receiveShadow = true;
-    group.add(mesh);
-  }
-
-  scene.add(new THREE.HemisphereLight(0xbfd4ff, 0x302820, 0.9));
-  const lamps = [[8, 8, 0xffd9a0], [24, 8, 0x9fd0ff], [16, 24, 0xffa070]];
-  lamps.forEach(([x, z, color], k) => {
-    const l = new THREE.PointLight(color, 40, 22, 1.6);
-    l.position.set(x, wallH - 0.3, z);
-    if (k === 0) { l.castShadow = true; l.shadow.mapSize.set(1024, 1024); }
-    group.add(l);
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), new THREE.MeshBasicMaterial({ color }));
-    bulb.position.copy(l.position); group.add(bulb);
-  });
   return group;
 }
 
-const level = parseLevel(TEST_ROOM, 2);
+const level = parseLevel(LEVEL_DEF);
+if (LEVEL_DEF.start) level.start = { x: (LEVEL_DEF.start[0] + 0.5) * level.cell, z: (LEVEL_DEF.start[1] + 0.5) * level.cell };
 
 // --- Qualité graphique (Basse / Moyenne / Haute), mémorisée ---
 // La résolution s'adapte entre min et max pour viser 60 images/s.
@@ -121,13 +101,8 @@ vmScene.add(new THREE.HemisphereLight(0xffffff, 0x404050, 1.6));
 const vmSun = new THREE.DirectionalLight(0xffffff, 1.5); vmSun.position.set(1, 2, 1); vmScene.add(vmSun);
 const loaded = [];
 let viewmodel = null;
-// [nom, fichier, hauteur, x, z, rotation, réduction de la boîte de collision]
-const PROPS = [
-  ['alien', 'assets/space/alien.json', 1.9, 12, 11, 0, 0.6],
-  ['dumpster', 'assets/urban/detail-dumpster-closed.json', 1.4, 9, 15, 0, 1],
-  ['barrier', 'assets/urban/detail-barrier-strong-type-a.json', 1.0, 15, 7, Math.PI / 2, 1],
-  ['truck', 'assets/urban/truck-green.json', 3.0, 23, 22, Math.PI / 2, 0.95],
-];
+// Objets du niveau : [nom, fichier, hauteur, x, z, rotation, réduction de la boîte de collision]
+const PROPS = LEVEL_DEF.props || [];
 function addCollider(obj, shrink) {
   obj.updateMatrixWorld(true);
   const b = new THREE.Box3().setFromObject(obj);
@@ -138,7 +113,7 @@ function addCollider(obj, shrink) {
 const assetsReady = Promise.all([
   ...PROPS.map(async ([name, path, h, x, z, rot, shrink]) => {
     const m = await loadModel(path, h);
-    m.position.set(x, 0, z); m.rotation.y = rot; m.name = name;
+    m.position.set(x, groundAt(level, x, z, 0.01), z); m.rotation.y = rot; m.name = name;
     scene.add(m); loaded.push(name);
     addCollider(m, shrink);
   }),
@@ -151,6 +126,7 @@ const assetsReady = Promise.all([
 ]).then(() => { applyQuality(); return true; });
 const input = new Input(canvas);
 const player = new Player(level.start);
+player.y = groundAt(level, player.x, player.z, 0.35);
 
 // --- États de l'interface ---
 const ui = {
@@ -195,7 +171,7 @@ function frame(now) {
     acc += dt;
     while (acc >= STEP) { player.update(STEP, input, level); acc -= STEP; }
   } else { acc = 0; input.consumeMouse(); }
-  camera.position.set(player.x, player.y + PLAYER.eye, player.z);
+  camera.position.set(player.x, player.y + PLAYER.eye + (player.stepOffset || 0), player.z);
   camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
   renderer.clear();
   renderer.render(scene, camera);
