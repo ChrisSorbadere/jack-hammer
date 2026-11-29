@@ -18,7 +18,7 @@
   <nav>
     <button id="btn-new" type="button">Nouvelle partie</button>
     <button type="button" disabled>Charger</button>
-    <button type="button" disabled>Options</button>
+    <button id="btn-quality" type="button">Qualité : Moyenne</button>
   </nav>
   <p class="help">ZQSD / WASD : se déplacer · Souris : viser · Maj : courir · Espace : sauter · Échap : pause</p>
   <p class="version"></p>
@@ -38,6 +38,7 @@
   <div id="fps"></div>
 </div>
 
+<script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
 <script type="module" src="./js/main.js"></script>
 </body>
 </html>

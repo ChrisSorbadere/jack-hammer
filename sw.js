@@ -1,7 +1,8 @@
-const CACHE_VERSION = 'jh-0.1.0';
+const CACHE_VERSION = 'jh-0.2.0';
 const ASSETS = ['./', './index.html', './style.css', './manifest.json',
   './js/main.js', './js/level.js', './js/physics.js', './js/player.js', './js/input.js',
-  './lib/three.module.js', './lib/three.core.js'];
+  './lib/three.module.js', './lib/three.core.js', './js/assets.js',
+  './lib/addons/loaders/GLTFLoader.js', './lib/addons/utils/BufferGeometryUtils.js', './lib/addons/utils/SkeletonUtils.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE_VERSION).then(c => c.addAll(ASSETS)));

@@ -31,7 +31,8 @@ Critères : 8.9
 
 ### T5 — Sonde graphisme : charger un modèle Kenney (GLB) et une texture
 But : prouver l'intégration des packs avant de bâtir dessus. Dépend des .zip fournis par Chris.
-- [ ] fait
+Test : tests/t05-assets.spec.js (arme en main, alien, décor urbain) + réglage de qualité mémorisé
+- [x] fait (faite avant T3 : les packs sont arrivés)
 
 ## Phase 2 — Combat
 
@@ -97,3 +98,6 @@ Critères : 8.1, 8.15
 - [ ] fait
 
 ## Écarts
+- 29/11 : T5 faite avant T3-T4 (packs Kenney reçus).
+- 29/11 : Chris mesure 31-37 i/s en pleine action sur PC (Linux Mint, Intel intégré). Ajout d'un réglage Qualité (Basse/Moyenne/Haute) ; ombres dynamiques réservées à « Haute » (la lumière ponctuelle à ombre coûtait 6 rendus par image). Objectif : 60 i/s en Moyenne. Mesure de performance à refaire à chaque phase.
+- 29/11 : les packs ne contiennent qu'un modèle d'alien (space-kit/alien.glb), sans animation. Ennemis à construire par variantes (taille, couleur, équipement) et animation procédurale ; un pack de personnages supplémentaire pourra être proposé à T7.

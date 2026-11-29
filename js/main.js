@@ -1,9 +1,10 @@
-import * as THREE from '../lib/three.module.js';
+import * as THREE from 'three';
+import { loadModel } from './assets.js';
 import { parseLevel } from './level.js';
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 
 const TEST_ROOM = [
@@ -27,9 +28,8 @@ const TEST_ROOM = [
 
 const canvas = document.getElementById('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.autoClear = false;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x1b1f2e);
@@ -90,7 +90,57 @@ function buildLevel(lvl) {
 }
 
 const level = parseLevel(TEST_ROOM, 2);
+
+// --- Qualité graphique (Basse / Moyenne / Haute), mémorisée ---
+const QUALITIES = [
+  { name: 'Basse', ratio: 0.6, shadows: false },
+  { name: 'Moyenne', ratio: 1, shadows: false },
+  { name: 'Haute', ratio: 2, shadows: true },
+];
+let quality = 1;
+try { const q = +localStorage.getItem('jh-quality'); if (q >= 0 && q < 3 && localStorage.getItem('jh-quality') !== null) quality = q; } catch {}
+const qualityBtn = document.getElementById('btn-quality');
+function applyQuality() {
+  const q = QUALITIES[quality];
+  renderer.setPixelRatio(Math.min(devicePixelRatio, q.ratio));
+  renderer.shadowMap.enabled = q.shadows;
+  scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
+  qualityBtn.textContent = 'Qualité : ' + q.name;
+  resize?.();
+}
+qualityBtn.addEventListener('click', () => {
+  quality = (quality + 1) % 3;
+  try { localStorage.setItem('jh-quality', quality); } catch {}
+  applyQuality();
+});
 scene.add(buildLevel(level));
+
+// --- Modèles Kenney (sonde T5) ---
+const vmScene = new THREE.Scene();
+const vmCamera = new THREE.PerspectiveCamera(60, 1, 0.01, 10);
+vmScene.add(new THREE.HemisphereLight(0xffffff, 0x404050, 1.6));
+const vmSun = new THREE.DirectionalLight(0xffffff, 1.5); vmSun.position.set(1, 2, 1); vmScene.add(vmSun);
+const loaded = [];
+let viewmodel = null;
+const PROPS = [
+  ['alien', 'assets/space/alien.glb', 1.9, 12, 11, 0.6],
+  ['dumpster', 'assets/urban/detail-dumpster-closed.glb', 1.4, 9, 15, 0.3],
+  ['barrier', 'assets/urban/detail-barrier-strong-type-a.glb', 1.0, 15, 7, 1.2],
+  ['truck', 'assets/urban/truck-green.glb', 3.0, 23, 22, 0.8],
+];
+const assetsReady = Promise.all([
+  ...PROPS.map(async ([name, path, h, x, z, rot]) => {
+    const m = await loadModel(path, h);
+    m.position.set(x, 0, z); m.rotation.y = rot; m.name = name;
+    scene.add(m); loaded.push(name);
+  }),
+  loadModel('assets/blaster/blaster-c.glb', 0.24).then(m => {
+    viewmodel = m; m.name = 'viewmodel';
+    m.position.set(0.26, -0.3, -0.62);
+    m.rotation.y = 0;
+    vmScene.add(m); loaded.push('viewmodel');
+  }),
+]).then(() => { applyQuality(); return true; });
 const input = new Input(canvas);
 const player = new Player(level.start);
 
@@ -122,10 +172,10 @@ document.querySelectorAll('.version').forEach(el => el.textContent = 'v' + VERSI
 
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
+  camera.aspect = vmCamera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix(); vmCamera.updateProjectionMatrix();
 }
-addEventListener('resize', resize); resize();
+addEventListener('resize', resize); resize(); applyQuality();
 
 // Boucle à pas fixe (60 Hz) pour une physique stable
 const STEP = 1 / 60;
@@ -139,7 +189,14 @@ function frame(now) {
   } else { acc = 0; input.consumeMouse(); }
   camera.position.set(player.x, player.y + PLAYER.eye, player.z);
   camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+  renderer.clear();
   renderer.render(scene, camera);
+  if (viewmodel && state === 'playing') {
+    const moving = Math.hypot(player.vx || 0, player.vz || 0);
+    viewmodel.position.y = -0.3 + Math.sin(now / 130) * 0.012 * Math.min(1, moving);
+    renderer.clearDepth();
+    renderer.render(vmScene, vmCamera);
+  }
   frames++; fpsT += dt;
   if (fpsT >= 0.5) { fpsEl.textContent = Math.round(frames / fpsT) + ' i/s'; frames = 0; fpsT = 0; }
   requestAnimationFrame(frame);
@@ -147,7 +204,8 @@ function frame(now) {
 requestAnimationFrame(frame);
 setState('title');
 
-window.__jh = { player, level, get state() { return state; } };
+window.__jh = { player, level, get state() { return state; }, assetsReady: false, loadedModels: () => [...loaded] };
+assetsReady.then(() => { window.__jh.assetsReady = true; }).catch(e => console.error('Modèles : ' + e.message));
 
 if ('serviceWorker' in navigator && !TEST_MODE && location.protocol === 'https:')
   navigator.serviceWorker.register('./sw.js').catch(() => {});

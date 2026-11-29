@@ -31,6 +31,7 @@ export class Player {
     const dx = ((-sin * f) + (cos * s)) / len * speed * dt;
     const dz = ((-cos * f) - (sin * s)) / len * speed * dt;
     const p = moveCircle(lvl, this, dx, dz, PLAYER.radius);
+    this.vx = (p.x - this.x) / dt; this.vz = (p.z - this.z) / dt;
     this.x = p.x; this.z = p.z;
 
     if (input.down('Space') && this.onGround) { this.vy = PLAYER.jump; this.onGround = false; }
