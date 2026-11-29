@@ -123,10 +123,10 @@ const vmSun = new THREE.DirectionalLight(0xffffff, 1.5); vmSun.position.set(1, 2
 const loaded = [];
 let viewmodel = null;
 const PROPS = [
-  ['alien', 'assets/space/alien.glb', 1.9, 12, 11, 0.6],
-  ['dumpster', 'assets/urban/detail-dumpster-closed.glb', 1.4, 9, 15, 0.3],
-  ['barrier', 'assets/urban/detail-barrier-strong-type-a.glb', 1.0, 15, 7, 1.2],
-  ['truck', 'assets/urban/truck-green.glb', 3.0, 23, 22, 0.8],
+  ['alien', 'assets/space/alien.json', 1.9, 12, 11, 0.6],
+  ['dumpster', 'assets/urban/detail-dumpster-closed.json', 1.4, 9, 15, 0.3],
+  ['barrier', 'assets/urban/detail-barrier-strong-type-a.json', 1.0, 15, 7, 1.2],
+  ['truck', 'assets/urban/truck-green.json', 3.0, 23, 22, 0.8],
 ];
 const assetsReady = Promise.all([
   ...PROPS.map(async ([name, path, h, x, z, rot]) => {
@@ -134,7 +134,7 @@ const assetsReady = Promise.all([
     m.position.set(x, 0, z); m.rotation.y = rot; m.name = name;
     scene.add(m); loaded.push(name);
   }),
-  loadModel('assets/blaster/blaster-c.glb', 0.24).then(m => {
+  loadModel('assets/blaster/blaster-c.json', 0.24).then(m => {
     viewmodel = m; m.name = 'viewmodel';
     m.position.set(0.26, -0.3, -0.62);
     m.rotation.y = 0;

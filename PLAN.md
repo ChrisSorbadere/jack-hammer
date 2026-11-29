@@ -101,3 +101,4 @@ Critères : 8.1, 8.15
 - 29/11 : T5 faite avant T3-T4 (packs Kenney reçus).
 - 29/11 : Chris mesure 31-37 i/s en pleine action sur PC (Linux Mint, Intel intégré). Ajout d'un réglage Qualité (Basse/Moyenne/Haute) ; ombres dynamiques réservées à « Haute » (la lumière ponctuelle à ombre coûtait 6 rendus par image). Objectif : 60 i/s en Moyenne. Mesure de performance à refaire à chaque phase.
 - 29/11 : les packs ne contiennent qu'un modèle d'alien (space-kit/alien.glb), sans animation. Ennemis à construire par variantes (taille, couleur, équipement) et animation procédurale ; un pack de personnages supplémentaire pourra être proposé à T7.
+- 29/11 : modèles convertis de .glb en glTF .json (tools/glb2json.mjs) : la page d'aperçu Claude ne sert pas les .glb.
