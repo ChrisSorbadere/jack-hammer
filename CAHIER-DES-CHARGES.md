@@ -1,5 +1,5 @@
 # Jack Hammer — Cahier des charges
-Version : 1.0 — 29 novembre 2026
+Version : 1.1 — 29 novembre 2026
 
 ## 1. But
 Recréer le plaisir d'un FPS des années 90 dans l'esprit de Duke Nukem 3D, sans copie (ni personnage, ni nom, ni visuels d'origine). Les versions existantes ont mal vieilli : l'objectif est un jeu fluide, lisible et amusant à rejouer.
@@ -48,13 +48,13 @@ Action la plus fréquente : jouer. Le chargement d'une sauvegarde doit se faire 
 ## 7. Périmètre
 
 ### V1
-- 4 niveaux, avec une progression de la ville vers l'espace (proposition, à valider) :
+- 4 niveaux, avec une progression de la ville vers l'espace (validé) :
   1. Centre-ville envahi
   2. Métro et souterrains
   3. Spatioport
   4. Vaisseau-mère en orbite, avec l'arène du boss à la fin
 - Armes : coup de pied, fusil à pompe (au départ), mitrailleuse, lance-roquettes.
-- 4 types d'ennemis + 1 boss (proposition, à valider) :
+- 4 types d'ennemis + 1 boss (validé) :
   - fantassin alien (tir à distance)
   - rampant (corps à corps, rapide)
   - drone volant
@@ -101,8 +101,7 @@ Action la plus fréquente : jouer. Le chargement d'une sauvegarde doit se faire 
 - [ ] Je fais Échap → pause, le jeu est figé.
 
 ## 9. Questions ouvertes
-- Thèmes des 4 niveaux et types d'ennemis : propositions ci-dessus, à valider.
-- Langue des répliques : français ou anglais ?
+- Répliques en anglais (décidé le 29/11/2026).
 - Répliques : Claude écrit une première liste, Chris ajoute les siennes.
 - Choix des packs Kenney : à faire à l'étape graphisme.
 - Apparence du héros (mains/armes visibles, portrait dans le HUD ?).
