@@ -8,7 +8,7 @@ import LEVEL_DEF from './levels/test-street.js';
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.3.1';
+export const VERSION = '0.3.2';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 
 const canvas = document.getElementById('view');
@@ -208,5 +208,13 @@ setState('title');
 window.__jh = { THREE, player, level, renderer, scene, camera, get state() { return state; }, assetsReady: false, loadedModels: () => [...loaded] };
 assetsReady.then(() => { window.__jh.assetsReady = true; }).catch(e => console.error('Modèles : ' + e.message));
 
-if ('serviceWorker' in navigator && !TEST_MODE && location.protocol === 'https:')
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+if ('serviceWorker' in navigator && !TEST_MODE && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  // Nouvelle version installée → rechargement automatique (une fois), hors partie en cours
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloaded || state === 'playing') return;
+    reloaded = true; location.reload();
+  });
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
+}
