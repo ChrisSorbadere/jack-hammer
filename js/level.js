@@ -11,5 +11,5 @@ export function parseLevel(rows, cell = 2) {
       if (c === 'P') start = { x: (i + 0.5) * cell, z: (j + 0.5) * cell };
     }
   }
-  return { width, height, cell, solid, start, rows };
+  return { width, height, cell, solid, start, rows, boxes: [] };
 }

@@ -4,7 +4,7 @@ import { parseLevel } from './level.js';
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.2.1';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 
 const TEST_ROOM = [
@@ -36,45 +36,40 @@ scene.background = new THREE.Color(0x1b1f2e);
 scene.fog = new THREE.Fog(0x1b1f2e, 12, 40);
 const camera = new THREE.PerspectiveCamera(75, 1, 0.05, 200);
 
+const texLoader = new THREE.TextureLoader();
+function tex(name, rx = 1, ry = 1) {
+  const t = texLoader.load('assets/urban/Textures/' + name);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rx, ry);
+  t.anisotropy = 4;
+  return t;
+}
+
 function buildLevel(lvl) {
   const group = new THREE.Group();
   const c = lvl.cell, W = lvl.width * c, H = lvl.height * c, wallH = 3.2;
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, H),
-    new THREE.MeshStandardMaterial({ color: 0x4a4f5c, roughness: 0.9, flatShading: true }));
+    new THREE.MeshStandardMaterial({ map: tex('concrete.png', lvl.width, lvl.height), roughness: 0.95 }));
   floor.rotation.x = -Math.PI / 2; floor.position.set(W / 2, 0, H / 2); floor.receiveShadow = true;
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, H),
-    new THREE.MeshStandardMaterial({ color: 0x2a2d38, roughness: 1 }));
+    new THREE.MeshStandardMaterial({ map: tex('roof_plates.png', lvl.width, lvl.height), color: 0x8a8f9c, roughness: 1 }));
   ceil.rotation.x = Math.PI / 2; ceil.position.set(W / 2, wallH, H / 2);
   group.add(floor, ceil);
 
-  // Grille au sol pour percevoir le mouvement
-  const grid = new THREE.GridHelper(Math.max(W, H), Math.max(lvl.width, lvl.height), 0xf2a33a, 0x3a3f4c);
-  grid.position.set(Math.max(W, H) / 2, 0.01, Math.max(W, H) / 2);
-  grid.material.opacity = 0.35; grid.material.transparent = true;
-  group.add(grid);
-
-  const cells = [];
-  for (let j = 0; j < lvl.height; j++) for (let i = 0; i < lvl.width; i++)
-    if (lvl.solid[j * lvl.width + i]) cells.push([i, j]);
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, flatShading: true });
-  const walls = new THREE.InstancedMesh(new THREE.BoxGeometry(c, wallH, c), wallMat, cells.length);
-  const m = new THREE.Matrix4(), col = new THREE.Color();
-  cells.forEach(([i, j], k) => {
-    m.makeTranslation((i + 0.5) * c, wallH / 2, (j + 0.5) * c);
-    walls.setMatrixAt(k, m);
-    const edge = i === 0 || j === 0 || i === lvl.width - 1 || j === lvl.height - 1;
-    walls.setColorAt(k, col.set(edge ? ((i + j) % 2 ? 0x6b7389 : 0x626a80) : 0xc0643a));
-  });
-  walls.castShadow = walls.receiveShadow = true;
-  group.add(walls);
-
-  // Quelques caisses décoratives
-  const crateMat = new THREE.MeshStandardMaterial({ color: 0xd9a441, roughness: 0.7, flatShading: true });
-  [[3.5, 25], [27, 4], [26.5, 27]].forEach(([x, z]) => {
-    const b = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), crateMat);
-    b.position.set(x, 0.45, z); b.rotation.y = x; b.castShadow = b.receiveShadow = true;
-    group.add(b);
-  });
+  const outer = [], inner = [];
+  for (let j = 0; j < lvl.height; j++) for (let i = 0; i < lvl.width; i++) {
+    if (!lvl.solid[j * lvl.width + i]) continue;
+    (i === 0 || j === 0 || i === lvl.width - 1 || j === lvl.height - 1 ? outer : inner).push([i, j]);
+  }
+  const geo = new THREE.BoxGeometry(c, wallH, c);
+  const m = new THREE.Matrix4();
+  for (const [cells, map] of [[outer, tex('wall.png')], [inner, tex('metal_wall.png')]]) {
+    const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ map, roughness: 0.85 }), cells.length);
+    cells.forEach(([i, j], k) => { m.makeTranslation((i + 0.5) * c, wallH / 2, (j + 0.5) * c); mesh.setMatrixAt(k, m); });
+    mesh.castShadow = mesh.receiveShadow = true;
+    group.add(mesh);
+  }
 
   scene.add(new THREE.HemisphereLight(0xbfd4ff, 0x302820, 0.9));
   const lamps = [[8, 8, 0xffd9a0], [24, 8, 0x9fd0ff], [16, 24, 0xffa070]];
@@ -122,17 +117,26 @@ vmScene.add(new THREE.HemisphereLight(0xffffff, 0x404050, 1.6));
 const vmSun = new THREE.DirectionalLight(0xffffff, 1.5); vmSun.position.set(1, 2, 1); vmScene.add(vmSun);
 const loaded = [];
 let viewmodel = null;
+// [nom, fichier, hauteur, x, z, rotation, réduction de la boîte de collision]
 const PROPS = [
-  ['alien', 'assets/space/alien.json', 1.9, 12, 11, 0.6],
-  ['dumpster', 'assets/urban/detail-dumpster-closed.json', 1.4, 9, 15, 0.3],
-  ['barrier', 'assets/urban/detail-barrier-strong-type-a.json', 1.0, 15, 7, 1.2],
-  ['truck', 'assets/urban/truck-green.json', 3.0, 23, 22, 0.8],
+  ['alien', 'assets/space/alien.json', 1.9, 12, 11, 0, 0.6],
+  ['dumpster', 'assets/urban/detail-dumpster-closed.json', 1.4, 9, 15, 0, 1],
+  ['barrier', 'assets/urban/detail-barrier-strong-type-a.json', 1.0, 15, 7, Math.PI / 2, 1],
+  ['truck', 'assets/urban/truck-green.json', 3.0, 23, 22, Math.PI / 2, 0.95],
 ];
+function addCollider(obj, shrink) {
+  obj.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(obj);
+  const cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2;
+  const hx = (b.max.x - b.min.x) / 2 * shrink, hz = (b.max.z - b.min.z) / 2 * shrink;
+  level.boxes.push({ minX: cx - hx, maxX: cx + hx, minZ: cz - hz, maxZ: cz + hz });
+}
 const assetsReady = Promise.all([
-  ...PROPS.map(async ([name, path, h, x, z, rot]) => {
+  ...PROPS.map(async ([name, path, h, x, z, rot, shrink]) => {
     const m = await loadModel(path, h);
     m.position.set(x, 0, z); m.rotation.y = rot; m.name = name;
     scene.add(m); loaded.push(name);
+    addCollider(m, shrink);
   }),
   loadModel('assets/blaster/blaster-c.json', 0.24).then(m => {
     viewmodel = m; m.name = 'viewmodel';

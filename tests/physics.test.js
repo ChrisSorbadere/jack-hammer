@@ -48,3 +48,18 @@ test('un grand déplacement ne traverse pas un mur (pas de tunnel)', () => {
   const p = moveCircle(thin, thin.start, 20, 0, 0.35);
   assert.ok(p.x < 6, `x=${p.x}`);
 });
+
+test('un obstacle (boîte) bloque le joueur', () => {
+  const l = parseLevel(map, 2);
+  l.boxes.push({ minX: 6, maxX: 7, minZ: 4, maxZ: 6 });
+  const p = moveCircle(l, { x: 5, z: 5 }, 3, 0, 0.35);
+  assert.ok(p.x <= 6 - 0.35 + 1e-6, `x=${p.x}`);
+  assert.ok(p.x > 5.5, `x=${p.x}`);
+});
+
+test('on glisse le long d\'un obstacle', () => {
+  const l = parseLevel(map, 2);
+  l.boxes.push({ minX: 6, maxX: 7, minZ: 4, maxZ: 6 });
+  const p = moveCircle(l, { x: 5.6, z: 5 }, 0.5, 0.5, 0.35);
+  assert.ok(Math.abs(p.z - 5.5) < 1e-6, `z=${p.z}`);
+});
