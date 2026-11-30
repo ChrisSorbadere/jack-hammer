@@ -53,3 +53,6 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: #6b7389; }
 .check input { width: 22px; height: 22px; accent-color: #f2a33a; }
 .notice { min-height: 1.4em; margin-top: .6rem; color: #f2a33a; text-wrap: pretty; }
 nav.row { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+#ammo { position: absolute; right: 1rem; bottom: .8rem; font-size: 1.3rem; font-weight: 800; color: #f3eee4;
+  text-shadow: 0 2px 0 #000a; font-variant-numeric: tabular-nums; }
+#ammo.low { color: #ff6040; }

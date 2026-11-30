@@ -1,0 +1,77 @@
+import * as THREE from 'three';
+
+// Effets visuels : impacts sur les murs (pool), étincelles (particules), éclair du canon.
+function radialTexture(inner, outer) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+  const g = cv.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, inner); gr.addColorStop(1, outer);
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+export function createFx(scene) {
+  // Impacts : 80 petits disques sombres réutilisés
+  const decalMat = new THREE.MeshBasicMaterial({ map: radialTexture('rgba(10,8,6,0.95)', 'rgba(10,8,6,0)'), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
+  const decalGeo = new THREE.PlaneGeometry(0.16, 0.16);
+  const decals = [];
+  let decalIdx = 0;
+  for (let k = 0; k < 80; k++) { const m = new THREE.Mesh(decalGeo, decalMat); m.visible = false; scene.add(m); decals.push(m); }
+  const tmpN = new THREE.Vector3();
+  function decal(p, n) {
+    const m = decals[decalIdx++ % decals.length];
+    tmpN.set(n.x, n.y, n.z);
+    if (tmpN.lengthSq() < 0.5) return;
+    m.position.set(p.x + n.x * 0.012, p.y + n.y * 0.012, p.z + n.z * 0.012);
+    m.lookAt(m.position.x + n.x, m.position.y + n.y, m.position.z + n.z);
+    m.rotation.z = Math.random() * 6.28;
+    m.scale.setScalar(0.7 + Math.random() * 0.6);
+    m.visible = true;
+  }
+
+  // Étincelles : 300 particules
+  const N = 300;
+  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+  const vel = new Float32Array(N * 3), life = new Float32Array(N);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const points = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.07, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  points.frustumCulled = false;
+  scene.add(points);
+  let pIdx = 0;
+  const c = new THREE.Color();
+  function sparks(p, n, count, color, speed = 3) {
+    c.set(color);
+    for (let k = 0; k < count; k++) {
+      const i = pIdx++ % N;
+      pos.set([p.x, p.y, p.z], i * 3);
+      const nx = n ? n.x : 0, ny = n ? n.y : 0, nz = n ? n.z : 0;
+      vel.set([(Math.random() - 0.5 + nx) * speed, (Math.random() * 0.8 + ny * 0.5) * speed, (Math.random() - 0.5 + nz) * speed], i * 3);
+      col.set([c.r, c.g, c.b], i * 3);
+      life[i] = 0.25 + Math.random() * 0.3;
+    }
+  }
+
+  // Lumière du tir : toujours présente (intensité 0 au repos) pour éviter de recompiler les shaders
+  const flashLight = new THREE.PointLight(0xffc070, 0, 9, 2);
+  scene.add(flashLight);
+  let flashT = 0;
+  function muzzle(p) { flashLight.position.set(p.x, p.y, p.z); flashT = 0.06; }
+
+  function update(dt) {
+    for (let i = 0; i < N; i++) {
+      if (life[i] <= 0) continue;
+      life[i] -= dt;
+      vel[i * 3 + 1] -= 9 * dt;
+      pos[i * 3] += vel[i * 3] * dt; pos[i * 3 + 1] += vel[i * 3 + 1] * dt; pos[i * 3 + 2] += vel[i * 3 + 2] * dt;
+      if (life[i] <= 0) pos[i * 3 + 1] = -999;
+      else { const f = Math.min(1, life[i] * 4); col[i * 3] *= 0.97 + 0.03 * f; }
+    }
+    geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
+    flashLight.intensity = flashT > 0 ? 25 : 0;      // allumée au moins une image, même à faible cadence
+    flashT = Math.max(0, flashT - dt);
+  }
+  for (let i = 0; i < N; i++) pos[i * 3 + 1] = -999;
+  return { decal, sparks, muzzle, update, flashSprite: radialTexture('rgba(255,240,180,1)', 'rgba(255,140,30,0)') };
+}

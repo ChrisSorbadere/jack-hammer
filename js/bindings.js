@@ -10,6 +10,8 @@ export const ACTIONS = [
   { id: 'run', label: 'Courir', keys: ['ShiftLeft', 'ShiftRight'] },
   { id: 'jump', label: 'Sauter', keys: ['Space', null] },
   { id: 'use', label: 'Utiliser (porte, interrupteur, ascenseur)', keys: ['KeyE', null] },
+  { id: 'fire', label: 'Tirer', keys: ['Mouse0', 'ControlLeft'] },
+  { id: 'kick', label: 'Coup de pied', keys: ['KeyF', 'Mouse2'] },
 ];
 export const RESERVED = ['Escape'];
 const STORAGE_KEY = 'jh-keys';

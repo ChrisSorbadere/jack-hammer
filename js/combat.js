@@ -1,0 +1,70 @@
+import { cellAt } from './level.js';
+
+// Tirs instantanés (hitscan) : rayon contre le décor (grille à hauteurs) et contre les ennemis (cylindres).
+export function aimDir(yaw, pitch) {
+  const c = Math.cos(pitch);
+  return { x: -Math.sin(yaw) * c, y: Math.sin(pitch), z: -Math.cos(yaw) * c };
+}
+
+export function spreadDirs(yaw, pitch, n, spread, rng = Math.random) {
+  const out = [];
+  for (let k = 0; k < n; k++) {
+    const r = spread * Math.sqrt(rng()), a = rng() * Math.PI * 2;
+    out.push(aimDir(yaw + Math.cos(a) * r, pitch + Math.sin(a) * r));
+  }
+  return out;
+}
+
+// Avance par petits pas ; renvoie { dist, point, normal } ou null au-delà de maxDist
+const STEP = 0.04;
+export function raycastLevel(lvl, o, d, maxDist) {
+  const c = lvl.cell;
+  let prev = null;
+  for (let t = 0; t <= maxDist; t += STEP) {
+    const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t;
+    const cell = cellAt(lvl, Math.floor(x / c), Math.floor(z / c));
+    if (cell.solid || y <= cell.floor || y >= cell.ceil) {
+      // normale approximative : quelle coordonnée a changé de case / franchi le sol ou le plafond
+      let normal = { x: 0, y: 0, z: 0 };
+      if (!cell.solid && y <= cell.floor) normal.y = 1;
+      else if (!cell.solid && y >= cell.ceil) normal.y = -1;
+      else if (prev && Math.floor(prev.x / c) !== Math.floor(x / c)) normal.x = -Math.sign(d.x);
+      else if (prev && Math.floor(prev.z / c) !== Math.floor(z / c)) normal.z = -Math.sign(d.z);
+      else if (prev) normal.y = d.y > 0 ? -1 : 1;    // entrée par le dessus d'une marche
+      return { dist: t, point: { x: x - d.x * STEP * 0.5, y: y - d.y * STEP * 0.5, z: z - d.z * STEP * 0.5 }, normal };
+    }
+    prev = { x, z };
+  }
+  return null;
+}
+
+// Rayon contre un cylindre vertical { x, z, y (pied), radius, height } ; renvoie la distance ou null
+export function rayCylinder(o, d, e) {
+  const ox = o.x - e.x, oz = o.z - e.z;
+  const a = d.x * d.x + d.z * d.z;
+  if (a < 1e-12) return null;
+  const b = 2 * (ox * d.x + oz * d.z), cc = ox * ox + oz * oz - e.radius * e.radius;
+  const disc = b * b - 4 * a * cc;
+  if (disc < 0) return null;
+  const s = Math.sqrt(disc);
+  for (const t of [(-b - s) / (2 * a), (-b + s) / (2 * a)]) {
+    if (t < 0) continue;
+    const y = o.y + d.y * t;
+    if (y >= e.y && y <= e.y + e.height) return t;
+  }
+  return null;
+}
+
+// Résultat : { enemy | null, dist, point, normal }
+export function hitscan(lvl, enemies, o, d, maxDist) {
+  const wall = raycastLevel(lvl, o, d, maxDist);
+  let best = null, bestT = wall ? wall.dist : maxDist;
+  for (const e of enemies) {
+    if (e.dead) continue;
+    const t = rayCylinder(o, d, e);
+    if (t !== null && t < bestT) { best = e; bestT = t; }
+  }
+  if (best) return { enemy: best, dist: bestT, point: { x: o.x + d.x * bestT, y: o.y + d.y * bestT, z: o.z + d.z * bestT }, normal: null };
+  if (wall) return { enemy: null, ...wall };
+  return null;
+}

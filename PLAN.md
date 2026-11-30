@@ -45,7 +45,8 @@ Règle : chaque nouvelle action (tirer, coup de pied, armes, jetpack…) s'ajout
 
 ### T6 — Fusil à pompe + coup de pied (arme visible, tir, impacts)
 Critères : 8.4, 8.5
-- [ ] fait
+Test : tests/combat.test.js + tests/t06-armes.spec.js
+- [x] fait (robots de la vitrine = cibles qui encaissent et meurent ; bruitages synthétisés ajoutés dès maintenant)
 
 ### T7 — Premier ennemi : fantassin alien (patrouille, alerte, poursuite, tir, mort)
 Critères : 8.4
