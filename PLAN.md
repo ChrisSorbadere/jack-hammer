@@ -119,7 +119,9 @@ Textures réalistes (Poly Haven) à essayer ici.
 - [ ] fait
 
 ## Phase 4 — Contenu
-Pour chaque niveau : 1) plan vu de dessus soumis à Chris, 2) construction zone par zone, 3) test de jeu par Chris, 4) ajustements.
+Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
+Pour chaque niveau : 1) plan et solution dans docs/spoilers/niveau-N.md, 2) construction zone par zone, 3) tests, 4) Chris joue et signale les problèmes, 5) ajustements.
+Un niveau trop gros pour une séance : continuer la semaine suivante ; tant qu'il n'est pas fini, il n'est pas proposé dans le jeu.
 
 ### T16 — Niveau 1 : centre-ville envahi (rue, bureaux, parking souterrain, toits)
 ### T17 — Niveau 2 : métro et souterrains (station, tunnels, égouts, centrale)
@@ -149,3 +151,4 @@ Critères : 8.1, 8.15
 - 30/11 : main.js réorganisé : tout ce qui dépend du niveau est recréé par loadLevel() (nécessaire pour recommencer, puis pour les niveaux 1 à 4 et la sauvegarde).
 - 30/11 : tests navigateur : « ?test&god » (joueur invulnérable) et robots rendus passifs avant « Nouvelle partie » quand le test ne porte pas sur eux.
 - 30/11 : cahier v1.4 — niveaux = grands environnements de 3-4 zones à thème, énigmes, secrets, surprises ; ajout de T12b (déclencheurs), T12c (secteurs/performance), T12d (thèmes de zone). Chaque niveau passe par un plan vu de dessus validé par Chris.
+- 30/11 : niveaux confiés à une tâche planifiée hebdomadaire (samedi matin), sans soumission du plan (Chris veut la surprise). CLAUDE.md ajouté pour les séances automatiques.

@@ -1,5 +1,5 @@
 # Jack Hammer — Cahier des charges
-Version : 1.4 — 30 novembre 2026
+Version : 1.5 — 30 novembre 2026
 
 ## 1. But
 Recréer le plaisir d'un FPS des années 90 dans l'esprit de Duke Nukem 3D, sans copie (ni personnage, ni nom, ni visuels d'origine). Les versions existantes ont mal vieilli : l'objectif est un jeu fluide, lisible et amusant à rejouer.
@@ -57,7 +57,8 @@ Action la plus fréquente : jouer. Le chargement d'une sauvegarde doit se faire 
   4. Vaisseau-mère en orbite : soute, couloirs, salle des machines, arène du boss
   (thèmes des zones : propositions, validées niveau par niveau)
 - Conception des niveaux :
-  - plan vu de dessus (zones, chemin, clés, secrets, pièges) présenté à Chris et validé avant la construction ;
+  - niveaux construits par une tâche planifiée, un par semaine (samedi matin), SANS présenter le plan à Chris :
+    il découvre pièges, passages et secrets en jouant ; la solution est notée dans docs/spoilers/ (décision du 30/11) ;
   - progression non linéaire dans chaque zone, avec énigmes pour passer à la suivante ;
   - chaque zone a ses textures, ses objets, son éclairage et son ambiance sonore.
 - Mécaniques d'exploration et d'énigme :
