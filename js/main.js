@@ -24,11 +24,12 @@ import { cellAt } from './level.js';
 import { newStats, applyDamage } from './stats.js';
 import { LEVELS, levelById } from './levels/index.js';
 import { snapshot, restore, SaveSlots } from './save.js';
+import { difficulty, keepEnemy, enemyHealth } from './difficulty.js';
 const LEVEL_DEF = LEVELS[0];
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.17.0';
+export const VERSION = '0.18.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -245,7 +246,8 @@ function addCollider(level, obj, shrink) {
   return box;
 }
 
-async function loadLevel(def) {
+async function loadLevel(def, diff = 'normal') {
+  const D = difficulty(diff);
   if (G) {
     scene.remove(G.group);
     G.levelMesh.traverse(o => { o.geometry?.dispose(); });
@@ -260,7 +262,7 @@ async function loadLevel(def) {
   const worldMeshes = createWorldMeshes(world, name => tex(name));
   group.add(worldMeshes.group);
   const g = { def, level, world, worldMeshes, enemies: [], projectiles: new Projectiles(), mixers: [], group, levelMesh, pickups: [],
-    triggers: new Triggers(def.triggers, level.cell), barrels: [], blasts: [], lights, lightT: 0, time: 0, kills: 0, difficulty: 'normal' };
+    triggers: new Triggers(def.triggers, level.cell), barrels: [], blasts: [], lights, lightT: 0, time: 0, kills: 0, difficulty: D.id };
   placeLights(lights, { x: level.start.x, z: level.start.z });
   g.theme = themeFor(def, zoneAt(level, level.start.x, level.start.z));
   applyTheme(g);
@@ -278,6 +280,7 @@ async function loadLevel(def) {
     g.pickups.push({ type, x, z, y, mesh, taken: false, phase: Math.random() * 6 });
   }));
   await Promise.all((def.props || []).map(async ([name, path, h, x, z, rot, shrink, opt = {}]) => {
+    if (opt.enemy && !keepEnemy(opt.enemy, D.id)) return;     // robot réservé aux difficultés plus élevées
     const m = await loadModel(path, h, opt);
     m.position.set(x, groundAt(level, x, z, 0.01) + (opt.fly || 0), z); m.rotation.y = rot; m.name = name;
     group.add(m);
@@ -285,10 +288,12 @@ async function loadLevel(def) {
     const box = opt.fly ? null : addCollider(level, m, shrink);
     if (opt.enemy) {
       const size = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
-      g.enemies.push(new Enemy({ name, obj: m, clips: m.userData.clips, idle: opt.anim, health: opt.enemy.health,
+      g.enemies.push(new Enemy({ name, obj: m, clips: m.userData.clips, idle: opt.anim, health: enemyHealth(opt.enemy.health, D.id),
         radius: Math.max(0.3, Math.min(size.x, size.z) * 0.5 * shrink), height: size.y, fly: opt.fly || 0, box,
         type: opt.enemy.type, yawOffset: opt.enemy.yawOffset ?? 0, group: opt.enemy.group, hidden: !!opt.enemy.hidden }));
       if (opt.enemy.hidden && box) level.boxes.splice(level.boxes.indexOf(box), 1);
+      const T = g.enemies[g.enemies.length - 1].type;
+      if (T) { T.reaction *= D.reaction; for (const k of ['fireRate', 'biteRate']) if (T[k]) T[k] *= D.fire; }
       return;
     }
     const clip = m.userData.clips.find(c => c.name === opt.anim) || m.userData.clips[0];
@@ -324,6 +329,7 @@ const ui = {
   controls: document.getElementById('controls'),
   dead: document.getElementById('dead'),
   slots: document.getElementById('slots'),
+  difficulty: document.getElementById('difficulty'),
   hud: document.getElementById('hud'),
   msg: document.getElementById('msg'),
   keys: document.getElementById('keys'),
@@ -372,7 +378,7 @@ function refreshKeys() {
 }
 function hurt(damage) {
   if (state !== 'playing' || GOD_MODE) return;
-  const r = applyDamage(stats, damage);
+  const r = applyDamage(stats, damage * difficulty(G.difficulty).damage);
   sound('hurt');
   ui.hurt.classList.remove('flash'); void ui.hurt.offsetWidth; ui.hurt.classList.add('flash');
   shake = Math.max(shake, 0.1);
@@ -388,6 +394,7 @@ function setState(s) {
   ui.controls.hidden = s !== 'controls';
   ui.dead.hidden = s !== 'deadmenu';
   ui.slots.hidden = s !== 'slots';
+  ui.difficulty.hidden = s !== 'difficulty';
   if (s === 'deadmenu') document.getElementById('btn-dead-last').hidden = !saves.latest();
   ui.hud.hidden = !(s === 'playing' || s === 'dying');
   document.body.classList.toggle('dying', s === 'dying' || s === 'deadmenu');
@@ -397,12 +404,12 @@ function play() {
   if (!TEST_MODE) input.lock();
 }
 let busy = false;
-async function startLevel() {
+async function startLevel(diff = G?.difficulty ?? 'normal') {
   if (busy) return;
-  if (G?.fresh) { G.fresh = false; play(); return; }   // niveau déjà prêt et jamais joué
+  if (G?.fresh && G.difficulty === diff) { G.fresh = false; play(); return; }   // niveau déjà prêt et jamais joué
   busy = true;
   ui.loading.hidden = false;
-  try { await loadLevel(LEVEL_DEF); } finally { ui.loading.hidden = true; busy = false; }
+  try { await loadLevel(LEVEL_DEF, diff); } finally { ui.loading.hidden = true; busy = false; }
   play();
 }
 
@@ -418,7 +425,14 @@ function die() {
   ui.dead.querySelector('.tagline').textContent = DEATH_LINES[Math.floor(Math.random() * DEATH_LINES.length)];
 }
 
-document.getElementById('btn-new').addEventListener('click', () => { unlockAudio(); startLevel(); });
+// Nouvelle partie : choix de la difficulté (en test automatique, Normal directement sauf avec ?choose)
+document.getElementById('btn-new').addEventListener('click', () => {
+  if (TEST_MODE && !new URLSearchParams(location.search).has('choose')) { unlockAudio(); startLevel('normal'); return; }
+  setState('difficulty');
+  document.querySelector('#difficulty [data-diff="normal"]').focus();
+});
+document.querySelectorAll('#difficulty [data-diff]').forEach(b => b.addEventListener('click', () => { unlockAudio(); startLevel(b.dataset.diff); }));
+document.getElementById('btn-diff-back').addEventListener('click', () => setState('title'));
 document.getElementById('btn-resume').addEventListener('click', () => { unlockAudio(); play(); });
 document.getElementById('btn-quit').addEventListener('click', () => setState('title'));
 document.getElementById('btn-retry').addEventListener('click', () => { unlockAudio(); startLevel(); });
@@ -465,7 +479,7 @@ async function loadSave(d) {
   busy = true;
   ui.loading.hidden = false;
   try {
-    await loadLevel(def);
+    await loadLevel(def, d.difficulty);
     restore({ ...G, player, stats, weapons, enemies: G.enemies }, d, {
       killEnemy: e => { e.dead = true; e.health = 0; e.obj.visible = false; if (e.box) G.level.boxes.splice(G.level.boxes.indexOf(e.box), 1); },
       revealEnemy: e => e.reveal(G.level, player),

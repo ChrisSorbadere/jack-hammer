@@ -142,8 +142,11 @@ export default {
     ['rampant', 'assets/scifi/quadshell.json', 0.7, 13, 22.6, -2.4, 0.7, { anim: 'Look', tint: 0xff7060, glow: 0xff3020, enemy: { health: 20, type: 'crawler' } }],
     ['rampant2', 'assets/scifi/quadshell.json', 0.7, 15, 23.2, -2.0, 0.7, { anim: 'Idle', tint: 0xff7060, glow: 0xff3020, enemy: { health: 20, type: 'crawler' } }],
     ['brute', 'assets/scifi/trilobite.json', 3.0, 42, 18.5, -Math.PI / 2, 0.7, { anim: 'Idle', enemy: { health: 220, type: 'brute' } }],
-    ['rampant3', 'assets/scifi/quadshell.json', 0.7, 30, 9, 0.5, 0.7, { anim: 'Idle', tint: 0xff7060, glow: 0xff3020, enemy: { health: 20, type: 'crawler' } }],
-    ['rampant4', 'assets/scifi/quadshell.json', 0.7, 33, 8, -0.4, 0.7, { anim: 'Look', tint: 0xff7060, glow: 0xff3020, enemy: { health: 20, type: 'crawler' } }],
+    ['rampant3', 'assets/scifi/quadshell.json', 0.7, 30, 9, 0.5, 0.7, { anim: 'Idle', tint: 0xff7060, glow: 0xff3020, enemy: { health: 20, type: 'crawler', skill: 'normal' } }],
+    ['rampant4', 'assets/scifi/quadshell.json', 0.7, 33, 8, -0.4, 0.7, { anim: 'Look', tint: 0xff7060, glow: 0xff3020, enemy: { health: 20, type: 'crawler', skill: 'normal' } }],
+    // Brutal seulement
+    ['soldat2', 'assets/scifi/quadshell.json', 1.5, 12, 19, -Math.PI / 2, 0.7, { anim: 'Idle', enemy: { health: 60, type: 'soldier', skill: 'brutal' } }],
+    ['drone2', 'assets/scifi/drone.json', 1.0, 30, 21, -Math.PI / 2, 0.8, { anim: 'Idle', fly: 2.4, enemy: { health: 30, type: 'drone', skill: 'brutal' } }],
     // robots cachés : surgissent sur déclencheur (arène, toit)
     quad('arene1', 67, 9, 0, { health: 20, type: 'crawler', group: 'arene', hidden: true }),
     quad('arene2', 73, 3, 0, { health: 20, type: 'crawler', group: 'arene', hidden: true }),
