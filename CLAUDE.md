@@ -18,6 +18,6 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
 - Niveaux : js/levels/*.js (grille texte + légende ; vérifier les lettres en double). Voir js/levels/test-street.js comme modèle.
 
 ## Niveaux de la campagne (décision de Chris, 30/11/2026)
-- Construits par une tâche planifiée hebdomadaire, SANS soumettre le plan à Chris : il veut découvrir pièges, passages et secrets en jouant.
+- Construits par une tâche planifiée hebdomadaire (samedi matin), UN niveau par semaine, terminé dans la séance, sauf contre-ordre de Chris ; SANS soumettre le plan à Chris : il veut découvrir pièges, passages et secrets en jouant.
 - Ne jamais décrire dans un message à Chris la disposition, les secrets, les pièges ou la solution d'un niveau.
 - La solution complète est notée dans docs/spoilers/niveau-N.md (pour le débogage futur), avec un avertissement en tête.
