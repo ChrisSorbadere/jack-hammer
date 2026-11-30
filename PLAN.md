@@ -60,7 +60,8 @@ Test : tests/stats.test.js + tests/t08-mort.spec.js
 
 ### T9 — Ramassables + mitrailleuse + lance-roquettes (dégâts de zone)
 Critères : 8.6, 8.7
-- [ ] fait
+Test : tests/pickups.test.js + tests/t09-objets.spec.js
+- [x] fait (trousse, grande trousse, gilet, cartouches, chargeur, roquettes ; armes 1-2-3 et molette ; explosion avec dégâts décroissants, mur protecteur, dégâts sur soi à 50 %)
 
 ### T10 — Ennemis : rampant, drone volant, brute blindée (packs Quaternius demandés à Chris le 29/11)
 - [ ] fait

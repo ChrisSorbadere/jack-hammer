@@ -41,7 +41,7 @@ test('T6 — fusil à pompe (tir, munitions, ennemi détruit) et coup de pied', 
     // Plus de munitions : message
     await pg.evaluate(() => { window.__jh.weapons.ammo.shotgun = 0; });
     await pg.mouse.down(); await pg.waitForTimeout(100); await pg.mouse.up();
-    assert.match(await pg.textContent('#msg'), /cartouches/);
+    assert.match(await pg.textContent('#msg'), /munitions/);
     assert.deepEqual(b.errors, []);
   } finally { await b.close(); }
 });

@@ -8,7 +8,7 @@ test('Commandes : réassigner « Avancer » sur I, conflit, mémorisation, retou
   const z = () => pg.evaluate(() => window.__jh.player.z);
   try {
     await pg.goto(b.url + '?test');
-    await pg.waitForFunction(() => window.__jh);
+    await pg.waitForFunction(() => window.__jh?.assetsReady, null, { timeout: 30000 });
     await pg.click('#btn-keys');
     assert.ok(await pg.isVisible('#controls'));
     const fwd = '.bind[data-action="forward"][data-slot="0"]';
@@ -36,7 +36,7 @@ test('Commandes : réassigner « Avancer » sur I, conflit, mémorisation, retou
     await pg.keyboard.down('KeyI'); await pg.waitForTimeout(500); await pg.keyboard.up('KeyI');
     assert.ok(await z() < z0 - 0.3, 'I fait avancer');
     // mémorisé après rechargement
-    await pg.reload(); await pg.waitForFunction(() => window.__jh);
+    await pg.reload(); await pg.waitForFunction(() => window.__jh?.assetsReady, null, { timeout: 30000 });
     await pg.click('#btn-keys');
     assert.equal(await pg.textContent(fwd), 'I');
     assert.equal(await pg.evaluate(() => window.__jh.player.sensitivity.toFixed(4)), (0.0022 * 2).toFixed(4));

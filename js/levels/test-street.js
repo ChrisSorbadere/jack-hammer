@@ -45,6 +45,18 @@ export default {
     '##########################',
   ],
   keys: [{ color: 'red', x: 29, z: 25 }],
+  pickups: [
+    { type: 'shells', x: 10, z: 21 },
+    { type: 'health', x: 30, z: 15 },
+    { type: 'health', x: 44, z: 22.6 },
+    { type: 'medkit', x: 40, z: 10 },
+    { type: 'armor', x: 6, z: 4 },
+    { type: 'machinegun', x: 46, z: 3.2 },
+    { type: 'bullets', x: 44, z: 5 },
+    { type: 'bullets', x: 24, z: 27 },
+    { type: 'rocket', x: 43, z: 27 },
+    { type: 'rockets', x: 45, z: 27 },
+  ],
   switches: [{ x: 49.75, z: 4, target: 'armurerie' }],
   lights: [
     { x: 30, y: 6, z: 8, color: 0xffe0b0, intensity: 60, distance: 26 },

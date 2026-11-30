@@ -57,7 +57,9 @@ export function createFx(scene) {
   const flashLight = new THREE.PointLight(0xffc070, 0, 9, 2);
   scene.add(flashLight);
   let flashT = 0;
-  function muzzle(p) { flashLight.position.set(p.x, p.y, p.z); flashT = 0.06; }
+  function muzzle(p) { flashLight.position.set(p.x, p.y, p.z); flashT = 0.06; flashPower = 25; flashLight.distance = 9; }
+  function blast(p) { flashLight.position.set(p.x, p.y + 0.5, p.z); flashT = 0.18; flashPower = 120; flashLight.distance = 16; }
+  let flashPower = 25;
 
   function update(dt) {
     for (let i = 0; i < N; i++) {
@@ -69,9 +71,9 @@ export function createFx(scene) {
       else { const f = Math.min(1, life[i] * 4); col[i * 3] *= 0.97 + 0.03 * f; }
     }
     geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
-    flashLight.intensity = flashT > 0 ? 25 : 0;      // allumée au moins une image, même à faible cadence
+    flashLight.intensity = flashT > 0 ? flashPower * (flashPower > 25 ? Math.min(1, flashT / 0.12) : 1) : 0;      // allumée au moins une image, même à faible cadence
     flashT = Math.max(0, flashT - dt);
   }
   for (let i = 0; i < N; i++) pos[i * 3 + 1] = -999;
-  return { decal, sparks, muzzle, update, flashSprite: radialTexture('rgba(255,240,180,1)', 'rgba(255,140,30,0)') };
+  return { decal, sparks, muzzle, blast, update, flashSprite: radialTexture('rgba(255,240,180,1)', 'rgba(255,140,30,0)') };
 }

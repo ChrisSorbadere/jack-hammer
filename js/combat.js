@@ -68,3 +68,9 @@ export function hitscan(lvl, enemies, o, d, maxDist) {
   if (wall) return { enemy: null, ...wall };
   return null;
 }
+
+// Dégâts d'une explosion à la distance d (décroissance linéaire jusqu'au rayon)
+export function explosionDamage(d, radius, damage) {
+  if (d >= radius) return 0;
+  return Math.round(damage * (1 - d / radius));
+}

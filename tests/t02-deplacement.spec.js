@@ -7,7 +7,7 @@ test('T2 — avancer, tourner, sauter, buter contre un mur', async () => {
   const P = () => b.page.evaluate(() => { const p = window.__jh.player; return { x: p.x, y: p.y, z: p.z, yaw: p.yaw }; });
   try {
     await b.page.goto(b.url + '?test');
-    await b.page.waitForFunction(() => window.__jh);
+    await b.page.waitForFunction(() => window.__jh?.assetsReady, null, { timeout: 30000 });
     await b.page.click('#btn-new');
     assert.equal(await b.page.evaluate(() => window.__jh.state), 'playing');
     const p0 = await P();

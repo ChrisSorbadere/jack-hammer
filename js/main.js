@@ -8,8 +8,11 @@ import { World, KEY_NAMES } from './world.js';
 import { createWorldMeshes } from './worldmesh.js';
 import { setupControlsScreen } from './controls-ui.js';
 import { Enemy } from './enemies.js';
-import { Weapons, WEAPONS, KICK } from './weapons.js';
-import { hitscan, spreadDirs, aimDir } from './combat.js';
+import { Weapons, WEAPONS, KICK, ORDER } from './weapons.js';
+import { applyPickup } from './pickups.js';
+import { pickupMesh } from './pickupmesh.js';
+import { lineOfSight } from './ai.js';
+import { hitscan, spreadDirs, aimDir, explosionDamage } from './combat.js';
 import { createFx } from './fx.js';
 import { Projectiles } from './projectiles.js';
 import { play as sound, unlockAudio } from './sfx.js';
@@ -18,7 +21,7 @@ import LEVEL_DEF from './levels/test-street.js';
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.7.0';
+export const VERSION = '0.8.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 
 const canvas = document.getElementById('view');
@@ -106,6 +109,13 @@ const vmCamera = new THREE.PerspectiveCamera(60, 1, 0.01, 10);
 vmScene.add(new THREE.HemisphereLight(0xffffff, 0x404050, 1.6));
 const vmSun = new THREE.DirectionalLight(0xffffff, 1.5); vmSun.position.set(1, 2, 1); vmScene.add(vmSun);
 const vmFlash = new THREE.PointLight(0xffc070, 0, 3, 2); vmFlash.position.set(0.2, -0.1, -0.9); vmScene.add(vmFlash);
+// Armes en main : modèle, taille, position de repos, bout du canon, recul
+const VMS = {
+  shotgun: { path: 'assets/blaster/blaster-h.json', h: 0.2, rest: [0.3, -0.3, -0.62], muzzle: [0, 0.13, -0.75], recoil: 1 },
+  machinegun: { path: 'assets/blaster/blaster-p.json', h: 0.22, rest: [0.28, -0.29, -0.6], muzzle: [0, 0.12, -0.42], recoil: 0.3 },
+  rocket: { path: 'assets/blaster/blaster-l.json', h: 0.26, rest: [0.3, -0.31, -0.6], muzzle: [0, 0.14, -0.45], recoil: 1.4 },
+};
+const vmModels = {};
 const VM_REST = new THREE.Vector3(0.3, -0.3, -0.62);
 const muzzleSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: null, blending: THREE.AdditiveBlending, depthTest: false, transparent: true }));
 muzzleSprite.scale.setScalar(0.35); muzzleSprite.visible = false;
@@ -119,8 +129,32 @@ const leg = new THREE.Group();
   leg.add(shin, foot, sole); leg.visible = false;
 }
 vmScene.add(leg);
-let viewmodel = null;
+let viewmodel = null, vmId = null;
 const loaded = [];
+function showViewmodel(id) {
+  if (vmId === id || !vmModels[id]) return;
+  for (const [k, m] of Object.entries(vmModels)) m.visible = k === id;
+  viewmodel = vmModels[id]; vmId = id;
+  VM_REST.fromArray(VMS[id].rest);
+  viewmodel.add(muzzleSprite);
+  muzzleSprite.position.fromArray(VMS[id].muzzle);
+}
+// Roquettes en vol (pool) : corps + flamme
+const rocketPool = [];
+function rocketMesh(k) {
+  while (rocketPool.length <= k) {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.45, 8), new THREE.MeshLambertMaterial({ color: 0x8a9a6a }));
+    body.rotation.x = Math.PI / 2; g.add(body);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.14, 8), new THREE.MeshLambertMaterial({ color: 0xc04030 }));
+    tip.rotation.x = -Math.PI / 2; tip.position.z = -0.29; g.add(tip);
+    const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: null, color: 0xffa040, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+    flame.scale.setScalar(0.5); flame.position.z = 0.3; g.add(flame);
+    g.userData.flame = flame;
+    scene.add(g); rocketPool.push(g);
+  }
+  return rocketPool[k];
+}
 
 // Effets partagés entre niveaux
 const fx = createFx(scene);
@@ -167,7 +201,14 @@ async function loadLevel(def) {
   const world = new World(level);
   const worldMeshes = createWorldMeshes(world, name => tex(name));
   group.add(worldMeshes.group);
-  const g = { def, level, world, worldMeshes, enemies: [], projectiles: new Projectiles(), mixers: [], group, levelMesh };
+  const g = { def, level, world, worldMeshes, enemies: [], projectiles: new Projectiles(), mixers: [], group, levelMesh, pickups: [] };
+  await Promise.all((def.pickups || []).map(async ({ type, x, z }) => {
+    const mesh = await pickupMesh(type);
+    const y = groundAt(level, x, z, 0.01);
+    mesh.position.set(x, y, z);
+    group.add(mesh);
+    g.pickups.push({ type, x, z, y, mesh, taken: false, phase: Math.random() * 6 });
+  }));
   await Promise.all((def.props || []).map(async ([name, path, h, x, z, rot, shrink, opt = {}]) => {
     const m = await loadModel(path, h, opt);
     m.position.set(x, groundAt(level, x, z, 0.01) + (opt.fly || 0), z); m.rotation.y = rot; m.name = name;
@@ -199,9 +240,10 @@ async function loadLevel(def) {
   controlsScreen?.applyMouse(player);
   weapons = new Weapons();
   stats = newStats();
+  showViewmodel('shotgun');
   deathT = -1; recoil = 0; kickT = -1; shake = 0;
   refreshHud();
-  Object.assign(window.__jh, { player, level, world, enemies: g.enemies, weapons, projectiles: g.projectiles, stats });
+  Object.assign(window.__jh, { player, level, world, enemies: g.enemies, weapons, projectiles: g.projectiles, stats, pickups: g.pickups });
   return g;
 }
 
@@ -304,18 +346,34 @@ input.onAction = a => {
   if (state !== 'playing') return;
   if (a === 'use') { const m = G.world.use(player); if (m) say(m); }
   if (a === 'kick') kick();
-  if (a === 'fire' && weapons.empty) { sound('empty'); say('Plus de cartouches !'); }
+  if (a === 'fire' && weapons.empty) { sound('empty'); say(weapons.current === 'rocket' ? 'Plus de roquettes !' : 'Plus de munitions !'); }
+  const slot = { weapon1: 'shotgun', weapon2: 'machinegun', weapon3: 'rocket' }[a];
+  if (slot) {
+    if (weapons.select(slot)) { sound('switch'); refreshHud(); } else say('Tu n\'as pas encore cette arme.');
+  }
+  if (a === 'nextWeapon' || a === 'prevWeapon') {
+    const before = weapons.current;
+    if (weapons.cycle(a === 'nextWeapon' ? 1 : -1) !== before) { sound('switch'); refreshHud(); }
+  }
 };
 
 // --- Combat ---
 let recoil = 0, kickT = -1, shake = 0, flashFrames = 0;
 const eye = () => ({ x: player.x, y: player.y + PLAYER.eye, z: player.z });
 function shoot() {
-  const spec = WEAPONS[weapons.current], o = eye();
-  sound('shotgun');
-  recoil = 1; shake = 0.12; flashFrames = 2;
+  const id = weapons.current, spec = WEAPONS[id], o = eye();
+  sound(id === 'shotgun' ? 'shotgun' : id === 'machinegun' ? 'mg' : 'rocket');
+  recoil = VMS[id].recoil; shake = id === 'machinegun' ? 0.04 : 0.12; flashFrames = 2;
   const md = aimDir(player.yaw, player.pitch);
   fx.muzzle({ x: o.x + md.x * 0.8, y: o.y + md.y * 0.8 - 0.1, z: o.z + md.z * 0.8 });
+  for (const e of G.enemies) if (Math.hypot(e.x - player.x, e.z - player.z) < 25) e.wake(player);
+  if (spec.kind === 'rocket') {
+    // la roquette part légèrement à droite et sous l'œil, vers le point visé
+    const r = { x: o.x + md.x * 0.5 + Math.cos(player.yaw) * 0.15, y: o.y - 0.15 + md.y * 0.5, z: o.z + md.z * 0.5 - Math.sin(player.yaw) * 0.15 };
+    G.projectiles.spawn(r, md, spec.speed, spec.damage, { owner: 'player', kind: 'rocket', life: 5 });
+    refreshHud();
+    return;
+  }
   let touched = 0;
   for (const d of spreadDirs(player.yaw, player.pitch, spec.pellets, spec.spread)) {
     const h = hitscan(G.level, G.enemies, o, d, spec.range);
@@ -331,9 +389,29 @@ function shoot() {
     }
   }
   if (touched) sound('robotHit');
-  // le bruit du tir réveille les robots proches
-  for (const e of G.enemies) if (Math.hypot(e.x - player.x, e.z - player.z) < 25) e.wake(player);
   refreshHud();
+}
+function explode(p) {
+  const spec = WEAPONS.rocket;
+  sound('explosion');
+  fx.sparks(p, null, 70, 0xffa030, 7);
+  fx.sparks(p, null, 30, 0xffe0a0, 4);
+  fx.blast(p);
+  for (const e of G.enemies) {
+    if (e.dead) continue;
+    const c = { x: e.x, y: e.y + e.height / 2, z: e.z };
+    const d = Math.max(0, Math.hypot(c.x - p.x, c.y - p.y, c.z - p.z) - e.radius);
+    const dmg = explosionDamage(d, spec.radius, spec.damage);
+    if (dmg > 0 && lineOfSight(G.level, p, c)) {
+      if (e.hit(dmg) === 'kill') onKill(e);
+      e.wake(player);
+    }
+  }
+  const me = { x: player.x, y: player.y + 1, z: player.z };
+  const dp = Math.hypot(me.x - p.x, me.y - p.y, me.z - p.z);
+  shake = Math.max(shake, Math.max(0, 0.35 - dp * 0.02));
+  const self = explosionDamage(Math.max(0, dp - 0.4), spec.radius, spec.damage * 0.5);
+  if (self > 0 && lineOfSight(G.level, p, me)) hurt(self);
 }
 function onKill(e) {
   sound('robotDeath');
@@ -395,10 +473,20 @@ function step() {
     e.think(STEP, { lvl: level, player, projectiles, onShot: () => sound('enemyShot') });
     if (was === 'idle' && e.state !== 'idle') sound('alert');
   }
-  for (const h of projectiles.update(STEP, level, player)) {
+  for (const h of projectiles.update(STEP, level, player, enemies)) {
+    if (h.p.kind === 'rocket') { explode(h); if (state !== 'playing') return; continue; }
     fx.sparks(h, null, 10, 0x60e8ff, 2.5);
     if (h.type === 'player') hurt(h.damage); else sound('plasmaHit');
     if (state !== 'playing') return;
+  }
+  for (const pk of G.pickups) {
+    if (pk.taken || Math.hypot(pk.x - player.x, pk.z - player.z) > 0.9 || Math.abs(pk.y - player.y) > 1.5) continue;
+    const r = applyPickup(pk.type, stats, weapons);
+    if (!r.taken) continue;
+    pk.taken = true; pk.mesh.visible = false;
+    sound(r.newWeapon ? 'weapon' : 'pickup');
+    say(r.message);
+    refreshHud();
   }
   for (const ev of world.update(STEP, player)) {
     if (ev.type === 'key') { say('Carte ' + (KEY_NAMES[ev.color] || ev.color) + ' ramassée.'); refreshKeys(); }
@@ -424,8 +512,23 @@ function frame(now) {
     if (state === 'dying' || state === 'deadmenu') {   // les tirs en vol finissent leur course
       for (const h of G.projectiles.update(gdt, G.level, null)) fx.sparks(h, null, 6, 0x60e8ff, 2);
     }
-    G.projectiles.list.forEach((p, k) => { const m = plasmaMesh(k); m.visible = true; m.position.set(p.x, p.y, p.z); });
-    for (let k = G.projectiles.list.length; k < plasmaPool.length; k++) plasmaPool[k].visible = false;
+    let np = 0, nr = 0;
+    for (const p of G.projectiles.list) {
+      if (p.kind === 'rocket') {
+        const m = rocketMesh(nr++);
+        m.visible = true; m.position.set(p.x, p.y, p.z);
+        m.lookAt(p.x - p.vx, p.y - p.vy, p.z - p.vz);
+        m.userData.flame.material.map = fx.flashSprite;
+        m.userData.flame.scale.setScalar(0.4 + Math.random() * 0.25);
+        if (live && Math.random() < 0.7) fx.sparks({ x: p.x - p.vx * 0.02, y: p.y - p.vy * 0.02, z: p.z - p.vz * 0.02 }, null, 1, 0x777777, 0.4);
+      } else { const m = plasmaMesh(np++); m.visible = true; m.position.set(p.x, p.y, p.z); }
+    }
+    for (let k = np; k < plasmaPool.length; k++) plasmaPool[k].visible = false;
+    for (let k = nr; k < rocketPool.length; k++) rocketPool[k].visible = false;
+    for (const pk of G.pickups) if (!pk.taken) {
+      pk.mesh.rotation.y = now / 700 + pk.phase;
+      pk.mesh.position.y = pk.y + 0.15 + Math.sin(now / 400 + pk.phase) * 0.06;
+    }
     G.worldMeshes.update(now / 1000);
     // caméra : à la mort, elle s'affaisse au sol en basculant
     const fall = deathT >= 0 ? Math.min(1, deathT / 0.9) : 0;
@@ -440,13 +543,16 @@ function frame(now) {
   }
   renderer.clear();
   renderer.render(scene, camera);
+  if (state === 'playing') showViewmodel(weapons.current);
   if (viewmodel && state === 'playing') {
     const moving = Math.min(1, Math.hypot(player.vx || 0, player.vz || 0) / 5);
-    // recul puis mouvement de pompe
-    const sinceShot = WEAPONS.shotgun.cooldown - weapons.cool;
-    recoil = Math.max(0, recoil - dt * 5);
-    const pump = weapons.cool > 0 && sinceShot > 0.3 && sinceShot < 0.75 ? Math.sin((sinceShot - 0.3) / 0.45 * Math.PI) : 0;
-    viewmodel.position.set(VM_REST.x, VM_REST.y + Math.sin(now / 130) * 0.012 * moving - pump * 0.06, VM_REST.z + recoil * 0.14 + pump * 0.05);
+    // recul ; mouvement de pompe (fusil) ; arme qui descend/remonte au changement
+    const sinceShot = WEAPONS[vmId].cooldown - weapons.cool;
+    recoil = Math.max(0, recoil - dt * (vmId === 'machinegun' ? 12 : 5));
+    const pump = vmId === 'shotgun' && weapons.cool > 0 && sinceShot > 0.3 && sinceShot < 0.75 ? Math.sin((sinceShot - 0.3) / 0.45 * Math.PI) : 0;
+    const lower = weapons.switchT > 0 ? Math.sin(weapons.switchT / 0.3 * Math.PI) * 0.35 : 0;
+    const jitter = vmId === 'machinegun' && recoil > 0.05 ? (Math.random() - 0.5) * 0.01 : 0;
+    viewmodel.position.set(VM_REST.x + jitter, VM_REST.y + Math.sin(now / 130) * 0.012 * moving - pump * 0.06 - lower, VM_REST.z + recoil * 0.14 + pump * 0.05);
     viewmodel.rotation.set(recoil * 0.35 - pump * 0.15, 0, pump * 0.2);
     const flashOn = flashFrames > 0;
     flashFrames = Math.max(0, flashFrames - 1);
@@ -482,13 +588,11 @@ window.__jh = { THREE, leg, renderer, scene, camera, get state() { return state;
 // Chargement initial : niveau en fond de l'écran titre + arme en main
 const assetsReady = Promise.all([
   loadLevel(LEVEL_DEF),
-  loadModel('assets/blaster/blaster-h.json', 0.2).then(m => {
-    viewmodel = m; m.name = 'viewmodel';
-    m.position.copy(VM_REST);
-    vmScene.add(m); loaded.push('viewmodel');
-    m.add(muzzleSprite);
-    muzzleSprite.position.set(0, 0.13, -0.75);
-  }),
+  ...Object.entries(VMS).map(([id, v]) => loadModel(v.path, v.h).then(m => {
+    m.name = 'viewmodel-' + id; m.visible = false;
+    vmScene.add(m); vmModels[id] = m;
+    if (id === 'shotgun') { loaded.push('viewmodel'); showViewmodel('shotgun'); }
+  })),
 ]).then(async () => {
   applyQuality();
   // pré-compilation des shaders : évite un à-coup au premier tir

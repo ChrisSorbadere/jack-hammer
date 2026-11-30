@@ -12,6 +12,11 @@ export const ACTIONS = [
   { id: 'use', label: 'Utiliser (porte, interrupteur, ascenseur)', keys: ['KeyE', null] },
   { id: 'fire', label: 'Tirer', keys: ['Mouse0', 'ControlLeft'] },
   { id: 'kick', label: 'Coup de pied', keys: ['KeyF', 'Mouse2'] },
+  { id: 'weapon1', label: 'Fusil à pompe', keys: ['Digit1', null] },
+  { id: 'weapon2', label: 'Mitrailleuse', keys: ['Digit2', null] },
+  { id: 'weapon3', label: 'Lance-roquettes', keys: ['Digit3', null] },
+  { id: 'nextWeapon', label: 'Arme suivante', keys: ['WheelDown', null] },
+  { id: 'prevWeapon', label: 'Arme précédente', keys: ['WheelUp', null] },
 ];
 export const RESERVED = ['Escape'];
 const STORAGE_KEY = 'jh-keys';
@@ -39,7 +44,7 @@ const NAMES = {
   Space: 'Espace', ShiftLeft: 'Maj gauche', ShiftRight: 'Maj droite', ControlLeft: 'Ctrl gauche',
   ControlRight: 'Ctrl droite', AltLeft: 'Alt', AltRight: 'Alt Gr', Enter: 'Entrée', Tab: 'Tab',
   Backspace: 'Retour arrière', CapsLock: 'Verr. maj', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←',
-  ArrowRight: '→', Mouse0: 'Clic gauche', Mouse1: 'Clic milieu', Mouse2: 'Clic droit',
+  ArrowRight: '→', WheelUp: 'Molette ↑', WheelDown: 'Molette ↓', Mouse0: 'Clic gauche', Mouse1: 'Clic milieu', Mouse2: 'Clic droit',
   Insert: 'Inser', Delete: 'Suppr', Home: 'Origine', End: 'Fin', PageUp: 'Page ↑', PageDown: 'Page ↓',
 };
 // layout : Map code → caractère (navigator.keyboard.getLayoutMap), pour afficher Z sur un clavier AZERTY

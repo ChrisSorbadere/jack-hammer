@@ -24,6 +24,11 @@ export class Input {
     addEventListener('blur', () => this.keys.clear());
     addEventListener('mousedown', e => { if (this.active?.()) press('Mouse' + e.button); });
     addEventListener('mouseup', e => this.keys.delete('Mouse' + e.button));
+    addEventListener('wheel', e => {
+      if (!this.active?.() || !e.deltaY) return;
+      const code = e.deltaY < 0 ? 'WheelUp' : 'WheelDown';
+      press(code); this.keys.delete(code);
+    }, { passive: true });
     document.addEventListener('mousemove', e => {
       if (!this.locked) return;
       this.mouseDX += e.movementX;

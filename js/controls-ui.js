@@ -73,6 +73,11 @@ export function setupControlsScreen({ input, getPlayer, onBack }) {
     if (e.code === 'Delete') return finish(null, false);
     finish(e.code, false);
   }, true);
+  addEventListener('wheel', e => {
+    if (!capture || !e.deltaY) return;
+    e.preventDefault();
+    finish(e.deltaY < 0 ? 'WheelUp' : 'WheelDown', false);
+  }, { capture: true, passive: false });
   addEventListener('mousedown', e => {
     if (!capture) return;
     // clic sur un autre bouton de l'écran (Retour, autre case…) : on annule au lieu d'assigner

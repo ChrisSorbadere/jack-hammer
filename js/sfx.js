@@ -53,6 +53,12 @@ export function play(name) {
     case 'hurt': tone(t, 0.25, 220, 90, 0.5, 'triangle'); noise(t, 0.12, 800, 0.4); break;
     case 'plasmaHit': noise(t, 0.15, 1800, 0.25, 'bandpass'); break;
     case 'death': tone(t, 1.2, 300, 50, 0.5, 'sawtooth'); tone(t, 1.0, 180, 30, 0.4, 'triangle'); noise(t, 0.6, 600, 0.3); break;
+    case 'mg': noise(t, 0.09, 3000, 0.45); tone(t, 0.06, 160, 60, 0.4); break;
+    case 'rocket': noise(t, 0.6, 900, 0.5); tone(t, 0.5, 90, 200, 0.25, 'sawtooth'); break;
+    case 'explosion': noise(t, 1.1, 500, 1.0); noise(t, 0.3, 3000, 0.5); tone(t, 0.8, 90, 25, 0.9); break;
+    case 'pickup': tone(t, 0.07, 700, 900, 0.25, 'square'); tone(t + 0.07, 0.1, 1100, 1400, 0.25, 'square'); break;
+    case 'weapon': noise(t, 0.05, 2500, 0.3, 'bandpass'); noise(t + 0.12, 0.06, 1800, 0.35, 'bandpass'); tone(t + 0.12, 0.08, 300, 200, 0.2, 'square'); break;
+    case 'switch': noise(t, 0.05, 2200, 0.25, 'bandpass'); break;
     case 'robotDeath': tone(t, 0.7, 400, 40, 0.35, 'sawtooth'); noise(t, 0.5, 1200, 0.5); break;
   }
 }

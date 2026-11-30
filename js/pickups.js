@@ -1,0 +1,41 @@
+import { WEAPONS } from './weapons.js';
+
+// Objets à ramasser. apply renvoie { taken, message } ; un objet inutile reste au sol.
+export const PICKUPS = {
+  health: { label: 'Trousse', amount: 15 },
+  medkit: { label: 'Grande trousse de soins', amount: 40 },
+  armor: { label: 'Gilet pare-balles', amount: 50 },
+  shells: { label: 'Cartouches', amount: 8, weapon: 'shotgun' },
+  bullets: { label: 'Chargeur de mitrailleuse', amount: 50, weapon: 'machinegun' },
+  rockets: { label: 'Roquettes', amount: 4, weapon: 'rocket' },
+  machinegun: { label: 'Mitrailleuse', weaponPickup: 'machinegun', ammo: 60 },
+  rocket: { label: 'Lance-roquettes', weaponPickup: 'rocket', ammo: 5 },
+};
+
+export function applyPickup(type, stats, weapons) {
+  const p = PICKUPS[type];
+  if (!p) return { taken: false };
+  if (type === 'health' || type === 'medkit') {
+    if (stats.health >= stats.maxHealth) return { taken: false };
+    const before = stats.health;
+    stats.health = Math.min(stats.maxHealth, stats.health + p.amount);
+    return { taken: true, message: `${p.label} : +${Math.round(stats.health - before)} santé` };
+  }
+  if (type === 'armor') {
+    if (stats.armor >= 100) return { taken: false };
+    stats.armor = Math.min(100, stats.armor + p.amount);
+    return { taken: true, message: `${p.label} : armure ${stats.armor}` };
+  }
+  if (p.weapon) {
+    const added = weapons.addAmmo(p.weapon, p.amount);
+    if (!added) return { taken: false };
+    return { taken: true, message: `${p.label} : +${added}` };
+  }
+  if (p.weaponPickup) {
+    const isNew = weapons.give(p.weaponPickup, p.ammo);
+    if (isNew) weapons.select(p.weaponPickup);
+    else if (weapons.ammo[p.weaponPickup] >= WEAPONS[p.weaponPickup].maxAmmo) return { taken: false };
+    return { taken: true, message: isNew ? `${p.label} !` : `${p.label} : munitions`, newWeapon: isNew };
+  }
+  return { taken: false };
+}

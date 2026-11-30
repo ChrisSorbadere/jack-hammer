@@ -48,3 +48,16 @@ test('Projectiles : touchent le joueur, s\'arrêtent sur un mur', () => {
   assert.equal(hits.filter(h => h.type === 'wall').length, 1);
   assert.equal(pr.list.length, 0);
 });
+
+test('Projectiles du joueur : touchent un ennemi, pas le joueur', () => {
+  const pr = new Projectiles();
+  const player = { x: 3, y: 0, z: 3 };
+  const enemy = { x: 12, z: 3, y: 0, radius: 0.5, height: 1.5, dead: false };
+  pr.spawn({ x: 3.5, y: 1.2, z: 3 }, { x: 1, y: 0, z: 0 }, 20, 0, { owner: 'player', kind: 'rocket' });
+  const hits = [];
+  for (let t = 0; t < 1; t += 1 / 60) hits.push(...pr.update(1 / 60, lvl, player, [enemy]));
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].type, 'enemy');
+  assert.equal(hits[0].enemy, enemy);
+  assert.equal(hits[0].p.kind, 'rocket');
+});
