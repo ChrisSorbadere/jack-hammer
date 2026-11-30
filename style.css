@@ -37,3 +37,19 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: #6b7389; }
 .key { width: 30px; height: 20px; border-radius: 3px; box-shadow: 0 0 8px currentColor; border: 1px solid #0006; }
 .key-red { background: #ff3030; color: #ff3030; } .key-blue { background: #3080ff; color: #3080ff; }
 .key-yellow { background: #ffd020; color: #ffd020; }
+#controls { justify-content: flex-start; overflow-y: auto; padding-top: 2rem; }
+.controls-box { width: min(46rem, 100%); background: rgba(27, 31, 46, .85); border: 1px solid #3a3f4c; border-radius: 8px; padding: 1rem; }
+#controls table { width: 100%; border-collapse: collapse; }
+#controls th, #controls td { padding: .3rem .4rem; text-align: left; border-bottom: 1px solid #2f3442; }
+#controls thead th { font-size: .85rem; opacity: .75; font-weight: 600; }
+#controls tbody th { font-weight: 500; }
+.bind { width: 100%; min-width: 8.5rem; font-size: 1rem; padding: .45rem .6rem; border-width: 1px; font-variant-numeric: tabular-nums; }
+.bind.waiting { background: #c0643a; animation: blink 900ms ease-out infinite; }
+@keyframes blink { 50% { opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .bind.waiting { animation: none; } }
+.mouse-opts { display: grid; grid-template-columns: 1fr; gap: .5rem; margin-top: 1rem; text-align: left; }
+.mouse-opts input[type=range] { width: 100%; accent-color: #f2a33a; min-height: 44px; }
+.check { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
+.check input { width: 22px; height: 22px; accent-color: #f2a33a; }
+.notice { min-height: 1.4em; margin-top: .6rem; color: #f2a33a; text-wrap: pretty; }
+nav.row { flex-direction: row; flex-wrap: wrap; justify-content: center; }

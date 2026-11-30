@@ -35,6 +35,12 @@ But : prouver l'intégration des packs avant de bâtir dessus. Dépend des .zip 
 Test : tests/t05-assets.spec.js (arme en main, alien, décor urbain) + réglage de qualité mémorisé
 - [x] fait (faite avant T3 : les packs sont arrivés)
 
+### T4b — Écran « Commandes » (demande de Chris, 30/11)
+But : réassigner les touches (2 par action, clavier ou souris), sensibilité et inversion de la souris, valeurs par défaut.
+Test : tests/bindings.test.js + tests/t-commandes.spec.js
+Règle : chaque nouvelle action (tirer, coup de pied, armes, jetpack…) s'ajoute dans js/bindings.js.
+- [x] fait
+
 ## Phase 2 — Combat
 
 ### T6 — Fusil à pompe + coup de pied (arme visible, tir, impacts)

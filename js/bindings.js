@@ -1,0 +1,70 @@
+// Touches configurables : chaque action a deux emplacements (codes physiques KeyboardEvent.code,
+// ou Mouse0/1/2 pour les boutons de la souris). Échap est réservée à la pause.
+export const ACTIONS = [
+  { id: 'forward', label: 'Avancer', keys: ['KeyW', 'ArrowUp'] },
+  { id: 'back', label: 'Reculer', keys: ['KeyS', 'ArrowDown'] },
+  { id: 'left', label: 'Pas de côté à gauche', keys: ['KeyA', null] },
+  { id: 'right', label: 'Pas de côté à droite', keys: ['KeyD', null] },
+  { id: 'turnLeft', label: 'Tourner à gauche', keys: ['ArrowLeft', null] },
+  { id: 'turnRight', label: 'Tourner à droite', keys: ['ArrowRight', null] },
+  { id: 'run', label: 'Courir', keys: ['ShiftLeft', 'ShiftRight'] },
+  { id: 'jump', label: 'Sauter', keys: ['Space', null] },
+  { id: 'use', label: 'Utiliser (porte, interrupteur, ascenseur)', keys: ['KeyE', null] },
+];
+export const RESERVED = ['Escape'];
+const STORAGE_KEY = 'jh-keys';
+
+export function defaultBindings() {
+  return Object.fromEntries(ACTIONS.map(a => [a.id, [...a.keys]]));
+}
+
+// Assigne code à action/slot ; retire ce code des autres emplacements. Renvoie { removedFrom }.
+export function assign(b, action, slot, code) {
+  if (code && RESERVED.includes(code)) throw new Error('Touche réservée : ' + code);
+  let removedFrom = null;
+  if (code) for (const [a, keys] of Object.entries(b)) keys.forEach((k, s) => {
+    if (k === code && !(a === action && s === slot)) { keys[s] = null; if (a !== action) removedFrom = a; }
+  });
+  b[action][slot] = code;
+  return { removedFrom };
+}
+
+export function actionsFor(b, code) {
+  return Object.entries(b).filter(([, keys]) => keys.includes(code)).map(([a]) => a);
+}
+
+const NAMES = {
+  Space: 'Espace', ShiftLeft: 'Maj gauche', ShiftRight: 'Maj droite', ControlLeft: 'Ctrl gauche',
+  ControlRight: 'Ctrl droite', AltLeft: 'Alt', AltRight: 'Alt Gr', Enter: 'Entrée', Tab: 'Tab',
+  Backspace: 'Retour arrière', CapsLock: 'Verr. maj', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←',
+  ArrowRight: '→', Mouse0: 'Clic gauche', Mouse1: 'Clic milieu', Mouse2: 'Clic droit',
+  Insert: 'Inser', Delete: 'Suppr', Home: 'Origine', End: 'Fin', PageUp: 'Page ↑', PageDown: 'Page ↓',
+};
+// layout : Map code → caractère (navigator.keyboard.getLayoutMap), pour afficher Z sur un clavier AZERTY
+export function keyLabel(code, layout) {
+  if (!code) return '—';
+  if (NAMES[code]) return NAMES[code];
+  const ch = layout?.get?.(code);
+  if (ch && ch.trim()) return ch.toUpperCase();
+  if (code.startsWith('Key')) return code.slice(3);
+  if (code.startsWith('Digit')) return code.slice(5);
+  if (code.startsWith('Numpad')) return 'Pavé ' + code.slice(6);
+  return code;
+}
+
+export function loadBindings(storage = globalThis.localStorage) {
+  const b = defaultBindings();
+  try {
+    const saved = JSON.parse(storage?.getItem(STORAGE_KEY) ?? 'null');
+    if (saved && typeof saved === 'object') for (const a of Object.keys(b)) {
+      const keys = saved[a];
+      if (Array.isArray(keys) && keys.length === 2)
+        b[a] = keys.map(k => (typeof k === 'string' && k.length < 30 && !RESERVED.includes(k)) ? k : null);
+    }
+  } catch { /* données abîmées : on garde les touches par défaut */ }
+  return b;
+}
+
+export function saveBindings(b, storage = globalThis.localStorage) {
+  try { storage?.setItem(STORAGE_KEY, JSON.stringify(b)); } catch { /* stockage indisponible */ }
+}

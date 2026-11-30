@@ -19,8 +19,9 @@
     <button id="btn-new" type="button">Nouvelle partie</button>
     <button type="button" disabled>Charger</button>
     <button id="btn-quality" type="button">Qualité : Moyenne</button>
+    <button id="btn-keys" type="button">Commandes</button>
   </nav>
-  <p class="help">ZQSD / WASD : se déplacer · Souris : viser · Maj : courir · Espace : sauter · E : utiliser · Échap : pause</p>
+  <p class="help">Souris : viser · Échap : pause · Touches réglables dans « Commandes »</p>
   <p class="version"></p>
 </section>
 
@@ -28,9 +29,30 @@
   <h2>Pause</h2>
   <nav>
     <button id="btn-resume" type="button">Reprendre</button>
+    <button id="btn-keys-pause" type="button">Commandes</button>
     <button id="btn-quit" type="button">Quitter</button>
   </nav>
   <p class="version"></p>
+</section>
+
+<section id="controls" class="screen" hidden aria-labelledby="controls-title">
+  <h2 id="controls-title">Commandes</h2>
+  <div class="controls-box">
+    <table>
+      <thead><tr><th scope="col">Action</th><th scope="col">Touche 1</th><th scope="col">Touche 2</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="mouse-opts">
+      <label for="sens">Sensibilité de la souris <output id="sens-out"></output></label>
+      <input id="sens" type="range" min="0.25" max="3" step="0.05">
+      <label class="check"><input id="invert" type="checkbox"> Inverser l'axe vertical</label>
+    </div>
+    <p class="notice" role="status" aria-live="polite"></p>
+  </div>
+  <nav class="row">
+    <button id="btn-keys-reset" type="button">Par défaut</button>
+    <button id="btn-keys-back" type="button">Retour</button>
+  </nav>
 </section>
 
 <div id="hud" hidden>

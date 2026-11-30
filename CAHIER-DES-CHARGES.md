@@ -1,5 +1,5 @@
 # Jack Hammer — Cahier des charges
-Version : 1.2 — 29 novembre 2026
+Version : 1.3 — 30 novembre 2026
 
 ## 1. But
 Recréer le plaisir d'un FPS des années 90 dans l'esprit de Duke Nukem 3D, sans copie (ni personnage, ni nom, ni visuels d'origine). Les versions existantes ont mal vieilli : l'objectif est un jeu fluide, lisible et amusant à rejouer.
@@ -24,7 +24,8 @@ Action la plus fréquente : jouer. Le chargement d'une sauvegarde doit se faire 
 - Choix de difficulté : Facile / Normal / Brutal.
 - Jeu : vue à la première personne + HUD (santé, armure, munitions, arme, clés, carburant du jetpack, réplique en sous-titre).
 - Pause : Reprendre / Sauvegarder / Charger / Options / Quitter.
-- Options : sensibilité souris, inversion axe Y, volumes (musique, effets, voix), touches.
+- Options : sensibilité souris, inversion axe Y, volumes (musique, effets, voix), qualité graphique.
+- Commandes : chaque action peut recevoir 2 touches (clavier ou bouton de souris), réassignables, mémorisées, avec retour aux valeurs par défaut.
 - Fin de niveau : temps, ennemis tués, secrets trouvés.
 - Fin de partie : écran de victoire / mort (recharger la dernière sauvegarde).
 

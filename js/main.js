@@ -6,11 +6,12 @@ import { buildLevelMesh } from './levelmesh.js';
 import { groundAt } from './physics.js';
 import { World, KEY_NAMES } from './world.js';
 import { createWorldMeshes } from './worldmesh.js';
+import { setupControlsScreen } from './controls-ui.js';
 import LEVEL_DEF from './levels/test-street.js';
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.4.0';
+export const VERSION = '0.4.1';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 
 const canvas = document.getElementById('view');
@@ -146,6 +147,7 @@ player.y = groundAt(level, player.x, player.z, 0.35);
 const ui = {
   title: document.getElementById('title'),
   pause: document.getElementById('pause'),
+  controls: document.getElementById('controls'),
   hud: document.getElementById('hud'),
   msg: document.getElementById('msg'),
   keys: document.getElementById('keys'),
@@ -168,6 +170,7 @@ function setState(s) {
   state = s;
   ui.title.hidden = s !== 'title';
   ui.pause.hidden = s !== 'paused';
+  ui.controls.hidden = s !== 'controls';
   ui.hud.hidden = s !== 'playing';
 }
 function play() {
@@ -177,13 +180,18 @@ function play() {
 document.getElementById('btn-new').addEventListener('click', play);
 document.getElementById('btn-resume').addEventListener('click', play);
 document.getElementById('btn-quit').addEventListener('click', () => setState('title'));
+input.active = () => state === 'playing';
+input.onAction = a => {
+  if (state !== 'playing') return;
+  if (a === 'use') { const m = world.use(player); if (m) say(m); }
+};
+let controlsFrom = 'title';
+const controlsScreen = setupControlsScreen({ input, player, onBack: () => setState(controlsFrom) });
+for (const [id, from] of [['btn-keys', 'title'], ['btn-keys-pause', 'paused']])
+  document.getElementById(id).addEventListener('click', () => { controlsFrom = from; controlsScreen.render(); setState('controls'); });
 input.onLockChange = locked => { if (!locked && state === 'playing' && !TEST_MODE) setState('paused'); };
 addEventListener('keydown', e => {
   if (e.code === 'Escape' && TEST_MODE && state === 'playing') setState('paused');
-  if (e.code === 'KeyE' && state === 'playing' && !e.repeat) {
-    const m = world.use(player);
-    if (m) say(m);
-  }
 });
 document.querySelectorAll('.version').forEach(el => el.textContent = 'v' + VERSION);
 

@@ -18,14 +18,14 @@ export class Player {
     this.pitch = Math.max(-1.45, Math.min(1.45, this.pitch));
 
     let f = 0, s = 0;
-    if (input.down('KeyW') || input.down('ArrowUp')) f += 1;
-    if (input.down('KeyS') || input.down('ArrowDown')) f -= 1;
-    if (input.down('KeyD')) s += 1;
-    if (input.down('KeyA')) s -= 1;
-    if (input.down('ArrowLeft')) this.yaw += 2.5 * dt;
-    if (input.down('ArrowRight')) this.yaw -= 2.5 * dt;
+    if (input.action('forward')) f += 1;
+    if (input.action('back')) f -= 1;
+    if (input.action('right')) s += 1;
+    if (input.action('left')) s -= 1;
+    if (input.action('turnLeft')) this.yaw += 2.5 * dt;
+    if (input.action('turnRight')) this.yaw -= 2.5 * dt;
     const len = Math.hypot(f, s) || 1;
-    const speed = (input.down('ShiftLeft') || input.down('ShiftRight')) ? PLAYER.run : PLAYER.walk;
+    const speed = input.action('run') ? PLAYER.run : PLAYER.walk;
     const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw);
     // Avant = -Z quand yaw = 0 (convention Three.js)
     const dx = ((-sin * f) + (cos * s)) / len * speed * dt;
@@ -36,7 +36,7 @@ export class Player {
 
     const ground = groundAt(lvl, this.x, this.z, PLAYER.radius);
     if (this.y < ground) { this.stepOffset = (this.stepOffset || 0) - (ground - this.y); this.y = ground; }  // marche montée
-    if (input.down('Space') && this.onGround) { this.vy = PLAYER.jump; this.onGround = false; }
+    if (input.action('jump') && this.onGround) { this.vy = PLAYER.jump; this.onGround = false; }
     this.vy -= PLAYER.gravity * dt;
     this.y += this.vy * dt;
     if (this.y <= ground) { this.y = ground; this.vy = 0; this.onGround = true; }
