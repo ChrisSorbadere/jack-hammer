@@ -77,3 +77,6 @@ body.dying #view { filter: saturate(.5) sepia(.4) hue-rotate(-30deg); transition
 #loading[hidden] { display: none; }
 body.dying .crosshair { display: none; }
 #dead .tagline { font-size: 1.15rem; }
+#st-jet b { color: #ffc060; }
+#st-jet.on b { color: #ffe9a0; text-shadow: 0 0 12px #ff9020, 0 3px 0 #000a; }
+#st-jet[hidden] { display: none; }

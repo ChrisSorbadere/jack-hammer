@@ -12,6 +12,8 @@ export const ACTIONS = [
   { id: 'use', label: 'Utiliser (porte, interrupteur, ascenseur)', keys: ['KeyE', null] },
   { id: 'fire', label: 'Tirer', keys: ['Mouse0', 'ControlLeft'] },
   { id: 'kick', label: 'Coup de pied', keys: ['KeyF', 'Mouse2'] },
+  { id: 'jetpack', label: 'Jetpack (allumer / éteindre)', keys: ['KeyJ', null] },
+  { id: 'descend', label: 'Descendre (jetpack)', keys: ['KeyC', null] },
   { id: 'weapon1', label: 'Fusil à pompe', keys: ['Digit1', null] },
   { id: 'weapon2', label: 'Mitrailleuse', keys: ['Digit2', null] },
   { id: 'weapon3', label: 'Lance-roquettes', keys: ['Digit3', null] },

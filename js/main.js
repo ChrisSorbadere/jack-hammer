@@ -15,13 +15,13 @@ import { lineOfSight } from './ai.js';
 import { hitscan, spreadDirs, aimDir, explosionDamage } from './combat.js';
 import { createFx } from './fx.js';
 import { Projectiles } from './projectiles.js';
-import { play as sound, unlockAudio } from './sfx.js';
+import { play as sound, unlockAudio, jetLoop } from './sfx.js';
 import { newStats, applyDamage } from './stats.js';
 import LEVEL_DEF from './levels/test-street.js';
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.9.0';
+export const VERSION = '0.10.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -264,6 +264,8 @@ const ui = {
   ammo: document.querySelector('#st-ammo b'),
   ammoBox: document.getElementById('st-ammo'),
   weapon: document.querySelector('#st-ammo .lab'),
+  jet: document.getElementById('st-jet'),
+  jetVal: document.querySelector('#st-jet b'),
   hurt: document.getElementById('hurt'),
   loading: document.getElementById('loading'),
 };
@@ -276,7 +278,14 @@ function refreshHud() {
   ui.weapon.textContent = WEAPONS[weapons.current].name;
   ui.ammo.textContent = weapons.ammo[weapons.current];
   ui.ammoBox.classList.toggle('low', weapons.ammo[weapons.current] <= 5);
+  refreshJet();
   refreshKeys();
+}
+function refreshJet() {
+  const j = player.jetpack;
+  ui.jet.hidden = !j.owned;
+  ui.jetVal.textContent = Math.ceil(j.fuel) + ' %';
+  ui.jet.classList.toggle('on', j.active);
 }
 let msgTimer = 0;
 function say(text, time = 2.5) {
@@ -347,6 +356,13 @@ input.onAction = a => {
   if (state !== 'playing') return;
   if (a === 'use') { const m = G.world.use(player); if (m) say(m); }
   if (a === 'kick') kick();
+  if (a === 'jetpack') {
+    const r = player.toggleJetpack();
+    if (r === 'none') say('Tu n\'as pas de jetpack.');
+    else if (r === 'empty') say('Jetpack à sec !');
+    else sound(r === 'on' ? 'jetOn' : 'jetOff');
+    refreshJet();
+  }
   if (a === 'fire' && weapons.empty) { sound('empty'); say(weapons.current === 'rocket' ? 'Plus de roquettes !' : 'Plus de munitions !'); }
   const slot = { weapon1: 'shotgun', weapon2: 'machinegun', weapon3: 'rocket' }[a];
   if (slot) {
@@ -465,7 +481,7 @@ const STEP = 1 / 60;
 let acc = 0, last = performance.now(), fpsT = 0, frames = 0;
 const fpsEl = document.getElementById('fps');
 const ENEMY_SOUNDS = { bite: 'bite', charge: 'roar', slam: 'kickHit', crash: 'crash' };
-let thinkCtx = null;
+let thinkCtx = null, jetT = 0;
 function step() {
   const { level, world, enemies, projectiles } = G;
   if (thinkCtx?.lvl !== level || thinkCtx.player !== player) thinkCtx = {
@@ -475,7 +491,9 @@ function step() {
     push: (dx, dz, f) => player.push(dx, dz, f),
     onEvent: (e, name) => { sound(ENEMY_SOUNDS[name]); if (name === 'slam' || name === 'crash') shake = Math.max(shake, 0.25); },
   };
+  const jetWas = player.jetpack.active;
   player.update(STEP, input, level);
+  if (jetWas && !player.jetpack.active) { sound('jetOff'); say('Jetpack à sec !'); }
   weapons.update(STEP);
   if (input.action('fire') && weapons.tryFire()) shoot();
   for (const e of enemies) {
@@ -492,7 +510,7 @@ function step() {
   }
   for (const pk of G.pickups) {
     if (pk.taken || Math.hypot(pk.x - player.x, pk.z - player.z) > 0.9 || Math.abs(pk.y - player.y) > 1.5) continue;
-    const r = applyPickup(pk.type, stats, weapons);
+    const r = applyPickup(pk.type, stats, weapons, player);
     if (!r.taken) continue;
     pk.taken = true; pk.mesh.visible = false;
     sound(r.newWeapon ? 'weapon' : 'pickup');
@@ -510,7 +528,13 @@ function frame(now) {
     acc += dt;
     while (acc >= STEP && state === 'playing') { step(); acc -= STEP; }
     if (msgTimer > 0 && (msgTimer -= dt) <= 0) ui.msg.classList.remove('show');
+    // jetpack : flammes sous les pieds, souffle, jauge
+    if (player.jetpack.active) {
+      fx.sparks({ x: player.x - Math.sin(player.yaw) * -0.25, y: player.y + 0.6, z: player.z - Math.cos(player.yaw) * -0.25 }, { x: 0, y: -1.5, z: 0 }, 2, 0xffa030, 2.5);
+      jetT += dt; if (jetT > 0.25) { jetT = 0; refreshJet(); }
+    }
   } else { acc = 0; input.consumeMouse(); }
+  jetLoop(state === 'playing' && !!player?.jetpack.active, input.action('jump') ? 1.4 : 1);
   if (state === 'dying') {
     deathT += dt;
     if (deathT > 1.4) { setState('deadmenu'); }

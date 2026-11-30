@@ -33,6 +33,19 @@ function tone(t, dur, f0, f1, gain, type = 'sine') {
   o.connect(g).connect(master); o.start(t); o.stop(t + dur);
 }
 
+// Souffle continu du jetpack
+let jetSrc = null, jetGain = null;
+export function jetLoop(on, level = 1) {
+  if (!ac()) return;
+  if (!jetSrc) {
+    jetSrc = ctx.createBufferSource(); jetSrc.buffer = noiseBuf; jetSrc.loop = true;
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 700;
+    jetGain = ctx.createGain(); jetGain.gain.value = 0;
+    jetSrc.connect(f).connect(jetGain).connect(master); jetSrc.start();
+  }
+  jetGain.gain.setTargetAtTime(on ? 0.22 * level : 0, ctx.currentTime, 0.08);
+}
+
 export function play(name) {
   if (!ac()) return;
   const t = ctx.currentTime;
@@ -62,6 +75,8 @@ export function play(name) {
     case 'bite': tone(t, 0.06, 1800, 900, 0.2, 'square'); noise(t, 0.05, 4000, 0.2, 'highpass'); break;
     case 'roar': tone(t, 0.6, 70, 140, 0.5, 'sawtooth'); noise(t, 0.6, 400, 0.4); break;
     case 'crash': noise(t, 0.4, 700, 0.8); tone(t, 0.3, 120, 40, 0.7); break;
+    case 'jetOn': noise(t, 0.3, 1500, 0.4); tone(t, 0.25, 200, 500, 0.15, 'sawtooth'); break;
+    case 'jetOff': tone(t, 0.25, 500, 150, 0.15, 'sawtooth'); break;
     case 'robotDeath': tone(t, 0.7, 400, 40, 0.35, 'sawtooth'); noise(t, 0.5, 1200, 0.5); break;
   }
 }

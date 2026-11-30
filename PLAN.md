@@ -71,7 +71,8 @@ Test : tests/enemies.test.js + tests/t10-ennemis.spec.js
 
 ### T11 — Jetpack (carburant, plafonds)
 Critères : 8.8
-- [ ] fait
+Test : tests/jetpack.test.js + tests/t11-jetpack.spec.js
+- [x] fait (J allume/éteint, Espace monte, C descend, vol stationnaire ; 100 % ≈ 14 s ; plafonds et altitude max 6,5 m ; bidons de carburant)
 
 ### T12 — Secrets et objets interactifs décoratifs
 Critères : 8.10

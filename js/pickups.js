@@ -10,11 +10,26 @@ export const PICKUPS = {
   rockets: { label: 'Roquettes', amount: 4, weapon: 'rocket' },
   machinegun: { label: 'Mitrailleuse', weaponPickup: 'machinegun', ammo: 60 },
   rocket: { label: 'Lance-roquettes', weaponPickup: 'rocket', ammo: 5 },
+  jetpack: { label: 'Jetpack' },
+  fuel: { label: 'Carburant', amount: 50 },
 };
 
-export function applyPickup(type, stats, weapons) {
+export function applyPickup(type, stats, weapons, player = null) {
   const p = PICKUPS[type];
   if (!p) return { taken: false };
+  if (type === 'jetpack' || type === 'fuel') {
+    const j = player?.jetpack;
+    if (!j) return { taken: false };
+    if (type === 'jetpack') {
+      const isNew = !j.owned;
+      if (!isNew && j.fuel >= 100) return { taken: false };
+      j.owned = true; j.fuel = 100;
+      return { taken: true, message: isNew ? 'Jetpack ! (J pour l\'allumer)' : 'Jetpack : réservoir plein', newWeapon: isNew };
+    }
+    if (!j.owned || j.fuel >= 100) return { taken: false };
+    j.fuel = Math.min(100, j.fuel + p.amount);
+    return { taken: true, message: `${p.label} : ${Math.round(j.fuel)} %` };
+  }
   if (type === 'health' || type === 'medkit') {
     if (stats.health >= stats.maxHealth) return { taken: false };
     const before = stats.health;

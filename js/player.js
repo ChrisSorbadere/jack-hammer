@@ -1,6 +1,8 @@
 import { moveCircle, groundAt, ceilAt, HEAD } from './physics.js';
 
 export const PLAYER = { radius: 0.35, eye: 1.6, walk: 5, run: 8.5, jump: 5.2, gravity: 16 };
+// Jetpack : vitesse verticale, consommation (unités/s, réservoir de 100), altitude max au-dessus du sol
+export const JET = { climb: 4.5, sink: 4, drain: 7, maxAltitude: 6.5 };
 
 export class Player {
   constructor(start) {
@@ -10,6 +12,15 @@ export class Player {
     this.onGround = true;
     this.sensitivity = 0.0022;
     this.invertY = false;
+    this.jetpack = { owned: false, active: false, fuel: 0 };
+  }
+  toggleJetpack() {
+    const j = this.jetpack;
+    if (!j.owned) return 'none';
+    if (!j.active && j.fuel <= 0) return 'empty';
+    j.active = !j.active;
+    if (j.active) this.vy = Math.max(this.vy, 0);
+    return j.active ? 'on' : 'off';
   }
   push(dx, dz, force) { this.pushX = (this.pushX || 0) + dx * force; this.pushZ = (this.pushZ || 0) + dz * force; this.vy = Math.max(this.vy, 2.5); this.onGround = false; }
   update(dt, input, lvl) {
@@ -39,9 +50,20 @@ export class Player {
 
     const ground = groundAt(lvl, this.x, this.z, PLAYER.radius);
     if (this.y < ground) { this.stepOffset = (this.stepOffset || 0) - (ground - this.y); this.y = ground; }  // marche montée
-    if (input.action('jump') && this.onGround) { this.vy = PLAYER.jump; this.onGround = false; }
-    this.vy -= PLAYER.gravity * dt;
-    this.y += this.vy * dt;
+    const j = this.jetpack;
+    if (j.active) {
+      // vol : Sauter = monter, Descendre = descendre, sinon vol stationnaire
+      const want = input.action('jump') ? JET.climb : input.action('descend') ? -JET.sink : 0;
+      this.vy += (want - this.vy) * Math.min(1, dt * 12);
+      j.fuel = Math.max(0, j.fuel - JET.drain * dt);
+      if (j.fuel <= 0) j.active = false;
+      this.y += this.vy * dt;
+      if (this.y > ground + JET.maxAltitude) { this.y = ground + JET.maxAltitude; this.vy = Math.min(this.vy, 0); }
+    } else {
+      if (input.action('jump') && this.onGround) { this.vy = PLAYER.jump; this.onGround = false; }
+      this.vy -= PLAYER.gravity * dt;
+      this.y += this.vy * dt;
+    }
     if (this.y <= ground) { this.y = ground; this.vy = 0; this.onGround = true; }
     else if (this.y > ground + 0.05) this.onGround = false;
     const ceil = ceilAt(lvl, this.x, this.z, PLAYER.radius);

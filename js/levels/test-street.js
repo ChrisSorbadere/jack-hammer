@@ -56,6 +56,9 @@ export default {
     { type: 'bullets', x: 24, z: 27 },
     { type: 'rocket', x: 43, z: 27 },
     { type: 'rockets', x: 45, z: 27 },
+    { type: 'jetpack', x: 10, z: 3 },
+    { type: 'fuel', x: 20, z: 15 },
+    { type: 'fuel', x: 36, z: 25 },
   ],
   switches: [{ x: 49.75, z: 4, target: 'armurerie' }],
   lights: [

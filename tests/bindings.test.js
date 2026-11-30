@@ -11,8 +11,8 @@ test('chaque action a deux emplacements et des touches par défaut', () => {
 
 test('assigner une touche libre', () => {
   const b = defaultBindings();
-  const r = assign(b, 'jump', 1, 'KeyJ');
-  assert.deepEqual(b.jump, ['Space', 'KeyJ']);
+  const r = assign(b, 'jump', 1, 'KeyK');
+  assert.deepEqual(b.jump, ['Space', 'KeyK']);
   assert.equal(r.removedFrom, null);
 });
 
@@ -52,9 +52,9 @@ test('libellés : disposition du clavier si connue, sinon nom lisible', () => {
 test('sauvegarde et rechargement, données abîmées ignorées', () => {
   const store = new Map();
   const storage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
-  const b = defaultBindings(); assign(b, 'jump', 0, 'KeyJ');
+  const b = defaultBindings(); assign(b, 'jump', 0, 'KeyK');
   saveBindings(b, storage);
-  assert.deepEqual(loadBindings(storage).jump, ['KeyJ', null]);
+  assert.deepEqual(loadBindings(storage).jump, ['KeyK', null]);
   store.set('jh-keys', '{pas du json');
   assert.deepEqual(loadBindings(storage), defaultBindings());
   store.set('jh-keys', JSON.stringify({ jump: ['KeyJ', 5], bidon: ['KeyX', null] }));

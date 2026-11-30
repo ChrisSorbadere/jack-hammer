@@ -34,6 +34,22 @@ export async function pickupMesh(type) {
     const box = new THREE.Mesh(new THREE.BoxGeometry(s, s * 0.6, s * 0.8), mat);
     box.position.y = s * 0.3;
     g.add(box);
+  } else if (type === 'jetpack') {
+    const metal = new THREE.MeshLambertMaterial({ color: 0xb8bcc6 }), red = new THREE.MeshLambertMaterial({ color: 0xc83a2a, emissive: 0x300800 });
+    for (const x of [-0.13, 0.13]) {
+      const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.5, 12), red); tank.position.set(x, 0.4, 0);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), red); cap.position.set(x, 0.65, 0);
+      const noz = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.12, 10), metal); noz.position.set(x, 0.1, 0);
+      g.add(tank, cap, noz);
+    }
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.06), metal); plate.position.set(0, 0.42, -0.13);
+    g.add(plate);
+  } else if (type === 'fuel') {
+    const can = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.4, 0.16), new THREE.MeshLambertMaterial({ color: 0xd8a020, emissive: 0x302000 }));
+    can.position.y = 0.22;
+    const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.12, 8), new THREE.MeshLambertMaterial({ color: 0x333333 }));
+    spout.position.set(0.09, 0.47, 0); spout.rotation.z = -0.5;
+    g.add(can, spout);
   } else if (type === 'armor') {
     const mat = new THREE.MeshLambertMaterial({ color: 0x2c5ba8, emissive: 0x0a1a40 });
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.55, 0.18), mat); body.position.y = 0.3;
