@@ -1,6 +1,7 @@
 # PIEGES — Jack Hammer
 
 ## À retenir
+- [2026-11-30] Les fichiers de assets/ restent en cache d'une version à l'autre (jh-assets-N) — Faire plutôt : si un fichier est remplacé sous le même nom, incrémenter ASSET_CACHE dans sw.js ; les listes index.json passent par le réseau.
 - [2026-11-30] Lettres de légende écrasées par une boucle (escalier 'qrtuvwxy' a écrasé 'h', 'd', 'v') — Faire plutôt : vérifier les doublons (garde-fou dans test-street.js) avant d'ajouter une lettre.
 - [2026-11-29] Le code (HTML/JS) doit toujours venir du réseau, sinon Chris voit l'ancienne version — Faire plutôt : service worker « réseau d'abord » pour le code, « cache d'abord » seulement pour assets/ et lib/ ; incrémenter CACHE_VERSION à chaque version.
 - [2026-11-29] La page d'aperçu Claude ne sert pas les .glb ni les .bin — Faire plutôt : convertir les modèles en glTF .json (tools/glb2json.mjs, tools/prep-gltf.mjs).

@@ -1,5 +1,6 @@
-const CACHE_VERSION = 'jh-0.20.0';
-const ASSETS = ['./', './index.html', './style.css', './manifest.json',
+const CACHE_VERSION = 'jh-0.21.0';
+const ASSET_CACHE = 'jh-assets-1';      // modèles, textures, sons : gardés d'une version à l'autre
+const ASSETS = ['./', './index.html', './style.css', './manifest.json', './favicon.ico', './icons/icon-192.png', './icons/favicon-32.png',
   './js/main.js', './js/level.js', './js/physics.js', './js/player.js', './js/input.js',
   './lib/three.module.js', './lib/three.core.js', './js/assets.js', './js/perf.js', './js/levelmesh.js', './js/levels/test-street.js', './js/world.js', './js/triggers.js', './js/barrels.js', './js/sectors.js', './js/zones.js', './js/save.js', './js/difficulty.js', './js/summary.js', './js/voice.js', './js/music.js', './js/levels/index.js', './js/worldmesh.js', './js/bindings.js', './js/controls-ui.js', './js/enemies.js', './js/weapons.js', './js/combat.js', './js/fx.js', './js/sfx.js', './js/ai.js', './js/projectiles.js', './js/stats.js', './js/pickups.js', './js/pickupmesh.js',
   './lib/addons/loaders/GLTFLoader.js', './lib/addons/utils/BufferGeometryUtils.js', './lib/addons/utils/SkeletonUtils.js'];
@@ -11,16 +12,18 @@ self.addEventListener('install', e => {
   self.skipWaiting();
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_VERSION).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_VERSION && k !== ASSET_CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.includes('/tests/')) return;
-  const heavy = url.pathname.includes('/assets/') || url.pathname.includes('/lib/');
+  // listes des voix et musiques (index.json) : traitées comme le code, pour voir arriver les nouveaux fichiers
+  const heavy = (url.pathname.includes('/assets/') || url.pathname.includes('/lib/')) && !url.pathname.endsWith('/index.json');
   if (heavy) {
     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => {
-      const copy = res.clone(); caches.open(CACHE_VERSION).then(c => c.put(e.request, copy)); return res;
+      if (res.ok) { const copy = res.clone(); caches.open(url.pathname.includes('/lib/') ? CACHE_VERSION : ASSET_CACHE).then(c => c.put(e.request, copy)); }
+      return res;
     })));
     return;
   }
