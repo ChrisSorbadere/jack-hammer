@@ -22,7 +22,7 @@ import LEVEL_DEF from './levels/test-street.js';
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.11.1';
+export const VERSION = '0.12.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -113,9 +113,9 @@ const vmSun = new THREE.DirectionalLight(0xffffff, 1.5); vmSun.position.set(1, 2
 const vmFlash = new THREE.PointLight(0xffc070, 0, 3, 2); vmFlash.position.set(0.2, -0.1, -0.9); vmScene.add(vmFlash);
 // Armes en main : modèle, taille, position de repos, bout du canon, recul
 const VMS = {
-  shotgun: { path: 'assets/guns/shotgun.json', h: 0.15, rest: [0.24, -0.27, -0.42], muzzle: [0, 0.1, -0.85], recoil: 1 },
+  shotgun: { path: 'assets/guns/ithaca.json', h: 0.17, rest: [0.22, -0.27, -0.5], muzzle: [0, 0.1, -1.0], recoil: 1 },
   machinegun: { path: 'assets/guns/rifle.json', h: 0.17, rest: [0.27, -0.31, -0.48], muzzle: [0, 0.1, -0.6], recoil: 0.3 },
-  rocket: { path: 'assets/blaster/blaster-l.json', h: 0.26, rest: [0.3, -0.31, -0.6], muzzle: [0, 0.14, -0.45], recoil: 1.4 },
+  rocket: { path: 'assets/guns/rpg.json', h: 0.13, rotY: -Math.PI / 2, rest: [0.3, -0.27, -0.38], muzzle: [0, 0.05, -0.85], recoil: 1.4 },
 };
 const vmModels = {};
 const VM_REST = new THREE.Vector3(0.3, -0.3, -0.62);
@@ -448,7 +448,8 @@ function onKill(e) {
     fx.burst(c, e.height < 1 ? 10 : 14, e.name.startsWith('rampant') ? [0x8a2a20, 0x3a3d42, 0xc04030] : [0x8d939b, 0x3a3d42, 0xd0d4da], e.height < 1 ? 0.1 : 0.16, 4.5);
     e.obj.visible = false;
   }
-  if (e.box) G.level.boxes.splice(G.level.boxes.indexOf(e.box), 1);
+  // les carcasses du soldat et de la brute restent des obstacles ; les petits robots explosent
+  if (e.box && e.gib) G.level.boxes.splice(G.level.boxes.indexOf(e.box), 1);
 }
 function kick() {
   if (!weapons.tryKick()) return;
@@ -650,7 +651,7 @@ window.__jh = { THREE, leg, renderer, scene, camera, get state() { return state;
 // Chargement initial : niveau en fond de l'écran titre + arme en main
 const assetsReady = Promise.all([
   loadLevel(LEVEL_DEF),
-  ...Object.entries(VMS).map(([id, v]) => loadModel(v.path, v.h).then(m => {
+  ...Object.entries(VMS).map(([id, v]) => loadModel(v.path, v.h, { rotY: v.rotY }).then(m => {
     m.name = 'viewmodel-' + id; m.visible = false;
     vmScene.add(m); vmModels[id] = m;
     if (id === 'shotgun') { loaded.push('viewmodel'); showViewmodel('shotgun'); }

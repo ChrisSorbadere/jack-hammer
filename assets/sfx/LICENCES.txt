@@ -5,3 +5,4 @@ Sons du jeu Jack Hammer — origines (toutes libres de droits)
 - Interface (objets ramassés, interrupteurs) : Kenney « Interface Sounds », CC0.
 Conversion en MP3 mono, silences de début retirés.
 - Ambiance : boucles construites à partir de Kenney « Sci-Fi Sounds » (spaceEngineLow, computerNoise, engineCircular).
+- Tirs des robots : rawAmbience « Free Sci-Fi Blasters » (gratuit, libre de droits).

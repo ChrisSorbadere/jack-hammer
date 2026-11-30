@@ -1,1 +1,1 @@
-Armes en main : Quaternius « Ultimate Gun Pack » (CC0), converties en glTF JSON (tools : tmp-preview/convert.html).
+Armes : fusil à pompe Ithaca M37 « FPS Shotgun » (CGTrader, gratuit, libre de droits) ; lance-roquettes : DissonantVoid « Low-poly 3D Weapons Pack » (itch.io) ; AK : Quaternius « Ultimate Gun Pack » (CC0).

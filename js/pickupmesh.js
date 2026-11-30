@@ -19,7 +19,7 @@ const MODELS = {
   health: ['assets/props/healthpack_tube.json', 0.42, {}],
   medkit: ['assets/props/healthpack.json', 0.55, {}],
   machinegun: ['assets/guns/rifle.json', 0.28, {}],
-  rocket: ['assets/blaster/blaster-l.json', 0.42, {}],
+  rocket: ['assets/guns/rpg.json', 0.22, { rotY: -Math.PI / 2 }],
 };
 
 export async function pickupMesh(type) {

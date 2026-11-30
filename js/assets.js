@@ -13,6 +13,7 @@ export async function loadModel(path, height, options = {}) {
   if (!cache.has(path)) cache.set(path, loader.loadAsync(path));
   const gltf = await cache.get(path);
   const obj = cloneSkinned(gltf.scene);
+  if (options.rotY) obj.rotation.y = options.rotY;   // orientation (canon vers -Z)
   const box = new THREE.Box3().setFromObject(obj);
   const size = box.getSize(new THREE.Vector3());
   const s = height / (size.y || 1);
@@ -28,7 +29,7 @@ export async function loadModel(path, height, options = {}) {
     const m = o.material;
     const color = m.color.clone();
     if (options.tint) color.multiply(new THREE.Color(options.tint));
-    o.material = new THREE.MeshLambertMaterial({ map: m.map, color, vertexColors: m.vertexColors,
+    o.material = new THREE.MeshLambertMaterial({ map: m.map, normalMap: m.normalMap, color, vertexColors: m.vertexColors,
       emissiveMap: m.emissiveMap, emissive: m.emissiveMap ? new THREE.Color(options.glow ?? 0xffffff) : m.emissive,
       transparent: m.transparent, opacity: m.opacity, side: m.side });
   });
