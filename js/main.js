@@ -12,6 +12,7 @@ import { Weapons, WEAPONS, KICK, ORDER } from './weapons.js';
 import { applyPickup } from './pickups.js';
 import { Triggers } from './triggers.js';
 import { Barrel, BARREL_BLAST } from './barrels.js';
+import { LightPool, asleep } from './sectors.js';
 import { pickupMesh } from './pickupmesh.js';
 import { lineOfSight } from './ai.js';
 import { hitscan, spreadDirs, aimDir, explosionDamage } from './combat.js';
@@ -24,7 +25,7 @@ import LEVEL_DEF from './levels/test-street.js';
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.14.0';
+export const VERSION = '0.15.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -86,6 +87,15 @@ function tex(name, rx = 1, ry = 1) {
 }
 
 // Lumières du niveau (à part de la géométrie, qui peut être reconstruite quand un mur saute)
+const LIGHT_POOL = 6;
+function placeLights(lights, p) {
+  const { pool, picker } = lights.userData;
+  picker.update(p).forEach((l, k) => {
+    const pl = pool[k];
+    if (!l) { pl.intensity = 0; return; }
+    pl.position.set(l.x, l.y, l.z); pl.color.setHex(l.color); pl.intensity = l.intensity; pl.distance = l.distance;
+  });
+}
 function buildLights(lvl) {
   const group = new THREE.Group();
   group.add(new THREE.HemisphereLight(0x8fa6d8, 0x2a2420, 0.75));
@@ -95,12 +105,17 @@ function buildLights(lvl) {
   moon.castShadow = true; moon.shadow.mapSize.set(1024, 1024);
   Object.assign(moon.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, far: 120 });
   group.add(moon, moon.target);
+  // réserve fixe de lumières ponctuelles, placées près du joueur (voir sectors.js)
+  const pool = [];
+  for (let k = 0; k < LIGHT_POOL; k++) {
+    const pl = new THREE.PointLight(0xffffff, 0, 10, 1.6);
+    group.add(pl); pool.push(pl);
+  }
+  group.userData.pool = pool;
+  group.userData.picker = new LightPool(lvl.def.lights || [], LIGHT_POOL);
   for (const l of lvl.def.lights || []) {
-    const pl = new THREE.PointLight(l.color, l.intensity, l.distance, 1.6);
-    pl.position.set(l.x, l.y, l.z);
-    group.add(pl);
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), new THREE.MeshBasicMaterial({ color: l.color }));
-    bulb.position.copy(pl.position); group.add(bulb);
+    bulb.position.set(l.x, l.y, l.z); group.add(bulb);
   }
   return group;
 }
@@ -225,12 +240,14 @@ async function loadLevel(def) {
   if (def.start) level.start = { x: (def.start[0] + 0.5) * level.cell, z: (def.start[1] + 0.5) * level.cell };
   const group = new THREE.Group();
   const levelMesh = buildLevelMesh(level, name => tex(name));
-  group.add(levelMesh, buildLights(level));
+  const lights = buildLights(level);
+  group.add(levelMesh, lights);
   const world = new World(level);
   const worldMeshes = createWorldMeshes(world, name => tex(name));
   group.add(worldMeshes.group);
   const g = { def, level, world, worldMeshes, enemies: [], projectiles: new Projectiles(), mixers: [], group, levelMesh, pickups: [],
-    triggers: new Triggers(def.triggers, level.cell), barrels: [], blasts: [] };
+    triggers: new Triggers(def.triggers, level.cell), barrels: [], blasts: [], lights, lightT: 0 };
+  placeLights(lights, { x: level.start.x, z: level.start.z });
   await Promise.all((def.barrels || []).map(async ({ x, z }) => {
     const m = await loadModel('assets/props/barrel1.json', 1.1, {});
     m.position.set(x, groundAt(level, x, z, 0.01), z); m.rotation.y = Math.random() * 6;
@@ -583,6 +600,7 @@ function step() {
   weapons.update(STEP);
   if (input.action('fire') && weapons.tryFire()) shoot();
   for (const e of enemies) {
+    if (asleep(e, player)) continue;           // robot lointain au repos : endormi
     const was = e.state;
     e.think(STEP, thinkCtx);
     if (state !== 'playing') return;
@@ -666,7 +684,8 @@ function frame(now) {
   if (G) {
     const gdt = live ? dt : 0;
     for (const m of G.mixers) m.update(dt);
-    for (const e of G.enemies) e.update(gdt, G.level);
+    for (const e of G.enemies) if (!asleep(e, player)) e.update(gdt, G.level);
+    if ((G.lightT -= dt) <= 0) { G.lightT = 0.15; placeLights(G.lights, player); }
     fx.update(gdt);
     if (state === 'dying' || state === 'deadmenu') {   // les tirs en vol finissent leur course
       for (const h of G.projectiles.update(gdt, G.level, null)) fx.sparks(h, null, 6, 0x60e8ff, 2);
@@ -743,6 +762,7 @@ function frame(now) {
 }
 
 window.__jh = { THREE, leg, renderer, scene, camera, get state() { return state; }, assetsReady: false, loadedModels: () => [...loaded] };
+if (TEST_MODE) window.__jh.loadLevel = async def => { await loadLevel(def); play(); };
 
 // Chargement initial : niveau en fond de l'écran titre + arme en main
 const assetsReady = Promise.all([

@@ -1,16 +1,27 @@
 import * as THREE from 'three';
 import { cellAt } from './level.js';
+import { chunkOf } from './sectors.js';
 
 // Construit la géométrie d'un niveau à hauteurs : sols, plafonds, murs, contremarches, linteaux.
-// Une géométrie fusionnée par texture (peu d'appels de dessin).
+// Une géométrie fusionnée par texture et par secteur de 16 × 16 cases : peu d'appels de dessin,
+// et les secteurs hors du champ de vision ne sont pas dessinés. Matériaux partagés entre secteurs
+// (Three.js trie alors les secteurs du plus proche au plus lointain : moins de pixels calculés pour rien).
 const STOREY = 3.2;   // hauteur d'un motif de mur
 const TILE = 2;       // taille d'un motif de sol
 
+const MATS = new Map();
+function material(key, tex) {
+  if (!MATS.has(key)) MATS.set(key, new THREE.MeshLambertMaterial({ map: tex(key) }));
+  return MATS.get(key);
+}
+
 export function buildLevelMesh(lvl, tex) {
   const buckets = new Map();
+  let sector = '0,0';
   const bucket = key => {
-    if (!buckets.has(key)) buckets.set(key, { pos: [], nor: [], uv: [] });
-    return buckets.get(key);
+    const k = sector + '|' + key;
+    if (!buckets.has(k)) buckets.set(k, { key, pos: [], nor: [], uv: [] });
+    return buckets.get(k);
   };
   const push = (b, verts, n, uvs) => {
     for (const k of [0, 1, 2, 0, 2, 3]) {
@@ -40,6 +51,7 @@ export function buildLevelMesh(lvl, tex) {
   const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   for (let j = 0; j < lvl.height; j++) for (let i = 0; i < lvl.width; i++) {
     const cell = cellAt(lvl, i, j);
+    sector = chunkOf(i, j);
     const x0 = i * c, x1 = x0 + c, z0 = j * c, z1 = z0 + c;
     if (cell.solid) {
       // toit d'un bloc plein s'il touche le ciel
@@ -67,14 +79,16 @@ export function buildLevelMesh(lvl, tex) {
   }
 
   const group = new THREE.Group();
-  for (const [key, b] of buckets) {
+  for (const [sk, b] of buckets) {
+    const key = b.key;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(b.nor, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
-    const mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: tex(key) }));
+    g.computeBoundingSphere();
+    const mesh = new THREE.Mesh(g, material(key, tex));
     mesh.receiveShadow = mesh.castShadow = true;
-    mesh.name = 'level:' + key;
+    mesh.name = 'level:' + sk;
     group.add(mesh);
   }
   return group;

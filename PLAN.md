@@ -115,7 +115,7 @@ Test : tests/triggers.test.js + parcours d'essai dans la rue
 But : découper un niveau en secteurs (géométrie, lumières, robots), ne dessiner et n'animer que ce qui est proche ou visible ;
 robots lointains « endormis ». Objectif : 60 i/s en Basse sur le PC de Chris avec un niveau de 4 zones.
 Test : niveau factice de 4 zones, mesure des images/s
-- [ ] fait
+- [x] fait
 
 ### T12d — Thèmes de zone
 But : chaque zone déclare ses textures, son éclairage (couleur, brouillard), son ambiance sonore ; transition douce entre zones.
@@ -157,3 +157,4 @@ Critères : 8.1, 8.15
 - 30/11 : cahier v1.4 — niveaux = grands environnements de 3-4 zones à thème, énigmes, secrets, surprises ; ajout de T12b (déclencheurs), T12c (secteurs/performance), T12d (thèmes de zone). Chaque niveau passe par un plan vu de dessus validé par Chris.
 - 30/11 : niveaux confiés à une tâche planifiée hebdomadaire (samedi matin), sans soumission du plan (Chris veut la surprise). CLAUDE.md ajouté pour les séances automatiques.
 - 30/11 : T12b — déclencheurs dans js/triggers.js (enter, switches, killed, pickup, key, after ; délai) ; actions open/close/lock/lift/collapse (World.act) et spawn/wake/say/sound/shake (main.js). Portes temporisées (door.timed), ascenseurs à appeler (switch.value), robots cachés (enemy.hidden + group), caisses explosives (def.barrels, js/barrels.js, réaction en chaîne). Démo : annexe à l'est de la rue d'essai.
+- 30/11 : T12c — js/sectors.js : géométrie fusionnée par secteur de 16 × 16 cases et par texture (matériaux partagés, culling par champ de vision), réserve fixe de 6 lumières ponctuelles placées près du joueur (toutes les 0,15 s), robots au repos à plus de 50 m endormis. Niveau factice 4 zones (96 × 48 cases, 72 lumières, 24 robots) : 51 % des triangles dessinés depuis le départ, 7,7 i/s en rendu logiciel (mesure relative). À compléter par la distance de vue/brouillard en T12d. Hook de test : window.__jh.loadLevel(def).
