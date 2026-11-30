@@ -1,5 +1,5 @@
 # Jack Hammer — Cahier des charges
-Version : 1.3 — 30 novembre 2026
+Version : 1.4 — 30 novembre 2026
 
 ## 1. But
 Recréer le plaisir d'un FPS des années 90 dans l'esprit de Duke Nukem 3D, sans copie (ni personnage, ni nom, ni visuels d'origine). Les versions existantes ont mal vieilli : l'objectif est un jeu fluide, lisible et amusant à rejouer.
@@ -49,11 +49,26 @@ Action la plus fréquente : jouer. Le chargement d'une sauvegarde doit se faire 
 ## 7. Périmètre
 
 ### V1
-- 4 niveaux, avec une progression de la ville vers l'espace (validé) :
-  1. Centre-ville envahi
-  2. Métro et souterrains
-  3. Spatioport
-  4. Vaisseau-mère en orbite, avec l'arène du boss à la fin
+- 4 niveaux, avec une progression de la ville vers l'espace (validé). Chaque niveau est un grand
+  environnement de 3 à 4 zones à thème, avec de nombreuses pièces à explorer (décision du 30/11) :
+  1. Centre-ville envahi : rue, immeuble de bureaux, parking souterrain, toits
+  2. Métro et souterrains : station, tunnels, égouts, centrale électrique
+  3. Spatioport : hangars, tour de contrôle, entrepôts, quais d'embarquement
+  4. Vaisseau-mère en orbite : soute, couloirs, salle des machines, arène du boss
+  (thèmes des zones : propositions, validées niveau par niveau)
+- Conception des niveaux :
+  - plan vu de dessus (zones, chemin, clés, secrets, pièges) présenté à Chris et validé avant la construction ;
+  - progression non linéaire dans chaque zone, avec énigmes pour passer à la suivante ;
+  - chaque zone a ses textures, ses objets, son éclairage et son ambiance sonore.
+- Mécaniques d'exploration et d'énigme :
+  - passages secrets : murs coulissants, faux murs, conduits d'aération (compteur de secrets) ;
+  - murs fissurés à détruire à la roquette ;
+  - interrupteurs combinés (ordre ou ensemble), portes temporisées, ascenseurs à appeler ;
+  - clés visibles mais difficiles d'accès (jetpack, détour, interrupteur) ;
+  - surprises : robots cachés qui surgissent, embuscades, éboulements, caisses explosives ;
+  - s'accroupir (passages bas, conduits).
+- Limite assumée : pas de pièce exactement au-dessus d'une autre dans un même niveau (sol décrit case par case,
+  comme le moteur de Duke Nukem 3D) ; les « étages » passent par ascenseurs et escaliers vers d'autres parties de la carte.
 - Armes : coup de pied, fusil à pompe (au départ), mitrailleuse, lance-roquettes.
 - 4 types d'ennemis + 1 boss — une invasion de robots (choix du 29/11, modèles Quaternius Sci-Fi Essentials Kit) :
   - soldat : robot araignée tireur (tir à distance)
@@ -69,7 +84,7 @@ Action la plus fréquente : jouer. Le chargement d'une sauvegarde doit se faire 
 - 3 niveaux de difficulté.
 - Sauvegarde et chargement libres.
 - Répliques du héros (MP3 + sous-titres) et musique (MP3).
-- Bruitages générés en code.
+- Bruitages : enregistrements libres de droits (CC0 ou équivalent), repli sur des sons générés.
 
 ### Plus tard
 - Contrôles tactiles pour téléphone.

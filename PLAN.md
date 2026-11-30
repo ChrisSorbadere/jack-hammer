@@ -83,7 +83,9 @@ Test : tests/jetpack.test.js + tests/t11-jetpack.spec.js
 - [ ] Ambiances de qualité : rawAmbience « Free City Ambiences » / Sonniss GDC à recevoir
 - [ ] Textures réalistes (Poly Haven) à essayer sur la rue d'essai
 
-### T12 — Secrets et objets interactifs décoratifs
+### T12 — Secrets, destruction et accroupissement
+But : murs coulissants et faux murs (compteur de secrets), conduits, murs fissurés à la roquette, s'accroupir.
+Critères : 8.10
 Critères : 8.10
 - [ ] fait
 
@@ -99,12 +101,30 @@ Critères : 8.17
 Critères : 8.16
 - [ ] fait
 
-## Phase 4 — Contenu
+### T12b — Énigmes et surprises (déclencheurs)
+But : zones déclencheuses (entrer, ramasser, tuer tous les robots d'une salle), interrupteurs combinés, portes temporisées,
+ascenseurs à appeler, robots cachés qui surgissent, embuscades, éboulements, caisses explosives.
+Test : tests/triggers.test.js + parcours d'essai dans la rue
+- [ ] fait
 
-### T16 — Niveau 1 : centre-ville envahi
-### T17 — Niveau 2 : métro et souterrains
-### T18 — Niveau 3 : spatioport
-### T19 — Niveau 4 : vaisseau-mère
+### T12c — Performance des grands niveaux (secteurs)
+But : découper un niveau en secteurs (géométrie, lumières, robots), ne dessiner et n'animer que ce qui est proche ou visible ;
+robots lointains « endormis ». Objectif : 60 i/s en Basse sur le PC de Chris avec un niveau de 4 zones.
+Test : niveau factice de 4 zones, mesure des images/s
+- [ ] fait
+
+### T12d — Thèmes de zone
+But : chaque zone déclare ses textures, son éclairage (couleur, brouillard), son ambiance sonore ; transition douce entre zones.
+Textures réalistes (Poly Haven) à essayer ici.
+- [ ] fait
+
+## Phase 4 — Contenu
+Pour chaque niveau : 1) plan vu de dessus soumis à Chris, 2) construction zone par zone, 3) test de jeu par Chris, 4) ajustements.
+
+### T16 — Niveau 1 : centre-ville envahi (rue, bureaux, parking souterrain, toits)
+### T17 — Niveau 2 : métro et souterrains (station, tunnels, égouts, centrale)
+### T18 — Niveau 3 : spatioport (hangars, tour de contrôle, entrepôts, quais)
+### T19 — Niveau 4 : vaisseau-mère (soute, couloirs, salle des machines, arène)
 ### T20 — Boss : commandant de l'invasion (arène)
 Critères : 8.13, 8.14
 - [ ] fait (une case par niveau au moment venu)
@@ -128,3 +148,4 @@ Critères : 8.1, 8.15
 - 29/11 : ennemis = invasion de robots (Sci-Fi Essentials Kit, Quaternius). Les monstres de l'Ultimate Monsters Pack, trop « dessin animé », sont écartés. Vitrine animée dans la rue d'essai ; textures ramenées à 1024 px, normal/ORM retirées (tools/prep-gltf.mjs).
 - 30/11 : main.js réorganisé : tout ce qui dépend du niveau est recréé par loadLevel() (nécessaire pour recommencer, puis pour les niveaux 1 à 4 et la sauvegarde).
 - 30/11 : tests navigateur : « ?test&god » (joueur invulnérable) et robots rendus passifs avant « Nouvelle partie » quand le test ne porte pas sur eux.
+- 30/11 : cahier v1.4 — niveaux = grands environnements de 3-4 zones à thème, énigmes, secrets, surprises ; ajout de T12b (déclencheurs), T12c (secteurs/performance), T12d (thèmes de zone). Chaque niveau passe par un plan vu de dessus validé par Chris.
