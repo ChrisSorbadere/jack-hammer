@@ -59,8 +59,8 @@ export function buildLevelMesh(lvl, tex) {
         flat(def.roofTex ?? 'roof_plates.png', x0, z0, x1, z1, cell.top, true);
       continue;
     }
-    flat(cell.baseFloorTex ?? 'concrete.png', x0, z0, x1, z1, cell.baseFloor, true);
-    if (cell.baseCeil !== Infinity) flat(cell.baseCeilTex ?? 'roof_plates.png', x0, z0, x1, z1, cell.baseCeil, false);
+    flat(cell.floorTex ?? 'concrete.png', x0, z0, x1, z1, cell.baseFloor, true);
+    if (cell.baseCeil !== Infinity) flat(cell.ceilTex ?? 'roof_plates.png', x0, z0, x1, z1, cell.baseCeil, false);
     for (const [di, dj] of dirs) {
       const n = cellAt(lvl, i + di, j + dj);
       // segment de frontière et normale tournée vers l'intérieur de la case

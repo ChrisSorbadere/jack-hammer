@@ -25,6 +25,7 @@ export function parseLevel(def, cellSize = 2) {
       let spec = def.legend?.[ch] ?? BASE[ch];
       if (!spec && ch >= '1' && ch <= '9') spec = { floor: (ch - '0') * 0.4 };
       if (!spec) spec = { floor: 0 };
+      const zone = (spec.zone && def.zones?.[spec.zone]) || {};
       const floor = spec.lift ? spec.lift.low : (spec.floor ?? 0);
       const ceil = spec.ceil ?? (spec.lift ? spec.lift.high : floor) + ceilH;
       cells.push({
@@ -39,9 +40,11 @@ export function parseLevel(def, cellSize = 2) {
         breakable: spec.breakable ? { ...spec.breakable } : null,  // mur fissuré : sol/plafond une fois détruit
         lift: spec.lift ? { ...spec.lift } : null,
         top: spec.top ?? def.wallTop ?? ceilH,
-        floorTex: spec.floorTex ?? def.floorTex,
-        ceilTex: spec.ceilTex ?? def.ceilTex,
-        wallTex: spec.wallTex ?? def.wallTex,
+        floorTex: spec.floorTex ?? zone.floorTex ?? def.floorTex,
+        ceilTex: spec.ceilTex ?? zone.ceilTex ?? def.ceilTex,
+        wallTex: spec.wallTex ?? zone.wallTex ?? def.wallTex,
+        stepTex: spec.stepTex ?? zone.stepTex,
+        zone: spec.zone ?? null,
       });
       if (ch === 'P') start = { x: (i + 0.5) * cell, z: (j + 0.5) * cell };
     }

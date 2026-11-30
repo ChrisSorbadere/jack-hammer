@@ -4,37 +4,37 @@ const legend = {
   '#': { solid: true, top: 9.6, wallTex: 'wall.png' },
   'W': { solid: true, top: 9.6, wallTex: 'wall.png' },
   'B': { solid: true, top: 12.8, wallTex: 'wall_lines.png' },
-  's': { floor: 0, ceil: Infinity, floorTex: 'asphalt.png' },
-  '_': { floor: 0.2, ceil: Infinity, floorTex: 'tiles.png' },
-  'h': { floor: 0.2, ceil: 6.6, floorTex: 'tiles.png', ceilTex: 'roof_plates.png', wallTex: 'metal_wall.png', top: 9.6 },
-  'm': { floor: 3.2, ceil: 6.6, floorTex: 'planks.png', wallTex: 'metal_wall.png', top: 9.6 },
-  'D': { floor: 0.2, ceil: 2.8, floorTex: 'tiles.png', wallTex: 'wall.png', top: 9.6, door: {} },
-  'K': { floor: 0.2, ceil: 2.8, floorTex: 'tiles.png', wallTex: 'metal_wall.png', top: 9.6, door: { key: 'red' } },
-  'G': { floor: 0.2, ceil: 3.0, floorTex: 'concrete.png', wallTex: 'wall_lines.png', top: 12.8, door: { id: 'armurerie', locked: true } },
-  'c': { floor: 0.2, ceil: 3.2, floorTex: 'tiles.png', ceilTex: 'roof_plates.png', wallTex: 'metal_wall.png' },
-  'a': { floor: 0.2, ceil: Infinity, floorTex: 'concrete.png' },
+  's': { zone: 'rue', floor: 0, ceil: Infinity, floorTex: 'asphalt.png' },
+  '_': { zone: 'rue', floor: 0.2, ceil: Infinity, floorTex: 'tiles.png' },
+  'h': { zone: 'hall', floor: 0.2, ceil: 6.6, floorTex: 'tiles.png', ceilTex: 'roof_plates.png', wallTex: 'metal_wall.png', top: 9.6 },
+  'm': { zone: 'hall', floor: 3.2, ceil: 6.6, floorTex: 'planks.png', wallTex: 'metal_wall.png', top: 9.6 },
+  'D': { zone: 'hall', floor: 0.2, ceil: 2.8, floorTex: 'tiles.png', wallTex: 'wall.png', top: 9.6, door: {} },
+  'K': { zone: 'hall', floor: 0.2, ceil: 2.8, floorTex: 'tiles.png', wallTex: 'metal_wall.png', top: 9.6, door: { key: 'red' } },
+  'G': { zone: 'rue', floor: 0.2, ceil: 3.0, floorTex: 'concrete.png', wallTex: 'wall_lines.png', top: 12.8, door: { id: 'armurerie', locked: true } },
+  'c': { zone: 'hall', floor: 0.2, ceil: 3.2, floorTex: 'tiles.png', ceilTex: 'roof_plates.png', wallTex: 'metal_wall.png' },
+  'a': { zone: 'rue', floor: 0.2, ceil: Infinity, floorTex: 'concrete.png' },
   // T12 : mur coulissant secret, mur fissuré, conduit bas, zones secrètes
-  'S': { floor: 0.2, ceil: 2.8, door: { secret: true }, wallTex: 'wall_lines.png', top: 12.8 },
+  'S': { zone: 'rue', floor: 0.2, ceil: 2.8, door: { secret: true }, wallTex: 'wall_lines.png', top: 12.8 },
   'X': { solid: true, top: 12.8, wallTex: 'crack:wall_lines.png', breakable: { floor: 0.2, ceil: 2.8 } },
-  'o': { floor: 0.2, ceil: 1.4, floorTex: 'metal.png', ceilTex: 'metal.png', wallTex: 'metal_wall.png', top: 12.8 },
-  'Z': { floor: 0.2, ceil: 2.8, floorTex: 'planks.png', ceilTex: 'roof_plates.png', wallTex: 'wall_garage.png', top: 12.8, secret: true },
-  'z': { floor: 0.2, ceil: 2.8, floorTex: 'tiles.png', ceilTex: 'roof_plates.png', wallTex: 'wall_lines.png', top: 12.8, secret: true },
-  'L': { lift: { id: 'ascenseur-hall', low: 0.2, high: 3.2 }, ceil: 6.6, floorTex: 'metal.png', wallTex: 'metal_wall.png', top: 9.6 },
-  'R': { floor: 3.2, ceil: Infinity, floorTex: 'roof_plates.png', stepTex: 'wall_garage.png' },
+  'o': { zone: 'rue', floor: 0.2, ceil: 1.4, floorTex: 'metal.png', ceilTex: 'metal.png', wallTex: 'metal_wall.png', top: 12.8 },
+  'Z': { zone: 'rue', floor: 0.2, ceil: 2.8, floorTex: 'planks.png', ceilTex: 'roof_plates.png', wallTex: 'wall_garage.png', top: 12.8, secret: true },
+  'z': { zone: 'rue', floor: 0.2, ceil: 2.8, floorTex: 'tiles.png', ceilTex: 'roof_plates.png', wallTex: 'wall_lines.png', top: 12.8, secret: true },
+  'L': { zone: 'hall', lift: { id: 'ascenseur-hall', low: 0.2, high: 3.2 }, ceil: 6.6, floorTex: 'metal.png', wallTex: 'metal_wall.png', top: 9.6 },
+  'R': { zone: 'rue', floor: 3.2, ceil: Infinity, floorTex: 'roof_plates.png', stepTex: 'wall_garage.png' },
 };
 // Escalier intérieur '1'..'8' (0,4 → 3,2 m) sous le grand plafond du hall
-for (let d = 1; d <= 8; d++) legend[d] = { floor: d * 0.4, ceil: 6.6, floorTex: 'planks.png', wallTex: 'metal_wall.png', top: 9.6 };
+for (let d = 1; d <= 8; d++) legend[d] = { zone: 'hall', floor: d * 0.4, ceil: 6.6, floorTex: 'planks.png', wallTex: 'metal_wall.png', top: 9.6 };
 // Escalier extérieur 'q'..'y' (0,4 → 3,2 m) à ciel ouvert
-'qrtuvwxy'.split('').forEach((ch, k) => { if (legend[ch]) throw new Error('lettre de légende en double : ' + ch); legend[ch] = { floor: (k + 1) * 0.4, ceil: Infinity, floorTex: 'concrete.png' }; });
+'qrtuvwxy'.split('').forEach((ch, k) => { if (legend[ch]) throw new Error('lettre de légende en double : ' + ch); legend[ch] = { zone: 'rue', floor: (k + 1) * 0.4, ceil: Infinity, floorTex: 'concrete.png' }; });
 
 // T12b : annexe à l'est de la rue (cour, couloir, arène) pour essayer les déclencheurs
 const annex = {
-  'k': { floor: 0, ceil: Infinity, floorTex: 'concrete.png' },
-  'n': { floor: 0.2, ceil: 4.4, floorTex: 'metal.png', ceilTex: 'roof_plates.png', wallTex: 'metal_wall.png', top: 9.6 },
-  'e': { floor: 0.2, ceil: 2.8, floorTex: 'concrete.png', ceilTex: 'roof_plates.png', wallTex: 'wall_lines.png', top: 9.6 },
-  'P': { floor: 0.2, ceil: 2.8, floorTex: 'concrete.png', wallTex: 'metal_wall.png', top: 9.6, door: { id: 'annexe', locked: true } },
-  'T': { floor: 0.2, ceil: 2.8, floorTex: 'concrete.png', wallTex: 'metal_wall.png', top: 9.6, door: { id: 'chrono', locked: true, timed: 3 } },
-  'Q': { floor: 0.2, ceil: 2.8, floorTex: 'concrete.png', wallTex: 'metal_wall.png', top: 9.6, door: { id: 'sortie', locked: true } },
+  'k': { zone: 'rue', floor: 0, ceil: Infinity, floorTex: 'concrete.png' },
+  'n': { zone: 'annexe', floor: 0.2, ceil: 4.4, floorTex: 'metal.png', ceilTex: 'roof_plates.png', wallTex: 'metal_wall.png', top: 9.6 },
+  'e': { zone: 'annexe', floor: 0.2, ceil: 2.8, floorTex: 'concrete.png', ceilTex: 'roof_plates.png', wallTex: 'wall_lines.png', top: 9.6 },
+  'P': { zone: 'annexe', floor: 0.2, ceil: 2.8, floorTex: 'concrete.png', wallTex: 'metal_wall.png', top: 9.6, door: { id: 'annexe', locked: true } },
+  'T': { zone: 'annexe', floor: 0.2, ceil: 2.8, floorTex: 'concrete.png', wallTex: 'metal_wall.png', top: 9.6, door: { id: 'chrono', locked: true, timed: 3 } },
+  'Q': { zone: 'annexe', floor: 0.2, ceil: 2.8, floorTex: 'concrete.png', wallTex: 'metal_wall.png', top: 9.6, door: { id: 'sortie', locked: true } },
 };
 for (const ch in annex) { if (legend[ch]) throw new Error('lettre de légende en double : ' + ch); legend[ch] = annex[ch]; }
 const east = [
@@ -60,6 +60,12 @@ const quad = (name, x, z, rot, enemy, extra = {}) => [name, 'assets/scifi/quadsh
 
 export default {
   name: 'Rue d\'essai',
+  // T12d : thèmes de zone (brouillard, lumière d'ambiance, son), transition douce
+  zones: {
+    rue: { ambience: 'out' },
+    hall: { fog: [0x16130f, 14, 60], hemi: [0xd8c0a0, 0x2a2018, 0.65], ambience: 'in' },
+    annexe: { fog: [0x1c0b08, 6, 34], hemi: [0xff9070, 0x200808, 0.45], moon: 0.2, ambience: 'in' },
+  },
   cell: 2,
   legend,
   start: [2, 9],

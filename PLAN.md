@@ -120,7 +120,7 @@ Test : niveau factice de 4 zones, mesure des images/s
 ### T12d — Thèmes de zone
 But : chaque zone déclare ses textures, son éclairage (couleur, brouillard), son ambiance sonore ; transition douce entre zones.
 Textures réalistes (Poly Haven) à essayer ici.
-- [ ] fait
+- [x] fait (textures Poly Haven en attente : site inaccessible depuis l'environnement de Claude)
 
 ## Phase 4 — Contenu
 Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
@@ -158,3 +158,4 @@ Critères : 8.1, 8.15
 - 30/11 : niveaux confiés à une tâche planifiée hebdomadaire (samedi matin), sans soumission du plan (Chris veut la surprise). CLAUDE.md ajouté pour les séances automatiques.
 - 30/11 : T12b — déclencheurs dans js/triggers.js (enter, switches, killed, pickup, key, after ; délai) ; actions open/close/lock/lift/collapse (World.act) et spawn/wake/say/sound/shake (main.js). Portes temporisées (door.timed), ascenseurs à appeler (switch.value), robots cachés (enemy.hidden + group), caisses explosives (def.barrels, js/barrels.js, réaction en chaîne). Démo : annexe à l'est de la rue d'essai.
 - 30/11 : T12c — js/sectors.js : géométrie fusionnée par secteur de 16 × 16 cases et par texture (matériaux partagés, culling par champ de vision), réserve fixe de 6 lumières ponctuelles placées près du joueur (toutes les 0,15 s), robots au repos à plus de 50 m endormis. Niveau factice 4 zones (96 × 48 cases, 72 lumières, 24 robots) : 51 % des triangles dessinés depuis le départ, 7,7 i/s en rendu logiciel (mesure relative). À compléter par la distance de vue/brouillard en T12d. Hook de test : window.__jh.loadLevel(def).
+- 30/11 : T12d — js/zones.js : def.zones { floorTex, ceilTex, wallTex, stepTex, fog, hemi, moon, ambience } et zone: 'nom' dans la légende ; transition douce (≈ 1,5 s) ; distance de vue = fin du brouillard + 15 m (gain de performance). Bug corrigé : depuis T4, tous les sols étaient en béton et tous les plafonds en tôle (levelmesh lisait baseFloorTex au lieu de floorTex) ; stepTex n'était pas recopié. Poly Haven bloqué par le proxy (403) : à autoriser dans les réglages de Chris (dl.polyhaven.org) ou textures à envoyer.

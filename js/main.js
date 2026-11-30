@@ -13,6 +13,7 @@ import { applyPickup } from './pickups.js';
 import { Triggers } from './triggers.js';
 import { Barrel, BARREL_BLAST } from './barrels.js';
 import { LightPool, asleep } from './sectors.js';
+import { themeFor, zoneAt, blend } from './zones.js';
 import { pickupMesh } from './pickupmesh.js';
 import { lineOfSight } from './ai.js';
 import { hitscan, spreadDirs, aimDir, explosionDamage } from './combat.js';
@@ -25,7 +26,7 @@ import LEVEL_DEF from './levels/test-street.js';
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.15.0';
+export const VERSION = '0.16.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -96,9 +97,19 @@ function placeLights(lights, p) {
     pl.position.set(l.x, l.y, l.z); pl.color.setHex(l.color); pl.intensity = l.intensity; pl.distance = l.distance;
   });
 }
+// Thème de la zone courante (brouillard, lumière d'ambiance) ; la distance de vue suit le brouillard
+function applyTheme(g) {
+  const t = g.theme, { hemi, moon } = g.lights.userData;
+  scene.fog.color.setHex(t.fog[0]); scene.fog.near = t.fog[1]; scene.fog.far = t.fog[2];
+  hemi.color.setHex(t.hemi[0]); hemi.groundColor.setHex(t.hemi[1]); hemi.intensity = t.hemi[2];
+  moon.intensity = t.moon;
+  const far = t.fog[2] + 15;
+  if (Math.abs(camera.far - far) > 1) { camera.far = far; camera.updateProjectionMatrix(); }
+}
 function buildLights(lvl) {
   const group = new THREE.Group();
-  group.add(new THREE.HemisphereLight(0x8fa6d8, 0x2a2420, 0.75));
+  const hemi = new THREE.HemisphereLight(0x8fa6d8, 0x2a2420, 0.75);
+  group.add(hemi);
   const moon = new THREE.DirectionalLight(0xaabbe0, 0.6);
   moon.position.set(lvl.width * lvl.cell * 0.3, 40, -20);
   moon.target.position.set(lvl.width * lvl.cell / 2, 0, lvl.height * lvl.cell / 2);
@@ -112,6 +123,7 @@ function buildLights(lvl) {
     group.add(pl); pool.push(pl);
   }
   group.userData.pool = pool;
+  group.userData.hemi = hemi; group.userData.moon = moon;
   group.userData.picker = new LightPool(lvl.def.lights || [], LIGHT_POOL);
   for (const l of lvl.def.lights || []) {
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), new THREE.MeshBasicMaterial({ color: l.color }));
@@ -248,6 +260,8 @@ async function loadLevel(def) {
   const g = { def, level, world, worldMeshes, enemies: [], projectiles: new Projectiles(), mixers: [], group, levelMesh, pickups: [],
     triggers: new Triggers(def.triggers, level.cell), barrels: [], blasts: [], lights, lightT: 0 };
   placeLights(lights, { x: level.start.x, z: level.start.z });
+  g.theme = themeFor(def, zoneAt(level, level.start.x, level.start.z));
+  applyTheme(g);
   await Promise.all((def.barrels || []).map(async ({ x, z }) => {
     const m = await loadModel('assets/props/barrel1.json', 1.1, {});
     m.position.set(x, groundAt(level, x, z, 0.01), z); m.rotation.y = Math.random() * 6;
@@ -675,7 +689,7 @@ function frame(now) {
   jetLoop(state === 'playing' && !!player?.jetpack.active, input.action('jump') ? 1.4 : 1);
   if (G && player) {
     const c = cellAt(G.level, Math.floor(player.x / G.level.cell), Math.floor(player.z / G.level.cell));
-    ambience(state === 'playing' || state === 'paused' ? (c.ceil === Infinity ? 'out' : 'in') : null, dt);
+    ambience(state === 'playing' || state === 'paused' ? (G.theme.ambience ?? (c.ceil === Infinity ? 'out' : 'in')) : null, dt);
   }
   if (state === 'dying') {
     deathT += dt;
@@ -686,6 +700,8 @@ function frame(now) {
     for (const m of G.mixers) m.update(dt);
     for (const e of G.enemies) if (!asleep(e, player)) e.update(gdt, G.level);
     if ((G.lightT -= dt) <= 0) { G.lightT = 0.15; placeLights(G.lights, player); }
+    G.theme = blend(G.theme, themeFor(G.def, zoneAt(G.level, player.x, player.z)), 1 - Math.exp(-dt * 1.5));
+    applyTheme(G);
     fx.update(gdt);
     if (state === 'dying' || state === 'deadmenu') {   // les tirs en vol finissent leur course
       for (const h of G.projectiles.update(gdt, G.level, null)) fx.sparks(h, null, 6, 0x60e8ff, 2);
