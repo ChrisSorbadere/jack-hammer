@@ -1,7 +1,14 @@
 // Sons du jeu : enregistrements libres de droits (assets/sfx, voir LICENCES.txt),
 // avec repli sur des sons synthétisés tant qu'un fichier n'est pas chargé.
 let ctx = null, master = null, noiseBuf = null;
-export const sfx = { volume: 0.7 };
+// Volumes (0-1) : effets, musique, répliques ; mémorisés
+export const sfx = { volume: 0.7, music: 0.6, voice: 0.9 };
+try { const v = JSON.parse(localStorage.getItem('jh-volume') || '{}'); for (const k of ['volume', 'music', 'voice']) if (v[k] >= 0 && v[k] <= 1) sfx[k] = v[k]; } catch {}
+export function setVolume(kind, value) {
+  sfx[kind === 'sfx' ? 'volume' : kind] = Math.min(1, Math.max(0, +value));
+  if (master) master.gain.value = sfx.volume;
+  try { localStorage.setItem('jh-volume', JSON.stringify(sfx)); } catch {}
+}
 
 // nom → fichiers (une variante est tirée au hasard), volume, variation de hauteur
 const BANK = {

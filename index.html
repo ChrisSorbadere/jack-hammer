@@ -17,11 +17,11 @@
   <p class="tagline">Ils ont envahi ma ville. Grosse erreur.</p>
   <nav>
     <button id="btn-new" type="button">Nouvelle partie</button>
-    <button type="button" disabled>Charger</button>
+    <button id="btn-load" type="button">Charger</button>
     <button id="btn-quality" type="button">Qualité : Moyenne</button>
-    <button id="btn-keys" type="button">Commandes</button>
+    <button id="btn-keys" type="button">Options et commandes</button>
   </nav>
-  <p class="help">Souris : viser · Échap : pause · Touches réglables dans « Commandes »</p>
+  <p class="help">Souris : viser · Échap : pause · F5 : sauvegarde rapide · F9 : chargement rapide</p>
   <p class="version"></p>
 </section>
 
@@ -29,7 +29,9 @@
   <h2>Pause</h2>
   <nav>
     <button id="btn-resume" type="button">Reprendre</button>
-    <button id="btn-keys-pause" type="button">Commandes</button>
+    <button id="btn-save" type="button">Sauvegarder</button>
+    <button id="btn-load-pause" type="button">Charger</button>
+    <button id="btn-keys-pause" type="button">Options et commandes</button>
     <button id="btn-quit" type="button">Quitter</button>
   </nav>
   <p class="version"></p>
@@ -40,15 +42,24 @@
   <p class="tagline"></p>
   <nav>
     <button id="btn-retry" type="button">Recommencer le niveau</button>
-    <button type="button" disabled title="Arrive avec la sauvegarde (T13)">Charger une partie</button>
+    <button id="btn-dead-last" type="button">Recharger la dernière sauvegarde</button>
+    <button id="btn-load-dead" type="button">Charger une partie</button>
     <button id="btn-dead-menu" type="button">Menu principal</button>
+  </nav>
+</section>
+
+<section id="slots" class="screen" hidden aria-labelledby="slots-title">
+  <h2 id="slots-title">Charger</h2>
+  <nav id="slot-list"></nav>
+  <nav class="row">
+    <button id="btn-slots-back" type="button">Retour</button>
   </nav>
 </section>
 
 <div id="loading" hidden>Chargement…</div>
 
 <section id="controls" class="screen" hidden aria-labelledby="controls-title">
-  <h2 id="controls-title">Commandes</h2>
+  <h2 id="controls-title">Options et commandes</h2>
   <div class="controls-box">
     <table>
       <thead><tr><th scope="col">Action</th><th scope="col">Touche 1</th><th scope="col">Touche 2</th></tr></thead>
@@ -58,6 +69,12 @@
       <label for="sens">Sensibilité de la souris <output id="sens-out"></output></label>
       <input id="sens" type="range" min="0.25" max="3" step="0.05">
       <label class="check"><input id="invert" type="checkbox"> Inverser l'axe vertical</label>
+      <label for="vol-sfx">Volume des effets <output id="vol-sfx-out"></output></label>
+      <input id="vol-sfx" class="vol" data-kind="sfx" type="range" min="0" max="1" step="0.05">
+      <label for="vol-music">Volume de la musique <output id="vol-music-out"></output></label>
+      <input id="vol-music" class="vol" data-kind="music" type="range" min="0" max="1" step="0.05">
+      <label for="vol-voice">Volume des répliques <output id="vol-voice-out"></output></label>
+      <input id="vol-voice" class="vol" data-kind="voice" type="range" min="0" max="1" step="0.05">
     </div>
     <p class="notice" role="status" aria-live="polite"></p>
   </div>

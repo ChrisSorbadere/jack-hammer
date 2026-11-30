@@ -1,4 +1,5 @@
 import { ACTIONS, defaultBindings, assign, keyLabel, saveBindings } from './bindings.js';
+import { sfx, setVolume } from './sfx.js';
 
 // Écran « Commandes » : réassigner les touches (2 par action), sensibilité et inversion de la souris.
 export function setupControlsScreen({ input, getPlayer, onBack }) {
@@ -26,6 +27,16 @@ export function setupControlsScreen({ input, getPlayer, onBack }) {
   sens.addEventListener('input', () => { mouse.sens = +sens.value; applyMouse(); });
   invert.addEventListener('change', () => { mouse.invert = invert.checked; applyMouse(); });
   applyMouse();
+
+  // Volumes
+  const vols = [...root.querySelectorAll('input.vol')];
+  const showVol = () => vols.forEach(v => {
+    const val = sfx[v.dataset.kind === 'sfx' ? 'volume' : v.dataset.kind];
+    v.value = val;
+    root.querySelector('#' + v.id + '-out').textContent = Math.round(val * 100) + ' %';
+  });
+  vols.forEach(v => v.addEventListener('input', () => { setVolume(v.dataset.kind, v.value); showVol(); }));
+  showVol();
 
   function render() {
     table.replaceChildren(...ACTIONS.map(a => {

@@ -59,6 +59,7 @@ const quad = (name, x, z, rot, enemy, extra = {}) => [name, 'assets/scifi/quadsh
   { anim: 'Idle', ...(enemy.type === 'crawler' ? { tint: 0xff7060, glow: 0xff3020 } : {}), ...extra, enemy }];
 
 export default {
+  id: 'rue-essai',
   name: 'Rue d\'essai',
   // T12d : thèmes de zone (brouillard, lumière d'ambiance, son), transition douce
   zones: {

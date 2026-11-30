@@ -46,6 +46,7 @@ export class World {
     this.secrets = groups(lvl, c => c.secret).map(cells => ({ cells, found: false }));
     this.switches = (def.switches || []).map(s => ({ ...s, on: false }));
     this.pendingCollapse = [];
+    this.changes = [];          // murs cassés et éboulements (rejoués au chargement d'une sauvegarde)
     this.apply();
   }
 
@@ -141,13 +142,7 @@ export class World {
       const c = this.lvl.cell, fallen = [];
       this.pendingCollapse = this.pendingCollapse.filter(k => {
         if (this.playerIn([k], p)) return true;
-        const cell = cellAt(this.lvl, k.i, k.j);
-        if (!cell.solid) {
-          cell.top = Number.isFinite(cell.baseCeil) ? cell.baseCeil : ROCK_TOP;
-          cell.solid = true; cell.door = null; cell.lift = null;
-          if (k.tex) cell.wallTex = k.tex;
-          fallen.push({ i: k.i, j: k.j, x: (k.i + 0.5) * c, z: (k.j + 0.5) * c });
-        }
+        if (this.collapseCell(k)) fallen.push({ i: k.i, j: k.j, x: (k.i + 0.5) * c, z: (k.j + 0.5) * c });
         return false;
       });
       if (fallen.length) events.push({ type: 'collapse', cells: fallen });
@@ -164,13 +159,37 @@ export class World {
       if (!cell.solid || !cell.breakable) continue;
       const dx = Math.max(i * c - p.x, 0, p.x - (i + 1) * c), dz = Math.max(j * c - p.z, 0, p.z - (j + 1) * c);
       if (Math.hypot(dx, dz) > radius) continue;
-      const b = cell.breakable;
-      cell.solid = false;
-      cell.floor = cell.baseFloor = b.floor ?? 0;
-      cell.ceil = cell.baseCeil = b.ceil ?? cell.floor + 3.2;
-      cell.breakable = null;
+      this.breakCell(i, j);
       out.push({ i, j, x: (i + 0.5) * c, z: (j + 0.5) * c });
     }
     return out;
+  }
+
+  breakCell(i, j) {
+    const cell = cellAt(this.lvl, i, j), b = cell.breakable;
+    if (!b) return;
+    cell.solid = false;
+    cell.floor = cell.baseFloor = b.floor ?? 0;
+    cell.ceil = cell.baseCeil = b.ceil ?? cell.floor + 3.2;
+    cell.breakable = null;
+    this.changes.push({ type: 'break', i, j });
+  }
+
+  collapseCell({ i, j, tex }) {
+    const cell = cellAt(this.lvl, i, j);
+    if (cell.solid) return false;
+    cell.top = Number.isFinite(cell.baseCeil) ? cell.baseCeil : ROCK_TOP;
+    cell.solid = true; cell.door = null; cell.lift = null;
+    if (tex) cell.wallTex = tex;
+    for (const d of this.doors) d.cells = d.cells.filter(x => x.cell !== cell);
+    for (const l of this.lifts) l.cells = l.cells.filter(x => x.cell !== cell);
+    this.changes.push({ type: 'collapse', i, j, tex });
+    return true;
+  }
+
+  // Rejoue les changements d'une sauvegarde
+  replay(changes = []) {
+    for (const k of changes) k.type === 'break' ? this.breakCell(k.i, k.j) : this.collapseCell(k);
+    this.apply();
   }
 }

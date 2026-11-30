@@ -22,11 +22,13 @@ import { Projectiles } from './projectiles.js';
 import { play as sound, unlockAudio, jetLoop, ambience } from './sfx.js';
 import { cellAt } from './level.js';
 import { newStats, applyDamage } from './stats.js';
-import LEVEL_DEF from './levels/test-street.js';
+import { LEVELS, levelById } from './levels/index.js';
+import { snapshot, restore, SaveSlots } from './save.js';
+const LEVEL_DEF = LEVELS[0];
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.16.0';
+export const VERSION = '0.17.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -258,7 +260,7 @@ async function loadLevel(def) {
   const worldMeshes = createWorldMeshes(world, name => tex(name));
   group.add(worldMeshes.group);
   const g = { def, level, world, worldMeshes, enemies: [], projectiles: new Projectiles(), mixers: [], group, levelMesh, pickups: [],
-    triggers: new Triggers(def.triggers, level.cell), barrels: [], blasts: [], lights, lightT: 0 };
+    triggers: new Triggers(def.triggers, level.cell), barrels: [], blasts: [], lights, lightT: 0, time: 0, kills: 0, difficulty: 'normal' };
   placeLights(lights, { x: level.start.x, z: level.start.z });
   g.theme = themeFor(def, zoneAt(level, level.start.x, level.start.z));
   applyTheme(g);
@@ -321,6 +323,7 @@ const ui = {
   pause: document.getElementById('pause'),
   controls: document.getElementById('controls'),
   dead: document.getElementById('dead'),
+  slots: document.getElementById('slots'),
   hud: document.getElementById('hud'),
   msg: document.getElementById('msg'),
   keys: document.getElementById('keys'),
@@ -384,6 +387,8 @@ function setState(s) {
   ui.pause.hidden = s !== 'paused';
   ui.controls.hidden = s !== 'controls';
   ui.dead.hidden = s !== 'deadmenu';
+  ui.slots.hidden = s !== 'slots';
+  if (s === 'deadmenu') document.getElementById('btn-dead-last').hidden = !saves.latest();
   ui.hud.hidden = !(s === 'playing' || s === 'dying');
   document.body.classList.toggle('dying', s === 'dying' || s === 'deadmenu');
 }
@@ -428,6 +433,8 @@ input.onAction = a => {
     if (G.world.lastUsed === 'secret') sound('slide');
   }
   if (a === 'kick') kick();
+  if (a === 'quicksave') { saveTo('quick'); say('Sauvegarde rapide.'); }
+  if (a === 'quickload') { const d = saves.read('quick'); if (d) loadSave(d); else say('Pas de sauvegarde rapide.'); }
   if (a === 'jetpack') {
     const r = player.toggleJetpack();
     if (r === 'none') say('Tu n\'as pas de jetpack.');
@@ -445,6 +452,74 @@ input.onAction = a => {
     if (weapons.cycle(a === 'nextWeapon' ? 1 : -1) !== before) { sound('switch'); refreshHud(); }
   }
 };
+
+// --- Sauvegarde ---
+const saves = new SaveSlots();
+const SLOT_NAMES = { quick: 'Sauvegarde rapide' };
+function saveTo(slot) {
+  saves.write(slot, snapshot({ ...G, player, stats, weapons }), G.def.name);
+}
+async function loadSave(d) {
+  const def = levelById(d.level);
+  if (!def || busy) return false;
+  busy = true;
+  ui.loading.hidden = false;
+  try {
+    await loadLevel(def);
+    restore({ ...G, player, stats, weapons, enemies: G.enemies }, d, {
+      killEnemy: e => { e.dead = true; e.health = 0; e.obj.visible = false; if (e.box) G.level.boxes.splice(G.level.boxes.indexOf(e.box), 1); },
+      revealEnemy: e => e.reveal(G.level, player),
+      wakeEnemy: e => e.wake(player),
+    });
+    G.time = d.time; G.kills = d.kills; G.difficulty = d.difficulty;
+    G.fresh = false;
+    if (G.world.changes.length) rebuildLevelMesh();
+    G.world.apply();
+    G.worldMeshes.update?.(0);
+    showViewmodel(weapons.current);
+    refreshHud(); refreshKeys(); refreshJet();
+    placeLights(G.lights, player);
+    G.theme = themeFor(G.def, zoneAt(G.level, player.x, player.z)); applyTheme(G);
+  } finally { ui.loading.hidden = true; busy = false; }
+  play();
+  say('Partie chargée.');
+  return true;
+}
+let slotsMode = 'load', slotsFrom = 'title';
+function openSlots(mode, from) {
+  slotsMode = mode; slotsFrom = from;
+  document.getElementById('slots-title').textContent = mode === 'save' ? 'Sauvegarder' : 'Charger';
+  const list = document.getElementById('slot-list');
+  list.replaceChildren();
+  for (const x of saves.list()) {
+    if (mode === 'save' && x.slot === 'quick') continue;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.slot = x.slot;
+    const name = document.createElement('span');
+    name.textContent = (SLOT_NAMES[x.slot] ?? 'Emplacement ' + x.slot) + (x.empty ? ' — vide' : ' — ' + x.label);
+    btn.append(name);
+    if (!x.empty) {
+      const when = document.createElement('span');
+      when.className = 'when';
+      when.textContent = new Date(x.date).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) + ' · santé ' + Math.ceil(x.health ?? 0);
+      btn.append(when);
+    }
+    btn.disabled = mode === 'load' && x.empty;
+    btn.addEventListener('click', async () => {
+      if (mode === 'save') { saveTo(x.slot); setState(slotsFrom); say('Partie sauvegardée.'); }
+      else { unlockAudio(); const d = saves.read(x.slot); if (d) await loadSave(d); }
+    });
+    list.append(btn);
+  }
+  setState('slots');
+}
+document.getElementById('btn-load').addEventListener('click', () => openSlots('load', 'title'));
+document.getElementById('btn-load-pause').addEventListener('click', () => openSlots('load', 'paused'));
+document.getElementById('btn-load-dead').addEventListener('click', () => openSlots('load', 'deadmenu'));
+document.getElementById('btn-save').addEventListener('click', () => openSlots('save', 'paused'));
+document.getElementById('btn-slots-back').addEventListener('click', () => setState(slotsFrom));
+document.getElementById('btn-dead-last').addEventListener('click', () => { unlockAudio(); const l = saves.latest(); if (l) loadSave(saves.read(l.slot)); });
 
 // --- Combat ---
 let recoil = 0, kickT = -1, shake = 0, flashFrames = 0;
@@ -536,6 +611,7 @@ function rebuildLevelMesh() {
   old.traverse(o => o.geometry?.dispose());
 }
 function onKill(e) {
+  G.kills++;
   sound('robotDeath', { volume: hearing(e) });
   fx.sparks({ x: e.x, y: e.y + e.height * 0.5, z: e.z }, null, 40, 0xffa040, 5);
   if (e.gib) {
@@ -636,6 +712,7 @@ function step() {
     say(r.message);
     refreshHud();
   }
+  G.time += STEP;
   for (const ev of world.update(STEP, player)) {
     if (ev.type === 'secret') { sound('secret'); say(`Secret trouvé ! (${ev.found}/${ev.total})`, 3); }
     if (ev.type === 'key') { sound('key'); say('Carte ' + (KEY_NAMES[ev.color] || ev.color) + ' ramassée.'); refreshKeys(); }

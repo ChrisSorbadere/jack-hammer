@@ -19,6 +19,8 @@ export const ACTIONS = [
   { id: 'weapon3', label: 'Lance-roquettes', keys: ['Digit3', null] },
   { id: 'nextWeapon', label: 'Arme suivante', keys: ['WheelDown', null] },
   { id: 'prevWeapon', label: 'Arme précédente', keys: ['WheelUp', null] },
+  { id: 'quicksave', label: 'Sauvegarde rapide', keys: ['F5', null] },
+  { id: 'quickload', label: 'Chargement rapide', keys: ['F9', null] },
 ];
 export const RESERVED = ['Escape'];
 const STORAGE_KEY = 'jh-keys';

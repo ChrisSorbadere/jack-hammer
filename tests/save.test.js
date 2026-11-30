@@ -1,0 +1,78 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parseLevel, cellAt } from '../js/level.js';
+import { World } from '../js/world.js';
+import { Weapons } from '../js/weapons.js';
+import { Triggers } from '../js/triggers.js';
+import { newStats } from '../js/stats.js';
+import { snapshot, restore, SaveSlots } from '../js/save.js';
+
+const def = {
+  id: 'essai', name: 'Essai', cell: 2,
+  rows: ['#######', '#..D.X#', '#..#..#', '#######'],
+  legend: { D: { floor: 0, ceil: 3, door: {} }, X: { solid: true, breakable: { floor: 0, ceil: 3 } } },
+  keys: [{ color: 'red', x: 3, z: 3 }],
+  switches: [{ id: 's', x: 2.5, z: 5 }],
+  triggers: [{ id: 'a', when: { switches: ['s'] }, do: [{ say: 'x' }] }],
+};
+function game() {
+  const level = parseLevel(def), world = new World(level);
+  const player = { x: 3, z: 3, y: 0, yaw: 1, pitch: 0.1, keys: new Set(), jetpack: { owned: false, active: false, fuel: 0 } };
+  const enemy = (name, x) => ({ name, x, z: 3, y: 0, health: 60, dead: false, hidden: false, state: 'idle', obj: { position: { x, z: 3, y: 0 }, visible: true } });
+  return { def, level, world, player, stats: newStats(), weapons: new Weapons(), triggers: new Triggers(def.triggers, 2),
+    enemies: [enemy('a', 9), enemy('b', 11)], pickups: [{ type: 'shells', x: 5, z: 5, taken: false, mesh: { visible: true } }], barrels: [{ x: 8, z: 5, dead: false, obj: { visible: true } }],
+    difficulty: 'normal', time: 12.5, kills: 0 };
+}
+
+test('instantané puis restauration : même endroit, santé, armes, monde', () => {
+  const g = game();
+  g.player.x = 7.5; g.player.keys.add('red'); g.player.jetpack = { owned: true, active: true, fuel: 42 };
+  g.stats.health = 37; g.stats.armor = 20;
+  g.weapons.give('rocket', 5); g.weapons.select('rocket'); g.weapons.ammo.shotgun = 3;
+  g.world.doors[0].open = 1; g.world.doors[0].target = 1; g.world.keys[0].taken = true; g.world.switches[0].on = true;
+  g.world.breakAt({ x: 11, z: 3 }, 1);
+  g.triggers.update(0.1, { player: g.player, world: g.world, enemies: [] });
+  g.enemies[0].dead = true; g.enemies[1].health = 15; g.enemies[1].x = 10; g.enemies[1].state = 'chase';
+  g.pickups[0].taken = true; g.barrels[0].dead = true;
+  const data = JSON.parse(JSON.stringify(snapshot(g)));
+  assert.equal(data.level, 'essai');
+
+  const h = game(), calls = [];
+  restore(h, data, { killEnemy: e => calls.push('kill ' + e.name), wakeEnemy: e => calls.push('wake ' + e.name) });
+  assert.equal(h.player.x, 7.5);
+  assert.equal(h.player.yaw, 1);
+  assert.ok(h.player.keys.has('red'));
+  assert.deepEqual(h.player.jetpack, { owned: true, active: false, fuel: 42 });
+  assert.deepEqual([h.stats.health, h.stats.armor], [37, 20]);
+  assert.equal(h.weapons.current, 'rocket');
+  assert.ok(h.weapons.owned.has('rocket'));
+  assert.equal(h.weapons.ammo.shotgun, 3);
+  assert.equal(h.world.doors[0].open, 1);
+  assert.equal(h.world.keys[0].taken, true);
+  assert.equal(h.world.switches[0].on, true);
+  assert.equal(cellAt(h.level, 5, 1).solid, false, 'mur cassé rejoué');
+  assert.equal(h.triggers.list[0].done, true, 'déclencheur déjà passé');
+  assert.deepEqual(calls, ['kill a', 'wake b']);
+  assert.equal(h.enemies[1].health, 15);
+  assert.equal(h.enemies[1].obj.position.x, 10);
+  assert.equal(h.pickups[0].taken, true);
+  assert.equal(h.pickups[0].mesh.visible, false);
+  assert.equal(h.barrels[0].dead, true);
+  assert.equal(h.time, 12.5);
+});
+
+test('emplacements : 5 + rapide, le plus récent, données abîmées ignorées', () => {
+  const mem = new Map();
+  const storage = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: k => mem.delete(k) };
+  const s = new SaveSlots(storage);
+  assert.equal(s.list().length, 6);
+  assert.equal(s.latest(), null);
+  s.write(2, { level: 'essai', player: {}, stats: { health: 50 } }, 'Rue', 1000);
+  s.write('quick', { level: 'essai', player: {}, stats: { health: 80 } }, 'Rue', 2000);
+  assert.equal(s.list().find(x => x.slot === 2).label, 'Rue');
+  assert.equal(s.latest().slot, 'quick');
+  assert.equal(s.read(2).stats.health, 50);
+  mem.set('jh-save-3', '{abîmé');
+  assert.equal(s.read(3), null);
+  assert.equal(s.list().find(x => x.slot === 3).empty, true);
+});

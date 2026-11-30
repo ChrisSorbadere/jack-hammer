@@ -80,3 +80,7 @@ body.dying .crosshair { display: none; }
 #st-jet b { color: #ffc060; }
 #st-jet.on b { color: #ffe9a0; text-shadow: 0 0 12px #ff9020, 0 3px 0 #000a; }
 #st-jet[hidden] { display: none; }
+
+/* Emplacements de sauvegarde */
+#slot-list button { min-width: 22rem; display: flex; justify-content: space-between; gap: 1.5rem; font-variant-numeric: tabular-nums; }
+#slot-list button .when { opacity: .7; font-size: .85em; }
