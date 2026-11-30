@@ -10,6 +10,8 @@ import { setupControlsScreen } from './controls-ui.js';
 import { Enemy } from './enemies.js';
 import { Weapons, WEAPONS, KICK, ORDER } from './weapons.js';
 import { applyPickup } from './pickups.js';
+import { Triggers } from './triggers.js';
+import { Barrel, BARREL_BLAST } from './barrels.js';
 import { pickupMesh } from './pickupmesh.js';
 import { lineOfSight } from './ai.js';
 import { hitscan, spreadDirs, aimDir, explosionDamage } from './combat.js';
@@ -22,7 +24,7 @@ import LEVEL_DEF from './levels/test-street.js';
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.13.0';
+export const VERSION = '0.14.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -227,7 +229,14 @@ async function loadLevel(def) {
   const world = new World(level);
   const worldMeshes = createWorldMeshes(world, name => tex(name));
   group.add(worldMeshes.group);
-  const g = { def, level, world, worldMeshes, enemies: [], projectiles: new Projectiles(), mixers: [], group, levelMesh, pickups: [] };
+  const g = { def, level, world, worldMeshes, enemies: [], projectiles: new Projectiles(), mixers: [], group, levelMesh, pickups: [],
+    triggers: new Triggers(def.triggers, level.cell), barrels: [], blasts: [] };
+  await Promise.all((def.barrels || []).map(async ({ x, z }) => {
+    const m = await loadModel('assets/props/barrel1.json', 1.1, {});
+    m.position.set(x, groundAt(level, x, z, 0.01), z); m.rotation.y = Math.random() * 6;
+    group.add(m);
+    g.barrels.push(new Barrel({ x, z, y: m.position.y, obj: m, box: addCollider(level, m, 0.9) }));
+  }));
   await Promise.all((def.pickups || []).map(async ({ type, x, z }) => {
     const mesh = await pickupMesh(type);
     const y = groundAt(level, x, z, 0.01);
@@ -245,7 +254,8 @@ async function loadLevel(def) {
       const size = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
       g.enemies.push(new Enemy({ name, obj: m, clips: m.userData.clips, idle: opt.anim, health: opt.enemy.health,
         radius: Math.max(0.3, Math.min(size.x, size.z) * 0.5 * shrink), height: size.y, fly: opt.fly || 0, box,
-        type: opt.enemy.type, yawOffset: opt.enemy.yawOffset ?? 0 }));
+        type: opt.enemy.type, yawOffset: opt.enemy.yawOffset ?? 0, group: opt.enemy.group, hidden: !!opt.enemy.hidden }));
+      if (opt.enemy.hidden && box) level.boxes.splice(level.boxes.indexOf(box), 1);
       return;
     }
     const clip = m.userData.clips.find(c => c.name === opt.anim) || m.userData.clips[0];
@@ -270,7 +280,7 @@ async function loadLevel(def) {
   showViewmodel('shotgun');
   deathT = -1; recoil = 0; kickT = -1; shake = 0;
   refreshHud();
-  Object.assign(window.__jh, { player, level, world, enemies: g.enemies, weapons, projectiles: g.projectiles, stats, pickups: g.pickups });
+  Object.assign(window.__jh, { player, level, world, enemies: g.enemies, weapons, projectiles: g.projectiles, stats, pickups: g.pickups, triggers: g.triggers, barrels: g.barrels });
   return g;
 }
 
@@ -423,10 +433,15 @@ function shoot() {
     return;
   }
   let touched = 0, wallHit = false;
+  const targets = G.enemies.concat(G.barrels);
   for (const d of spreadDirs(player.yaw, player.pitch, spec.pellets, spec.spread)) {
-    const h = hitscan(G.level, G.enemies, o, d, spec.range);
+    const h = hitscan(G.level, targets, o, d, spec.range);
     if (!h) continue;
-    if (h.enemy) {
+    if (h.enemy?.isBarrel) {
+      if (h.enemy.hit(spec.damage) === 'kill') blastBarrel(h.enemy, 0.05);
+      fx.sparks(h.point, null, 4, 0xffc080, 2);
+      wallHit = true;
+    } else if (h.enemy) {
       const r = h.enemy.hit(spec.damage);
       fx.sparks(h.point, null, 5, 0x8fd0ff, 3);
       if (r === 'kill') onKill(h.enemy);
@@ -441,14 +456,24 @@ function shoot() {
   if (wallHit) sound('wall', { delay: 0.05 });
   refreshHud();
 }
-function explode(p) {
-  const spec = WEAPONS.rocket;
+// Caisse détruite : elle explose un court instant après (réaction en chaîne)
+function blastBarrel(b, delay = BARREL_BLAST.chain) {
+  if (G.blasts.some(x => x.b === b)) return;
+  G.blasts.push({ b, t: delay });
+}
+function explode(p, spec = WEAPONS.rocket, selfFactor = 0.5) {
   sound('explosion');
   fx.sparks(p, null, 70, 0xffa030, 7);
   fx.sparks(p, null, 30, 0xffe0a0, 4);
   fx.blast(p);
+  for (const b of G.barrels) {
+    if (b.dead) continue;
+    const c = { x: b.x, y: b.y + b.height / 2, z: b.z };
+    const dmg = explosionDamage(Math.max(0, Math.hypot(c.x - p.x, c.y - p.y, c.z - p.z) - b.radius), spec.radius, spec.damage);
+    if (dmg > 0 && lineOfSight(G.level, p, c) && b.hit(dmg) === 'kill') blastBarrel(b);
+  }
   for (const e of G.enemies) {
-    if (e.dead) continue;
+    if (e.dead || e.hidden) continue;
     const c = { x: e.x, y: e.y + e.height / 2, z: e.z };
     const d = Math.max(0, Math.hypot(c.x - p.x, c.y - p.y, c.z - p.z) - e.radius);
     const dmg = explosionDamage(d, spec.radius, spec.damage);
@@ -467,7 +492,7 @@ function explode(p) {
   const me = { x: player.x, y: player.y + 1, z: player.z };
   const dp = Math.hypot(me.x - p.x, me.y - p.y, me.z - p.z);
   shake = Math.max(shake, Math.max(0, 0.35 - dp * 0.02));
-  const self = explosionDamage(Math.max(0, dp - 0.4), spec.radius, spec.damage * 0.5);
+  const self = explosionDamage(Math.max(0, dp - 0.4), spec.radius, spec.damage * selfFactor);
   if (self > 0 && lineOfSight(G.level, p, me)) hurt(self);
 }
 // volume selon la distance (sons des robots)
@@ -497,7 +522,7 @@ function kick() {
   const o = eye(), f = aimDir(player.yaw, 0);
   let hitSomething = false;
   for (const e of G.enemies) {
-    if (e.dead) continue;
+    if (e.dead || e.hidden) continue;
     const dx = e.x - o.x, dz = e.z - o.z, dist = Math.hypot(dx, dz) - e.radius;
     if (dist > KICK.range || (dx * f.x + dz * f.z) / Math.hypot(dx, dz) < 0.6) continue;
     if (e.y > player.y + 1.2 || e.y + e.height < player.y + 0.2) continue;
@@ -563,7 +588,7 @@ function step() {
     if (state !== 'playing') return;
     if (was === 'idle' && e.state !== 'idle') sound('alert', { volume: hearing(e) });
   }
-  for (const h of projectiles.update(STEP, level, player, enemies)) {
+  for (const h of projectiles.update(STEP, level, player, G.barrels.length ? enemies.concat(G.barrels) : enemies)) {
     if (h.p.kind === 'rocket') { explode(h); if (state !== 'playing') return; continue; }
     fx.sparks(h, null, 10, 0x60e8ff, 2.5);
     if (h.type === 'player') hurt(h.damage); else sound('plasmaHit');
@@ -574,6 +599,7 @@ function step() {
     const r = applyPickup(pk.type, stats, weapons, player);
     if (!r.taken) continue;
     pk.taken = true; pk.mesh.visible = false;
+    G.triggers.pickup(pk.type);
     sound(r.newWeapon ? 'weapon' : 'pickup');
     say(r.message);
     refreshHud();
@@ -583,7 +609,37 @@ function step() {
     if (ev.type === 'key') { sound('key'); say('Carte ' + (KEY_NAMES[ev.color] || ev.color) + ' ramassée.'); refreshKeys(); }
     if (ev.type === 'door') sound(ev.door.target ? 'door' : 'doorClose');
     if (ev.type === 'lift') sound('door');
+    if (ev.type === 'tick') sound('switch', { volume: 0.5 });
+    if (ev.type === 'collapse') {
+      rebuildLevelMesh();
+      sound('crash'); sound('explosion', { volume: 0.4 });
+      shake = Math.max(shake, 0.35);
+      for (const b of ev.cells) fx.burst({ x: b.x, y: groundAt(level, b.x, b.z, 0.1) + 2, z: b.z }, 18, [0x6a6258, 0x8a8278, 0x4a4038], 0.25, 4);
+    }
   }
+  for (const a of G.triggers.update(STEP, { player, world, enemies })) runAction(a);
+  for (const x of G.blasts) x.t -= STEP;
+  for (const x of G.blasts.filter(x => x.t <= 0)) {
+    G.blasts.splice(G.blasts.indexOf(x), 1);
+    const b = x.b;
+    b.obj.visible = false;
+    if (b.box) level.boxes.splice(level.boxes.indexOf(b.box), 1);
+    explode({ x: b.x, y: b.y + 0.6, z: b.z }, BARREL_BLAST, 0.6);
+    fx.burst({ x: b.x, y: b.y + 0.6, z: b.z }, 12, [0xb03020, 0x5a3a2a, 0x3a3d42], 0.15, 6);
+    if (state !== 'playing') return;
+  }
+}
+// Actions des déclencheurs côté jeu (le monde gère portes, ascenseurs, éboulements)
+function runAction(a) {
+  G.world.act(a, player);
+  if (a.spawn) for (const e of G.enemies) if (e.group === a.spawn && e.hidden) {
+    e.reveal(G.level, player);
+    fx.sparks({ x: e.x, y: e.y + e.height * 0.5, z: e.z }, null, 30, 0x60e8ff, 4);
+  }
+  if (a.wake) for (const e of G.enemies) if (e.group === a.wake) e.wake(player);
+  if (a.say) say(a.say, 3);
+  if (a.sound) sound(a.sound);
+  if (a.shake) shake = Math.max(shake, a.shake);
 }
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;

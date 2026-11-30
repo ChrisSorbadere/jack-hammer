@@ -109,7 +109,7 @@ Critères : 8.16
 But : zones déclencheuses (entrer, ramasser, tuer tous les robots d'une salle), interrupteurs combinés, portes temporisées,
 ascenseurs à appeler, robots cachés qui surgissent, embuscades, éboulements, caisses explosives.
 Test : tests/triggers.test.js + parcours d'essai dans la rue
-- [ ] fait
+- [x] fait
 
 ### T12c — Performance des grands niveaux (secteurs)
 But : découper un niveau en secteurs (géométrie, lumières, robots), ne dessiner et n'animer que ce qui est proche ou visible ;
@@ -156,3 +156,4 @@ Critères : 8.1, 8.15
 - 30/11 : tests navigateur : « ?test&god » (joueur invulnérable) et robots rendus passifs avant « Nouvelle partie » quand le test ne porte pas sur eux.
 - 30/11 : cahier v1.4 — niveaux = grands environnements de 3-4 zones à thème, énigmes, secrets, surprises ; ajout de T12b (déclencheurs), T12c (secteurs/performance), T12d (thèmes de zone). Chaque niveau passe par un plan vu de dessus validé par Chris.
 - 30/11 : niveaux confiés à une tâche planifiée hebdomadaire (samedi matin), sans soumission du plan (Chris veut la surprise). CLAUDE.md ajouté pour les séances automatiques.
+- 30/11 : T12b — déclencheurs dans js/triggers.js (enter, switches, killed, pickup, key, after ; délai) ; actions open/close/lock/lift/collapse (World.act) et spawn/wake/say/sound/shake (main.js). Portes temporisées (door.timed), ascenseurs à appeler (switch.value), robots cachés (enemy.hidden + group), caisses explosives (def.barrels, js/barrels.js, réaction en chaîne). Démo : annexe à l'est de la rue d'essai.

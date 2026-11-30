@@ -20,7 +20,7 @@ export class Projectiles {
       for (let k = 0; k < n; k++) {
         p.x += p.vx * dt / n; p.y += p.vy * dt / n; p.z += p.vz * dt / n;
         if (p.owner === 'player') {
-          const e = enemies.find(e => !e.dead && Math.hypot(p.x - e.x, p.z - e.z) < e.radius + 0.1 && p.y >= e.y && p.y <= e.y + e.height);
+          const e = enemies.find(e => !e.dead && !e.hidden && Math.hypot(p.x - e.x, p.z - e.z) < e.radius + 0.1 && p.y >= e.y && p.y <= e.y + e.height);
           if (e) { hits.push({ type: 'enemy', enemy: e, damage: p.damage, x: p.x, y: p.y, z: p.z, p }); return false; }
         } else if (player && Math.hypot(p.x - player.x, p.z - player.z) < PLAYER_R && p.y >= player.y && p.y <= player.y + PLAYER_H) {
           hits.push({ type: 'player', damage: p.damage, x: p.x, y: p.y, z: p.z, p });

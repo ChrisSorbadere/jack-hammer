@@ -60,7 +60,7 @@ export function hitscan(lvl, enemies, o, d, maxDist) {
   const wall = raycastLevel(lvl, o, d, maxDist);
   let best = null, bestT = wall ? wall.dist : maxDist;
   for (const e of enemies) {
-    if (e.dead) continue;
+    if (e.dead || e.hidden) continue;
     const t = rayCylinder(o, d, e);
     if (t !== null && t < bestT) { best = e; bestT = t; }
   }

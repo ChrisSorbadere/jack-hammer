@@ -7,6 +7,7 @@ export const KEY_NAMES = { red: 'rouge', blue: 'bleue', yellow: 'jaune' };
 const DOOR_SPEED = 1.4;     // ouverture complète en ~0,7 s
 const LIFT_TIME = 2.0;      // trajet complet d'un ascenseur
 const DOOR_DELAY = 4;       // une porte ordinaire se referme après 4 s
+const ROCK_TOP = 9.6;       // hauteur d'un éboulement à ciel ouvert
 const BODY = 0.4;           // demi-largeur du joueur pour « est dans l'encadrement »
 
 function groups(lvl, pick) {
@@ -35,7 +36,7 @@ export class World {
     const def = lvl.def || {};
     this.doors = groups(lvl, c => c.door).map(cells => {
       const d = cells[0].cell.door;
-      return { cells, key: d.key || null, id: d.id || null, locked: !!d.locked, secret: !!d.secret, open: 0, target: 0, timer: 0, held: false };
+      return { cells, key: d.key || null, id: d.id || null, locked: !!d.locked, secret: !!d.secret, timed: d.timed || 0, open: 0, target: 0, timer: 0, held: false, tick: 0 };
     });
     this.lifts = groups(lvl, c => c.lift).map(cells => {
       const l = cells[0].cell.lift;
@@ -44,6 +45,7 @@ export class World {
     this.keys = (def.keys || []).map(k => ({ ...k, taken: false }));
     this.secrets = groups(lvl, c => c.secret).map(cells => ({ cells, found: false }));
     this.switches = (def.switches || []).map(s => ({ ...s, on: false }));
+    this.pendingCollapse = [];
     this.apply();
   }
 
@@ -57,9 +59,18 @@ export class World {
     return cells.some(({ i, j }) => p.x + BODY > i * c && p.x - BODY < (i + 1) * c && p.z + BODY > j * c && p.z - BODY < (j + 1) * c);
   }
 
-  trigger(id) {
-    for (const d of this.doors) if (d.id === id) { d.target = 1; d.held = true; }
-    for (const l of this.lifts) if (l.id === id) l.target = 1 - l.target;
+  // value : position voulue pour un ascenseur (appel) ; sinon bascule
+  trigger(id, value) {
+    for (const d of this.doors) if (d.id === id) { d.target = 1; d.held = !d.timed; d.timer = 0; }
+    for (const l of this.lifts) if (l.id === id) l.target = value ?? 1 - l.target;
+  }
+
+  // Actions des déclencheurs (voir triggers.js)
+  act(a, p) {
+    if (a.open) for (const d of this.doors) if (d.id === a.open) { if (a.unlock) d.locked = false; d.target = 1; d.held = !d.timed; d.timer = 0; }
+    if (a.close) for (const d of this.doors) if (d.id === a.close) { d.target = 0; d.held = false; d.timer = 0; d.closing = true; if (a.lock) d.locked = true; }
+    if (a.lift) for (const l of this.lifts) if (l.id === a.lift) l.target = a.to ?? 1 - l.target;
+    if (a.collapse) for (const [i, j] of a.collapse) this.pendingCollapse.push({ i, j, tex: a.tex });
   }
 
   // Touche E : renvoie un message à afficher, ou null
@@ -73,7 +84,7 @@ export class World {
     for (let t = 0.3; t <= 2.4; t += 0.15) {
       const x = p.x + fx * t, z = p.z + fz * t;
       const sw = this.switches.find(s => Math.hypot(s.x - x, s.z - z) < 0.6);
-      if (sw) { sw.on = !sw.on; this.trigger(sw.target); this.lastUsed = 'switch'; return null; }
+      if (sw) { sw.on = !sw.on; if (sw.target) this.trigger(sw.target, sw.value); this.lastUsed = 'switch'; return null; }
       const cell = cellAt(this.lvl, Math.floor(x / c), Math.floor(z / c));
       const door = this.doors.find(d => d.cells.some(e => e.cell === cell));
       if (door) {
@@ -98,12 +109,14 @@ export class World {
     for (const d of this.doors) {
       const inside = this.playerIn(d.cells, p);
       if (d.target === 0 && inside && d.open > 0) d.target = 1;          // ne pas écraser le joueur
+      else if (d.closing && !inside) { d.target = 0; d.closing = false; }  // fermeture demandée : dès qu'il est passé
       const before = d.open;
       d.open = d.target ? Math.min(1, d.open + DOOR_SPEED * dt) : Math.max(0, d.open - DOOR_SPEED * dt);
       if ((before === 0 && d.open > 0) || (before === 1 && d.open < 1)) events.push({ type: 'door', door: d });
-      if (d.open === 1 && !d.held) {
+      if (d.open === 1 && !d.held && d.target) {
         d.timer += dt;
-        if (d.timer >= DOOR_DELAY && !inside) { d.target = 0; d.timer = 0; }
+        if (d.timed && Math.floor(d.timer) !== Math.floor(d.timer - dt)) events.push({ type: 'tick', door: d });
+        if (d.timer >= (d.timed || DOOR_DELAY) && !inside) { d.target = 0; d.timer = 0; }
       }
     }
     for (const l of this.lifts) {
@@ -122,6 +135,22 @@ export class World {
       if (s.found || !this.playerIn(s.cells, p)) continue;
       s.found = true;
       events.push({ type: 'secret', found: this.secrets.filter(x => x.found).length, total: this.secrets.length });
+    }
+    // éboulements : chaque case tombe dès que le joueur n'y est plus
+    if (this.pendingCollapse.length) {
+      const c = this.lvl.cell, fallen = [];
+      this.pendingCollapse = this.pendingCollapse.filter(k => {
+        if (this.playerIn([k], p)) return true;
+        const cell = cellAt(this.lvl, k.i, k.j);
+        if (!cell.solid) {
+          cell.top = Number.isFinite(cell.baseCeil) ? cell.baseCeil : ROCK_TOP;
+          cell.solid = true; cell.door = null; cell.lift = null;
+          if (k.tex) cell.wallTex = k.tex;
+          fallen.push({ i: k.i, j: k.j, x: (k.i + 0.5) * c, z: (k.j + 0.5) * c });
+        }
+        return false;
+      });
+      if (fallen.length) events.push({ type: 'collapse', cells: fallen });
     }
     this.apply();
     return events;

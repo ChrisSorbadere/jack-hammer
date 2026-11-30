@@ -7,5 +7,6 @@
 - [2026-11-29] Le PC de Chris (Intel intégré) est limité par le nombre de pixels — Faire plutôt : garder la résolution adaptative, matériaux Lambert, pas d'ombres hors qualité Haute.
 
 ## Pièges rencontrés
+- [2026-11-30] Une porte qu'un déclencheur referme pendant que le joueur est dans l'encadrement restait ouverte (sécurité anti-écrasement) — Faire plutôt : drapeau `closing`, fermeture dès que le joueur est passé. Specs Playwright parfois lentes en parallèle (T3, T9) : relancer seules avant de conclure.
 - 2026-11-30 : la case du local s'est retrouvée « à ciel ouvert, sol à 2 m » : la lettre 'v' était aussi une marche d'escalier. Renommée 'c', garde-fou ajouté.
 - 2026-11-29 : v0.3.1 invisible chez Chris malgré le déploiement réussi : l'ancien service worker servait le JS depuis son cache. Corrigé en v0.3.2 (réseau d'abord + rechargement auto à la mise à jour).

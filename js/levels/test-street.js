@@ -27,6 +27,37 @@ for (let d = 1; d <= 8; d++) legend[d] = { floor: d * 0.4, ceil: 6.6, floorTex: 
 // Escalier extérieur 'q'..'y' (0,4 → 3,2 m) à ciel ouvert
 'qrtuvwxy'.split('').forEach((ch, k) => { if (legend[ch]) throw new Error('lettre de légende en double : ' + ch); legend[ch] = { floor: (k + 1) * 0.4, ceil: Infinity, floorTex: 'concrete.png' }; });
 
+// T12b : annexe à l'est de la rue (cour, couloir, arène) pour essayer les déclencheurs
+const annex = {
+  'k': { floor: 0, ceil: Infinity, floorTex: 'concrete.png' },
+  'n': { floor: 0.2, ceil: 4.4, floorTex: 'metal.png', ceilTex: 'roof_plates.png', wallTex: 'metal_wall.png', top: 9.6 },
+  'e': { floor: 0.2, ceil: 2.8, floorTex: 'concrete.png', ceilTex: 'roof_plates.png', wallTex: 'wall_lines.png', top: 9.6 },
+  'P': { floor: 0.2, ceil: 2.8, floorTex: 'concrete.png', wallTex: 'metal_wall.png', top: 9.6, door: { id: 'annexe', locked: true } },
+  'T': { floor: 0.2, ceil: 2.8, floorTex: 'concrete.png', wallTex: 'metal_wall.png', top: 9.6, door: { id: 'chrono', locked: true, timed: 3 } },
+  'Q': { floor: 0.2, ceil: 2.8, floorTex: 'concrete.png', wallTex: 'metal_wall.png', top: 9.6, door: { id: 'sortie', locked: true } },
+};
+for (const ch in annex) { if (legend[ch]) throw new Error('lettre de légende en double : ' + ch); legend[ch] = annex[ch]; }
+const east = [
+  '###############',
+  '#kkkkk#nnnnnnn#',
+  '#kkkkk#nnnnnnn#',
+  '#kkkkkQnnnnnnn#',
+  '#kkkkk#nnnnnnn#',
+  '#kkkkk#nnnnnnn#',
+  '#kkkkk######T##',
+  '#kkkkk######e##',
+  'kkkkkk######e##',
+  'kkkkkkPeeeeee##',
+  'kkkkkk######e##',
+  '#kkkkk######e##',
+  '#BBBBB######e##',
+  '###############',
+  '###############',
+  '###############',
+];
+const quad = (name, x, z, rot, enemy, extra = {}) => [name, 'assets/scifi/quadshell.json', enemy.type === 'crawler' ? 0.7 : 1.5, x, z, rot, 0.7,
+  { anim: 'Idle', ...(enemy.type === 'crawler' ? { tint: 0xff7060, glow: 0xff3020 } : {}), ...extra, enemy }];
+
 export default {
   name: 'Rue d\'essai',
   cell: 2,
@@ -49,7 +80,7 @@ export default {
     '#ZZZo_____RRRRRRRRRRBaaBz#',
     '#BBBBBBBBBRRRRRRRRRRBBBBB#',
     '##########################',
-  ],
+  ].map((r, j) => r.slice(0, 25) + east[j]),
   keys: [{ color: 'red', x: 29, z: 25 }],
   pickups: [
     { type: 'shells', x: 10, z: 21 },
@@ -68,13 +99,31 @@ export default {
     { type: 'medkit', x: 49, z: 27 },
     { type: 'fuel', x: 20, z: 15 },
     { type: 'fuel', x: 36, z: 25 },
+    { type: 'shells', x: 74, z: 24 },
+    { type: 'medkit', x: 71, z: 7 },
+    { type: 'rockets', x: 66, z: 10 },
   ],
-  switches: [{ x: 49.75, z: 4, target: 'armurerie' }],
+  switches: [
+    { x: 49.75, z: 4, target: 'armurerie' },
+    { id: 'cour-a', x: 52.25, z: 5 },
+    { id: 'cour-b', x: 61.75, z: 22 },
+    { x: 75, z: 25.75, target: 'chrono' },
+  ],
+  barrels: [{ x: 56, z: 14 }, { x: 57.1, z: 14.6 }, { x: 55.9, z: 15.2 }, { x: 44, z: 15.4 }, { x: 45.1, z: 15.9 }, { x: 65.2, z: 2.8 }, { x: 77, z: 11.2 }],
+  triggers: [
+    { when: { switches: ['cour-a', 'cour-b'] }, do: [{ open: 'annexe' }, { say: 'Accès à l\'annexe déverrouillé.' }] },
+    { when: { enter: [35, 9, 37, 12] }, do: [{ collapse: [[32, 9], [33, 9]], tex: 'rock.png' }, { say: 'Ça s\'effondre derrière toi !' }] },
+    { when: { enter: [32, 1, 38, 5] }, do: [{ close: 'chrono', lock: true }, { spawn: 'arene' }, { say: 'Embuscade !' }] },
+    { when: { killed: 'arene' }, delay: 0.8, do: [{ open: 'sortie' }, { say: 'La sortie s\'ouvre.' }] },
+    { when: { key: 'red' }, delay: 0.5, do: [{ spawn: 'toit' }] },
+  ],
   lights: [
     { x: 30, y: 6, z: 8, color: 0xffe0b0, intensity: 60, distance: 26 },
     { x: 14, y: 6, z: 8, color: 0xb0d0ff, intensity: 45, distance: 22 },
     { x: 12, y: 5, z: 18, color: 0xffb070, intensity: 50, distance: 24 },
     { x: 38, y: 5, z: 20, color: 0xffb070, intensity: 50, distance: 24 },
+    { x: 71, y: 3.8, z: 7, color: 0xff8060, intensity: 45, distance: 18 },
+    { x: 70, y: 2.5, z: 19, color: 0xb0d0ff, intensity: 20, distance: 12 },
   ],
   props: [
     ['truck', 'assets/urban/truck-green.json', 3.0, 34, 19, Math.PI / 2, 0.95],
@@ -88,6 +137,12 @@ export default {
     ['brute', 'assets/scifi/trilobite.json', 3.0, 42, 18.5, -Math.PI / 2, 0.7, { anim: 'Idle', enemy: { health: 220, type: 'brute' } }],
     ['rampant3', 'assets/scifi/quadshell.json', 0.7, 30, 9, 0.5, 0.7, { anim: 'Idle', tint: 0xff7060, glow: 0xff3020, enemy: { health: 20, type: 'crawler' } }],
     ['rampant4', 'assets/scifi/quadshell.json', 0.7, 33, 8, -0.4, 0.7, { anim: 'Look', tint: 0xff7060, glow: 0xff3020, enemy: { health: 20, type: 'crawler' } }],
+    // robots cachés : surgissent sur déclencheur (arène, toit)
+    quad('arene1', 67, 9, 0, { health: 20, type: 'crawler', group: 'arene', hidden: true }),
+    quad('arene2', 73, 3, 0, { health: 20, type: 'crawler', group: 'arene', hidden: true }),
+    quad('arene3', 77, 7, -Math.PI / 2, { health: 60, type: 'soldier', group: 'arene', hidden: true }),
+    quad('toit1', 24, 25, Math.PI / 2, { health: 20, type: 'crawler', group: 'toit', hidden: true }),
+    quad('toit2', 33, 28, Math.PI, { health: 20, type: 'crawler', group: 'toit', hidden: true }),
     ['boss', 'assets/scifi/trilobite.json', 6.0, 35, 27, Math.PI, 0.5, { anim: 'Look', tint: 0x9a8080, glow: 0xff2010, enemy: { health: 900 } }],
   ],
 };

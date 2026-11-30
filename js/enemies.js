@@ -21,8 +21,9 @@ export const TYPES = {
 };
 
 export class Enemy {
-  constructor({ name, obj, clips = [], health = 60, radius = 0.6, height = 1.5, fly = 0, idle = 'Idle', box = null, type = null, yawOffset = 0 }) {
-    Object.assign(this, { name, obj, health, maxHealth: health, radius, height, fly, box, yawOffset });
+  constructor({ name, obj, clips = [], health = 60, radius = 0.6, height = 1.5, fly = 0, idle = 'Idle', box = null, type = null, yawOffset = 0, group = null, hidden = false }) {
+    Object.assign(this, { name, obj, health, maxHealth: health, radius, height, fly, box, yawOffset, group, hidden });
+    if (hidden) obj.visible = false;
     this.type = type && TYPES[type] ? { id: type, ...TYPES[type] } : null;
     this.state = 'idle';
     this.cool = 0; this.react = 0; this.pathT = 0; this.path = null; this.lastSeen = null;
@@ -66,8 +67,17 @@ export class Enemy {
     this.current = a;
   }
 
+  // Robot caché qui surgit (déclencheur) : visible, solide, et à l'attaque
+  reveal(lvl, target) {
+    if (!this.hidden || this.dead) return;
+    this.hidden = false;
+    this.obj.visible = true;
+    if (this.box && !lvl.boxes.includes(this.box)) lvl.boxes.push(this.box);
+    this.wake(target);
+  }
+
   wake(target) {
-    if (!this.type || this.dead) return;
+    if (!this.type || this.dead || this.hidden) return;
     if (this.state === 'idle') { this.state = 'chase'; this.react = this.type.reaction; }
     if (target) this.lastSeen = { x: target.x, z: target.z };
   }
@@ -116,7 +126,7 @@ export class Enemy {
   // Écarte les ennemis qui se chevauchent (essaims)
   separate(others = []) {
     for (const o of others) {
-      if (o === this || o.dead || !!o.fly !== !!this.fly) continue;
+      if (o === this || o.dead || o.hidden || !!o.fly !== !!this.fly) continue;
       const dx = this.x - o.x, dz = this.z - o.z, d = Math.hypot(dx, dz), min = (this.radius + o.radius) * 0.8;
       if (d > 1e-4 && d < min) { this.x += dx / d * (min - d) * 0.5; this.z += dz / d * (min - d) * 0.5; }
     }
@@ -139,7 +149,7 @@ export class Enemy {
   // Intelligence : ctx = { lvl, player, projectiles, others, onShot(enemy), hurt(dmg, from), push(dx, dz, force), onEvent(e, name) }
   think(dt, ctx) {
     const T = this.type;
-    if (!T || this.dead) return;
+    if (!T || this.dead || this.hidden) return;
     this.t += dt;
     const { lvl, player } = ctx;
     const eye = { x: this.x, y: this.y + this.height * 0.6, z: this.z };
