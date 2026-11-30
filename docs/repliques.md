@@ -2,7 +2,15 @@
 
 Un fichier MP3 par réplique, nommé exactement comme l'identifiant (par exemple `kill-3.mp3`). Envoie-les-moi dans un zip et je les ajoute au jeu. Les répliques sans fichier restent affichées en sous-titre seulement.
 
-Réglages : modèle **Eleven v3**, une seule voix pour toutes les répliques, créée avec Voice Design (Voices → My Voices → Add a new voice → Voice Design) à partir de cette description :
+Réglages : modèle **Eleven v3**, une seule voix pour toutes les répliques, créée avec Voice Design à partir de la description ci-dessous.
+
+Liens directs (connecte-toi d'abord à ElevenLabs) :
+- Créer la voix (Voice Design) : https://elevenlabs.io/app/voice-lab?create=true&creationType=voiceDesign
+- Bibliothèque de voix déjà faites, pour comparer (chercher « action hero », « gravelly », « movie trailer ») : https://elevenlabs.io/app/voice-library
+- Générer les répliques (Text to Speech, choisir le modèle Eleven v3 et ta voix) : https://elevenlabs.io/app
+- Guide des balises entre crochets : https://elevenlabs.io/blog/v3-audiotags
+
+Description de la voix :
 
 > A cocky American action hero in his forties. Deep, gravelly, slightly raspy voice, like a man who smokes cigars and chews gravel. Theatrical, over-the-top delivery, full of swagger and sarcasm, punchy one-liners, big confident attitude. Studio quality.
 
