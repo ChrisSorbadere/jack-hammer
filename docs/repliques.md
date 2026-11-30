@@ -2,7 +2,7 @@
 
 Un fichier MP3 par réplique, nommé exactement comme l'identifiant (par exemple `kill-3.mp3`). Envoie-les-moi dans un zip et je les ajoute au jeu. Les répliques sans fichier restent affichées en sous-titre seulement.
 
-Conseils : une seule voix pour toutes, grave et sûre d'elle, ton moqueur. Garde un peu de silence au début et à la fin, et une durée de 3 s au plus.
+Conseils : une seule voix pour toutes, grave et sûre d'elle, ton moqueur. Coupe les silences au début et à la fin ; 3 s au plus par réplique.
 
 ## Musiques
 
