@@ -139,7 +139,7 @@ Critères : 8.13, 8.14
 
 ### T21 — Bilans de niveau, écrans de victoire et de mort, menus complets
 Critères : 8.13, 8.18
-- [ ] fait
+- [x] fait (écran de victoire du boss à compléter en T20)
 
 ### T22 — Hors ligne, icônes, performance, déploiement GitHub Pages
 Critères : 8.1, 8.15
@@ -161,3 +161,4 @@ Critères : 8.1, 8.15
 - 30/11 : T12d — js/zones.js : def.zones { floorTex, ceilTex, wallTex, stepTex, fog, hemi, moon, ambience } et zone: 'nom' dans la légende ; transition douce (≈ 1,5 s) ; distance de vue = fin du brouillard + 15 m (gain de performance). Bug corrigé : depuis T4, tous les sols étaient en béton et tous les plafonds en tôle (levelmesh lisait baseFloorTex au lieu de floorTex) ; stepTex n'était pas recopié. Poly Haven bloqué par le proxy (403) : à autoriser dans les réglages de Chris (dl.polyhaven.org) ou textures à envoyer.
 - 30/11 : T13 — js/save.js (snapshot/restore + 5 emplacements et sauvegarde rapide, localStorage jh-save-*), pause : Sauvegarder / Charger ; titre : Charger (2 clics) ; mort : « Recharger la dernière sauvegarde ». F5 / F9 (réassignables). Les robots morts disparaissent au chargement (pas de carcasse). Niveaux listés dans js/levels/index.js (id stable dans chaque niveau, utilisé par les sauvegardes). Options : volumes effets / musique / répliques dans l'écran « Options et commandes » (musique et répliques utilisées à T15).
 - 30/11 : T14 — js/difficulty.js : Facile / Normal / Brutal (dégâts subis ×0,5 / ×1 / ×1,6 ; vie des robots ×0,75 / ×1 / ×1,3 ; réflexes et cadence de tir) ; robots réservés : enemy: { skill: 'normal' | 'brutal' }. Écran de choix après « Nouvelle partie » ; en test automatique, Normal directement sauf avec ?choose. Difficulté enregistrée dans les sauvegardes.
+- 30/11 : T21 — sortie : case de légende exit: true (dalle verte) ou action de déclencheur { exit: true } ; bilan (temps, robots détruits, secrets) puis niveau suivant (santé, armure, armes et jetpack conservés, sauvegarde rapide automatique) ; dernier niveau de CAMPAIGN → écran de victoire. Crédits sur l'écran titre. js/levels/index.js : LEVELS (tous) et CAMPAIGN (ordre) ; les tests (?test) jouent la rue d'essai, ?level=id pour un autre niveau.

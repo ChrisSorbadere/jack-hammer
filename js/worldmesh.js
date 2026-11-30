@@ -67,6 +67,17 @@ export function createWorldMeshes(world, tex) {
     return { k, m };
   });
 
+  // sorties : dalle lumineuse verte qui pulse
+  const exitMat = new THREE.MeshBasicMaterial({ color: 0x30ff70, transparent: true, opacity: 0.55, depthWrite: false });
+  const exitMeshes = world.exits.flat().map(({ i, j, cell }) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(c * 0.8, c * 0.8), exitMat);
+    m.rotation.x = -Math.PI / 2;
+    m.position.set((i + 0.5) * c, cell.floor + 0.03, (j + 0.5) * c);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0x30ff70, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.6 }));
+    halo.scale.set(c * 1.2, 2.2, 1); halo.position.set((i + 0.5) * c, cell.floor + 1, (j + 0.5) * c);
+    group.add(m, halo);
+    return m;
+  });
   const switchMeshes = world.switches.map(s => {
     const m = new THREE.Group();
     const plate = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.45, 0.3), new THREE.MeshLambertMaterial({ color: 0x555a66 }));
@@ -97,6 +108,7 @@ export function createWorldMeshes(world, tex) {
       m.rotation.y = time * 2;
       m.position.y = k.y + 0.6 + Math.sin(time * 3) * 0.08;
     }
+    exitMat.opacity = 0.4 + Math.sin(time * 4) * 0.2;
     for (const { s, lamp } of switchMeshes) lamp.material.color.setHex(s.on ? 0x30ff40 : 0xff2020);
   }
   update(0);

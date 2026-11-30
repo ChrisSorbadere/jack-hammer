@@ -36,7 +36,8 @@ export function parseLevel(def, cellSize = 2) {
         baseFloor: floor,       // valeurs du décor fixe (porte ouverte, ascenseur en bas)
         baseCeil: ceil,
         door: spec.door ? { ...spec.door } : null,
-        secret: !!spec.secret,                                  // zone secrète (compteur)
+        secret: !!spec.secret,
+        exit: !!spec.exit,                                      // sortie du niveau                                  // zone secrète (compteur)
         breakable: spec.breakable ? { ...spec.breakable } : null,  // mur fissuré : sol/plafond une fois détruit
         lift: spec.lift ? { ...spec.lift } : null,
         top: spec.top ?? def.wallTop ?? ceilH,

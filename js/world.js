@@ -44,6 +44,8 @@ export class World {
     });
     this.keys = (def.keys || []).map(k => ({ ...k, taken: false }));
     this.secrets = groups(lvl, c => c.secret).map(cells => ({ cells, found: false }));
+    this.exits = groups(lvl, c => c.exit);
+    this.exited = false;
     this.switches = (def.switches || []).map(s => ({ ...s, on: false }));
     this.pendingCollapse = [];
     this.changes = [];          // murs cassés et éboulements (rejoués au chargement d'une sauvegarde)
@@ -137,6 +139,7 @@ export class World {
       s.found = true;
       events.push({ type: 'secret', found: this.secrets.filter(x => x.found).length, total: this.secrets.length });
     }
+    if (!this.exited && this.exits.some(cells => this.playerIn(cells, p))) { this.exited = true; events.push({ type: 'exit' }); }
     // éboulements : chaque case tombe dès que le joueur n'y est plus
     if (this.pendingCollapse.length) {
       const c = this.lvl.cell, fallen = [];

@@ -86,3 +86,9 @@ body.dying .crosshair { display: none; }
 #slot-list button .when { opacity: .7; font-size: .85em; }
 
 #difficulty nav button small { font-weight: 400; opacity: .7; }
+
+/* Bilan de niveau, victoire, crédits */
+.tally { display: grid; grid-template-columns: auto auto; gap: .4rem 2rem; font-size: 1.2rem; margin: 1rem 0 1.5rem; font-variant-numeric: tabular-nums; }
+.tally dt { opacity: .75; }
+.tally dd { margin: 0; font-weight: 700; text-align: right; }
+.credits p { margin: .5rem 0; line-height: 1.45; text-wrap: pretty; }

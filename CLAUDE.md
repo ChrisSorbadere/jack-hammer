@@ -16,6 +16,10 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
 - Modèles : glTF converti en .json (tools/glb2json.mjs, tools/prep-gltf.mjs) ; textures ≤ 1024 px ; matériaux Lambert (assets.js).
 - Performance : le PC de Chris (Linux Mint, Intel intégré) tient 60 i/s en qualité Basse ; ne pas alourdir sans mesurer.
 - Niveaux : js/levels/*.js (grille texte + légende ; vérifier les lettres en double). Voir js/levels/test-street.js comme modèle.
+  Chaque niveau a un `id` stable (sauvegardes), au moins une case de sortie (`exit: true`), ses zones (`zones`, `zone:` dans la légende),
+  ses déclencheurs (`triggers`), caisses (`barrels`), robots cachés (`enemy: { hidden, group }`) et réservés (`enemy: { skill }`).
+  Un niveau terminé est ajouté à LEVELS et à CAMPAIGN (js/levels/index.js) ; quand le niveau 1 existe, retirer 'rue-essai' de CAMPAIGN
+  (elle reste dans LEVELS pour les tests). Tester un niveau : `?test&god&level=<id>`.
 
 ## Niveaux de la campagne (décision de Chris, 30/11/2026)
 - Construits par une tâche planifiée hebdomadaire (samedi matin), UN niveau par semaine, terminé dans la séance, sauf contre-ordre de Chris ; SANS soumettre le plan à Chris : il veut découvrir pièges, passages et secrets en jouant.

@@ -34,12 +34,13 @@ const annex = {
   'e': { zone: 'annexe', floor: 0.2, ceil: 2.8, floorTex: 'concrete.png', ceilTex: 'roof_plates.png', wallTex: 'wall_lines.png', top: 9.6 },
   'P': { zone: 'annexe', floor: 0.2, ceil: 2.8, floorTex: 'concrete.png', wallTex: 'metal_wall.png', top: 9.6, door: { id: 'annexe', locked: true } },
   'T': { zone: 'annexe', floor: 0.2, ceil: 2.8, floorTex: 'concrete.png', wallTex: 'metal_wall.png', top: 9.6, door: { id: 'chrono', locked: true, timed: 3 } },
+  'E': { zone: 'annexe', floor: 0.2, ceil: 4.4, floorTex: 'metal.png', ceilTex: 'roof_plates.png', wallTex: 'metal_wall.png', top: 9.6, exit: true },
   'Q': { zone: 'annexe', floor: 0.2, ceil: 2.8, floorTex: 'concrete.png', wallTex: 'metal_wall.png', top: 9.6, door: { id: 'sortie', locked: true } },
 };
 for (const ch in annex) { if (legend[ch]) throw new Error('lettre de légende en double : ' + ch); legend[ch] = annex[ch]; }
 const east = [
   '###############',
-  '#kkkkk#nnnnnnn#',
+  '#kkkkk#nnnnnnE#',
   '#kkkkk#nnnnnnn#',
   '#kkkkkQnnnnnnn#',
   '#kkkkk#nnnnnnn#',

@@ -22,14 +22,16 @@ import { Projectiles } from './projectiles.js';
 import { play as sound, unlockAudio, jetLoop, ambience } from './sfx.js';
 import { cellAt } from './level.js';
 import { newStats, applyDamage } from './stats.js';
-import { LEVELS, levelById } from './levels/index.js';
+import { CAMPAIGN, levelById, nextLevel } from './levels/index.js';
+import { summary } from './summary.js';
 import { snapshot, restore, SaveSlots } from './save.js';
 import { difficulty, keepEnemy, enemyHealth } from './difficulty.js';
-const LEVEL_DEF = LEVELS[0];
+// premier niveau : celui de la campagne ; en test automatique, la rue d'essai (ou ?level=id)
+const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ?? '') ?? (new URLSearchParams(location.search).has('test') ? levelById('rue-essai') : null) ?? levelById(CAMPAIGN[0]);
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.18.0';
+export const VERSION = '0.19.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -246,7 +248,8 @@ function addCollider(level, obj, shrink) {
   return box;
 }
 
-async function loadLevel(def, diff = 'normal') {
+// carry : santé, armure, armes et jetpack conservés d'un niveau au suivant
+async function loadLevel(def, diff = 'normal', carry = null) {
   const D = difficulty(diff);
   if (G) {
     scene.remove(G.group);
@@ -315,7 +318,13 @@ async function loadLevel(def, diff = 'normal') {
   controlsScreen?.applyMouse(player);
   weapons = new Weapons();
   stats = newStats();
-  showViewmodel('shotgun');
+  if (carry) {
+    stats.health = carry.health; stats.armor = carry.armor;
+    weapons.owned = new Set(carry.owned); Object.assign(weapons.ammo, carry.ammo); weapons.current = carry.current;
+    player.jetpack = { owned: carry.jetpack.owned, active: false, fuel: carry.jetpack.fuel };
+  }
+  g.total = g.enemies.length;
+  showViewmodel(weapons.current);
   deathT = -1; recoil = 0; kickT = -1; shake = 0;
   refreshHud();
   Object.assign(window.__jh, { player, level, world, enemies: g.enemies, weapons, projectiles: g.projectiles, stats, pickups: g.pickups, triggers: g.triggers, barrels: g.barrels });
@@ -329,6 +338,9 @@ const ui = {
   controls: document.getElementById('controls'),
   dead: document.getElementById('dead'),
   slots: document.getElementById('slots'),
+  summary: document.getElementById('summary'),
+  victory: document.getElementById('victory'),
+  credits: document.getElementById('credits'),
   difficulty: document.getElementById('difficulty'),
   hud: document.getElementById('hud'),
   msg: document.getElementById('msg'),
@@ -394,6 +406,9 @@ function setState(s) {
   ui.controls.hidden = s !== 'controls';
   ui.dead.hidden = s !== 'deadmenu';
   ui.slots.hidden = s !== 'slots';
+  ui.summary.hidden = s !== 'summary';
+  ui.victory.hidden = s !== 'victory';
+  ui.credits.hidden = s !== 'credits';
   ui.difficulty.hidden = s !== 'difficulty';
   if (s === 'deadmenu') document.getElementById('btn-dead-last').hidden = !saves.latest();
   ui.hud.hidden = !(s === 'playing' || s === 'dying');
@@ -466,6 +481,44 @@ input.onAction = a => {
     if (weapons.cycle(a === 'nextWeapon' ? 1 : -1) !== before) { sound('switch'); refreshHud(); }
   }
 };
+
+// --- Fin de niveau ---
+const WIN_LINES = ['Another day, another scrapyard.', 'That was the warm-up, right?', 'Somebody call a recycling truck.'];
+function fillTally(el) {
+  el.replaceChildren();
+  const rows = summary({ time: G.time, kills: G.kills, total: G.total, secretsFound: G.world.secrets.filter(s => s.found).length, secretsTotal: G.world.secrets.length });
+  for (const [k, v] of rows) {
+    const dt = document.createElement('dt'); dt.textContent = k;
+    const dd = document.createElement('dd'); dd.textContent = v;
+    el.append(dt, dd);
+  }
+}
+function finishLevel() {
+  if (state !== 'playing') return;
+  if (document.pointerLockElement) document.exitPointerLock();
+  sound('secret');
+  const next = nextLevel(G.def.id);
+  if (!next) { fillTally(ui.victory.querySelector('.tally')); setState('victory'); return; }
+  ui.summary.querySelector('#summary-title').textContent = G.def.name + ' : terminé';
+  ui.summary.querySelector('.tagline').textContent = '« ' + WIN_LINES[Math.floor(Math.random() * WIN_LINES.length)] + ' »';
+  fillTally(ui.summary.querySelector('.tally'));
+  setState('summary');
+}
+document.getElementById('btn-continue').addEventListener('click', async () => {
+  const next = nextLevel(G.def.id);
+  if (!next || busy) return;
+  const carry = { health: stats.health, armor: stats.armor, owned: [...weapons.owned], ammo: { ...weapons.ammo }, current: weapons.current,
+    jetpack: { owned: player.jetpack.owned, fuel: player.jetpack.fuel } };
+  busy = true; ui.loading.hidden = false;
+  try { await loadLevel(next, G.difficulty, carry); } finally { ui.loading.hidden = true; busy = false; }
+  G.fresh = false;
+  saveTo('quick');            // sauvegarde automatique au début de chaque niveau
+  play();
+  say(G.def.name, 3);
+});
+document.getElementById('btn-victory-menu').addEventListener('click', () => setState('title'));
+document.getElementById('btn-credits').addEventListener('click', () => setState('credits'));
+document.getElementById('btn-credits-back').addEventListener('click', () => setState('title'));
 
 // --- Sauvegarde ---
 const saves = new SaveSlots();
@@ -732,6 +785,7 @@ function step() {
     if (ev.type === 'key') { sound('key'); say('Carte ' + (KEY_NAMES[ev.color] || ev.color) + ' ramassée.'); refreshKeys(); }
     if (ev.type === 'door') sound(ev.door.target ? 'door' : 'doorClose');
     if (ev.type === 'lift') sound('door');
+    if (ev.type === 'exit') { finishLevel(); return; }
     if (ev.type === 'tick') sound('switch', { volume: 0.5 });
     if (ev.type === 'collapse') {
       rebuildLevelMesh();
@@ -761,6 +815,7 @@ function runAction(a) {
   }
   if (a.wake) for (const e of G.enemies) if (e.group === a.wake) e.wake(player);
   if (a.say) say(a.say, 3);
+  if (a.exit) finishLevel();
   if (a.sound) sound(a.sound);
   if (a.shake) shake = Math.max(shake, a.shake);
 }
