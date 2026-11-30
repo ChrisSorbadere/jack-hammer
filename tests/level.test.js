@@ -63,3 +63,14 @@ test('plafond trop bas : on ne passe pas', () => {
   assert.ok(p.z > 4.5);
   assert.equal(ceilAt(lvl, 11, 5, 0.35), 1.5);
 });
+
+test('removeBox : ne retire que l\'obstacle demandé, jamais le dernier par erreur', async () => {
+  const { removeBox } = await import('../js/level.js');
+  const a = { id: 'a' }, camion = { id: 'camion' };
+  const lvl = { boxes: [a, camion] };
+  removeBox(lvl, { id: 'absent' });
+  removeBox(lvl, null);
+  assert.deepEqual(lvl.boxes, [a, camion]);
+  removeBox(lvl, a);
+  assert.deepEqual(lvl.boxes, [camion]);
+});

@@ -1,6 +1,7 @@
 # PIEGES — Jack Hammer
 
 ## À retenir
+- [2026-11-30] Retirer un obstacle avec splice(indexOf(b), 1) supprime le DERNIER obstacle si b est absent (Chris traversait le camion après un chargement) — Faire plutôt : removeBox(lvl, box) de level.js, toujours.
 - [2026-11-30] Les fichiers de assets/ restent en cache d'une version à l'autre (jh-assets-N) — Faire plutôt : si un fichier est remplacé sous le même nom, incrémenter ASSET_CACHE dans sw.js ; les listes index.json passent par le réseau.
 - [2026-11-30] Lettres de légende écrasées par une boucle (escalier 'qrtuvwxy' a écrasé 'h', 'd', 'v') — Faire plutôt : vérifier les doublons (garde-fou dans test-street.js) avant d'ajouter une lettre.
 - [2026-11-29] Le code (HTML/JS) doit toujours venir du réseau, sinon Chris voit l'ancienne version — Faire plutôt : service worker « réseau d'abord » pour le code, « cache d'abord » seulement pour assets/ et lib/ ; incrémenter CACHE_VERSION à chaque version.

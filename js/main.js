@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { loadModel } from './assets.js';
 import { ResolutionScaler } from './perf.js';
-import { parseLevel } from './level.js';
+import { removeBox, parseLevel } from './level.js';
 import { buildLevelMesh } from './levelmesh.js';
 import { groundAt } from './physics.js';
 import { World, KEY_NAMES } from './world.js';
@@ -35,7 +35,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.22.0';
+export const VERSION = '0.23.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -306,7 +306,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
       g.enemies.push(new Enemy({ name, obj: m, clips: m.userData.clips, idle: opt.anim, health: enemyHealth(opt.enemy.health, D.id),
         radius: Math.max(0.3, Math.min(size.x, size.z) * 0.5 * shrink), height: size.y, fly: opt.fly || 0, box,
         type: opt.enemy.type, yawOffset: opt.enemy.yawOffset ?? 0, group: opt.enemy.group, hidden: !!opt.enemy.hidden }));
-      if (opt.enemy.hidden && box) level.boxes.splice(level.boxes.indexOf(box), 1);
+      if (opt.enemy.hidden) removeBox(level, box);
       const T = g.enemies[g.enemies.length - 1].type;
       if (T) { T.reaction *= D.reaction; for (const k of ['fireRate', 'biteRate']) if (T[k]) T[k] *= D.fire; }
       return;
@@ -565,11 +565,12 @@ async function loadSave(d) {
   try {
     await loadLevel(def, d.difficulty);
     restore({ ...G, player, stats, weapons, enemies: G.enemies }, d, {
-      killEnemy: e => { e.dead = true; e.health = 0; e.obj.visible = false; if (e.box) G.level.boxes.splice(G.level.boxes.indexOf(e.box), 1); },
+      killEnemy: e => { e.dead = true; e.health = 0; e.obj.visible = false; removeBox(G.level, e.box); },
       revealEnemy: e => e.reveal(G.level, player),
       wakeEnemy: e => e.wake(player),
     });
     G.time = d.time; G.kills = d.kills; G.difficulty = d.difficulty;
+    for (const e of G.enemies) if (!e.dead && !e.hidden) e.syncBox(G.level);
     G.fresh = false;
     if (G.world.changes.length) rebuildLevelMesh();
     G.world.apply();
@@ -719,7 +720,7 @@ function onKill(e) {
     e.obj.visible = false;
   }
   // les carcasses du soldat et de la brute restent des obstacles ; les petits robots explosent
-  if (e.box && e.gib) G.level.boxes.splice(G.level.boxes.indexOf(e.box), 1);
+  if (e.gib) removeBox(G.level, e.box);
 }
 function kick() {
   if (!weapons.tryKick()) return;
@@ -833,7 +834,7 @@ function step() {
     G.blasts.splice(G.blasts.indexOf(x), 1);
     const b = x.b;
     b.obj.visible = false;
-    if (b.box) level.boxes.splice(level.boxes.indexOf(b.box), 1);
+    removeBox(level, b.box);
     G.inBarrel = true;
     explode({ x: b.x, y: b.y + 0.6, z: b.z }, BARREL_BLAST, 0.6);
     G.inBarrel = false;

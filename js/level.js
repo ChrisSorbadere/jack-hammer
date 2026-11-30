@@ -59,3 +59,9 @@ export function cellAt(lvl, i, j) {
   if (i < 0 || j < 0 || i >= lvl.width || j >= lvl.height) return OUTSIDE;
   return lvl.cells[j * lvl.width + i];
 }
+
+// Retire un obstacle s'il est présent (jamais un autre : indexOf → -1 supprimerait le dernier de la liste)
+export function removeBox(lvl, box) {
+  const k = box ? lvl.boxes.indexOf(box) : -1;
+  if (k >= 0) lvl.boxes.splice(k, 1);
+}
