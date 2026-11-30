@@ -22,7 +22,7 @@ import LEVEL_DEF from './levels/test-street.js';
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.12.0';
+export const VERSION = '0.13.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -48,10 +48,33 @@ const camera = new THREE.PerspectiveCamera(75, 1, 0.05, 300);
 
 const texLoader = new THREE.TextureLoader();
 const texCache = new Map();
+// « crack:wall.png » : la texture du mur, zébrée de fissures (mur cassable)
+function crackedTexture(base) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  const t = new THREE.CanvasTexture(cv);
+  const img = new Image();
+  img.onload = () => {
+    const g = cv.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    g.drawImage(img, 0, 0, 128, 128);
+    g.strokeStyle = 'rgba(15,10,8,0.9)'; g.lineWidth = 2.5; g.lineCap = 'round';
+    let s = 7;
+    const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let k = 0; k < 5; k++) {
+      let x = 64 + (rnd() - 0.5) * 20, y = 70 + (rnd() - 0.5) * 20;
+      g.beginPath(); g.moveTo(x, y);
+      for (let n = 0; n < 6; n++) { x += (rnd() - 0.5) * 34; y += (rnd() - 0.5) * 34; g.lineTo(x, y); }
+      g.stroke();
+    }
+    t.needsUpdate = true;
+  };
+  img.src = 'assets/urban/Textures/' + base;
+  return t;
+}
 function tex(name, rx = 1, ry = 1) {
   const key = name + rx + 'x' + ry;
   if (texCache.has(key)) return texCache.get(key);
-  const t = texLoader.load('assets/urban/Textures/' + name);
+  const t = name.startsWith('crack:') ? crackedTexture(name.slice(6)) : texLoader.load('assets/urban/Textures/' + name);
   texCache.set(key, t);
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -60,8 +83,9 @@ function tex(name, rx = 1, ry = 1) {
   return t;
 }
 
-function buildLevel(lvl) {
-  const group = buildLevelMesh(lvl, name => tex(name));
+// Lumières du niveau (à part de la géométrie, qui peut être reconstruite quand un mur saute)
+function buildLights(lvl) {
+  const group = new THREE.Group();
   group.add(new THREE.HemisphereLight(0x8fa6d8, 0x2a2420, 0.75));
   const moon = new THREE.DirectionalLight(0xaabbe0, 0.6);
   moon.position.set(lvl.width * lvl.cell * 0.3, 40, -20);
@@ -198,8 +222,8 @@ async function loadLevel(def) {
   const level = parseLevel(def);
   if (def.start) level.start = { x: (def.start[0] + 0.5) * level.cell, z: (def.start[1] + 0.5) * level.cell };
   const group = new THREE.Group();
-  const levelMesh = buildLevel(level);
-  group.add(levelMesh);
+  const levelMesh = buildLevelMesh(level, name => tex(name));
+  group.add(levelMesh, buildLights(level));
   const world = new World(level);
   const worldMeshes = createWorldMeshes(world, name => tex(name));
   group.add(worldMeshes.group);
@@ -360,6 +384,7 @@ input.onAction = a => {
     const m = G.world.use(player);
     if (m) { say(m); sound('empty'); }
     if (G.world.lastUsed === 'switch') sound('use');
+    if (G.world.lastUsed === 'secret') sound('slide');
   }
   if (a === 'kick') kick();
   if (a === 'jetpack') {
@@ -382,7 +407,7 @@ input.onAction = a => {
 
 // --- Combat ---
 let recoil = 0, kickT = -1, shake = 0, flashFrames = 0;
-const eye = () => ({ x: player.x, y: player.y + PLAYER.eye, z: player.z });
+const eye = () => ({ x: player.x, y: player.y + (player.eye ?? PLAYER.eye), z: player.z });
 function shoot() {
   const id = weapons.current, spec = WEAPONS[id], o = eye();
   sound(id === 'shotgun' ? 'shotgun' : id === 'machinegun' ? 'mg' : 'rocket');
@@ -432,6 +457,13 @@ function explode(p) {
       e.wake(player);
     }
   }
+  // murs fissurés soufflés par l'explosion
+  const broken = G.world.breakAt(p, 2.2);
+  if (broken.length) {
+    rebuildLevelMesh();
+    sound('crash');
+    for (const b of broken) fx.burst({ x: b.x, y: groundAt(G.level, b.x, b.z, 0.1) + 1.4, z: b.z }, 14, [0x7a4a38, 0x9a9590, 0x5a3a2a], 0.22, 5);
+  }
   const me = { x: player.x, y: player.y + 1, z: player.z };
   const dp = Math.hypot(me.x - p.x, me.y - p.y, me.z - p.z);
   shake = Math.max(shake, Math.max(0, 0.35 - dp * 0.02));
@@ -440,6 +472,13 @@ function explode(p) {
 }
 // volume selon la distance (sons des robots)
 function hearing(e) { return Math.max(0.15, Math.min(1, 12 / (Math.hypot(e.x - player.x, e.z - player.z) + 2))); }
+function rebuildLevelMesh() {
+  const old = G.levelMesh;
+  G.levelMesh = buildLevelMesh(G.level, name => tex(name));
+  G.group.add(G.levelMesh);
+  G.group.remove(old);
+  old.traverse(o => o.geometry?.dispose());
+}
 function onKill(e) {
   sound('robotDeath', { volume: hearing(e) });
   fx.sparks({ x: e.x, y: e.y + e.height * 0.5, z: e.z }, null, 40, 0xffa040, 5);
@@ -540,6 +579,7 @@ function step() {
     refreshHud();
   }
   for (const ev of world.update(STEP, player)) {
+    if (ev.type === 'secret') { sound('secret'); say(`Secret trouvé ! (${ev.found}/${ev.total})`, 3); }
     if (ev.type === 'key') { sound('key'); say('Carte ' + (KEY_NAMES[ev.color] || ev.color) + ' ramassée.'); refreshKeys(); }
     if (ev.type === 'door') sound(ev.door.target ? 'door' : 'doorClose');
     if (ev.type === 'lift') sound('door');
@@ -596,7 +636,7 @@ function frame(now) {
     // caméra : à la mort, elle s'affaisse au sol en basculant
     const fall = deathT >= 0 ? Math.min(1, deathT / 0.9) : 0;
     const ease = 1 - (1 - fall) ** 3;
-    camera.position.set(player.x, player.y + (PLAYER.eye - 1.3 * ease) + (player.stepOffset || 0), player.z);
+    camera.position.set(player.x, player.y + ((player.eye ?? PLAYER.eye) - 1.3 * ease) + (player.stepOffset || 0), player.z);
     camera.rotation.set(player.pitch + ease * 0.5, player.yaw, ease * 0.9, 'YXZ');
     if (shake > 0) {
       shake = Math.max(0, shake - dt);

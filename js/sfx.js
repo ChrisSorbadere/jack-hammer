@@ -35,6 +35,8 @@ const BANK = {
   switch: { files: ['switch'], gain: 0.5 },
   empty: { files: ['empty'], gain: 0.5 },
   use: { files: ['use'], gain: 0.5 },
+  secret: { files: ['secret'], gain: 0.6 },
+  slide: { files: ['slide'], gain: 0.5, rate: 0.8 },
   flyby: { files: ['flyby0', 'flyby2', 'flyby4'], gain: 0.4, pitch: 0.1 },
 };
 const buffers = new Map();     // fichier → AudioBuffer

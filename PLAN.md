@@ -86,6 +86,10 @@ Test : tests/jetpack.test.js + tests/t11-jetpack.spec.js
 ### T12 — Secrets, destruction et accroupissement
 But : murs coulissants et faux murs (compteur de secrets), conduits, murs fissurés à la roquette, s'accroupir.
 Critères : 8.10
+Test : tests/secrets.test.js + tests/t12-secrets.spec.js
+Légende : door { secret: true } (mur coulissant, E), breakable { floor, ceil } (mur fissuré, texture « crack:… »), secret: true (zone comptée),
+conduit = plafond à ~1,2 m au-dessus du sol (passage accroupi, touche « Descendre »).
+- [x] fait (faux murs traversables non faits : remplacés par les murs coulissants)
 Critères : 8.10
 - [ ] fait
 

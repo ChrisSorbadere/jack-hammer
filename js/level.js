@@ -1,7 +1,7 @@
 // Niveau décrit en texte.
 //   '#' mur plein · '.' sol (hauteur 0) · '1'..'9' sol surélevé de n × 0,4 m · 'P' départ
 //   Toute autre lettre : définie dans def.legend → { floor, ceil, solid, top, floorTex, ceilTex, wallTex,
-//     door: { key, id, locked }, lift: { id, low, high } }
+//     door: { key, id, locked, secret }, lift: { id, low, high }, secret, breakable: { floor, ceil } }
 //   ceil = Infinity : extérieur (ciel). top : hauteur d'un mur plein (bâtiment).
 export const DEFAULT_CEIL = 3.2;
 
@@ -35,6 +35,8 @@ export function parseLevel(def, cellSize = 2) {
         baseFloor: floor,       // valeurs du décor fixe (porte ouverte, ascenseur en bas)
         baseCeil: ceil,
         door: spec.door ? { ...spec.door } : null,
+        secret: !!spec.secret,                                  // zone secrète (compteur)
+        breakable: spec.breakable ? { ...spec.breakable } : null,  // mur fissuré : sol/plafond une fois détruit
         lift: spec.lift ? { ...spec.lift } : null,
         top: spec.top ?? def.wallTop ?? ceilH,
         floorTex: spec.floorTex ?? def.floorTex,

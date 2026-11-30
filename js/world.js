@@ -35,13 +35,14 @@ export class World {
     const def = lvl.def || {};
     this.doors = groups(lvl, c => c.door).map(cells => {
       const d = cells[0].cell.door;
-      return { cells, key: d.key || null, id: d.id || null, locked: !!d.locked, open: 0, target: 0, timer: 0, held: false };
+      return { cells, key: d.key || null, id: d.id || null, locked: !!d.locked, secret: !!d.secret, open: 0, target: 0, timer: 0, held: false };
     });
     this.lifts = groups(lvl, c => c.lift).map(cells => {
       const l = cells[0].cell.lift;
       return { cells, id: l.id || null, locked: !!l.locked, low: l.low, high: l.high, pos: 0, target: 0 };
     });
     this.keys = (def.keys || []).map(k => ({ ...k, taken: false }));
+    this.secrets = groups(lvl, c => c.secret).map(cells => ({ cells, found: false }));
     this.switches = (def.switches || []).map(s => ({ ...s, on: false }));
     this.apply();
   }
@@ -78,6 +79,7 @@ export class World {
       if (door) {
         if (door.locked) return 'Cette porte s\'ouvre ailleurs.';
         if (door.key && !p.keys.has(door.key)) return `Il faut la carte ${KEY_NAMES[door.key] || door.key}.`;
+        if (door.secret) { door.target = 1; door.held = true; this.lastUsed = 'secret'; return null; }
         door.target = door.open > 0.5 && door.target === 1 ? 0 : 1;
         door.timer = 0;
         return null;
@@ -116,7 +118,30 @@ export class World {
         events.push({ type: 'key', color: k.color, key: k });
       }
     }
+    for (const s of this.secrets) {
+      if (s.found || !this.playerIn(s.cells, p)) continue;
+      s.found = true;
+      events.push({ type: 'secret', found: this.secrets.filter(x => x.found).length, total: this.secrets.length });
+    }
     this.apply();
     return events;
+  }
+
+  // Explosion : ouvre les murs fissurés dont la case est à moins de radius ; renvoie les cases ouvertes
+  breakAt(p, radius) {
+    const c = this.lvl.cell, out = [];
+    for (let j = 0; j < this.lvl.height; j++) for (let i = 0; i < this.lvl.width; i++) {
+      const cell = cellAt(this.lvl, i, j);
+      if (!cell.solid || !cell.breakable) continue;
+      const dx = Math.max(i * c - p.x, 0, p.x - (i + 1) * c), dz = Math.max(j * c - p.z, 0, p.z - (j + 1) * c);
+      if (Math.hypot(dx, dz) > radius) continue;
+      const b = cell.breakable;
+      cell.solid = false;
+      cell.floor = cell.baseFloor = b.floor ?? 0;
+      cell.ceil = cell.baseCeil = b.ceil ?? cell.floor + 3.2;
+      cell.breakable = null;
+      out.push({ i, j, x: (i + 0.5) * c, z: (j + 0.5) * c });
+    }
+    return out;
   }
 }

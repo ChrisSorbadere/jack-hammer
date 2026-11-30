@@ -16,10 +16,10 @@ function corners(lvl, x, z, r) {
 export function groundAt(lvl, x, z, r) { return Math.max(...corners(lvl, x, z, r).map(c => c.solid ? -Infinity : c.floor)); }
 export function ceilAt(lvl, x, z, r) { return Math.min(...corners(lvl, x, z, r).map(c => c.solid ? Infinity : c.ceil)); }
 
-function cellBlocks(c, y) {
-  return c.solid || c.floor > y + STEP_UP || c.ceil < Math.max(c.floor, y) + HEAD;
+function cellBlocks(c, y, head) {
+  return c.solid || c.floor > y + STEP_UP || c.ceil < Math.max(c.floor, y) + head;
 }
-function gridBlocked(lvl, x, z, r, y) { return corners(lvl, x, z, r).some(c => cellBlocks(c, y)); }
+function gridBlocked(lvl, x, z, r, y, head = HEAD) { return corners(lvl, x, z, r).some(c => cellBlocks(c, y, head)); }
 
 function hitBox(lvl, x, z, r, y) {
   for (const b of lvl.boxes || []) {
@@ -28,29 +28,30 @@ function hitBox(lvl, x, z, r, y) {
   }
   return null;
 }
-function blocked(lvl, x, z, r, y) { return gridBlocked(lvl, x, z, r, y) || !!hitBox(lvl, x, z, r, y); }
+function blocked(lvl, x, z, r, y, head) { return gridBlocked(lvl, x, z, r, y, head) || !!hitBox(lvl, x, z, r, y); }
 
-function slideAxis(lvl, x, z, d, r, y, axis) {
+function slideAxis(lvl, x, z, d, r, y, axis, head) {
   const cur = axis === 'x' ? x : z;
   if (d === 0) return cur;
   const nx = axis === 'x' ? x + d : x, nz = axis === 'z' ? z + d : z;
-  if (!blocked(lvl, nx, nz, r, y)) return cur + d;
+  if (!blocked(lvl, nx, nz, r, y, head)) return cur + d;
   const eps = 1e-6;
-  const b = !gridBlocked(lvl, nx, nz, r, y) && hitBox(lvl, nx, nz, r, y);
+  const b = !gridBlocked(lvl, nx, nz, r, y, head) && hitBox(lvl, nx, nz, r, y);
   let v;
   if (b) v = axis === 'x' ? (d > 0 ? b.minX - r - eps : b.maxX + r + eps) : (d > 0 ? b.minZ - r - eps : b.maxZ + r + eps);
   else { const c = lvl.cell; v = d > 0 ? Math.floor((cur + r) / c + 1) * c - r - eps : Math.ceil((cur - r) / c - 1) * c + r + eps; }
   return d > 0 ? Math.max(cur, Math.min(v, cur + d)) : Math.min(cur, Math.max(v, cur + d));
 }
 
-export function moveCircle(lvl, pos, dx, dz, r, y = 0) {
+// head : hauteur du corps (1,8 debout, 1,0 accroupi)
+export function moveCircle(lvl, pos, dx, dz, r, y = 0, head = HEAD) {
   const maxStep = r * 0.9;
   const steps = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dz)) / maxStep));
   let x = pos.x, z = pos.z;
   for (let s = 0; s < steps; s++) {
     const ny = Math.max(y, groundAt(lvl, x, z, r));
-    x = slideAxis(lvl, x, z, dx / steps, r, ny, 'x');
-    z = slideAxis(lvl, x, z, dz / steps, r, ny, 'z');
+    x = slideAxis(lvl, x, z, dx / steps, r, ny, 'x', head);
+    z = slideAxis(lvl, x, z, dz / steps, r, ny, 'z', head);
   }
   return { x, z };
 }

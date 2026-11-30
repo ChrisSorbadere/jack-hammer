@@ -34,7 +34,9 @@ export function createWorldMeshes(world, tex) {
     const alongX = solidAt(i - 1, j) || solidAt(i + 1, j) || world.doors.some(o => o === d && o.cells.some(e => e.j === j && Math.abs(e.i - i) === 1));
     const h = cell.baseCeil - cell.baseFloor;
     const geo = new THREE.BoxGeometry(alongX ? c : 0.25, 1, alongX ? 0.25 : c);
-    const mesh = new THREE.Mesh(geo, d.locked ? mats.gate : d.key ? mats.red : mats.door);
+    // mur coulissant secret : bloc plein habillé comme le mur
+    const secretMat = d.secret && new THREE.MeshLambertMaterial({ map: tex(cell.wallTex || 'wall.png') });
+    const mesh = new THREE.Mesh(d.secret ? new THREE.BoxGeometry(c, 1, c) : geo, d.secret ? secretMat : d.locked ? mats.gate : d.key ? mats.red : mats.door);
     mesh.position.set((i + 0.5) * c, 0, (j + 0.5) * c);
     mesh.castShadow = true;
     group.add(mesh);
