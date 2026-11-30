@@ -2,7 +2,11 @@
 
 Un fichier MP3 par réplique, nommé exactement comme l'identifiant (par exemple `kill-3.mp3`). Envoie-les-moi dans un zip et je les ajoute au jeu. Les répliques sans fichier restent affichées en sous-titre seulement.
 
-Conseils : une seule voix pour toutes, grave et sûre d'elle, ton moqueur. Coupe les silences au début et à la fin ; 3 s au plus par réplique.
+Réglages : modèle **Eleven v3**, une seule voix pour toutes les répliques, créée avec Voice Design (Voices → My Voices → Add a new voice → Voice Design) à partir de cette description :
+
+> A cocky American action hero in his forties. Deep, gravelly, slightly raspy voice, like a man who smokes cigars and chews gravel. Theatrical, over-the-top delivery, full of swagger and sarcasm, punchy one-liners, big confident attitude. Studio quality.
+
+Colle chaque ligne telle quelle : les indications entre crochets règlent le jeu de l'acteur et ne sont pas prononcées. Génère 2 ou 3 versions et garde la meilleure. Coupe les silences au début et à la fin ; 3 s au plus par réplique.
 
 ## Musiques
 
@@ -13,89 +17,89 @@ Fichiers MP3 en boucle :
 
 ## Début de niveau
 
-| Fichier | Texte |
+| Fichier | À coller dans ElevenLabs |
 |---|---|
-| start-1.mp3 | Alright, tin cans. Daddy's home. |
-| start-2.mp3 | Nice city. Shame about the robots. |
-| start-3.mp3 | Let's make some scrap metal. |
+| start-1.mp3 | [cocky, cracking knuckles] Alright, tin cans. Daddy's home. |
+| start-2.mp3 | [dry, sarcastic] Nice city. Shame about the robots. |
+| start-3.mp3 | [grins, eager] Let's make some scrap metal. |
 
 ## Robot détruit
 
-| Fichier | Texte |
+| Fichier | À coller dans ElevenLabs |
 |---|---|
-| kill-1.mp3 | Recycled. |
-| kill-2.mp3 | Should've stayed in the factory. |
-| kill-3.mp3 | Error 404: robot not found. |
-| kill-4.mp3 | Your warranty just expired. |
-| kill-5.mp3 | Unplugged. |
-| kill-6.mp3 | Next! |
-| kill-7.mp3 | Beep boop. You lose. |
-| kill-8.mp3 | Have a nice reboot. |
+| kill-1.mp3 | [smug, flat] Recycled. |
+| kill-2.mp3 | [mocking] Should've stayed in the factory. |
+| kill-3.mp3 | [snickers] Error 404: robot not found. |
+| kill-4.mp3 | [cold, satisfied] Your warranty just expired. |
+| kill-5.mp3 | [deadpan] Unplugged. |
+| kill-6.mp3 | [shouting, cocky] Next! |
+| kill-7.mp3 | [laughs, mocking robot voice] Beep boop. You lose. |
+| kill-8.mp3 | [sarcastically sweet] Have a nice reboot. |
 
 ## Gros robot détruit
 
-| Fichier | Texte |
+| Fichier | À coller dans ElevenLabs |
 |---|---|
-| big-1.mp3 | The bigger they are, the louder they crash. |
-| big-2.mp3 | Who's the heavy metal now? |
+| big-1.mp3 | [triumphant, booming] The bigger they are, the louder they crash. |
+| big-2.mp3 | [laughs, shouting] Who's the heavy metal now? |
 
 ## Robots soufflés par une caisse
 
-| Fichier | Texte |
+| Fichier | À coller dans ElevenLabs |
 |---|---|
-| blast-1.mp3 | Fireworks! |
-| blast-2.mp3 | Now that's what I call a chain reaction. |
+| blast-1.mp3 | [laughs, excited] Fireworks! |
+| blast-2.mp3 | [impressed, smug] Now that's what I call a chain reaction. |
 
 ## Secret trouvé
 
-| Fichier | Texte |
+| Fichier | À coller dans ElevenLabs |
 |---|---|
-| secret-1.mp3 | Ooh, what's back here? |
-| secret-2.mp3 | Nobody hides stuff from Jack Hammer. |
-| secret-3.mp3 | Finders keepers. |
+| secret-1.mp3 | [curious, whispers] Ooh, what's back here? |
+| secret-2.mp3 | [smug] Nobody hides stuff from Jack Hammer. |
+| secret-3.mp3 | [chuckles] Finders keepers. |
 
 ## Nouvelle arme
 
-| Fichier | Texte |
+| Fichier | À coller dans ElevenLabs |
 |---|---|
-| weapon-1.mp3 | Oh, I like this one. |
-| weapon-2.mp3 | Come to papa. |
-| weapon-3.mp3 | Now we're talking. |
+| weapon-1.mp3 | [delighted, low voice] Oh, I like this one. |
+| weapon-2.mp3 | [grins, greedy] Come to papa. |
+| weapon-3.mp3 | [excited, cocky] Now we're talking. |
 
 ## Santé basse
 
-| Fichier | Texte |
+| Fichier | À coller dans ElevenLabs |
 |---|---|
-| low-1.mp3 | Okay, that one hurt. |
-| low-2.mp3 | I need a doctor. Or a bigger gun. |
-| low-3.mp3 | Just a flesh wound. Mostly. |
+| low-1.mp3 | [groans, pained] Okay, that one hurt. |
+| low-2.mp3 | [breathless, wry] I need a doctor. Or a bigger gun. |
+| low-3.mp3 | [pained laugh] Just a flesh wound. Mostly. |
 
 ## Jetpack allumé
 
-| Fichier | Texte |
+| Fichier | À coller dans ElevenLabs |
 |---|---|
-| jet-1.mp3 | Up, up and away! |
-| jet-2.mp3 | Look ma, no stairs! |
+| jet-1.mp3 | [whooping, excited] Up, up and away! |
+| jet-2.mp3 | [laughs, showing off] Look ma, no stairs! |
 
 ## Embuscade
 
-| Fichier | Texte |
+| Fichier | À coller dans ElevenLabs |
 |---|---|
-| ambush-1.mp3 | Surprise party? For me? |
-| ambush-2.mp3 | Oh, come on! |
+| ambush-1.mp3 | [sarcastic, surprised] Surprise party? For me? |
+| ambush-2.mp3 | [annoyed, shouting] Oh, come on! |
 
 ## Fin de niveau
 
-| Fichier | Texte |
+| Fichier | À coller dans ElevenLabs |
 |---|---|
-| exit-1.mp3 | Another day, another scrapyard. |
-| exit-2.mp3 | That was the warm-up, right? |
-| exit-3.mp3 | Somebody call a recycling truck. |
+| exit-1.mp3 | [relaxed, smug] Another day, another scrapyard. |
+| exit-2.mp3 | [cocky, bored] That was the warm-up, right? |
+| exit-3.mp3 | [laughs, triumphant] Somebody call a recycling truck. |
 
 ## Mort
 
-| Fichier | Texte |
+| Fichier | À coller dans ElevenLabs |
 |---|---|
-| death-1.mp3 | Damn. Those tin cans got lucky. |
-| death-2.mp3 | I'll be back. With a bigger gun. |
-| death-3.mp3 | Note to self: dodge the glowing balls. |
+| death-1.mp3 | [pained, bitter] Damn. Those tin cans got lucky. |
+| death-2.mp3 | [gasping, defiant] I'll be back. With a bigger gun. |
+| death-3.mp3 | [weak, sarcastic] Note to self: dodge the glowing balls. |
