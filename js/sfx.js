@@ -48,6 +48,10 @@ export function play(name) {
     case 'kickHit': tone(t, 0.12, 260, 70, 0.6, 'square'); noise(t, 0.1, 2500, 0.5, 'bandpass'); break;
     case 'wall': noise(t, 0.05, 3500, 0.12, 'bandpass'); break;
     case 'robotHit': tone(t, 0.08, 900, 500, 0.18, 'square'); break;
+    case 'enemyShot': tone(t, 0.22, 1400, 180, 0.22, 'sawtooth'); noise(t, 0.1, 5000, 0.15, 'highpass'); break;
+    case 'alert': tone(t, 0.08, 600, 900, 0.18, 'square'); tone(t + 0.1, 0.1, 900, 1300, 0.18, 'square'); break;
+    case 'hurt': tone(t, 0.25, 220, 90, 0.5, 'triangle'); noise(t, 0.12, 800, 0.4); break;
+    case 'plasmaHit': noise(t, 0.15, 1800, 0.25, 'bandpass'); break;
     case 'robotDeath': tone(t, 0.7, 400, 40, 0.35, 'sawtooth'); noise(t, 0.5, 1200, 0.5); break;
   }
 }

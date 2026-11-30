@@ -56,3 +56,9 @@ nav.row { flex-direction: row; flex-wrap: wrap; justify-content: center; }
 #ammo { position: absolute; right: 1rem; bottom: .8rem; font-size: 1.3rem; font-weight: 800; color: #f3eee4;
   text-shadow: 0 2px 0 #000a; font-variant-numeric: tabular-nums; }
 #ammo.low { color: #ff6040; }
+#health { position: absolute; left: 1rem; bottom: .8rem; font-size: 1.3rem; font-weight: 800; color: #f3eee4;
+  text-shadow: 0 2px 0 #000a; font-variant-numeric: tabular-nums; }
+#health.low { color: #ff6040; }
+#hurt { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 40%, rgba(200, 0, 0, .55)); opacity: 0; }
+#hurt.flash { animation: hurt 450ms ease-out; }
+@keyframes hurt { from { opacity: 1; } to { opacity: 0; } }

@@ -48,9 +48,10 @@ Critères : 8.4, 8.5
 Test : tests/combat.test.js + tests/t06-armes.spec.js
 - [x] fait (robots de la vitrine = cibles qui encaissent et meurent ; bruitages synthétisés ajoutés dès maintenant)
 
-### T7 — Premier ennemi : fantassin alien (patrouille, alerte, poursuite, tir, mort)
+### T7 — Premier ennemi : soldat (alerte, poursuite, tir, mort)
 Critères : 8.4
-- [ ] fait
+Test : tests/ai.test.js + tests/t07-ia.spec.js
+- [x] fait (vue + champ de vision, réveil au bruit du tir ou quand il est touché, chemin sur la grille, projectiles esquivables ; santé du joueur affichée, la mort arrive en T8)
 
 ### T8 — HUD, santé, armure, dégâts du joueur, mort
 Critères : 8.12

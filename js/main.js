@@ -11,12 +11,13 @@ import { Enemy } from './enemies.js';
 import { Weapons, WEAPONS, KICK } from './weapons.js';
 import { hitscan, spreadDirs, aimDir } from './combat.js';
 import { createFx } from './fx.js';
+import { Projectiles } from './projectiles.js';
 import { play as sound, unlockAudio } from './sfx.js';
 import LEVEL_DEF from './levels/test-street.js';
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.5.0';
+export const VERSION = '0.6.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 
 const canvas = document.getElementById('view');
@@ -139,6 +140,21 @@ function addCollider(obj, shrink) {
 }
 const enemies = [];
 const fx = createFx(scene);
+const projectiles = new Projectiles();
+// Boules de plasma : sphère lumineuse + halo additif (pool réutilisé)
+const plasmaGeo = new THREE.SphereGeometry(0.11, 10, 8);
+const plasmaMat = new THREE.MeshBasicMaterial({ color: 0x9dfcff });
+const plasmaPool = [];
+function plasmaMesh(k) {
+  while (plasmaPool.length <= k) {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(plasmaGeo, plasmaMat));
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: fx.flashSprite, color: 0x40e0ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+    halo.scale.setScalar(0.7); g.add(halo);
+    scene.add(g); plasmaPool.push(g);
+  }
+  return plasmaPool[k];
+}
 const assetsReady = Promise.all([
   ...PROPS.map(async ([name, path, h, x, z, rot, shrink, opt = {}]) => {
     const m = await loadModel(path, h, opt);
@@ -148,7 +164,8 @@ const assetsReady = Promise.all([
     if (opt.enemy) {
       const size = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
       enemies.push(new Enemy({ name, obj: m, clips: m.userData.clips, idle: opt.anim, health: opt.enemy.health,
-        radius: Math.max(0.3, Math.min(size.x, size.z) * 0.5 * shrink), height: size.y, fly: opt.fly || 0, box }));
+        radius: Math.max(0.3, Math.min(size.x, size.z) * 0.5 * shrink), height: size.y, fly: opt.fly || 0, box,
+        type: opt.enemy.type, yawOffset: opt.enemy.yawOffset ?? 0 }));
       return;
     }
     const clip = m.userData.clips.find(c => c.name === opt.anim) || m.userData.clips[0];
@@ -189,7 +206,25 @@ const ui = {
   msg: document.getElementById('msg'),
   keys: document.getElementById('keys'),
   ammo: document.getElementById('ammo'),
+  health: document.getElementById('health'),
+  hurt: document.getElementById('hurt'),
 };
+player.health = 100;
+function refreshHealth() {
+  ui.health.textContent = 'Santé ' + Math.max(0, Math.ceil(player.health));
+  ui.health.classList.toggle('low', player.health <= 25);
+}
+function hurt(damage) {
+  player.health -= damage;
+  sound('hurt');
+  ui.hurt.classList.remove('flash'); void ui.hurt.offsetWidth; ui.hurt.classList.add('flash');
+  shake = Math.max(shake, 0.1);
+  if (player.health <= 0) {   // l'écran de mort arrive en T8
+    player.health = 100;
+    say('Touché à mort… (écran de mort en T8)');
+  }
+  refreshHealth();
+}
 function refreshAmmo() {
   ui.ammo.textContent = `${WEAPONS[weapons.current].name} · ${weapons.ammo[weapons.current]}`;
   ui.ammo.classList.toggle('low', weapons.ammo[weapons.current] <= 5);
@@ -219,7 +254,7 @@ function play() {
   setState('playing');
   if (!TEST_MODE) input.lock();
 }
-document.getElementById('btn-new').addEventListener('click', () => { unlockAudio(); refreshAmmo(); play(); });
+document.getElementById('btn-new').addEventListener('click', () => { unlockAudio(); refreshAmmo(); refreshHealth(); play(); });
 document.getElementById('btn-resume').addEventListener('click', () => { unlockAudio(); play(); });
 document.getElementById('btn-quit').addEventListener('click', () => setState('title'));
 input.active = () => state === 'playing';
@@ -254,6 +289,8 @@ function shoot() {
     }
   }
   if (touched) sound('robotHit');
+  // le bruit du tir réveille les robots proches
+  for (const e of enemies) if (Math.hypot(e.x - player.x, e.z - player.z) < 25) e.wake(player);
   refreshAmmo();
 }
 function onKill(e) {
@@ -273,6 +310,7 @@ function kick() {
     if (dist > KICK.range || (dx * f.x + dz * f.z) / Math.hypot(dx, dz) < 0.6) continue;
     if (e.y > player.y + 1.2 || e.y + e.height < player.y + 0.2) continue;
     const r = e.hit(KICK.damage);
+    e.wake(player);
     fx.sparks({ x: e.x - f.x * e.radius, y: player.y + 0.8, z: e.z - f.z * e.radius }, null, 8, 0xffffff, 2.5);
     if (r === 'kill') onKill(e);
     hitSomething = true;
@@ -312,6 +350,15 @@ function frame(now) {
       player.update(STEP, input, level);
       weapons.update(STEP);
       if (input.action('fire') && weapons.tryFire()) shoot();
+      for (const e of enemies) {
+        const was = e.state;
+        e.think(STEP, { lvl: level, player, projectiles, onShot: () => sound('enemyShot') });
+        if (was === 'idle' && e.state !== 'idle') sound('alert');
+      }
+      for (const h of projectiles.update(STEP, level, player)) {
+        fx.sparks(h, null, 10, 0x60e8ff, 2.5);
+        if (h.type === 'player') hurt(h.damage); else sound('plasmaHit');
+      }
       for (const ev of world.update(STEP, player)) {
         if (ev.type === 'key') { say('Carte ' + (KEY_NAMES[ev.color] || ev.color) + ' ramassée.'); refreshKeys(); }
       }
@@ -322,6 +369,8 @@ function frame(now) {
   for (const m of mixers) m.update(dt);
   for (const e of enemies) e.update(state === 'playing' ? dt : 0, level);
   fx.update(state === 'playing' ? dt : 0);
+  projectiles.list.forEach((p, k) => { const m = plasmaMesh(k); m.visible = true; m.position.set(p.x, p.y, p.z); });
+  for (let k = projectiles.list.length; k < plasmaPool.length; k++) plasmaPool[k].visible = false;
   worldMeshes.update(now / 1000);
   camera.position.set(player.x, player.y + PLAYER.eye + (player.stepOffset || 0), player.z);
   camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
@@ -371,7 +420,7 @@ function frame(now) {
 requestAnimationFrame(frame);
 setState('title');
 
-window.__jh = { THREE, player, level, world, enemies, weapons, leg, renderer, scene, camera, get state() { return state; }, assetsReady: false, loadedModels: () => [...loaded] };
+window.__jh = { THREE, player, level, world, enemies, weapons, leg, projectiles, renderer, scene, camera, get state() { return state; }, assetsReady: false, loadedModels: () => [...loaded] };
 assetsReady.then(() => { window.__jh.assetsReady = true; }).catch(e => console.error('Modèles : ' + e.message));
 
 if ('serviceWorker' in navigator && !TEST_MODE && (location.protocol === 'https:' || location.hostname === 'localhost')) {

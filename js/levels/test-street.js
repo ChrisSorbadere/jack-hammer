@@ -56,9 +56,9 @@ export default {
     ['truck', 'assets/urban/truck-green.json', 3.0, 34, 19, Math.PI / 2, 0.95],
     ['dumpster', 'assets/urban/detail-dumpster-closed.json', 1.4, 8, 15.2, 0, 1],
     ['barrier', 'assets/urban/detail-barrier-strong-type-a.json', 1.0, 22, 18, 0, 1],
-    // Envahisseurs (cibles immobiles jusqu'à T7) : [.., options { anim, fly, tint, glow, enemy: { health } }]
+    // Envahisseurs (seul le soldat a son intelligence en T7 ; les autres types en T10) : [.., options { anim, fly, tint, glow, enemy: { health } }]
     ['drone', 'assets/scifi/drone.json', 1.0, 18, 19, -Math.PI / 2, 0.8, { anim: 'Idle', fly: 2.4, enemy: { health: 30 } }],
-    ['soldat', 'assets/scifi/quadshell.json', 1.5, 27, 18, -Math.PI / 2, 0.7, { anim: 'Idle', enemy: { health: 60 } }],
+    ['soldat', 'assets/scifi/quadshell.json', 1.5, 27, 18, -Math.PI / 2, 0.7, { anim: 'Idle', enemy: { health: 60, type: 'soldier' } }],
     ['rampant', 'assets/scifi/quadshell.json', 0.7, 13, 22.6, -2.4, 0.7, { anim: 'Look', tint: 0xff7060, glow: 0xff3020, enemy: { health: 20 } }],
     ['rampant2', 'assets/scifi/quadshell.json', 0.7, 15, 23.2, -2.0, 0.7, { anim: 'Idle', tint: 0xff7060, glow: 0xff3020, enemy: { health: 20 } }],
     ['brute', 'assets/scifi/trilobite.json', 3.0, 42, 18.5, -Math.PI / 2, 0.7, { anim: 'Idle', enemy: { health: 220 } }],
