@@ -35,6 +35,7 @@ const BANK = {
   switch: { files: ['switch'], gain: 0.5 },
   empty: { files: ['empty'], gain: 0.5 },
   use: { files: ['use'], gain: 0.5 },
+  flyby: { files: ['flyby0', 'flyby2', 'flyby4'], gain: 0.4, pitch: 0.1 },
 };
 const buffers = new Map();     // fichier → AudioBuffer
 
@@ -55,7 +56,7 @@ function ac() {
 export function unlockAudio() { ac(); }
 
 async function loadAll() {
-  const files = new Set([...Object.values(BANK).flatMap(b => b.files), 'jetloop']);
+  const files = new Set([...Object.values(BANK).flatMap(b => b.files), 'jetloop', 'amb_out', 'amb_in']);
   await Promise.all([...files].map(async f => {
     try {
       const r = await fetch('assets/sfx/' + f + '.mp3');
@@ -117,6 +118,26 @@ function synth(name, t) {
     case 'step': break;
     default: noise(t, 0.08, 2000, 0.2, 'bandpass');
   }
+}
+
+// Ambiance : grondement lointain dehors, ronronnement de machines dedans (fondu de l'un à l'autre),
+// et de temps en temps un vaisseau qui passe au-dessus de la ville.
+const amb = {};
+let flybyT = 20;
+export function ambience(where, dt) {   // where : 'out' | 'in' | null (silence)
+  if (!ctx) return;
+  for (const k of ['out', 'in']) {
+    if (!amb[k]) {
+      const buf = buffers.get('amb_' + k);
+      if (!buf) continue;
+      const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true;
+      const g = ctx.createGain(); g.gain.value = 0;
+      s.connect(g).connect(master); s.start();
+      amb[k] = g;
+    }
+    amb[k].gain.setTargetAtTime(where === k ? (k === 'out' ? 0.3 : 0.14) : 0, ctx.currentTime, 0.6);
+  }
+  if (where === 'out' && (flybyT -= dt) <= 0) { flybyT = 25 + Math.random() * 30; play('flyby'); }
 }
 
 // Souffle continu du jetpack (boucle enregistrée, sinon bruit filtré)

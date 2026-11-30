@@ -15,13 +15,14 @@ import { lineOfSight } from './ai.js';
 import { hitscan, spreadDirs, aimDir, explosionDamage } from './combat.js';
 import { createFx } from './fx.js';
 import { Projectiles } from './projectiles.js';
-import { play as sound, unlockAudio, jetLoop } from './sfx.js';
+import { play as sound, unlockAudio, jetLoop, ambience } from './sfx.js';
+import { cellAt } from './level.js';
 import { newStats, applyDamage } from './stats.js';
 import LEVEL_DEF from './levels/test-street.js';
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.11.0';
+export const VERSION = '0.11.1';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -557,6 +558,10 @@ function frame(now) {
     }
   } else { acc = 0; input.consumeMouse(); }
   jetLoop(state === 'playing' && !!player?.jetpack.active, input.action('jump') ? 1.4 : 1);
+  if (G && player) {
+    const c = cellAt(G.level, Math.floor(player.x / G.level.cell), Math.floor(player.z / G.level.cell));
+    ambience(state === 'playing' || state === 'paused' ? (c.ceil === Infinity ? 'out' : 'in') : null, dt);
+  }
   if (state === 'dying') {
     deathT += dt;
     if (deathT > 1.4) { setState('deadmenu'); }
