@@ -81,7 +81,7 @@ Test : tests/jetpack.test.js + tests/t11-jetpack.spec.js
 - [x] Fusil à pompe Ithaca M37 texturé (CGTrader) ; lance-roquettes RPG (DissonantVoid) ; tirs des robots : Free Sci-Fi Blasters
 - [x] Carcasses du soldat et de la brute : restent des obstacles
 - [ ] Ambiances de qualité : rawAmbience « Free City Ambiences » / Sonniss GDC à recevoir
-- [ ] Textures réalistes (Poly Haven) à essayer sur la rue d'essai
+- [x] Textures réalistes (Poly Haven) : 12 textures 1k dans assets/textures, réalistes par défaut, bouton « Textures » sur l'écran titre
 
 ### T12 — Secrets, destruction et accroupissement
 But : murs coulissants et faux murs (compteur de secrets), conduits, murs fissurés à la roquette, s'accroupir.
@@ -118,7 +118,7 @@ Test : niveau factice de 4 zones, mesure des images/s
 ### T12d — Thèmes de zone
 But : chaque zone déclare ses textures, son éclairage (couleur, brouillard), son ambiance sonore ; transition douce entre zones.
 Textures réalistes (Poly Haven) à essayer ici.
-- [x] fait (textures Poly Haven en attente : site inaccessible depuis l'environnement de Claude)
+- [x] fait
 
 ## Phase 4 — Contenu
 Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
@@ -162,3 +162,4 @@ Critères : 8.1, 8.15
 - 30/11 : T21 — sortie : case de légende exit: true (dalle verte) ou action de déclencheur { exit: true } ; bilan (temps, robots détruits, secrets) puis niveau suivant (santé, armure, armes et jetpack conservés, sauvegarde rapide automatique) ; dernier niveau de CAMPAIGN → écran de victoire. Crédits sur l'écran titre. js/levels/index.js : LEVELS (tous) et CAMPAIGN (ordre) ; les tests (?test) jouent la rue d'essai, ?level=id pour un autre niveau.
 - 30/11 : T15 (partie moteur) — js/voice.js : 31 répliques anglaises par événement (début, robot détruit, gros robot, caisse, secret, arme, santé basse, jetpack, embuscade, fin, mort), pause de 6 s entre répliques, pas de répétition ; sous-titres ; voix jouées si listées dans assets/voice/index.json. js/music.js : assets/music/<nom>.mp3 listés dans assets/music/index.json (title, victory, def.music par niveau), plus douce en pause. Manifestes = pas de requête 404.
 - 30/11 : T22 — icônes (Twemoji 🔨 sur #1b1f2e, manifest any + maskable, favicon) ; cache des fichiers lourds conservé entre les versions (jh-assets-1) au lieu de tout retélécharger (15 Mo) à chaque mise à jour.
+- 30/11 : textures réalistes Poly Haven (CC0) — Chris a autorisé dl.polyhaven.org (l'API api.polyhaven.com reste bloquée : URL directe https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/<nom>/<nom>_diff_1k.jpg). js/textures.js associe chaque nom Kenney à son équivalent ; motif mural carré (repeat.y 1,6). Un niveau peut nommer directement « <nom>.jpg » (à télécharger dans assets/textures, JPEG qualité 78).

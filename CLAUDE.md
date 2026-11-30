@@ -8,7 +8,7 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
 
 ## Règles
 - Tout en français (interface, commentaires, commits, messages à Chris). Répliques du héros en anglais.
-- Test d'abord : logique pure testée avec `npm test` (node --test), parcours avec les specs Playwright (`node --test tests/*.spec.js`,
+- Test d'abord : logique pure testée avec `npm test` (node --test), parcours avec les specs Playwright (`node --test --test-concurrency=1 tests/*.spec.js` : en parallèle, les tests chronométrés échouent au hasard ;
   Chromium = /usr/bin/google-chrome via tests/browser.js ; URL `?test` sans verrouillage souris, `?test&god` joueur invulnérable ;
   rendre les robots passifs AVANT « Nouvelle partie » quand le test ne porte pas sur eux).
 - Zéro régression : tous les tests passent avant chaque commit. Messages de commit « Txx — … ».

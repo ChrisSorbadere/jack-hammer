@@ -26,6 +26,8 @@ import { cellAt } from './level.js';
 import { newStats, applyDamage } from './stats.js';
 import { CAMPAIGN, levelById, nextLevel } from './levels/index.js';
 import { summary } from './summary.js';
+import { resolveTexture, textureMode } from './textures.js';
+const TEX_MODE = textureMode();
 import { snapshot, restore, SaveSlots } from './save.js';
 import { difficulty, keepEnemy, enemyHealth } from './difficulty.js';
 // premier niveau : celui de la campagne ; en test automatique, la rue d'essai (ou ?level=id)
@@ -33,7 +35,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.21.0';
+export const VERSION = '0.22.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -61,13 +63,14 @@ const texLoader = new THREE.TextureLoader();
 const texCache = new Map();
 // « crack:wall.png » : la texture du mur, zébrée de fissures (mur cassable)
 function crackedTexture(base) {
-  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  const R = 512;
+  const cv = document.createElement('canvas'); cv.width = cv.height = R;
   const t = new THREE.CanvasTexture(cv);
   const img = new Image();
   img.onload = () => {
     const g = cv.getContext('2d');
-    g.imageSmoothingEnabled = false;
-    g.drawImage(img, 0, 0, 128, 128);
+    g.drawImage(img, 0, 0, R, R);
+    g.scale(R / 128, R / 128);
     g.strokeStyle = 'rgba(15,10,8,0.9)'; g.lineWidth = 2.5; g.lineCap = 'round';
     let s = 7;
     const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -79,17 +82,18 @@ function crackedTexture(base) {
     }
     t.needsUpdate = true;
   };
-  img.src = 'assets/urban/Textures/' + base;
+  img.src = resolveTexture(base, TEX_MODE).url;
   return t;
 }
 function tex(name, rx = 1, ry = 1) {
   const key = name + rx + 'x' + ry;
   if (texCache.has(key)) return texCache.get(key);
-  const t = name.startsWith('crack:') ? crackedTexture(name.slice(6)) : texLoader.load('assets/urban/Textures/' + name);
+  const res = resolveTexture(name.startsWith('crack:') ? name.slice(6) : name, TEX_MODE);
+  const t = name.startsWith('crack:') ? crackedTexture(name.slice(6)) : texLoader.load(res.url);
   texCache.set(key, t);
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(rx, ry);
+  t.repeat.set(rx, ry * res.repeatY);
   t.anisotropy = 4;
   return t;
 }
@@ -159,6 +163,12 @@ function applyQuality() {
   qualityBtn.textContent = 'Qualité : ' + q.name;
   resize?.();
 }
+const texBtn = document.getElementById('btn-tex');
+texBtn.textContent = 'Textures : ' + (TEX_MODE === 'real' ? 'réalistes' : 'dessinées');
+texBtn.addEventListener('click', () => {
+  try { localStorage.setItem('jh-tex', TEX_MODE === 'real' ? 'kenney' : 'real'); } catch {}
+  location.reload();
+});
 qualityBtn.addEventListener('click', () => {
   quality = (quality + 1) % 3;
   try { localStorage.setItem('jh-quality', quality); } catch {}

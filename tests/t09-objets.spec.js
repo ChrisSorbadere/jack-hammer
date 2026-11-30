@@ -37,10 +37,10 @@ test('T9 — objets, mitrailleuse, lance-roquettes (explosion), changement d\'ar
     await pg.mouse.down(); await pg.waitForTimeout(250); await pg.screenshot({ path: 'tests/out-t09-mitrailleuse.png' }); await pg.waitForTimeout(2000); await pg.mouse.up();
     assert.ok(await J(() => window.__jh.enemies.find(e => e.name === 'soldat').dead), 'soldat abattu à la mitrailleuse');
     // lance-roquettes (armurerie) puis la brute
-    await tp(43, 27); await pg.waitForTimeout(1200);
-    assert.equal(await J(() => window.__jh.weapons.current), 'rocket');
-    await tp(45, 27); await pg.waitForTimeout(800);
-    assert.equal(await J(() => window.__jh.weapons.ammo.rocket), 9);
+    await tp(43, 27);
+    await pg.waitForFunction(() => window.__jh.weapons.current === 'rocket', null, { timeout: 5000 });
+    await tp(45, 27);
+    await pg.waitForFunction(() => window.__jh.weapons.ammo.rocket === 9, null, { timeout: 5000 });
     await J(() => { const p = window.__jh.player; p.x = 42; p.z = 26; p.y = 0.2; p.yaw = 0; p.pitch = -0.05; window.__jh.world.doors.find(d => d.id === 'armurerie').target = 1; });
     await pg.waitForTimeout(1200);
     await J(() => { const p = window.__jh.player; p.x = 42; p.z = 25; });
