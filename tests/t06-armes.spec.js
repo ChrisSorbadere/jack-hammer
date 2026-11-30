@@ -11,7 +11,8 @@ test('T6 — fusil à pompe (tir, munitions, ennemi détruit) et coup de pied', 
     await pg.goto(b.url + '?test');
     await pg.waitForFunction(() => window.__jh?.assetsReady, null, { timeout: 30000 });
     await pg.click('#btn-new');
-    assert.match(await pg.textContent('#ammo'), /Fusil à pompe · 24/);
+    assert.equal(await pg.textContent('#st-ammo b'), '24');
+    assert.equal(await pg.textContent('#st-ammo .lab'), 'Fusil à pompe');
     // Soldat en (27, 18) : on tire depuis (21, 18) vers +x, à hauteur de corps
     await tp(21, 18, -Math.PI / 2, -0.1);
     await pg.waitForTimeout(300);
@@ -25,7 +26,7 @@ test('T6 — fusil à pompe (tir, munitions, ennemi détruit) et coup de pied', 
     assert.ok(s.dead, `soldat détruit (vie ${s.health})`);
     const ammo = await pg.evaluate(() => window.__jh.weapons.ammo.shotgun);
     assert.ok(ammo < 24 && ammo >= 20, `munitions ${ammo}`);
-    assert.match(await pg.textContent('#ammo'), new RegExp('· ' + ammo));
+    assert.equal(await pg.textContent('#st-ammo b'), String(ammo));
     // on peut maintenant passer là où était le soldat
     const box = await pg.evaluate(() => window.__jh.level.boxes.length);
     // Coup de pied sur le rampant (13, 22.6) depuis (13, 21.1) vers +z

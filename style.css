@@ -53,12 +53,27 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: #6b7389; }
 .check input { width: 22px; height: 22px; accent-color: #f2a33a; }
 .notice { min-height: 1.4em; margin-top: .6rem; color: #f2a33a; text-wrap: pretty; }
 nav.row { flex-direction: row; flex-wrap: wrap; justify-content: center; }
-#ammo { position: absolute; right: 1rem; bottom: .8rem; font-size: 1.3rem; font-weight: 800; color: #f3eee4;
-  text-shadow: 0 2px 0 #000a; font-variant-numeric: tabular-nums; }
-#ammo.low { color: #ff6040; }
-#health { position: absolute; left: 1rem; bottom: .8rem; font-size: 1.3rem; font-weight: 800; color: #f3eee4;
-  text-shadow: 0 2px 0 #000a; font-variant-numeric: tabular-nums; }
-#health.low { color: #ff6040; }
 #hurt { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 40%, rgba(200, 0, 0, .55)); opacity: 0; }
 #hurt.flash { animation: hurt 450ms ease-out; }
 @keyframes hurt { from { opacity: 1; } to { opacity: 0; } }
+/* Barre d'état (bas de l'écran) */
+#bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; gap: 1.4rem;
+  padding: .6rem 1.2rem; background: linear-gradient(to top, rgba(10, 12, 20, .75), transparent); }
+#bar .spacer { flex: 1; }
+.stat { display: flex; flex-direction: column; line-height: 1; }
+.stat.right { align-items: flex-end; }
+.stat .lab { font-size: .75rem; font-weight: 700; letter-spacing: .02em; color: #f2a33a; margin-bottom: .2rem; }
+.stat b { font-size: 2.3rem; font-weight: 900; color: #f3eee4; text-shadow: 0 3px 0 #000a; font-variant-numeric: tabular-nums; min-width: 2.6ch; }
+#st-armor b { color: #9fd0ff; }
+#st-armor.none { opacity: .45; }
+.stat.low b { color: #ff5040; animation: pulse 700ms ease-out infinite; }
+@keyframes pulse { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .stat.low b { animation: none; } }
+#dead h2 { font-size: clamp(2.5rem, 7vw, 4.5rem); color: #ff5040; text-shadow: 0 5px 0 #5a1010; }
+#dead { background: rgba(60, 0, 0, .55); }
+body.dying #view { filter: saturate(.5) sepia(.4) hue-rotate(-30deg); transition: filter 900ms ease-out; }
+#loading { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: .8rem 1.4rem;
+  background: rgba(15, 17, 26, .85); border: 1px solid #f2a33a; border-radius: 6px; font-weight: 700; }
+#loading[hidden] { display: none; }
+body.dying .crosshair { display: none; }
+#dead .tagline { font-size: 1.15rem; }

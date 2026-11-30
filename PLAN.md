@@ -55,7 +55,8 @@ Test : tests/ai.test.js + tests/t07-ia.spec.js
 
 ### T8 — HUD, santé, armure, dégâts du joueur, mort
 Critères : 8.12
-- [ ] fait
+Test : tests/stats.test.js + tests/t08-mort.spec.js
+- [x] fait (barre d'état, armure qui absorbe 60 %, chute de la caméra, écran de mort, « Recommencer le niveau » recharge tout ; « Charger » arrive en T13)
 
 ### T9 — Ramassables + mitrailleuse + lance-roquettes (dégâts de zone)
 Critères : 8.6, 8.7
@@ -113,3 +114,4 @@ Critères : 8.1, 8.15
 - 29/11 : modèles convertis de .glb en glTF .json (tools/glb2json.mjs) : la page d'aperçu Claude ne sert pas les .glb.
 - 29/11 : 27 i/s mini chez Chris. Mesure : le coût vient surtout du nombre de pixels (résolution -25 % ≈ -48 % de temps), puis des lumières et du rendu PBR. Ajout d'une résolution adaptative (js/perf.js) et passage des matériaux en Lambert.
 - 29/11 : ennemis = invasion de robots (Sci-Fi Essentials Kit, Quaternius). Les monstres de l'Ultimate Monsters Pack, trop « dessin animé », sont écartés. Vitrine animée dans la rue d'essai ; textures ramenées à 1024 px, normal/ORM retirées (tools/prep-gltf.mjs).
+- 30/11 : main.js réorganisé : tout ce qui dépend du niveau est recréé par loadLevel() (nécessaire pour recommencer, puis pour les niveaux 1 à 4 et la sauvegarde).

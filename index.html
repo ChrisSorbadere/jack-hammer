@@ -35,6 +35,18 @@
   <p class="version"></p>
 </section>
 
+ <section id="dead" class="screen" hidden aria-labelledby="dead-title">
+  <h2 id="dead-title">Tu es mort</h2>
+  <p class="tagline"></p>
+  <nav>
+    <button id="btn-retry" type="button">Recommencer le niveau</button>
+    <button type="button" disabled title="Arrive avec la sauvegarde (T13)">Charger une partie</button>
+    <button id="btn-dead-menu" type="button">Menu principal</button>
+  </nav>
+</section>
+
+<div id="loading" hidden>Chargement…</div>
+
 <section id="controls" class="screen" hidden aria-labelledby="controls-title">
   <h2 id="controls-title">Commandes</h2>
   <div class="controls-box">
@@ -59,9 +71,13 @@
   <div class="crosshair"></div>
   <div id="fps"></div>
   <div id="keys" aria-label="Cartes-clés"></div>
-  <div id="ammo" aria-label="Munitions"></div>
-  <div id="health" aria-label="Santé"></div>
   <div id="hurt"></div>
+  <div id="bar">
+    <div class="stat" id="st-health"><span class="lab">Santé</span><b>100</b></div>
+    <div class="stat" id="st-armor"><span class="lab">Armure</span><b>0</b></div>
+    <div class="spacer"></div>
+    <div class="stat right" id="st-ammo"><span class="lab">Fusil à pompe</span><b>24</b></div>
+  </div>
   <p id="msg" role="status" aria-live="polite"></p>
 </div>
 

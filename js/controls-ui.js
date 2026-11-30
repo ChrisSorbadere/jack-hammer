@@ -1,7 +1,7 @@
 import { ACTIONS, defaultBindings, assign, keyLabel, saveBindings } from './bindings.js';
 
 // Écran « Commandes » : réassigner les touches (2 par action), sensibilité et inversion de la souris.
-export function setupControlsScreen({ input, player, onBack }) {
+export function setupControlsScreen({ input, getPlayer, onBack }) {
   const root = document.getElementById('controls');
   const table = root.querySelector('tbody');
   const notice = root.querySelector('.notice');
@@ -16,11 +16,10 @@ export function setupControlsScreen({ input, player, onBack }) {
   const BASE = 0.0022;
   let mouse = { sens: 1, invert: false };
   try { mouse = { ...mouse, ...JSON.parse(localStorage.getItem('jh-mouse') || '{}') }; } catch {}
-  const applyMouse = () => {
+  const applyMouse = (player = getPlayer()) => {
     mouse.sens = Math.min(3, Math.max(0.25, +mouse.sens || 1));
-    player.sensitivity = BASE * mouse.sens;
-    player.invertY = !!mouse.invert;
-    sens.value = mouse.sens; invert.checked = player.invertY;
+    if (player) { player.sensitivity = BASE * mouse.sens; player.invertY = !!mouse.invert; }
+    sens.value = mouse.sens; invert.checked = !!mouse.invert;
     sensOut.textContent = '× ' + mouse.sens.toFixed(2).replace('.', ',');
     try { localStorage.setItem('jh-mouse', JSON.stringify(mouse)); } catch {}
   };
@@ -93,5 +92,5 @@ export function setupControlsScreen({ input, player, onBack }) {
   });
   root.querySelector('#btn-keys-back').addEventListener('click', () => { if (capture) finish(null, true); onBack(); });
   render();
-  return { render };
+  return { render, applyMouse };
 }

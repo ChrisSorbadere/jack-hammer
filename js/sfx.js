@@ -52,6 +52,7 @@ export function play(name) {
     case 'alert': tone(t, 0.08, 600, 900, 0.18, 'square'); tone(t + 0.1, 0.1, 900, 1300, 0.18, 'square'); break;
     case 'hurt': tone(t, 0.25, 220, 90, 0.5, 'triangle'); noise(t, 0.12, 800, 0.4); break;
     case 'plasmaHit': noise(t, 0.15, 1800, 0.25, 'bandpass'); break;
+    case 'death': tone(t, 1.2, 300, 50, 0.5, 'sawtooth'); tone(t, 1.0, 180, 30, 0.4, 'triangle'); noise(t, 0.6, 600, 0.3); break;
     case 'robotDeath': tone(t, 0.7, 400, 40, 0.35, 'sawtooth'); noise(t, 0.5, 1200, 0.5); break;
   }
 }

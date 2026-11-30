@@ -13,11 +13,12 @@ import { hitscan, spreadDirs, aimDir } from './combat.js';
 import { createFx } from './fx.js';
 import { Projectiles } from './projectiles.js';
 import { play as sound, unlockAudio } from './sfx.js';
+import { newStats, applyDamage } from './stats.js';
 import LEVEL_DEF from './levels/test-street.js';
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.6.0';
+export const VERSION = '0.7.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 
 const canvas = document.getElementById('view');
@@ -73,9 +74,6 @@ function buildLevel(lvl) {
   return group;
 }
 
-const level = parseLevel(LEVEL_DEF);
-if (LEVEL_DEF.start) level.start = { x: (LEVEL_DEF.start[0] + 0.5) * level.cell, z: (LEVEL_DEF.start[1] + 0.5) * level.cell };
-
 // --- Qualité graphique (Basse / Moyenne / Haute), mémorisée ---
 // La résolution s'adapte entre min et max pour viser 60 images/s.
 const QUALITIES = [
@@ -101,22 +99,17 @@ qualityBtn.addEventListener('click', () => {
   try { localStorage.setItem('jh-quality', quality); } catch {}
   applyQuality();
 });
-scene.add(buildLevel(level));
-const world = new World(level);
-const worldMeshes = createWorldMeshes(world, name => tex(name));
-scene.add(worldMeshes.group);
 
-// --- Modèles Kenney (sonde T5) ---
+// --- Arme en main (scène à part, dessinée par-dessus) ---
 const vmScene = new THREE.Scene();
 const vmCamera = new THREE.PerspectiveCamera(60, 1, 0.01, 10);
 vmScene.add(new THREE.HemisphereLight(0xffffff, 0x404050, 1.6));
 const vmSun = new THREE.DirectionalLight(0xffffff, 1.5); vmSun.position.set(1, 2, 1); vmScene.add(vmSun);
 const vmFlash = new THREE.PointLight(0xffc070, 0, 3, 2); vmFlash.position.set(0.2, -0.1, -0.9); vmScene.add(vmFlash);
-const loaded = [];
 const VM_REST = new THREE.Vector3(0.3, -0.3, -0.62);
 const muzzleSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: null, blending: THREE.AdditiveBlending, depthTest: false, transparent: true }));
 muzzleSprite.scale.setScalar(0.35); muzzleSprite.visible = false;
-// Jambe pour le coup de pied (pantalon + botte), dans la scène de l'arme
+// Jambe pour le coup de pied (pantalon + botte)
 const leg = new THREE.Group();
 {
   const cloth = new THREE.MeshLambertMaterial({ color: 0x3b4a6b }), boot = new THREE.MeshLambertMaterial({ color: 0x2a221c });
@@ -125,23 +118,13 @@ const leg = new THREE.Group();
   const sole = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.06, 0.32), new THREE.MeshLambertMaterial({ color: 0x111111 })); sole.position.set(0, -0.1, -0.22);
   leg.add(shin, foot, sole); leg.visible = false;
 }
-const mixers = [];
+vmScene.add(leg);
 let viewmodel = null;
-// Objets du niveau : [nom, fichier, hauteur, x, z, rotation, réduction de la boîte de collision]
-const PROPS = LEVEL_DEF.props || [];
-function addCollider(obj, shrink) {
-  obj.updateMatrixWorld(true);
-  const b = new THREE.Box3().setFromObject(obj);
-  const cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2;
-  const hx = (b.max.x - b.min.x) / 2 * shrink, hz = (b.max.z - b.min.z) / 2 * shrink;
-  const box = { minX: cx - hx, maxX: cx + hx, minZ: cz - hz, maxZ: cz + hz };
-  level.boxes.push(box);
-  return box;
-}
-const enemies = [];
+const loaded = [];
+
+// Effets partagés entre niveaux
 const fx = createFx(scene);
-const projectiles = new Projectiles();
-// Boules de plasma : sphère lumineuse + halo additif (pool réutilisé)
+muzzleSprite.material.map = fx.flashSprite;
 const plasmaGeo = new THREE.SphereGeometry(0.11, 10, 8);
 const plasmaMat = new THREE.MeshBasicMaterial({ color: 0x9dfcff });
 const plasmaPool = [];
@@ -155,15 +138,45 @@ function plasmaMesh(k) {
   }
   return plasmaPool[k];
 }
-const assetsReady = Promise.all([
-  ...PROPS.map(async ([name, path, h, x, z, rot, shrink, opt = {}]) => {
+
+// --- Partie en cours : tout ce qui dépend du niveau (recréé à chaque (re)chargement) ---
+const input = new Input(canvas);
+let G = null;                 // { def, level, world, worldMeshes, enemies, projectiles, mixers, group }
+let player = null, weapons = null, stats = null;
+
+function addCollider(level, obj, shrink) {
+  obj.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(obj);
+  const cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2;
+  const hx = (b.max.x - b.min.x) / 2 * shrink, hz = (b.max.z - b.min.z) / 2 * shrink;
+  const box = { minX: cx - hx, maxX: cx + hx, minZ: cz - hz, maxZ: cz + hz };
+  level.boxes.push(box);
+  return box;
+}
+
+async function loadLevel(def) {
+  if (G) {
+    scene.remove(G.group);
+    G.levelMesh.traverse(o => { o.geometry?.dispose(); });
+  }
+  const level = parseLevel(def);
+  if (def.start) level.start = { x: (def.start[0] + 0.5) * level.cell, z: (def.start[1] + 0.5) * level.cell };
+  const group = new THREE.Group();
+  const levelMesh = buildLevel(level);
+  group.add(levelMesh);
+  const world = new World(level);
+  const worldMeshes = createWorldMeshes(world, name => tex(name));
+  group.add(worldMeshes.group);
+  const g = { def, level, world, worldMeshes, enemies: [], projectiles: new Projectiles(), mixers: [], group, levelMesh };
+  await Promise.all((def.props || []).map(async ([name, path, h, x, z, rot, shrink, opt = {}]) => {
     const m = await loadModel(path, h, opt);
     m.position.set(x, groundAt(level, x, z, 0.01) + (opt.fly || 0), z); m.rotation.y = rot; m.name = name;
-    scene.add(m); loaded.push(name);
-    const box = opt.fly ? null : addCollider(m, shrink);
+    group.add(m);
+    if (!loaded.includes(name)) loaded.push(name);
+    const box = opt.fly ? null : addCollider(level, m, shrink);
     if (opt.enemy) {
       const size = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
-      enemies.push(new Enemy({ name, obj: m, clips: m.userData.clips, idle: opt.anim, health: opt.enemy.health,
+      g.enemies.push(new Enemy({ name, obj: m, clips: m.userData.clips, idle: opt.anim, health: opt.enemy.health,
         radius: Math.max(0.3, Math.min(size.x, size.z) * 0.5 * shrink), height: size.y, fly: opt.fly || 0, box,
         type: opt.enemy.type, yawOffset: opt.enemy.yawOffset ?? 0 }));
       return;
@@ -173,94 +186,123 @@ const assetsReady = Promise.all([
       const mixer = new THREE.AnimationMixer(m);
       mixer.clipAction(clip).play();
       mixer.setTime(Math.random() * clip.duration);
-      mixers.push(mixer);
+      g.mixers.push(mixer);
     }
-  }),
-  loadModel('assets/blaster/blaster-h.json', 0.2).then(m => {
-    viewmodel = m; m.name = 'viewmodel';
-    m.position.copy(VM_REST);
-    vmScene.add(m); loaded.push('viewmodel');
-    m.add(muzzleSprite);
-    muzzleSprite.position.set(0, 0.13, -0.75);
-  }),
-]).then(async () => {
-  applyQuality();
-  // pré-compilation des shaders : évite un à-coup au premier tir
-  try { await renderer.compileAsync(scene, camera); await renderer.compileAsync(vmScene, vmCamera); } catch {}
-  return true;
-});
-vmScene.add(leg);
-muzzleSprite.material.map = fx.flashSprite;
-const input = new Input(canvas);
-const weapons = new Weapons();
-const player = new Player(level.start);
-player.keys = new Set();
-player.y = groundAt(level, player.x, player.z, 0.35);
+  }));
+  scene.add(group);
+  g.fresh = true;
+  G = g;
+  // joueur neuf au point de départ
+  player = new Player(level.start);
+  player.keys = new Set();
+  player.y = groundAt(level, player.x, player.z, 0.35);
+  controlsScreen?.applyMouse(player);
+  weapons = new Weapons();
+  stats = newStats();
+  deathT = -1; recoil = 0; kickT = -1; shake = 0;
+  refreshHud();
+  Object.assign(window.__jh, { player, level, world, enemies: g.enemies, weapons, projectiles: g.projectiles, stats });
+  return g;
+}
 
-// --- États de l'interface ---
+// --- Interface ---
 const ui = {
   title: document.getElementById('title'),
   pause: document.getElementById('pause'),
   controls: document.getElementById('controls'),
+  dead: document.getElementById('dead'),
   hud: document.getElementById('hud'),
   msg: document.getElementById('msg'),
   keys: document.getElementById('keys'),
-  ammo: document.getElementById('ammo'),
-  health: document.getElementById('health'),
+  health: document.querySelector('#st-health b'),
+  healthBox: document.getElementById('st-health'),
+  armor: document.querySelector('#st-armor b'),
+  armorBox: document.getElementById('st-armor'),
+  ammo: document.querySelector('#st-ammo b'),
+  ammoBox: document.getElementById('st-ammo'),
+  weapon: document.querySelector('#st-ammo .lab'),
   hurt: document.getElementById('hurt'),
+  loading: document.getElementById('loading'),
 };
-player.health = 100;
-function refreshHealth() {
-  ui.health.textContent = 'Santé ' + Math.max(0, Math.ceil(player.health));
-  ui.health.classList.toggle('low', player.health <= 25);
-}
-function hurt(damage) {
-  player.health -= damage;
-  sound('hurt');
-  ui.hurt.classList.remove('flash'); void ui.hurt.offsetWidth; ui.hurt.classList.add('flash');
-  shake = Math.max(shake, 0.1);
-  if (player.health <= 0) {   // l'écran de mort arrive en T8
-    player.health = 100;
-    say('Touché à mort… (écran de mort en T8)');
-  }
-  refreshHealth();
-}
-function refreshAmmo() {
-  ui.ammo.textContent = `${WEAPONS[weapons.current].name} · ${weapons.ammo[weapons.current]}`;
-  ui.ammo.classList.toggle('low', weapons.ammo[weapons.current] <= 5);
+function refreshHud() {
+  if (!stats) return;
+  ui.health.textContent = Math.ceil(stats.health);
+  ui.healthBox.classList.toggle('low', stats.health <= 25);
+  ui.armor.textContent = Math.ceil(stats.armor);
+  ui.armorBox.classList.toggle('none', stats.armor <= 0);
+  ui.weapon.textContent = WEAPONS[weapons.current].name;
+  ui.ammo.textContent = weapons.ammo[weapons.current];
+  ui.ammoBox.classList.toggle('low', weapons.ammo[weapons.current] <= 5);
+  refreshKeys();
 }
 let msgTimer = 0;
-function say(text) {
+function say(text, time = 2.5) {
   ui.msg.textContent = text;
   ui.msg.classList.add('show');
-  msgTimer = 2.5;
+  msgTimer = time;
 }
 function refreshKeys() {
-  ui.keys.replaceChildren(...[...player.keys].map(k => {
+  ui.keys.replaceChildren(...[...(player?.keys || [])].map(k => {
     const el = document.createElement('span');
     el.className = 'key key-' + k; el.title = 'Carte ' + (KEY_NAMES[k] || k);
     return el;
   }));
 }
+function hurt(damage) {
+  if (state !== 'playing') return;
+  const r = applyDamage(stats, damage);
+  sound('hurt');
+  ui.hurt.classList.remove('flash'); void ui.hurt.offsetWidth; ui.hurt.classList.add('flash');
+  shake = Math.max(shake, 0.1);
+  refreshHud();
+  if (r.dead) die();
+}
+
 let state = 'title';
 function setState(s) {
   state = s;
   ui.title.hidden = s !== 'title';
   ui.pause.hidden = s !== 'paused';
   ui.controls.hidden = s !== 'controls';
-  ui.hud.hidden = s !== 'playing';
+  ui.dead.hidden = s !== 'deadmenu';
+  ui.hud.hidden = !(s === 'playing' || s === 'dying');
+  document.body.classList.toggle('dying', s === 'dying' || s === 'deadmenu');
 }
 function play() {
   setState('playing');
   if (!TEST_MODE) input.lock();
 }
-document.getElementById('btn-new').addEventListener('click', () => { unlockAudio(); refreshAmmo(); refreshHealth(); play(); });
+let busy = false;
+async function startLevel() {
+  if (busy) return;
+  if (G?.fresh) { G.fresh = false; play(); return; }   // niveau déjà prêt et jamais joué
+  busy = true;
+  ui.loading.hidden = false;
+  try { await loadLevel(LEVEL_DEF); } finally { ui.loading.hidden = true; busy = false; }
+  play();
+}
+
+// Mort : la caméra tombe, puis l'écran de mort
+let deathT = -1;
+// Répliques de Jack (en anglais, comme prévu au cahier des charges)
+const DEATH_LINES = ['Damn. Those tin cans got lucky.', "I'll be back. With a bigger gun.", 'Note to self: dodge the glowing balls.'];
+function die() {
+  setState('dying');
+  deathT = 0;
+  sound('death');
+  if (document.pointerLockElement) document.exitPointerLock();
+  ui.dead.querySelector('.tagline').textContent = DEATH_LINES[Math.floor(Math.random() * DEATH_LINES.length)];
+}
+
+document.getElementById('btn-new').addEventListener('click', () => { unlockAudio(); startLevel(); });
 document.getElementById('btn-resume').addEventListener('click', () => { unlockAudio(); play(); });
 document.getElementById('btn-quit').addEventListener('click', () => setState('title'));
+document.getElementById('btn-retry').addEventListener('click', () => { unlockAudio(); startLevel(); });
+document.getElementById('btn-dead-menu').addEventListener('click', () => setState('title'));
 input.active = () => state === 'playing';
 input.onAction = a => {
   if (state !== 'playing') return;
-  if (a === 'use') { const m = world.use(player); if (m) say(m); }
+  if (a === 'use') { const m = G.world.use(player); if (m) say(m); }
   if (a === 'kick') kick();
   if (a === 'fire' && weapons.empty) { sound('empty'); say('Plus de cartouches !'); }
 };
@@ -276,7 +318,7 @@ function shoot() {
   fx.muzzle({ x: o.x + md.x * 0.8, y: o.y + md.y * 0.8 - 0.1, z: o.z + md.z * 0.8 });
   let touched = 0;
   for (const d of spreadDirs(player.yaw, player.pitch, spec.pellets, spec.spread)) {
-    const h = hitscan(level, enemies, o, d, spec.range);
+    const h = hitscan(G.level, G.enemies, o, d, spec.range);
     if (!h) continue;
     if (h.enemy) {
       const r = h.enemy.hit(spec.damage);
@@ -290,13 +332,13 @@ function shoot() {
   }
   if (touched) sound('robotHit');
   // le bruit du tir réveille les robots proches
-  for (const e of enemies) if (Math.hypot(e.x - player.x, e.z - player.z) < 25) e.wake(player);
-  refreshAmmo();
+  for (const e of G.enemies) if (Math.hypot(e.x - player.x, e.z - player.z) < 25) e.wake(player);
+  refreshHud();
 }
 function onKill(e) {
   sound('robotDeath');
   fx.sparks({ x: e.x, y: e.y + e.height * 0.5, z: e.z }, null, 40, 0xffa040, 5);
-  if (e.box) level.boxes.splice(level.boxes.indexOf(e.box), 1);
+  if (e.box) G.level.boxes.splice(G.level.boxes.indexOf(e.box), 1);
 }
 function kick() {
   if (!weapons.tryKick()) return;
@@ -304,7 +346,7 @@ function kick() {
   sound('kick');
   const o = eye(), f = aimDir(player.yaw, 0);
   let hitSomething = false;
-  for (const e of enemies) {
+  for (const e of G.enemies) {
     if (e.dead) continue;
     const dx = e.x - o.x, dz = e.z - o.z, dist = Math.hypot(dx, dz) - e.radius;
     if (dist > KICK.range || (dx * f.x + dz * f.z) / Math.hypot(dx, dz) < 0.6) continue;
@@ -316,13 +358,14 @@ function kick() {
     hitSomething = true;
   }
   if (!hitSomething) {
-    const h = hitscan(level, [], { x: o.x, y: player.y + 0.7, z: o.z }, f, KICK.range + 0.35);
+    const h = hitscan(G.level, [], { x: o.x, y: player.y + 0.7, z: o.z }, f, KICK.range + 0.35);
     if (h) { hitSomething = true; fx.sparks(h.point, h.normal, 4, 0xbbbbbb, 1.5); }
   }
   if (hitSomething) { sound('kickHit'); shake = 0.08; }
 }
+
 let controlsFrom = 'title';
-const controlsScreen = setupControlsScreen({ input, player, onBack: () => setState(controlsFrom) });
+const controlsScreen = setupControlsScreen({ input, getPlayer: () => player, onBack: () => setState(controlsFrom) });
 for (const [id, from] of [['btn-keys', 'title'], ['btn-keys-pause', 'paused']])
   document.getElementById(id).addEventListener('click', () => { controlsFrom = from; controlsScreen.render(); setState('controls'); });
 input.onLockChange = locked => { if (!locked && state === 'playing' && !TEST_MODE) setState('paused'); };
@@ -342,42 +385,58 @@ addEventListener('resize', resize); resize(); applyQuality();
 const STEP = 1 / 60;
 let acc = 0, last = performance.now(), fpsT = 0, frames = 0;
 const fpsEl = document.getElementById('fps');
+function step() {
+  const { level, world, enemies, projectiles } = G;
+  player.update(STEP, input, level);
+  weapons.update(STEP);
+  if (input.action('fire') && weapons.tryFire()) shoot();
+  for (const e of enemies) {
+    const was = e.state;
+    e.think(STEP, { lvl: level, player, projectiles, onShot: () => sound('enemyShot') });
+    if (was === 'idle' && e.state !== 'idle') sound('alert');
+  }
+  for (const h of projectiles.update(STEP, level, player)) {
+    fx.sparks(h, null, 10, 0x60e8ff, 2.5);
+    if (h.type === 'player') hurt(h.damage); else sound('plasmaHit');
+    if (state !== 'playing') return;
+  }
+  for (const ev of world.update(STEP, player)) {
+    if (ev.type === 'key') { say('Carte ' + (KEY_NAMES[ev.color] || ev.color) + ' ramassée.'); refreshKeys(); }
+  }
+}
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  const live = state === 'playing' || state === 'dying' || state === 'deadmenu';
   if (state === 'playing') {
     acc += dt;
-    while (acc >= STEP) {
-      player.update(STEP, input, level);
-      weapons.update(STEP);
-      if (input.action('fire') && weapons.tryFire()) shoot();
-      for (const e of enemies) {
-        const was = e.state;
-        e.think(STEP, { lvl: level, player, projectiles, onShot: () => sound('enemyShot') });
-        if (was === 'idle' && e.state !== 'idle') sound('alert');
-      }
-      for (const h of projectiles.update(STEP, level, player)) {
-        fx.sparks(h, null, 10, 0x60e8ff, 2.5);
-        if (h.type === 'player') hurt(h.damage); else sound('plasmaHit');
-      }
-      for (const ev of world.update(STEP, player)) {
-        if (ev.type === 'key') { say('Carte ' + (KEY_NAMES[ev.color] || ev.color) + ' ramassée.'); refreshKeys(); }
-      }
-      acc -= STEP;
-    }
+    while (acc >= STEP && state === 'playing') { step(); acc -= STEP; }
     if (msgTimer > 0 && (msgTimer -= dt) <= 0) ui.msg.classList.remove('show');
   } else { acc = 0; input.consumeMouse(); }
-  for (const m of mixers) m.update(dt);
-  for (const e of enemies) e.update(state === 'playing' ? dt : 0, level);
-  fx.update(state === 'playing' ? dt : 0);
-  projectiles.list.forEach((p, k) => { const m = plasmaMesh(k); m.visible = true; m.position.set(p.x, p.y, p.z); });
-  for (let k = projectiles.list.length; k < plasmaPool.length; k++) plasmaPool[k].visible = false;
-  worldMeshes.update(now / 1000);
-  camera.position.set(player.x, player.y + PLAYER.eye + (player.stepOffset || 0), player.z);
-  camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
-  if (shake > 0) {
-    shake = Math.max(0, shake - dt);
-    camera.rotation.x += (Math.random() - 0.3) * shake * 0.25;
-    camera.rotation.y += (Math.random() - 0.5) * shake * 0.15;
+  if (state === 'dying') {
+    deathT += dt;
+    if (deathT > 1.4) { setState('deadmenu'); }
+  }
+  if (G) {
+    const gdt = live ? dt : 0;
+    for (const m of G.mixers) m.update(dt);
+    for (const e of G.enemies) e.update(gdt, G.level);
+    fx.update(gdt);
+    if (state === 'dying' || state === 'deadmenu') {   // les tirs en vol finissent leur course
+      for (const h of G.projectiles.update(gdt, G.level, null)) fx.sparks(h, null, 6, 0x60e8ff, 2);
+    }
+    G.projectiles.list.forEach((p, k) => { const m = plasmaMesh(k); m.visible = true; m.position.set(p.x, p.y, p.z); });
+    for (let k = G.projectiles.list.length; k < plasmaPool.length; k++) plasmaPool[k].visible = false;
+    G.worldMeshes.update(now / 1000);
+    // caméra : à la mort, elle s'affaisse au sol en basculant
+    const fall = deathT >= 0 ? Math.min(1, deathT / 0.9) : 0;
+    const ease = 1 - (1 - fall) ** 3;
+    camera.position.set(player.x, player.y + (PLAYER.eye - 1.3 * ease) + (player.stepOffset || 0), player.z);
+    camera.rotation.set(player.pitch + ease * 0.5, player.yaw, ease * 0.9, 'YXZ');
+    if (shake > 0) {
+      shake = Math.max(0, shake - dt);
+      camera.rotation.x += (Math.random() - 0.3) * shake * 0.25;
+      camera.rotation.y += (Math.random() - 0.5) * shake * 0.15;
+    }
   }
   renderer.clear();
   renderer.render(scene, camera);
@@ -417,11 +476,31 @@ function frame(now) {
   }
   requestAnimationFrame(frame);
 }
+
+window.__jh = { THREE, leg, renderer, scene, camera, get state() { return state; }, assetsReady: false, loadedModels: () => [...loaded] };
+
+// Chargement initial : niveau en fond de l'écran titre + arme en main
+const assetsReady = Promise.all([
+  loadLevel(LEVEL_DEF),
+  loadModel('assets/blaster/blaster-h.json', 0.2).then(m => {
+    viewmodel = m; m.name = 'viewmodel';
+    m.position.copy(VM_REST);
+    vmScene.add(m); loaded.push('viewmodel');
+    m.add(muzzleSprite);
+    muzzleSprite.position.set(0, 0.13, -0.75);
+  }),
+]).then(async () => {
+  applyQuality();
+  // pré-compilation des shaders : évite un à-coup au premier tir
+  try { await renderer.compileAsync(scene, camera); await renderer.compileAsync(vmScene, vmCamera); } catch {}
+  return true;
+});
+let gameLoaded = false;
+assetsReady.then(() => { window.__jh.assetsReady = true; gameLoaded = true; }).catch(e => console.error('Modèles : ' + e.message));
+// « Nouvelle partie » attend la fin du chargement initial
+document.getElementById('btn-new').addEventListener('click', e => { if (!gameLoaded) e.stopImmediatePropagation(); }, true);
 requestAnimationFrame(frame);
 setState('title');
-
-window.__jh = { THREE, player, level, world, enemies, weapons, leg, projectiles, renderer, scene, camera, get state() { return state; }, assetsReady: false, loadedModels: () => [...loaded] };
-assetsReady.then(() => { window.__jh.assetsReady = true; }).catch(e => console.error('Modèles : ' + e.message));
 
 if ('serviceWorker' in navigator && !TEST_MODE && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   // Nouvelle version installée → rechargement automatique (une fois), hors partie en cours
