@@ -65,7 +65,7 @@ function ac() {
 export function unlockAudio() { ac(); }
 
 async function loadAll() {
-  const files = new Set([...Object.values(BANK).flatMap(b => b.files), 'jetloop', 'amb_out', 'amb_in']);
+  const files = new Set([...Object.values(BANK).flatMap(b => b.files), 'jetloop', ...Object.keys(AMBIENCES).map(k => 'amb_' + k)]);
   await Promise.all([...files].map(async f => {
     try {
       const r = await fetch('assets/sfx/' + f + '.mp3');
@@ -129,13 +129,15 @@ function synth(name, t) {
   }
 }
 
-// Ambiance : grondement lointain dehors, ronronnement de machines dedans (fondu de l'un à l'autre),
-// et de temps en temps un vaisseau qui passe au-dessus de la ville.
+// Ambiances en boucle (assets/sfx/amb_<nom>.mp3, fabriquées avec tools/make-loop.py) et leur volume.
+// Une zone de niveau choisit la sienne (zones.<zone>.ambience) ; sinon « out » dehors, « in » dedans.
+// Fondu de l'une à l'autre ; dehors, de temps en temps, un vaisseau passe au-dessus de la ville.
+export const AMBIENCES = { out: 0.3, in: 0.14, chantier: 0.22, metro: 0.24 };
 const amb = {};
 let flybyT = 20;
-export function ambience(where, dt) {   // where : 'out' | 'in' | null (silence)
+export function ambience(where, dt) {   // where : un nom d'AMBIENCES, ou null (silence)
   if (!ctx) return;
-  for (const k of ['out', 'in']) {
+  for (const k of Object.keys(AMBIENCES)) {
     if (!amb[k]) {
       const buf = buffers.get('amb_' + k);
       if (!buf) continue;
@@ -144,7 +146,7 @@ export function ambience(where, dt) {   // where : 'out' | 'in' | null (silence)
       s.connect(g).connect(master); s.start();
       amb[k] = g;
     }
-    amb[k].gain.setTargetAtTime(where === k ? (k === 'out' ? 0.3 : 0.14) : 0, ctx.currentTime, 0.6);
+    amb[k].gain.setTargetAtTime(where === k ? AMBIENCES[k] : 0, ctx.currentTime, 0.6);
   }
   if (where === 'out' && (flybyT -= dt) <= 0) { flybyT = 25 + Math.random() * 30; play('flyby'); }
 }

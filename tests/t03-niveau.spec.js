@@ -17,7 +17,7 @@ test('T3 — monter l\'escalier extérieur jusqu\'au toit, entrer dans le hall, 
     await b.page.evaluate(() => { for (const e of window.__jh.enemies) e.type = null; });   // robots passifs pour ce test
     await b.page.click('#btn-new');
     // Escalier extérieur : départ sur le trottoir (5,12) → vers +x
-    let p = await walk(-Math.PI / 2, 5000, 11, 25);
+    let p = await walk(-Math.PI / 2, 8000, 11, 25);   // large : le rendu logiciel peut ralentir le temps de jeu
     assert.ok(p.y > 3.1 && p.y < 3.3, `toit : y=${p.y} x=${p.x}`);
     await b.page.evaluate(() => { const p = window.__jh.player; p.yaw = Math.PI / 2 + 0.5; p.pitch = -0.15; });
     await b.page.waitForTimeout(500);

@@ -80,7 +80,7 @@ Test : tests/jetpack.test.js + tests/t11-jetpack.spec.js
 - [x] Armes réalistes (Quaternius Ultimate Gun Pack : fusil à pompe, AK) ; carte-clé, trousses, munitions du Sci-Fi Essentials Kit
 - [x] Fusil à pompe Ithaca M37 texturé (CGTrader) ; lance-roquettes RPG (DissonantVoid) ; tirs des robots : Free Sci-Fi Blasters
 - [x] Carcasses du soldat et de la brute : restent des obstacles
-- [ ] Ambiances de qualité : rawAmbience « Free City Ambiences » / Sonniss GDC à recevoir
+- [ ] Ambiances de qualité : rawAmbience « Free City Ambiences » / Sonniss GDC à recevoir (reçues le 30/11 : rue, chantier, métro ; manquent bureaux, parking, toits, tunnels, égouts, centrale, hangars, tour de contrôle, vaisseau, arène)
 - [x] Textures réalistes (Poly Haven) : 12 textures 1k dans assets/textures, réalistes par défaut, bouton « Textures » sur l'écran titre
 
 ### T12 — Secrets, destruction et accroupissement
@@ -164,3 +164,4 @@ Critères : 8.1, 8.15
 - 30/11 : T22 — icônes (Twemoji 🔨 sur #1b1f2e, manifest any + maskable, favicon) ; cache des fichiers lourds conservé entre les versions (jh-assets-1) au lieu de tout retélécharger (15 Mo) à chaque mise à jour.
 - 30/11 : textures réalistes Poly Haven (CC0) — Chris a autorisé dl.polyhaven.org (l'API api.polyhaven.com reste bloquée : URL directe https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/<nom>/<nom>_diff_1k.jpg). js/textures.js associe chaque nom Kenney à son équivalent ; motif mural carré (repeat.y 1,6). Un niveau peut nommer directement « <nom>.jpg » (à télécharger dans assets/textures, JPEG qualité 78).
 - 30/11 : bug du camion traversable (signalé par Chris) — charger une sauvegarde où des robots cachés étaient morts retirait le dernier obstacle de la liste ; removeBox() sécurisé partout + test t13b.
+- 30/11 : premières ambiances Sonniss de Chris → amb_out (rue, filtrée), amb_chantier, amb_metro (boucles de 60 s, tools/make-loop.py) ; coup de pied sur robot = impact métallique. Écartées : chiens, enfants, croisière, paintball, sons de dessin animé (hors sujet). Attention : ces WAV contiennent une image de pochette → ffmpeg -map 0:a -map_metadata -1.

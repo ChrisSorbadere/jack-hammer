@@ -20,6 +20,9 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   ses déclencheurs (`triggers`), caisses (`barrels`), robots cachés (`enemy: { hidden, group }`) et réservés (`enemy: { skill }`).
   Un niveau terminé est ajouté à LEVELS et à CAMPAIGN (js/levels/index.js) ; quand le niveau 1 existe, retirer 'rue-essai' de CAMPAIGN
   (elle reste dans LEVELS pour les tests). Tester un niveau : `?test&god&level=<id>`.
+- Ambiances sonores disponibles pour `zones.<zone>.ambience` : voir AMBIENCES dans js/sfx.js (out, in, chantier, metro).
+  Nouvelle ambiance à partir d'un WAV de Chris : `python3 tools/make-loop.py source.wav assets/sfx/amb_<nom>.mp3`, puis l'ajouter à AMBIENCES
+  et incrémenter ASSET_CACHE dans sw.js si un fichier existant est remplacé.
 
 ## Niveaux de la campagne (décision de Chris, 30/11/2026)
 - Construits par une tâche planifiée hebdomadaire (samedi matin), UN niveau par semaine, terminé dans la séance, sauf contre-ordre de Chris ; SANS soumettre le plan à Chris : il veut découvrir pièges, passages et secrets en jouant.

@@ -29,7 +29,7 @@ for (let d = 1; d <= 8; d++) legend[d] = { zone: 'hall', floor: d * 0.4, ceil: 6
 
 // T12b : annexe à l'est de la rue (cour, couloir, arène) pour essayer les déclencheurs
 const annex = {
-  'k': { zone: 'rue', floor: 0, ceil: Infinity, floorTex: 'concrete.png' },
+  'k': { zone: 'cour', floor: 0, ceil: Infinity, floorTex: 'concrete.png' },
   'n': { zone: 'annexe', floor: 0.2, ceil: 4.4, floorTex: 'metal.png', ceilTex: 'roof_plates.png', wallTex: 'metal_wall.png', top: 9.6 },
   'e': { zone: 'annexe', floor: 0.2, ceil: 2.8, floorTex: 'concrete.png', ceilTex: 'roof_plates.png', wallTex: 'wall_lines.png', top: 9.6 },
   'P': { zone: 'annexe', floor: 0.2, ceil: 2.8, floorTex: 'concrete.png', wallTex: 'metal_wall.png', top: 9.6, door: { id: 'annexe', locked: true } },
@@ -65,6 +65,7 @@ export default {
   // T12d : thèmes de zone (brouillard, lumière d'ambiance, son), transition douce
   zones: {
     rue: { ambience: 'out' },
+    cour: { ambience: 'chantier' },
     hall: { fog: [0x16130f, 14, 60], hemi: [0xd8c0a0, 0x2a2018, 0.65], ambience: 'in' },
     annexe: { fog: [0x1c0b08, 6, 34], hemi: [0xff9070, 0x200808, 0.45], moon: 0.2, ambience: 'in' },
   },
