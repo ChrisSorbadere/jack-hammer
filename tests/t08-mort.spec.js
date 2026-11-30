@@ -8,6 +8,7 @@ test('T8 — barre d\'état, armure, mort, écran de mort, recommencer', async (
   try {
     await pg.goto(b.url + '?test');
     await pg.waitForFunction(() => window.__jh?.assetsReady, null, { timeout: 30000 });
+    await pg.evaluate(() => { for (const e of window.__jh.enemies) e.type = null; });
     await pg.click('#btn-new');
     assert.equal(await pg.textContent('#st-health b'), '100');
     assert.equal(await pg.textContent('#st-armor b'), '0');

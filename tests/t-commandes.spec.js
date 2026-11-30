@@ -7,7 +7,7 @@ test('Commandes : réassigner « Avancer » sur I, conflit, mémorisation, retou
   const pg = b.page;
   const z = () => pg.evaluate(() => window.__jh.player.z);
   try {
-    await pg.goto(b.url + '?test');
+    await pg.goto(b.url + '?test&god');
     await pg.waitForFunction(() => window.__jh?.assetsReady, null, { timeout: 30000 });
     await pg.click('#btn-keys');
     assert.ok(await pg.isVisible('#controls'));

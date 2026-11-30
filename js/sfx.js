@@ -59,6 +59,9 @@ export function play(name) {
     case 'pickup': tone(t, 0.07, 700, 900, 0.25, 'square'); tone(t + 0.07, 0.1, 1100, 1400, 0.25, 'square'); break;
     case 'weapon': noise(t, 0.05, 2500, 0.3, 'bandpass'); noise(t + 0.12, 0.06, 1800, 0.35, 'bandpass'); tone(t + 0.12, 0.08, 300, 200, 0.2, 'square'); break;
     case 'switch': noise(t, 0.05, 2200, 0.25, 'bandpass'); break;
+    case 'bite': tone(t, 0.06, 1800, 900, 0.2, 'square'); noise(t, 0.05, 4000, 0.2, 'highpass'); break;
+    case 'roar': tone(t, 0.6, 70, 140, 0.5, 'sawtooth'); noise(t, 0.6, 400, 0.4); break;
+    case 'crash': noise(t, 0.4, 700, 0.8); tone(t, 0.3, 120, 40, 0.7); break;
     case 'robotDeath': tone(t, 0.7, 400, 40, 0.35, 'sawtooth'); noise(t, 0.5, 1200, 0.5); break;
   }
 }

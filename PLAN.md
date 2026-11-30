@@ -63,8 +63,9 @@ Critères : 8.6, 8.7
 Test : tests/pickups.test.js + tests/t09-objets.spec.js
 - [x] fait (trousse, grande trousse, gilet, cartouches, chargeur, roquettes ; armes 1-2-3 et molette ; explosion avec dégâts décroissants, mur protecteur, dégâts sur soi à 50 %)
 
-### T10 — Ennemis : rampant, drone volant, brute blindée (packs Quaternius demandés à Chris le 29/11)
-- [ ] fait
+### T10 — Ennemis : rampant, drone volant, brute blindée
+Test : tests/enemies.test.js + tests/t10-ennemis.spec.js
+- [x] fait (drone : vole, tourne autour du joueur, tirs rapides ; mini-araignées : foncent et mordent, s'écartent entre elles ; brute : salve de 3, charge avec recul du joueur, étourdie contre un mur)
 
 ## Phase 3 — Mécaniques
 
@@ -116,3 +117,4 @@ Critères : 8.1, 8.15
 - 29/11 : 27 i/s mini chez Chris. Mesure : le coût vient surtout du nombre de pixels (résolution -25 % ≈ -48 % de temps), puis des lumières et du rendu PBR. Ajout d'une résolution adaptative (js/perf.js) et passage des matériaux en Lambert.
 - 29/11 : ennemis = invasion de robots (Sci-Fi Essentials Kit, Quaternius). Les monstres de l'Ultimate Monsters Pack, trop « dessin animé », sont écartés. Vitrine animée dans la rue d'essai ; textures ramenées à 1024 px, normal/ORM retirées (tools/prep-gltf.mjs).
 - 30/11 : main.js réorganisé : tout ce qui dépend du niveau est recréé par loadLevel() (nécessaire pour recommencer, puis pour les niveaux 1 à 4 et la sauvegarde).
+- 30/11 : tests navigateur : « ?test&god » (joueur invulnérable) et robots rendus passifs avant « Nouvelle partie » quand le test ne porte pas sur eux.

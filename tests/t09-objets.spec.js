@@ -8,10 +8,10 @@ test('T9 — objets, mitrailleuse, lance-roquettes (explosion), changement d\'ar
   const tp = (x, z, yaw = 0, pitch = 0) => pg.evaluate(([x, z, yaw, pitch]) => { const p = window.__jh.player; p.x = x; p.z = z; p.yaw = yaw; p.pitch = pitch; p.y = 5; p.vy = 0; }, [x, z, yaw, pitch]);
   const J = f => pg.evaluate(f);
   try {
-    await pg.goto(b.url + '?test');
+    await pg.goto(b.url + '?test&god');
     await pg.waitForFunction(() => window.__jh?.assetsReady, null, { timeout: 30000 });
-    await pg.click('#btn-new');
     await J(() => { for (const e of window.__jh.enemies) e.type = null; });   // robots passifs pour ce test
+    await pg.click('#btn-new');
     // cartouches
     await J(() => { window.__jh.weapons.ammo.shotgun = 10; });
     await tp(10, 21); await pg.waitForTimeout(1200);

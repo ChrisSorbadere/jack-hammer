@@ -11,6 +11,7 @@ export class Player {
     this.sensitivity = 0.0022;
     this.invertY = false;
   }
+  push(dx, dz, force) { this.pushX = (this.pushX || 0) + dx * force; this.pushZ = (this.pushZ || 0) + dz * force; this.vy = Math.max(this.vy, 2.5); this.onGround = false; }
   update(dt, input, lvl) {
     const [mx, my] = input.consumeMouse();
     this.yaw -= mx * this.sensitivity;
@@ -30,7 +31,9 @@ export class Player {
     // Avant = -Z quand yaw = 0 (convention Three.js)
     const dx = ((-sin * f) + (cos * s)) / len * speed * dt;
     const dz = ((-cos * f) - (sin * s)) / len * speed * dt;
-    const p = moveCircle(lvl, this, dx, dz, PLAYER.radius, this.y);
+    // recul (coup de la brute, explosion) : vitesse qui s'amortit
+    this.pushX = (this.pushX || 0) * Math.max(0, 1 - dt * 5); this.pushZ = (this.pushZ || 0) * Math.max(0, 1 - dt * 5);
+    const p = moveCircle(lvl, this, dx + this.pushX * dt, dz + this.pushZ * dt, PLAYER.radius, this.y);
     this.vx = (p.x - this.x) / dt; this.vz = (p.z - this.z) / dt;
     this.x = p.x; this.z = p.z;
 

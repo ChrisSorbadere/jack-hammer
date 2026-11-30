@@ -9,8 +9,9 @@ test('T4 — porte (E), porte rouge + carte, interrupteur → grille, ascenseur'
   const P = () => pg.evaluate(() => { const p = window.__jh.player; return { x: p.x, y: p.y, z: p.z }; });
   const walk = async ms => { await pg.keyboard.down('KeyW'); await pg.waitForTimeout(ms); await pg.keyboard.up('KeyW'); };
   try {
-    await pg.goto(b.url + '?test');
+    await pg.goto(b.url + '?test&god');
     await pg.waitForFunction(() => window.__jh?.assetsReady, null, { timeout: 30000 });
+    await pg.evaluate(() => { for (const e of window.__jh.enemies) e.type = null; });   // robots passifs pour ce test
     await pg.click('#btn-new');
     // 1. Porte du hall : fermée → bloque ; E → s'ouvre
     await tp(23, 17, 0); await pg.waitForTimeout(800);

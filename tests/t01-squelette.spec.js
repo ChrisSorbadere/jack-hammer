@@ -5,7 +5,7 @@ import { start } from './browser.js';
 test('T1 — écran titre, version, aucune erreur', async () => {
   const b = await start();
   try {
-    await b.page.goto(b.url + '?test');
+    await b.page.goto(b.url + '?test&god');
     await b.page.waitForFunction(() => window.__jh);
     assert.equal(await b.page.title(), 'Jack Hammer');
     assert.ok(await b.page.isVisible('#title'));

@@ -10,6 +10,7 @@ test('T7 — le soldat repère le joueur, tire des projectiles, poursuit, et meu
   try {
     await pg.goto(b.url + '?test');
     await pg.waitForFunction(() => window.__jh?.assetsReady, null, { timeout: 30000 });
+    await pg.evaluate(() => { for (const e of window.__jh.enemies) if (e.name !== 'soldat') e.type = null; });
     await pg.click('#btn-new');
     await tp(16, 18, -Math.PI / 2);
     await pg.waitForFunction(() => window.__jh.enemies.find(e => e.name === 'soldat').state !== 'idle', null, { timeout: 8000 });

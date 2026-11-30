@@ -21,8 +21,9 @@ import LEVEL_DEF from './levels/test-street.js';
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.8.0';
+export const VERSION = '0.9.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
+const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
 const canvas = document.getElementById('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -291,7 +292,7 @@ function refreshKeys() {
   }));
 }
 function hurt(damage) {
-  if (state !== 'playing') return;
+  if (state !== 'playing' || GOD_MODE) return;
   const r = applyDamage(stats, damage);
   sound('hurt');
   ui.hurt.classList.remove('flash'); void ui.hurt.offsetWidth; ui.hurt.classList.add('flash');
@@ -463,14 +464,24 @@ addEventListener('resize', resize); resize(); applyQuality();
 const STEP = 1 / 60;
 let acc = 0, last = performance.now(), fpsT = 0, frames = 0;
 const fpsEl = document.getElementById('fps');
+const ENEMY_SOUNDS = { bite: 'bite', charge: 'roar', slam: 'kickHit', crash: 'crash' };
+let thinkCtx = null;
 function step() {
   const { level, world, enemies, projectiles } = G;
+  if (thinkCtx?.lvl !== level || thinkCtx.player !== player) thinkCtx = {
+    lvl: level, player, projectiles, others: enemies,
+    onShot: e => sound(e.type.kind === 'flyer' ? 'mg' : 'enemyShot'),
+    hurt: d => hurt(d),
+    push: (dx, dz, f) => player.push(dx, dz, f),
+    onEvent: (e, name) => { sound(ENEMY_SOUNDS[name]); if (name === 'slam' || name === 'crash') shake = Math.max(shake, 0.25); },
+  };
   player.update(STEP, input, level);
   weapons.update(STEP);
   if (input.action('fire') && weapons.tryFire()) shoot();
   for (const e of enemies) {
     const was = e.state;
-    e.think(STEP, { lvl: level, player, projectiles, onShot: () => sound('enemyShot') });
+    e.think(STEP, thinkCtx);
+    if (state !== 'playing') return;
     if (was === 'idle' && e.state !== 'idle') sound('alert');
   }
   for (const h of projectiles.update(STEP, level, player, enemies)) {

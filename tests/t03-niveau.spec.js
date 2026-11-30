@@ -12,8 +12,9 @@ test('T3 — monter l\'escalier extérieur jusqu\'au toit, entrer dans le hall, 
     return P();
   };
   try {
-    await b.page.goto(b.url + '?test');
+    await b.page.goto(b.url + '?test&god');
     await b.page.waitForFunction(() => window.__jh?.assetsReady, null, { timeout: 20000 });
+    await b.page.evaluate(() => { for (const e of window.__jh.enemies) e.type = null; });   // robots passifs pour ce test
     await b.page.click('#btn-new');
     // Escalier extérieur : départ sur le trottoir (5,12) → vers +x
     let p = await walk(-Math.PI / 2, 5000, 11, 25);

@@ -8,8 +8,9 @@ test('T6 — fusil à pompe (tir, munitions, ennemi détruit) et coup de pied', 
   const tp = (x, z, yaw, pitch = 0) => pg.evaluate(([x, z, yaw, pitch]) => { const p = window.__jh.player; p.x = x; p.z = z; p.yaw = yaw; p.pitch = pitch; p.y = 0.2; }, [x, z, yaw, pitch]);
   const enemy = n => pg.evaluate(n => { const e = window.__jh.enemies.find(e => e.name === n); return { dead: e.dead, health: e.health }; }, n);
   try {
-    await pg.goto(b.url + '?test');
+    await pg.goto(b.url + '?test&god');
     await pg.waitForFunction(() => window.__jh?.assetsReady, null, { timeout: 30000 });
+    await pg.evaluate(() => { for (const e of window.__jh.enemies) e.type = null; });   // robots passifs pour ce test
     await pg.click('#btn-new');
     assert.equal(await pg.textContent('#st-ammo b'), '24');
     assert.equal(await pg.textContent('#st-ammo .lab'), 'Fusil à pompe');
