@@ -43,12 +43,12 @@ export function buildLevelMesh(lvl, tex) {
     const x0 = i * c, x1 = x0 + c, z0 = j * c, z1 = z0 + c;
     if (cell.solid) {
       // toit d'un bloc plein s'il touche le ciel
-      if (dirs.some(([di, dj]) => { const n = cellAt(lvl, i + di, j + dj); return !n.solid && n.ceil === Infinity; }))
+      if (dirs.some(([di, dj]) => { const n = cellAt(lvl, i + di, j + dj); return !n.solid && n.baseCeil === Infinity; }))
         flat(def.roofTex ?? 'roof_plates.png', x0, z0, x1, z1, cell.top, true);
       continue;
     }
-    flat(cell.floorTex ?? 'concrete.png', x0, z0, x1, z1, cell.floor, true);
-    if (cell.ceil !== Infinity) flat(cell.ceilTex ?? 'roof_plates.png', x0, z0, x1, z1, cell.ceil, false);
+    flat(cell.baseFloorTex ?? 'concrete.png', x0, z0, x1, z1, cell.baseFloor, true);
+    if (cell.baseCeil !== Infinity) flat(cell.baseCeilTex ?? 'roof_plates.png', x0, z0, x1, z1, cell.baseCeil, false);
     for (const [di, dj] of dirs) {
       const n = cellAt(lvl, i + di, j + dj);
       // segment de frontière et normale tournée vers l'intérieur de la case
@@ -56,13 +56,13 @@ export function buildLevelMesh(lvl, tex) {
       const b = di === 1 ? [x1, z1] : di === -1 ? [x0, z1] : dj === 1 ? [x1, z1] : [x1, z0];
       const inward = [-di, 0, -dj], outward = [di, 0, dj];
       if (n.solid) {
-        const top = cell.ceil === Infinity ? n.top : cell.ceil;
-        wall(n.wallTex ?? 'wall.png', a, b, cell.floor, top, inward);
+        const top = cell.baseCeil === Infinity ? n.top : cell.baseCeil;
+        wall(n.wallTex ?? 'wall.png', a, b, cell.baseFloor, top, inward);
         continue;
       }
-      if (n.floor > cell.floor) wall(n.stepTex ?? def.stepTex ?? 'concrete.png', a, b, cell.floor, n.floor, inward);
-      if (cell.ceil !== Infinity && n.ceil > cell.ceil)
-        wall(cell.wallTex ?? 'wall.png', a, b, cell.ceil, Math.min(n.ceil, Math.max(cell.top, cell.ceil + 0.3)), outward);
+      if (n.baseFloor > cell.baseFloor) wall(n.stepTex ?? def.stepTex ?? 'concrete.png', a, b, cell.baseFloor, n.baseFloor, inward);
+      if (cell.baseCeil !== Infinity && n.baseCeil > cell.baseCeil)
+        wall(cell.wallTex ?? 'wall.png', a, b, cell.baseCeil, Math.min(n.baseCeil, Math.max(cell.top, cell.baseCeil + 0.3)), outward);
     }
   }
 

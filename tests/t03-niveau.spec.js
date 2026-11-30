@@ -22,7 +22,9 @@ test('T3 — monter l\'escalier extérieur jusqu\'au toit, entrer dans le hall, 
     await b.page.waitForTimeout(500);
     await b.page.screenshot({ path: 'tests/out-t03-toit.png' });
     // Porte du hall (11-12, 6) : depuis la rue (23, 17) vers -z
-    p = await walk(0, 2500, 23, 17);
+    await b.page.evaluate(() => { const p = window.__jh.player; p.x = 23; p.z = 15; p.y = 0; p.yaw = 0; });
+    await b.page.keyboard.press('KeyE'); await b.page.waitForTimeout(800);
+    p = await walk(0, 2500);
     assert.ok(p.z < 12, `entrée dans le hall : z=${p.z}`);
     // Escalier intérieur : depuis (18.5, 7) vers -x, monte jusqu'à 3,2 puis la mezzanine (vers -z)
     p = await walk(Math.PI / 2, 5000, 18.5, 7);

@@ -4,11 +4,13 @@ import { ResolutionScaler } from './perf.js';
 import { parseLevel } from './level.js';
 import { buildLevelMesh } from './levelmesh.js';
 import { groundAt } from './physics.js';
+import { World, KEY_NAMES } from './world.js';
+import { createWorldMeshes } from './worldmesh.js';
 import LEVEL_DEF from './levels/test-street.js';
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.3.2';
+export const VERSION = '0.4.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 
 const canvas = document.getElementById('view');
@@ -93,6 +95,9 @@ qualityBtn.addEventListener('click', () => {
   applyQuality();
 });
 scene.add(buildLevel(level));
+const world = new World(level);
+const worldMeshes = createWorldMeshes(world, name => tex(name));
+scene.add(worldMeshes.group);
 
 // --- Modèles Kenney (sonde T5) ---
 const vmScene = new THREE.Scene();
@@ -134,6 +139,7 @@ const assetsReady = Promise.all([
 ]).then(() => { applyQuality(); return true; });
 const input = new Input(canvas);
 const player = new Player(level.start);
+player.keys = new Set();
 player.y = groundAt(level, player.x, player.z, 0.35);
 
 // --- États de l'interface ---
@@ -141,7 +147,22 @@ const ui = {
   title: document.getElementById('title'),
   pause: document.getElementById('pause'),
   hud: document.getElementById('hud'),
+  msg: document.getElementById('msg'),
+  keys: document.getElementById('keys'),
 };
+let msgTimer = 0;
+function say(text) {
+  ui.msg.textContent = text;
+  ui.msg.classList.add('show');
+  msgTimer = 2.5;
+}
+function refreshKeys() {
+  ui.keys.replaceChildren(...[...player.keys].map(k => {
+    const el = document.createElement('span');
+    el.className = 'key key-' + k; el.title = 'Carte ' + (KEY_NAMES[k] || k);
+    return el;
+  }));
+}
 let state = 'title';
 function setState(s) {
   state = s;
@@ -159,6 +180,10 @@ document.getElementById('btn-quit').addEventListener('click', () => setState('ti
 input.onLockChange = locked => { if (!locked && state === 'playing' && !TEST_MODE) setState('paused'); };
 addEventListener('keydown', e => {
   if (e.code === 'Escape' && TEST_MODE && state === 'playing') setState('paused');
+  if (e.code === 'KeyE' && state === 'playing' && !e.repeat) {
+    const m = world.use(player);
+    if (m) say(m);
+  }
 });
 document.querySelectorAll('.version').forEach(el => el.textContent = 'v' + VERSION);
 
@@ -177,9 +202,17 @@ function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (state === 'playing') {
     acc += dt;
-    while (acc >= STEP) { player.update(STEP, input, level); acc -= STEP; }
+    while (acc >= STEP) {
+      player.update(STEP, input, level);
+      for (const ev of world.update(STEP, player)) {
+        if (ev.type === 'key') { say('Carte ' + (KEY_NAMES[ev.color] || ev.color) + ' ramassée.'); refreshKeys(); }
+      }
+      acc -= STEP;
+    }
+    if (msgTimer > 0 && (msgTimer -= dt) <= 0) ui.msg.classList.remove('show');
   } else { acc = 0; input.consumeMouse(); }
   for (const m of mixers) m.update(dt);
+  worldMeshes.update(now / 1000);
   camera.position.set(player.x, player.y + PLAYER.eye + (player.stepOffset || 0), player.z);
   camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
   renderer.clear();
@@ -205,7 +238,7 @@ function frame(now) {
 requestAnimationFrame(frame);
 setState('title');
 
-window.__jh = { THREE, player, level, renderer, scene, camera, get state() { return state; }, assetsReady: false, loadedModels: () => [...loaded] };
+window.__jh = { THREE, player, level, world, renderer, scene, camera, get state() { return state; }, assetsReady: false, loadedModels: () => [...loaded] };
 assetsReady.then(() => { window.__jh.assetsReady = true; }).catch(e => console.error('Modèles : ' + e.message));
 
 if ('serviceWorker' in navigator && !TEST_MODE && (location.protocol === 'https:' || location.hostname === 'localhost')) {

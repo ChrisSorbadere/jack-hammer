@@ -1,0 +1,91 @@
+import * as THREE from 'three';
+import { cellAt } from './level.js';
+
+const KEY_COLORS = { red: 0xff3030, blue: 0x3080ff, yellow: 0xffd020 };
+
+// Meshes des éléments animés : panneaux de porte, plateformes d'ascenseur, cartes-clés, interrupteurs.
+export function createWorldMeshes(world, tex) {
+  const lvl = world.lvl, c = lvl.cell;
+  const group = new THREE.Group();
+  // doors.png : moitié gauche = porte métallique rouge, moitié droite = porte en bois
+  const doorTex = (name, half) => { const t = tex(name).clone(); t.repeat.set(0.5, 1); t.offset.set(half * 0.5, 0); t.needsUpdate = true; return t; };
+  const mats = {
+    door: new THREE.MeshLambertMaterial({ map: doorTex('doors.png', 1) }),
+    red: new THREE.MeshLambertMaterial({ map: doorTex('doors.png', 0) }),
+    gate: new THREE.MeshLambertMaterial({ map: tex('bars.png'), alphaTest: 0.5, side: THREE.DoubleSide }),
+    lift: new THREE.MeshLambertMaterial({ map: tex('metal.png'), color: 0xd0c090 }),
+  };
+  const solidAt = (i, j) => cellAt(lvl, i, j).solid;
+
+  const doorMeshes = [];
+  for (const d of world.doors) for (const { i, j, cell } of d.cells) {
+    // le panneau suit la ligne des murs voisins
+    const alongX = solidAt(i - 1, j) || solidAt(i + 1, j) || world.doors.some(o => o === d && o.cells.some(e => e.j === j && Math.abs(e.i - i) === 1));
+    const h = cell.baseCeil - cell.baseFloor;
+    const geo = new THREE.BoxGeometry(alongX ? c : 0.25, 1, alongX ? 0.25 : c);
+    const mesh = new THREE.Mesh(geo, d.locked ? mats.gate : d.key ? mats.red : mats.door);
+    mesh.position.set((i + 0.5) * c, 0, (j + 0.5) * c);
+    mesh.castShadow = true;
+    group.add(mesh);
+    doorMeshes.push({ mesh, cell, h });
+  }
+
+  const liftMeshes = [];
+  for (const l of world.lifts) for (const { i, j, cell } of l.cells) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(c - 0.02, 1, c - 0.02), mats.lift);
+    mesh.position.set((i + 0.5) * c, 0, (j + 0.5) * c);
+    mesh.receiveShadow = true;
+    group.add(mesh);
+    liftMeshes.push({ mesh, cell });
+  }
+
+  const keyMeshes = world.keys.map(k => {
+    const color = KEY_COLORS[k.color] ?? 0xffffff;
+    const m = new THREE.Group();
+    const card = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.03),
+      new THREE.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: 0.6 }));
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.04, 0.035), new THREE.MeshBasicMaterial({ color: 0x111111 }));
+    stripe.position.y = 0.05;
+    m.add(card, stripe);
+    const floor = cellAt(lvl, Math.floor(k.x / c), Math.floor(k.z / c)).floor;
+    k.y = floor;
+    m.position.set(k.x, floor + 0.8, k.z);
+    group.add(m);
+    return { k, m };
+  });
+
+  const switchMeshes = world.switches.map(s => {
+    const m = new THREE.Group();
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.45, 0.3), new THREE.MeshLambertMaterial({ color: 0x555a66 }));
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.34), new THREE.MeshBasicMaterial({ color: 0xff2020 }));
+    lamp.position.y = 0.08;
+    m.add(plate, lamp);
+    const floor = cellAt(lvl, Math.floor(s.x / c), Math.floor(s.z / c)).floor;
+    m.position.set(s.x, floor + 1.25, s.z);
+    group.add(m);
+    return { s, lamp };
+  });
+
+  function update(time) {
+    for (const { mesh, cell, h } of doorMeshes) {
+      // panneau visible entre le plafond actuel de la case (bas de la porte) et le linteau
+      const vis = Math.max(0.001, Math.min(h, cell.baseCeil - cell.ceil));
+      mesh.scale.y = vis;
+      mesh.position.y = cell.ceil + vis / 2;
+      mesh.visible = vis > 0.01;
+    }
+    for (const { mesh, cell } of liftMeshes) {
+      const hh = Math.max(0.1, cell.floor - cell.baseFloor + 0.1);
+      mesh.scale.y = hh;
+      mesh.position.y = cell.floor + 0.02 - hh / 2;
+    }
+    for (const { k, m } of keyMeshes) {
+      m.visible = !k.taken;
+      m.rotation.y = time * 2;
+      m.position.y = k.y + 0.8 + Math.sin(time * 3) * 0.08;
+    }
+    for (const { s, lamp } of switchMeshes) lamp.material.color.setHex(s.on ? 0x30ff40 : 0xff2020);
+  }
+  update(0);
+  return { group, update };
+}

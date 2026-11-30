@@ -29,3 +29,11 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: #6b7389; }
 .crosshair::before { left: 8px; top: 0; width: 2px; height: 18px; }
 .crosshair::after { top: 8px; left: 0; height: 2px; width: 18px; }
 #fps { position: absolute; top: .5rem; left: .7rem; font-size: .8rem; opacity: .6; font-variant-numeric: tabular-nums; }
+#msg { position: absolute; left: 50%; bottom: 18%; transform: translateX(-50%); margin: 0;
+  padding: .45rem 1rem; background: rgba(15, 17, 26, .7); border-left: 3px solid #f2a33a; font-weight: 700;
+  opacity: 0; transition: opacity 200ms ease-out; white-space: nowrap; }
+#msg.show { opacity: 1; }
+#keys { position: absolute; top: .6rem; right: .8rem; display: flex; gap: .4rem; }
+.key { width: 30px; height: 20px; border-radius: 3px; box-shadow: 0 0 8px currentColor; border: 1px solid #0006; }
+.key-red { background: #ff3030; color: #ff3030; } .key-blue { background: #3080ff; color: #3080ff; }
+.key-yellow { background: #ffd020; color: #ffd020; }

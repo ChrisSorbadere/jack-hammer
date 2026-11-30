@@ -27,7 +27,8 @@ Test : tests/level.test.js + tests/t03-niveau.spec.js (escalier extérieur → t
 
 ### T4 — Portes, clés de couleur, interrupteurs, ascenseurs (touche E)
 Critères : 8.9
-- [ ] fait
+Test : tests/world.test.js + tests/t04-portes.spec.js
+- [x] fait
 
 ### T5 — Sonde graphisme : charger un modèle Kenney (GLB) et une texture
 But : prouver l'intégration des packs avant de bâtir dessus. Dépend des .zip fournis par Chris.

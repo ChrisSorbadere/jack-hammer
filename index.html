@@ -20,7 +20,7 @@
     <button type="button" disabled>Charger</button>
     <button id="btn-quality" type="button">Qualité : Moyenne</button>
   </nav>
-  <p class="help">ZQSD / WASD : se déplacer · Souris : viser · Maj : courir · Espace : sauter · Échap : pause</p>
+  <p class="help">ZQSD / WASD : se déplacer · Souris : viser · Maj : courir · Espace : sauter · E : utiliser · Échap : pause</p>
   <p class="version"></p>
 </section>
 
@@ -36,6 +36,8 @@
 <div id="hud" hidden>
   <div class="crosshair"></div>
   <div id="fps"></div>
+  <div id="keys" aria-label="Cartes-clés"></div>
+  <p id="msg" role="status" aria-live="polite"></p>
 </div>
 
 <script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
