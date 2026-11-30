@@ -92,3 +92,8 @@ body.dying .crosshair { display: none; }
 .tally dt { opacity: .75; }
 .tally dd { margin: 0; font-weight: 700; text-align: right; }
 .credits p { margin: .5rem 0; line-height: 1.45; text-wrap: pretty; }
+
+/* Sous-titres des répliques de Jack */
+#subtitle { position: absolute; left: 50%; bottom: 25%; transform: translateX(-50%); margin: 0; max-width: 70vw; text-align: center;
+  font-style: italic; font-size: 1.15rem; color: #ffe2a8; text-shadow: 0 2px 4px #000; opacity: 0; transition: opacity .25s ease-out; text-wrap: balance; }
+#subtitle.show { opacity: 1; }

@@ -103,7 +103,7 @@ Critères : 8.17
 
 ### T15 — Audio : bruitages générés, musique MP3, répliques MP3 + sous-titres
 Critères : 8.16
-- [ ] fait
+- [ ] fait (moteur prêt ; en attente des MP3 de Chris : répliques listées dans docs/repliques.md, musiques)
 
 ### T12b — Énigmes et surprises (déclencheurs)
 But : zones déclencheuses (entrer, ramasser, tuer tous les robots d'une salle), interrupteurs combinés, portes temporisées,
@@ -162,3 +162,4 @@ Critères : 8.1, 8.15
 - 30/11 : T13 — js/save.js (snapshot/restore + 5 emplacements et sauvegarde rapide, localStorage jh-save-*), pause : Sauvegarder / Charger ; titre : Charger (2 clics) ; mort : « Recharger la dernière sauvegarde ». F5 / F9 (réassignables). Les robots morts disparaissent au chargement (pas de carcasse). Niveaux listés dans js/levels/index.js (id stable dans chaque niveau, utilisé par les sauvegardes). Options : volumes effets / musique / répliques dans l'écran « Options et commandes » (musique et répliques utilisées à T15).
 - 30/11 : T14 — js/difficulty.js : Facile / Normal / Brutal (dégâts subis ×0,5 / ×1 / ×1,6 ; vie des robots ×0,75 / ×1 / ×1,3 ; réflexes et cadence de tir) ; robots réservés : enemy: { skill: 'normal' | 'brutal' }. Écran de choix après « Nouvelle partie » ; en test automatique, Normal directement sauf avec ?choose. Difficulté enregistrée dans les sauvegardes.
 - 30/11 : T21 — sortie : case de légende exit: true (dalle verte) ou action de déclencheur { exit: true } ; bilan (temps, robots détruits, secrets) puis niveau suivant (santé, armure, armes et jetpack conservés, sauvegarde rapide automatique) ; dernier niveau de CAMPAIGN → écran de victoire. Crédits sur l'écran titre. js/levels/index.js : LEVELS (tous) et CAMPAIGN (ordre) ; les tests (?test) jouent la rue d'essai, ?level=id pour un autre niveau.
+- 30/11 : T15 (partie moteur) — js/voice.js : 31 répliques anglaises par événement (début, robot détruit, gros robot, caisse, secret, arme, santé basse, jetpack, embuscade, fin, mort), pause de 6 s entre répliques, pas de répétition ; sous-titres ; voix jouées si listées dans assets/voice/index.json. js/music.js : assets/music/<nom>.mp3 listés dans assets/music/index.json (title, victory, def.music par niveau), plus douce en pause. Manifestes = pas de requête 404.

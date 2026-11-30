@@ -19,7 +19,9 @@ import { lineOfSight } from './ai.js';
 import { hitscan, spreadDirs, aimDir, explosionDamage } from './combat.js';
 import { createFx } from './fx.js';
 import { Projectiles } from './projectiles.js';
-import { play as sound, unlockAudio, jetLoop, ambience } from './sfx.js';
+import { play as sound, unlockAudio, jetLoop, ambience, playVoice } from './sfx.js';
+import { VoicePicker } from './voice.js';
+import { playMusic, musicDuck } from './music.js';
 import { cellAt } from './level.js';
 import { newStats, applyDamage } from './stats.js';
 import { CAMPAIGN, levelById, nextLevel } from './levels/index.js';
@@ -31,7 +33,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.19.0';
+export const VERSION = '0.20.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -376,6 +378,17 @@ function refreshJet() {
   ui.jet.classList.toggle('on', j.active);
 }
 let msgTimer = 0;
+// Répliques de Jack : sous-titre (anglais) + voix si le fichier existe
+const voice = new VoicePicker();
+let subT = 0;
+const subEl = document.getElementById('subtitle');
+function speak(event) {
+  const line = voice.pick(event, performance.now() / 1000);
+  if (!line) return null;
+  subEl.textContent = line.text; subEl.classList.add('show'); subT = 3;
+  playVoice(line.id).then(d => { if (d) subT = Math.max(subT, d + 0.4); });
+  return line;
+}
 function say(text, time = 2.5) {
   ui.msg.textContent = text;
   ui.msg.classList.add('show');
@@ -390,7 +403,9 @@ function refreshKeys() {
 }
 function hurt(damage) {
   if (state !== 'playing' || GOD_MODE) return;
+  const before = stats.health;
   const r = applyDamage(stats, damage * difficulty(G.difficulty).damage);
+  if (!r.dead && before >= 25 && stats.health < 25) speak('lowHealth');
   sound('hurt');
   ui.hurt.classList.remove('flash'); void ui.hurt.offsetWidth; ui.hurt.classList.add('flash');
   shake = Math.max(shake, 0.1);
@@ -411,6 +426,10 @@ function setState(s) {
   ui.credits.hidden = s !== 'credits';
   ui.difficulty.hidden = s !== 'difficulty';
   if (s === 'deadmenu') document.getElementById('btn-dead-last').hidden = !saves.latest();
+  if (s === 'title') playMusic('title');
+  else if (s === 'victory') playMusic('victory');
+  else if (s === 'playing') playMusic(G?.def.music ?? null);
+  musicDuck(s !== 'playing' && s !== 'title' && s !== 'victory' && !(s === 'controls' && controlsFrom === 'title'));
   ui.hud.hidden = !(s === 'playing' || s === 'dying');
   document.body.classList.toggle('dying', s === 'dying' || s === 'deadmenu');
 }
@@ -421,11 +440,12 @@ function play() {
 let busy = false;
 async function startLevel(diff = G?.difficulty ?? 'normal') {
   if (busy) return;
-  if (G?.fresh && G.difficulty === diff) { G.fresh = false; play(); return; }   // niveau déjà prêt et jamais joué
+  if (G?.fresh && G.difficulty === diff) { G.fresh = false; play(); speak('start'); return; }   // niveau déjà prêt et jamais joué
   busy = true;
   ui.loading.hidden = false;
   try { await loadLevel(LEVEL_DEF, diff); } finally { ui.loading.hidden = true; busy = false; }
   play();
+  speak('start');
 }
 
 // Mort : la caméra tombe, puis l'écran de mort
@@ -437,7 +457,7 @@ function die() {
   deathT = 0;
   sound('death');
   if (document.pointerLockElement) document.exitPointerLock();
-  ui.dead.querySelector('.tagline').textContent = DEATH_LINES[Math.floor(Math.random() * DEATH_LINES.length)];
+  ui.dead.querySelector('.tagline').textContent = speak('death')?.text ?? DEATH_LINES[0];
 }
 
 // Nouvelle partie : choix de la difficulté (en test automatique, Normal directement sauf avec ?choose)
@@ -468,7 +488,7 @@ input.onAction = a => {
     const r = player.toggleJetpack();
     if (r === 'none') say('Tu n\'as pas de jetpack.');
     else if (r === 'empty') say('Jetpack à sec !');
-    else sound(r === 'on' ? 'jetOn' : 'jetOff');
+    else { sound(r === 'on' ? 'jetOn' : 'jetOff'); if (r === 'on') speak('jetpack'); }
     refreshJet();
   }
   if (a === 'fire' && weapons.empty) { sound('empty'); say(weapons.current === 'rocket' ? 'Plus de roquettes !' : 'Plus de munitions !'); }
@@ -498,9 +518,9 @@ function finishLevel() {
   if (document.pointerLockElement) document.exitPointerLock();
   sound('secret');
   const next = nextLevel(G.def.id);
-  if (!next) { fillTally(ui.victory.querySelector('.tally')); setState('victory'); return; }
+  if (!next) { speak('exit'); fillTally(ui.victory.querySelector('.tally')); setState('victory'); return; }
   ui.summary.querySelector('#summary-title').textContent = G.def.name + ' : terminé';
-  ui.summary.querySelector('.tagline').textContent = '« ' + WIN_LINES[Math.floor(Math.random() * WIN_LINES.length)] + ' »';
+  ui.summary.querySelector('.tagline').textContent = '« ' + (speak('exit')?.text ?? WIN_LINES[0]) + ' »';
   fillTally(ui.summary.querySelector('.tally'));
   setState('summary');
 }
@@ -515,6 +535,7 @@ document.getElementById('btn-continue').addEventListener('click', async () => {
   saveTo('quick');            // sauvegarde automatique au début de chaque niveau
   play();
   say(G.def.name, 3);
+  speak('start');
 });
 document.getElementById('btn-victory-menu').addEventListener('click', () => setState('title'));
 document.getElementById('btn-credits').addEventListener('click', () => setState('credits'));
@@ -679,6 +700,7 @@ function rebuildLevelMesh() {
 }
 function onKill(e) {
   G.kills++;
+  speak(G.inBarrel ? 'blast' : e.type?.kind === 'brute' ? 'big' : 'kill');
   sound('robotDeath', { volume: hearing(e) });
   fx.sparks({ x: e.x, y: e.y + e.height * 0.5, z: e.z }, null, 40, 0xffa040, 5);
   if (e.gib) {
@@ -776,12 +798,13 @@ function step() {
     pk.taken = true; pk.mesh.visible = false;
     G.triggers.pickup(pk.type);
     sound(r.newWeapon ? 'weapon' : 'pickup');
+    if (r.newWeapon) speak('weapon');
     say(r.message);
     refreshHud();
   }
   G.time += STEP;
   for (const ev of world.update(STEP, player)) {
-    if (ev.type === 'secret') { sound('secret'); say(`Secret trouvé ! (${ev.found}/${ev.total})`, 3); }
+    if (ev.type === 'secret') { sound('secret'); say(`Secret trouvé ! (${ev.found}/${ev.total})`, 3); speak('secret'); }
     if (ev.type === 'key') { sound('key'); say('Carte ' + (KEY_NAMES[ev.color] || ev.color) + ' ramassée.'); refreshKeys(); }
     if (ev.type === 'door') sound(ev.door.target ? 'door' : 'doorClose');
     if (ev.type === 'lift') sound('door');
@@ -801,7 +824,9 @@ function step() {
     const b = x.b;
     b.obj.visible = false;
     if (b.box) level.boxes.splice(level.boxes.indexOf(b.box), 1);
+    G.inBarrel = true;
     explode({ x: b.x, y: b.y + 0.6, z: b.z }, BARREL_BLAST, 0.6);
+    G.inBarrel = false;
     fx.burst({ x: b.x, y: b.y + 0.6, z: b.z }, 12, [0xb03020, 0x5a3a2a, 0x3a3d42], 0.15, 6);
     if (state !== 'playing') return;
   }
@@ -809,6 +834,7 @@ function step() {
 // Actions des déclencheurs côté jeu (le monde gère portes, ascenseurs, éboulements)
 function runAction(a) {
   G.world.act(a, player);
+  if (a.spawn && G.enemies.some(e => e.group === a.spawn && e.hidden)) speak('ambush');
   if (a.spawn) for (const e of G.enemies) if (e.group === a.spawn && e.hidden) {
     e.reveal(G.level, player);
     fx.sparks({ x: e.x, y: e.y + e.height * 0.5, z: e.z }, null, 30, 0x60e8ff, 4);
@@ -826,6 +852,7 @@ function frame(now) {
     acc += dt;
     while (acc >= STEP && state === 'playing') { step(); acc -= STEP; }
     if (msgTimer > 0 && (msgTimer -= dt) <= 0) ui.msg.classList.remove('show');
+    if (subT > 0 && (subT -= dt) <= 0) subEl.classList.remove('show');
     // jetpack : flammes sous les pieds, souffle, jauge
     if (player.jetpack.active) {
       fx.sparks({ x: player.x - Math.sin(player.yaw) * -0.25, y: player.y + 0.6, z: player.z - Math.cos(player.yaw) * -0.25 }, { x: 0, y: -1.5, z: 0 }, 2, 0xffa030, 2.5);

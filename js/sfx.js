@@ -165,3 +165,26 @@ export function jetLoop(on, level = 1) {
   jetGain.gain.setTargetAtTime(on ? 0.35 * level : 0, ctx.currentTime, 0.08);
   jetSrc.playbackRate.value = level > 1 ? 1.15 : 1;
 }
+
+// --- Répliques (voir voice.js) : fichiers listés dans assets/voice/index.json ---
+let voiceIds = null, voiceGain = null, voiceSrc = null;
+const voiceBufs = new Map();
+fetch('assets/voice/index.json').then(r => r.ok ? r.json() : []).then(a => { voiceIds = new Set(Array.isArray(a) ? a : []); }).catch(() => { voiceIds = new Set(); });
+export function hasVoice(id) { return !!voiceIds?.has(id); }
+// Joue la réplique si son fichier existe ; renvoie une promesse de sa durée (s), ou null
+export async function playVoice(id) {
+  if (!hasVoice(id) || !ac()) return null;
+  try {
+    if (!voiceBufs.has(id)) {
+      const r = await fetch('assets/voice/' + id + '.mp3');
+      if (!r.ok) return null;
+      voiceBufs.set(id, await ctx.decodeAudioData(await r.arrayBuffer()));
+    }
+    if (!voiceGain) { voiceGain = ctx.createGain(); voiceGain.connect(ctx.destination); }
+    voiceGain.gain.value = sfx.voice;
+    try { voiceSrc?.stop(); } catch {}
+    voiceSrc = ctx.createBufferSource(); voiceSrc.buffer = voiceBufs.get(id);
+    voiceSrc.connect(voiceGain); voiceSrc.start();
+    return voiceSrc.buffer.duration;
+  } catch { return null; }
+}

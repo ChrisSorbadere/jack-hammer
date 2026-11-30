@@ -1,5 +1,6 @@
 import { ACTIONS, defaultBindings, assign, keyLabel, saveBindings } from './bindings.js';
 import { sfx, setVolume } from './sfx.js';
+import { musicVolume } from './music.js';
 
 // Écran « Commandes » : réassigner les touches (2 par action), sensibilité et inversion de la souris.
 export function setupControlsScreen({ input, getPlayer, onBack }) {
@@ -35,7 +36,7 @@ export function setupControlsScreen({ input, getPlayer, onBack }) {
     v.value = val;
     root.querySelector('#' + v.id + '-out').textContent = Math.round(val * 100) + ' %';
   });
-  vols.forEach(v => v.addEventListener('input', () => { setVolume(v.dataset.kind, v.value); showVol(); }));
+  vols.forEach(v => v.addEventListener('input', () => { setVolume(v.dataset.kind, v.value); musicVolume(); showVol(); }));
   showVol();
 
   function render() {
