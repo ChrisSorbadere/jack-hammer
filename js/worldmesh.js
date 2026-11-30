@@ -1,9 +1,20 @@
 import * as THREE from 'three';
 import { cellAt } from './level.js';
+import { loadModel } from './assets.js';
 
 const KEY_COLORS = { red: 0xff3030, blue: 0x3080ff, yellow: 0xffd020 };
 
 // Meshes des éléments animés : panneaux de porte, plateformes d'ascenseur, cartes-clés, interrupteurs.
+let _glow = null;
+function glowTex() {
+  if (_glow) return _glow;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+  const g = cv.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  return (_glow = new THREE.CanvasTexture(cv));
+}
+
 export function createWorldMeshes(world, tex) {
   const lvl = world.lvl, c = lvl.cell;
   const group = new THREE.Group();
@@ -42,11 +53,11 @@ export function createWorldMeshes(world, tex) {
   const keyMeshes = world.keys.map(k => {
     const color = KEY_COLORS[k.color] ?? 0xffffff;
     const m = new THREE.Group();
-    const card = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.03),
-      new THREE.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: 0.6 }));
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.04, 0.035), new THREE.MeshBasicMaterial({ color: 0x111111 }));
-    stripe.position.y = 0.05;
-    m.add(card, stripe);
+    // carte-clé du Sci-Fi Essentials Kit, teintée à la couleur de la porte, avec un halo
+    loadModel('assets/props/keycard.json', 0.5, { tint: color, glow: color }).then(card => { card.rotation.x = 0.25; m.add(card); });
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.55 }));
+    halo.scale.setScalar(0.7); halo.position.y = 0.25;
+    m.add(halo);
     const floor = cellAt(lvl, Math.floor(k.x / c), Math.floor(k.z / c)).floor;
     k.y = floor;
     m.position.set(k.x, floor + 0.8, k.z);
@@ -82,7 +93,7 @@ export function createWorldMeshes(world, tex) {
     for (const { k, m } of keyMeshes) {
       m.visible = !k.taken;
       m.rotation.y = time * 2;
-      m.position.y = k.y + 0.8 + Math.sin(time * 3) * 0.08;
+      m.position.y = k.y + 0.6 + Math.sin(time * 3) * 0.08;
     }
     for (const { s, lamp } of switchMeshes) lamp.material.color.setHex(s.on ? 0x30ff40 : 0xff2020);
   }

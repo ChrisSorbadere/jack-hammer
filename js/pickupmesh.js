@@ -13,10 +13,12 @@ function crossTexture() {
 let crossTex = null;
 
 const MODELS = {
-  shells: ['assets/blaster/clip-small.json', 0.32, { tint: 0xff6040 }],
-  bullets: ['assets/blaster/clip-large.json', 0.42, { tint: 0xffd060 }],
-  rockets: ['assets/blaster/grenade-b.json', 0.38, { tint: 0x80ff90 }],
-  machinegun: ['assets/blaster/blaster-p.json', 0.35, {}],
+  shells: ['assets/props/ammo_small.json', 0.3, { tint: 0xffb090 }],
+  bullets: ['assets/props/ammo.json', 0.38, {}],
+  rockets: ['assets/props/grenade.json', 0.36, { tint: 0xb0ffb0 }],
+  health: ['assets/props/healthpack_tube.json', 0.42, {}],
+  medkit: ['assets/props/healthpack.json', 0.55, {}],
+  machinegun: ['assets/guns/rifle.json', 0.28, {}],
   rocket: ['assets/blaster/blaster-l.json', 0.42, {}],
 };
 

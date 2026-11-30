@@ -1,0 +1,6 @@
+Sons du jeu Jack Hammer — origines (toutes libres de droits)
+- Tirs du fusil à pompe et de la mitrailleuse : The Free Firearm Sound Library (Ben Jaszczak et al.), CC0.
+- Robots, plasma, explosions, portes, jetpack : Kenney « Sci-Fi Sounds », CC0.
+- Impacts, coups, pas : Kenney « Impact Sounds », CC0.
+- Interface (objets ramassés, interrupteurs) : Kenney « Interface Sounds », CC0.
+Conversion en MP3 mono, silences de début retirés.

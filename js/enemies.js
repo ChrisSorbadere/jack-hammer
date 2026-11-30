@@ -280,7 +280,10 @@ export class Enemy {
 
   die() {
     this.dead = true;
+    this.deadT = 0;
     this.charge = null;
+    // les petits robots (mini-araignées, drone) volent en éclats ; les gros s'effondrent
+    this.gib = this.type?.kind === 'melee' || this.type?.kind === 'flyer' || this.height < 1;
     if (this.clips.death) {
       this.mixer.stopAllAction();
       const a = this.mixer.clipAction(this.clips.death);
@@ -297,6 +300,14 @@ export class Enemy {
       this.flash -= dt;
       const on = this.flash > 0;
       this.mats.forEach((m, k) => { m.color.copy(this.baseColors[k]); if (on) m.color.multiply(new THREE.Color(1.6, 0.4, 0.4)); });
+    }
+    if (this.dead && !this.fly && !this.gib && this.deadT < 3) {
+      // l'animation de mort ignore le relief : on recale le corps pour que rien ne passe sous le sol
+      this.deadT += dt;
+      this._box ??= new THREE.Box3();
+      this._box.setFromObject(this.obj);
+      const ground = groundAt(lvl, this.x, this.z, Math.min(this.radius, 1.2) * 0.9);
+      this.obj.position.y += ground - this._box.min.y;     // posé exactement sur la marche la plus haute
     }
     if (this.dead && this.fly) {
       const floor = cellAt(lvl, Math.floor(this.obj.position.x / lvl.cell), Math.floor(this.obj.position.z / lvl.cell)).floor;

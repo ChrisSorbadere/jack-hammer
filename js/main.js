@@ -21,7 +21,7 @@ import LEVEL_DEF from './levels/test-street.js';
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.10.0';
+export const VERSION = '0.11.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -112,8 +112,8 @@ const vmSun = new THREE.DirectionalLight(0xffffff, 1.5); vmSun.position.set(1, 2
 const vmFlash = new THREE.PointLight(0xffc070, 0, 3, 2); vmFlash.position.set(0.2, -0.1, -0.9); vmScene.add(vmFlash);
 // Armes en main : modèle, taille, position de repos, bout du canon, recul
 const VMS = {
-  shotgun: { path: 'assets/blaster/blaster-h.json', h: 0.2, rest: [0.3, -0.3, -0.62], muzzle: [0, 0.13, -0.75], recoil: 1 },
-  machinegun: { path: 'assets/blaster/blaster-p.json', h: 0.22, rest: [0.28, -0.29, -0.6], muzzle: [0, 0.12, -0.42], recoil: 0.3 },
+  shotgun: { path: 'assets/guns/shotgun.json', h: 0.15, rest: [0.24, -0.27, -0.42], muzzle: [0, 0.1, -0.85], recoil: 1 },
+  machinegun: { path: 'assets/guns/rifle.json', h: 0.17, rest: [0.27, -0.31, -0.48], muzzle: [0, 0.1, -0.6], recoil: 0.3 },
   rocket: { path: 'assets/blaster/blaster-l.json', h: 0.26, rest: [0.3, -0.31, -0.6], muzzle: [0, 0.14, -0.45], recoil: 1.4 },
 };
 const vmModels = {};
@@ -232,6 +232,7 @@ async function loadLevel(def) {
     }
   }));
   scene.add(group);
+  fx.setFloor((x, z) => groundAt(level, x, z, 0.05));
   g.fresh = true;
   G = g;
   // joueur neuf au point de départ
@@ -354,7 +355,11 @@ document.getElementById('btn-dead-menu').addEventListener('click', () => setStat
 input.active = () => state === 'playing';
 input.onAction = a => {
   if (state !== 'playing') return;
-  if (a === 'use') { const m = G.world.use(player); if (m) say(m); }
+  if (a === 'use') {
+    const m = G.world.use(player);
+    if (m) { say(m); sound('empty'); }
+    if (G.world.lastUsed === 'switch') sound('use');
+  }
   if (a === 'kick') kick();
   if (a === 'jetpack') {
     const r = player.toggleJetpack();
@@ -391,7 +396,7 @@ function shoot() {
     refreshHud();
     return;
   }
-  let touched = 0;
+  let touched = 0, wallHit = false;
   for (const d of spreadDirs(player.yaw, player.pitch, spec.pellets, spec.spread)) {
     const h = hitscan(G.level, G.enemies, o, d, spec.range);
     if (!h) continue;
@@ -403,9 +408,11 @@ function shoot() {
     } else {
       fx.decal(h.point, h.normal);
       fx.sparks(h.point, h.normal, 2, 0xffc080, 2);
+      wallHit = true;
     }
   }
   if (touched) sound('robotHit');
+  if (wallHit) sound('wall', { delay: 0.05 });
   refreshHud();
 }
 function explode(p) {
@@ -430,9 +437,16 @@ function explode(p) {
   const self = explosionDamage(Math.max(0, dp - 0.4), spec.radius, spec.damage * 0.5);
   if (self > 0 && lineOfSight(G.level, p, me)) hurt(self);
 }
+// volume selon la distance (sons des robots)
+function hearing(e) { return Math.max(0.15, Math.min(1, 12 / (Math.hypot(e.x - player.x, e.z - player.z) + 2))); }
 function onKill(e) {
-  sound('robotDeath');
+  sound('robotDeath', { volume: hearing(e) });
   fx.sparks({ x: e.x, y: e.y + e.height * 0.5, z: e.z }, null, 40, 0xffa040, 5);
+  if (e.gib) {
+    const c = { x: e.x, y: e.y + e.height * 0.5, z: e.z };
+    fx.burst(c, e.height < 1 ? 10 : 14, e.name.startsWith('rampant') ? [0x8a2a20, 0x3a3d42, 0xc04030] : [0x8d939b, 0x3a3d42, 0xd0d4da], e.height < 1 ? 0.1 : 0.16, 4.5);
+    e.obj.visible = false;
+  }
   if (e.box) G.level.boxes.splice(G.level.boxes.indexOf(e.box), 1);
 }
 function kick() {
@@ -481,16 +495,22 @@ const STEP = 1 / 60;
 let acc = 0, last = performance.now(), fpsT = 0, frames = 0;
 const fpsEl = document.getElementById('fps');
 const ENEMY_SOUNDS = { bite: 'bite', charge: 'roar', slam: 'kickHit', crash: 'crash' };
-let thinkCtx = null, jetT = 0;
+let thinkCtx = null, jetT = 0, stepT = 0;
 function step() {
   const { level, world, enemies, projectiles } = G;
   if (thinkCtx?.lvl !== level || thinkCtx.player !== player) thinkCtx = {
     lvl: level, player, projectiles, others: enemies,
-    onShot: e => sound(e.type.kind === 'flyer' ? 'mg' : 'enemyShot'),
+    onShot: e => sound({ flyer: 'droneShot', brute: 'bruteShot' }[e.type.kind] || 'enemyShot', { volume: hearing(e) }),
     hurt: d => hurt(d),
     push: (dx, dz, f) => player.push(dx, dz, f),
-    onEvent: (e, name) => { sound(ENEMY_SOUNDS[name]); if (name === 'slam' || name === 'crash') shake = Math.max(shake, 0.25); },
+    onEvent: (e, name) => { sound(ENEMY_SOUNDS[name], { volume: hearing(e) }); if (name === 'slam' || name === 'crash') shake = Math.max(shake, 0.25); },
   };
+  // bruits de pas
+  const spd = Math.hypot(player.vx || 0, player.vz || 0);
+  if (player.onGround && spd > 1.5 && !player.jetpack.active) {
+    stepT -= STEP * spd / 5;
+    if (stepT <= 0) { stepT = 0.42; sound('step'); }
+  } else stepT = 0.05;
   const jetWas = player.jetpack.active;
   player.update(STEP, input, level);
   if (jetWas && !player.jetpack.active) { sound('jetOff'); say('Jetpack à sec !'); }
@@ -500,7 +520,7 @@ function step() {
     const was = e.state;
     e.think(STEP, thinkCtx);
     if (state !== 'playing') return;
-    if (was === 'idle' && e.state !== 'idle') sound('alert');
+    if (was === 'idle' && e.state !== 'idle') sound('alert', { volume: hearing(e) });
   }
   for (const h of projectiles.update(STEP, level, player, enemies)) {
     if (h.p.kind === 'rocket') { explode(h); if (state !== 'playing') return; continue; }
@@ -518,7 +538,9 @@ function step() {
     refreshHud();
   }
   for (const ev of world.update(STEP, player)) {
-    if (ev.type === 'key') { say('Carte ' + (KEY_NAMES[ev.color] || ev.color) + ' ramassée.'); refreshKeys(); }
+    if (ev.type === 'key') { sound('key'); say('Carte ' + (KEY_NAMES[ev.color] || ev.color) + ' ramassée.'); refreshKeys(); }
+    if (ev.type === 'door') sound(ev.door.target ? 'door' : 'doorClose');
+    if (ev.type === 'lift') sound('door');
   }
 }
 function frame(now) {

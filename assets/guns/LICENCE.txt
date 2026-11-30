@@ -1,0 +1,1 @@
+Armes en main : Quaternius « Ultimate Gun Pack » (CC0), converties en glTF JSON (tools : tmp-preview/convert.html).

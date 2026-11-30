@@ -63,6 +63,7 @@ export class World {
 
   // Touche E : renvoie un message à afficher, ou null
   use(p) {
+    this.lastUsed = null;
     const c = this.lvl.cell;
     const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw);
     // ascenseur sous les pieds
@@ -71,7 +72,7 @@ export class World {
     for (let t = 0.3; t <= 2.4; t += 0.15) {
       const x = p.x + fx * t, z = p.z + fz * t;
       const sw = this.switches.find(s => Math.hypot(s.x - x, s.z - z) < 0.6);
-      if (sw) { sw.on = !sw.on; this.trigger(sw.target); return null; }
+      if (sw) { sw.on = !sw.on; this.trigger(sw.target); this.lastUsed = 'switch'; return null; }
       const cell = cellAt(this.lvl, Math.floor(x / c), Math.floor(z / c));
       const door = this.doors.find(d => d.cells.some(e => e.cell === cell));
       if (door) {

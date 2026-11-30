@@ -74,6 +74,13 @@ Critères : 8.8
 Test : tests/jetpack.test.js + tests/t11-jetpack.spec.js
 - [x] fait (J allume/éteint, Espace monte, C descend, vol stationnaire ; 100 % ≈ 14 s ; plafonds et altitude max 6,5 m ; bidons de carburant)
 
+### T11b — Retours de Chris (30/11) : rendu et sons
+- [x] Robots morts : les petits volent en éclats ; les gros sont recalés sur la marche la plus haute (plus rien sous le sol)
+- [x] Sons réels CC0 (Free Firearm Sound Library, Kenney Sci-Fi / Impact / Interface) ; pas, portes, volume selon la distance
+- [x] Armes réalistes (Quaternius Ultimate Gun Pack : fusil à pompe, AK) ; carte-clé, trousses, munitions du Sci-Fi Essentials Kit
+- [ ] Lance-roquettes : modèle à trouver (pack « 3D Gun Pack Free » de pinnache proposé à Chris)
+- [ ] Textures réalistes (Poly Haven) à essayer sur la rue d'essai
+
 ### T12 — Secrets et objets interactifs décoratifs
 Critères : 8.10
 - [ ] fait

@@ -61,7 +61,45 @@ export function createFx(scene) {
   function blast(p) { flashLight.position.set(p.x, p.y + 0.5, p.z); flashT = 0.18; flashPower = 120; flashLight.distance = 16; }
   let flashPower = 25;
 
+  // Débris de robots : petites pièces qui rebondissent puis disparaissent
+  const debrisGeo = new THREE.BoxGeometry(1, 1, 1);
+  const debris = [];
+  let dIdx = 0;
+  for (let k = 0; k < 48; k++) {
+    const m = new THREE.Mesh(debrisGeo, new THREE.MeshLambertMaterial({ color: 0x555a60 }));
+    m.visible = false; scene.add(m);
+    debris.push({ m, vx: 0, vy: 0, vz: 0, life: 0, spin: 0 });
+  }
+  let floorAt = () => 0;
+  function setFloor(fn) { floorAt = fn; }
+  function burst(p, count, colors, size = 0.12, speed = 5) {
+    for (let k = 0; k < count; k++) {
+      const d = debris[dIdx++ % debris.length];
+      d.m.visible = true;
+      d.m.position.set(p.x, p.y, p.z);
+      const s = size * (0.5 + Math.random());
+      d.m.scale.set(s * (0.6 + Math.random()), s * (0.4 + Math.random() * 0.6), s * (0.6 + Math.random()));
+      d.m.material.color.setHex(colors[k % colors.length]);
+      const a = Math.random() * Math.PI * 2, up = Math.random();
+      d.vx = Math.cos(a) * speed * (0.4 + Math.random()); d.vz = Math.sin(a) * speed * (0.4 + Math.random()); d.vy = speed * (0.5 + up);
+      d.spin = (Math.random() - 0.5) * 20;
+      d.life = 2.5 + Math.random();
+    }
+  }
+
   function update(dt) {
+    for (const d of debris) {
+      if (d.life <= 0) continue;
+      d.life -= dt;
+      d.vy -= 15 * dt;
+      const m = d.m;
+      m.position.x += d.vx * dt; m.position.y += d.vy * dt; m.position.z += d.vz * dt;
+      const f = floorAt(m.position.x, m.position.z) + m.scale.y / 2;
+      if (m.position.y < f) { m.position.y = f; d.vy = -d.vy * 0.35; d.vx *= 0.6; d.vz *= 0.6; d.spin *= 0.6; }
+      m.rotation.x += d.spin * dt; m.rotation.z += d.spin * 0.7 * dt;
+      if (d.life < 0.5) m.scale.multiplyScalar(0.94);
+      if (d.life <= 0) m.visible = false;
+    }
     for (let i = 0; i < N; i++) {
       if (life[i] <= 0) continue;
       life[i] -= dt;
@@ -75,5 +113,5 @@ export function createFx(scene) {
     flashT = Math.max(0, flashT - dt);
   }
   for (let i = 0; i < N; i++) pos[i * 3 + 1] = -999;
-  return { decal, sparks, muzzle, blast, update, flashSprite: radialTexture('rgba(255,240,180,1)', 'rgba(255,140,30,0)') };
+  return { decal, sparks, muzzle, blast, burst, setFloor, update, flashSprite: radialTexture('rgba(255,240,180,1)', 'rgba(255,140,30,0)') };
 }
