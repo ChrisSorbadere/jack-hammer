@@ -51,11 +51,12 @@ function raycastCells(lvl, o, d, maxDist) {
   for (let t = 0; t <= maxDist; t += STEP) {
     const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t;
     const cell = cellAt(lvl, Math.floor(x / c), Math.floor(z / c));
-    if (cell.solid || y <= cell.floor || y >= cell.ceil) {
+    if (cell.solid || cell.fake || y <= cell.floor || y >= cell.ceil) {
       // normale approximative : quelle coordonnée a changé de case / franchi le sol ou le plafond
       let normal = { x: 0, y: 0, z: 0 };
-      if (!cell.solid && y <= cell.floor) normal.y = 1;
-      else if (!cell.solid && y >= cell.ceil) normal.y = -1;
+      const wallish = cell.solid || cell.fake;
+      if (!wallish && y <= cell.floor) normal.y = 1;
+      else if (!wallish && y >= cell.ceil) normal.y = -1;
       else if (prev && Math.floor(prev.x / c) !== Math.floor(x / c)) normal.x = -Math.sign(d.x);
       else if (prev && Math.floor(prev.z / c) !== Math.floor(z / c)) normal.z = -Math.sign(d.z);
       else if (prev) normal.y = d.y > 0 ? -1 : 1;    // entrée par le dessus d'une marche

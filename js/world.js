@@ -47,6 +47,14 @@ export class World {
     this.exits = groups(lvl, c => c.exit);
     this.exited = false;
     this.switches = (def.switches || []).map(s => ({ ...s, on: false }));
+    // Téléporteurs : plot { id, x, z, to: [x, z, yaw], oneWay (défaut vrai), active (défaut vrai) } ;
+    // un aller-retour crée le plot de retour à l'arrivée. Un plot ne renvoie personne tant qu'on n'en est pas sorti.
+    this.teleports = [];
+    for (const t of def.teleports || []) {
+      const [tx, tz, yaw = 0] = t.to;
+      this.teleports.push({ id: t.id ?? null, x: t.x, z: t.z, to: { x: tx, z: tz, yaw }, active: t.active !== false, armed: true, secret: !!t.secret });
+      if (t.oneWay === false) this.teleports.push({ id: t.id ?? null, x: tx, z: tz, to: { x: t.x, z: t.z, yaw: t.backYaw ?? (yaw + Math.PI) % (2 * Math.PI) }, active: t.active !== false, armed: true, secret: !!t.secret });
+    }
     this.pendingCollapse = [];
     this.changes = [];          // murs cassés et éboulements (rejoués au chargement d'une sauvegarde)
     this.apply();
@@ -74,6 +82,7 @@ export class World {
     if (a.close) for (const d of this.doors) if (d.id === a.close) { d.target = 0; d.held = false; d.timer = 0; d.closing = true; if (a.lock) d.locked = true; }
     if (a.lift) for (const l of this.lifts) if (l.id === a.lift) l.target = a.to ?? 1 - l.target;
     if (a.collapse) for (const [i, j] of a.collapse) this.pendingCollapse.push({ i, j, tex: a.tex });
+    if (a.teleport) for (const t of this.teleports) if (t.id === a.teleport) t.active = a.on !== false;
   }
 
   // Touche E : renvoie un message à afficher, ou null
@@ -87,7 +96,8 @@ export class World {
     for (let t = 0.3; t <= 2.4; t += 0.15) {
       const x = p.x + fx * t, z = p.z + fz * t;
       const sw = this.switches.find(s => Math.hypot(s.x - x, s.z - z) < 0.6);
-      if (sw) { sw.on = !sw.on; if (sw.target) this.trigger(sw.target, sw.value); this.lastUsed = 'switch'; return null; }
+      if (sw?.shootable) return 'Ça ne se pousse pas… Il faudrait peut-être tirer dessus.';
+      if (sw) { this.toggle(sw); this.lastUsed = 'switch'; return null; }
       const cell = cellAt(this.lvl, Math.floor(x / c), Math.floor(z / c));
       const door = this.doors.find(d => d.cells.some(e => e.cell === cell));
       if (door) {
@@ -104,6 +114,18 @@ export class World {
     }
     if (lift0 && !lift0.locked) { lift0.target = 1 - lift0.target; return null; }
     return null;
+  }
+
+  toggle(sw) { sw.on = !sw.on; if (sw.target) this.trigger(sw.target, sw.value); }
+
+  // Interrupteur « à abattre » touché par un tir (point d'impact) : il s'allume et le reste ; renvoie vrai s'il vient de s'allumer
+  shootSwitch(point, radius = 0.5) {
+    const c = this.lvl.cell;
+    const sw = this.switches.find(s => s.shootable && !s.on && Math.hypot(s.x - point.x, s.z - point.z) < radius
+      && Math.abs(cellAt(this.lvl, Math.floor(s.x / c), Math.floor(s.z / c)).floor + (s.y ?? 1.25) - point.y) < 0.6 + radius / 2);
+    if (!sw) return false;
+    this.toggle(sw);
+    return true;
   }
 
   // Avance le temps ; renvoie les événements (clé ramassée, porte qui bouge…)
@@ -140,6 +162,14 @@ export class World {
       events.push({ type: 'secret', found: this.secrets.filter(x => x.found).length, total: this.secrets.length });
     }
     if (!this.exited && this.exits.some(cells => this.playerIn(cells, p))) { this.exited = true; events.push({ type: 'exit' }); }
+    for (const t of this.teleports) {
+      const d = Math.hypot(p.x - t.x, p.z - t.z);
+      if (d > 1.1) t.armed = true;
+      if (!t.active || !t.armed || d > 0.7) continue;
+      for (const u of this.teleports) if (Math.hypot(u.x - t.to.x, u.z - t.to.z) < 1.1) u.armed = false;   // pas de renvoi immédiat
+      events.push({ type: 'teleport', to: { ...t.to }, from: { x: t.x, z: t.z } });
+      break;
+    }
     // éboulements : chaque case tombe dès que le joueur n'y est plus
     if (this.pendingCollapse.length) {
       const c = this.lvl.cell, fallen = [];

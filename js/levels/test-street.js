@@ -34,6 +34,8 @@ const annex = {
   'e': { zone: 'annexe', floor: 0.2, ceil: 2.8, floorTex: 'concrete.png', ceilTex: 'roof_plates.png', wallTex: 'wall_lines.png', top: 9.6 },
   'P': { zone: 'annexe', floor: 0.2, ceil: 2.8, floorTex: 'concrete.png', wallTex: 'metal_wall.png', top: 9.6, door: { id: 'annexe', locked: true } },
   'T': { zone: 'annexe', floor: 0.2, ceil: 2.8, floorTex: 'concrete.png', wallTex: 'metal_wall.png', top: 9.6, door: { id: 'chrono', locked: true, timed: 3 } },
+  'F': { zone: 'cour', fake: true, top: 12.8, wallTex: 'wall_lines.png' },                         // faux mur (T12f)
+  'p': { zone: 'cour', floor: 0, ceil: 3, floorTex: 'concrete.png', ceilTex: 'roof_plates.png', wallTex: 'wall_garage.png', secret: true },
   'E': { zone: 'annexe', floor: 0.2, ceil: 4.4, floorTex: 'metal.png', ceilTex: 'roof_plates.png', wallTex: 'metal_wall.png', top: 9.6, exit: true },
   'Q': { zone: 'annexe', floor: 0.2, ceil: 2.8, floorTex: 'concrete.png', wallTex: 'metal_wall.png', top: 9.6, door: { id: 'sortie', locked: true } },
 };
@@ -51,8 +53,8 @@ const east = [
   'kkkkkkPeeeeee##',
   'kkkkkk######e##',
   '#kkkkk######e##',
-  '#BBBBB######e##',
-  '###############',
+  '#BFBBB######e##',
+  '#ppp###########',
   '###############',
   '###############',
 ];
@@ -111,12 +113,19 @@ export default {
     { type: 'shells', x: 74, z: 24 },
     { type: 'medkit', x: 71, z: 7 },
     { type: 'rockets', x: 66, z: 10 },
+    { type: 'armor', x: 53, z: 27 },
   ],
   switches: [
     { x: 49.75, z: 4, target: 'armurerie' },
     { id: 'cour-a', x: 52.25, z: 5 },
     { id: 'cour-b', x: 61.75, z: 22 },
     { x: 75, z: 25.75, target: 'chrono' },
+    { id: 'cible', x: 57, z: 2.25, y: 2.4, shootable: true, hidden: true },   // tout en haut du mur nord de la cour
+  ],
+  // T12f : téléporteurs (le placard derrière le faux mur ; retour de l'arène vers la rue)
+  teleports: [
+    { id: 'placard', x: 56.5, z: 27, to: [22, 27, -Math.PI / 2], active: false },
+    { id: 'retour', x: 75, z: 10, to: [8, 18, -Math.PI / 2], oneWay: false, active: false },
   ],
   barrels: [{ x: 56, z: 14 }, { x: 57.1, z: 14.6 }, { x: 55.9, z: 15.2 }, { x: 44, z: 15.4 }, { x: 45.1, z: 15.9 }, { x: 65.2, z: 2.8 }, { x: 77, z: 11.2 }],
   triggers: [
@@ -125,6 +134,8 @@ export default {
     { when: { enter: [32, 1, 38, 5] }, do: [{ close: 'chrono', lock: true }, { spawn: 'arene' }, { say: 'Embuscade !' }] },
     { when: { killed: 'arene' }, delay: 0.8, do: [{ open: 'sortie' }, { say: 'La sortie s\'ouvre.' }] },
     { when: { key: 'red' }, delay: 0.5, do: [{ spawn: 'toit' }] },
+    { when: { switches: ['cible'] }, do: [{ teleport: 'placard', on: true }, { say: 'Quelque chose s\'est allumé quelque part…' }] },
+    { when: { killed: 'arene' }, delay: 1.5, do: [{ teleport: 'retour', on: true }] },
   ],
   lights: [
     { x: 30, y: 6, z: 8, color: 0xffe0b0, intensity: 60, distance: 26 },

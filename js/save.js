@@ -20,6 +20,7 @@ export function snapshot(g) {
       keys: world.keys.map(k => k.taken),
       switches: world.switches.map(s => s.on),
       secrets: world.secrets.map(s => s.found),
+      teleports: world.teleports.map(t => t.active),
       changes: world.changes.slice(),
     },
     triggers: { done: g.triggers.list.filter(t => t.done).map(t => t.id), picked: [...g.triggers.picked] },
@@ -45,6 +46,7 @@ export function restore(g, d, hooks = {}) {
   d.world.keys.forEach((t, k) => { if (world.keys[k]) world.keys[k].taken = t; });
   d.world.switches.forEach((on, k) => { if (world.switches[k]) world.switches[k].on = on; });
   d.world.secrets.forEach((f, k) => { if (world.secrets[k]) world.secrets[k].found = f; });
+  (d.world.teleports || []).forEach((a, k) => { if (world.teleports[k]) world.teleports[k].active = a; });
   world.replay(d.world.changes);
   for (const t of g.triggers.list) if (d.triggers.done.includes(t.id)) { t.done = true; t.was = true; }
   for (const x of d.triggers.picked) g.triggers.pickup(x);

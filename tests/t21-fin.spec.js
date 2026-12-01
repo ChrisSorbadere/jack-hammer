@@ -24,7 +24,7 @@ test('T21 — sortie du niveau : bilan / victoire ; crédits', async () => {
     await pg.waitForSelector('#victory:not([hidden])', { timeout: 5000 });
     const tally = await pg.textContent('#victory .tally');
     assert.match(tally, /Robots détruits\s*0 \/ 13/);
-    assert.match(tally, /Secrets trouvés\s*1 \/ 2/);
+    assert.match(tally, /Secrets trouvés\s*1 \/ 3/);
     await pg.screenshot({ path: 'tests/out-t21-victoire.png' });
     await pg.click('#btn-victory-menu');
     assert.equal(await pg.isVisible('#title'), true);

@@ -35,7 +35,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.27.0';
+export const VERSION = '0.28.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -679,6 +679,7 @@ function shoot() {
       fx.decal(h.point, h.normal);
       fx.sparks(h.point, h.normal, 2, 0xffc080, 2);
       wallHit = true;
+      if (G.world.shootSwitch(h.point)) sound('switch');     // interrupteur à abattre
     }
   }
   if (touched) sound('robotHit');
@@ -692,6 +693,7 @@ function blastBarrel(b, delay = BARREL_BLAST.chain) {
 }
 function explode(p, spec = WEAPONS.rocket, selfFactor = 0.5) {
   sound('explosion');
+  if (G.world.shootSwitch(p, 1.5)) sound('switch');
   fx.sparks(p, null, 70, 0xffa030, 7);
   fx.sparks(p, null, 30, 0xffe0a0, 4);
   fx.blast(p);
@@ -844,6 +846,14 @@ function step() {
     if (ev.type === 'door') sound(ev.door.target ? 'door' : 'doorClose');
     if (ev.type === 'lift') sound('door');
     if (ev.type === 'exit') { finishLevel(); return; }
+    if (ev.type === 'teleport') {
+      fx.sparks({ x: player.x, y: player.y + 1, z: player.z }, null, 30, 0x60e8ff, 4);
+      player.x = ev.to.x; player.z = ev.to.z; player.yaw = ev.to.yaw; player.vy = 0;
+      player.y = groundAt(level, player.x, player.z, 0.3);
+      fx.sparks({ x: player.x, y: player.y + 1, z: player.z }, null, 30, 0x60e8ff, 4);
+      sound('teleport');
+      const fl = document.getElementById('tpflash'); fl.classList.remove('flash'); void fl.offsetWidth; fl.classList.add('flash');
+    }
     if (ev.type === 'tick') sound('switch', { volume: 0.5 });
     if (ev.type === 'collapse') {
       rebuildLevelMesh();

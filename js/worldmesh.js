@@ -84,14 +84,31 @@ export function createWorldMeshes(world, tex, real = false) {
     group.add(m, halo);
     return m;
   });
+  // téléporteurs : disque lumineux, colonne de lumière et halo ; éteints = disque à peine visible
+  const tpMeshes = world.teleports.map(t => {
+    const floor = cellAt(lvl, Math.floor(t.x / c), Math.floor(t.z / c)).floor;
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(0.75, 32), new THREE.MeshBasicMaterial({ color: 0x40e0ff, transparent: true, opacity: 0.7, depthWrite: false }));
+    disc.rotation.x = -Math.PI / 2; disc.position.set(t.x, floor + 0.04, t.z);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.75, 2.6, 24, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0x40e0ff, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    beam.position.set(t.x, floor + 1.3, t.z);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0x40e0ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.5 }));
+    halo.scale.set(2.2, 2.2, 1); halo.position.set(t.x, floor + 0.3, t.z);
+    group.add(disc, beam, halo);
+    return { t, disc, beam, halo };
+  });
   const switchMeshes = world.switches.map(s => {
     const m = new THREE.Group();
-    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.45, 0.3), new THREE.MeshLambertMaterial({ color: 0x555a66 }));
-    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.34), new THREE.MeshBasicMaterial({ color: 0xff2020 }));
-    lamp.position.y = 0.08;
+    // interrupteur caché : petit, dans le ton du mur ; à abattre : cible ronde
+    const k = s.hidden ? 0.45 : 1;
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.3 * k, 0.45 * k, 0.3 * k), new THREE.MeshLambertMaterial({ color: s.hidden ? 0x6a5a4c : 0x555a66 }));
+    const lamp = s.shootable
+      ? new THREE.Mesh(new THREE.CylinderGeometry(0.11 * k + 0.04, 0.11 * k + 0.04, 0.32 * k + 0.02, 16), new THREE.MeshBasicMaterial({ color: 0xff2020 }))
+      : new THREE.Mesh(new THREE.BoxGeometry(0.12 * k, 0.12 * k, 0.34 * k), new THREE.MeshBasicMaterial({ color: 0xff2020 }));
+    if (s.shootable) lamp.rotation.z = Math.PI / 2; else lamp.position.y = 0.08 * k;
     m.add(plate, lamp);
     const floor = cellAt(lvl, Math.floor(s.x / c), Math.floor(s.z / c)).floor;
-    m.position.set(s.x, floor + 1.25, s.z);
+    m.position.set(s.x, floor + (s.y ?? 1.25), s.z);
     group.add(m);
     return { s, lamp };
   });
@@ -115,7 +132,14 @@ export function createWorldMeshes(world, tex, real = false) {
       m.position.y = k.y + 0.6 + Math.sin(time * 3) * 0.08;
     }
     exitMat.opacity = 0.4 + Math.sin(time * 4) * 0.2;
-    for (const { s, lamp } of switchMeshes) lamp.material.color.setHex(s.on ? 0x30ff40 : 0xff2020);
+    for (const { s, lamp } of switchMeshes) lamp.material.color.setHex(s.on ? 0x30ff40 : s.hidden ? 0x802020 : 0xff2020);
+    for (const { t, disc, beam, halo } of tpMeshes) {
+      const pulse = 0.5 + Math.sin(time * 5 + t.x) * 0.5;
+      disc.material.opacity = t.active ? 0.5 + pulse * 0.3 : 0.12;
+      beam.visible = halo.visible = t.active;
+      beam.material.opacity = 0.12 + pulse * 0.1;
+      beam.rotation.y = time;
+    }
   }
   update(0);
   return { group, update };

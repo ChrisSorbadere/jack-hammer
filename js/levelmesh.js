@@ -53,10 +53,12 @@ export function buildLevelMesh(lvl, tex) {
     const cell = cellAt(lvl, i, j);
     sector = chunkOf(i, j);
     const x0 = i * c, x1 = x0 + c, z0 = j * c, z1 = z0 + c;
-    if (cell.solid) {
+    const full = n => n.solid || n.fake;               // un faux mur se dessine comme un mur plein
+    if (full(cell)) {
       // toit d'un bloc plein s'il touche le ciel
-      if (dirs.some(([di, dj]) => { const n = cellAt(lvl, i + di, j + dj); return !n.solid && n.baseCeil === Infinity; }))
+      if (dirs.some(([di, dj]) => { const n = cellAt(lvl, i + di, j + dj); return !full(n) && n.baseCeil === Infinity; }))
         flat(def.roofTex ?? 'roof_plates.png', x0, z0, x1, z1, cell.top, true);
+      if (cell.fake) flat(cell.floorTex ?? 'concrete.png', x0, z0, x1, z1, cell.baseFloor, true);   // sol sous les pieds en le traversant
       continue;
     }
     flat(cell.floorTex ?? 'concrete.png', x0, z0, x1, z1, cell.baseFloor, true);
@@ -67,7 +69,7 @@ export function buildLevelMesh(lvl, tex) {
       const a = di === 1 ? [x1, z0] : di === -1 ? [x0, z0] : dj === 1 ? [x0, z1] : [x0, z0];
       const b = di === 1 ? [x1, z1] : di === -1 ? [x0, z1] : dj === 1 ? [x1, z1] : [x1, z0];
       const inward = [-di, 0, -dj], outward = [di, 0, dj];
-      if (n.solid) {
+      if (full(n)) {
         const top = cell.baseCeil === Infinity ? n.top : cell.baseCeil;
         wall(n.wallTex ?? 'wall.png', a, b, cell.baseFloor, top, inward);
         continue;
