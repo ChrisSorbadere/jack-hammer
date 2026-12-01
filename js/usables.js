@@ -1,0 +1,30 @@
+// Objets du décor qu'on peut utiliser avec E (à la Duke Nukem) : distributeur de boissons, lavabo, toilettes
+// (un peu de santé), écrans qu'on allume… Logique pure.
+//   props : [..., { use: { heal, max, say, screen, sound } }]
+const REACH = 2.2, COOLDOWN = 1;
+
+export function findUsable(list, p) {
+  const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw);
+  let best = null, bestD = REACH;
+  for (const u of list) {
+    const dx = u.x - p.x, dz = u.z - p.z, d = Math.hypot(dx, dz);
+    if (d > bestD || d < 1e-6 || (dx * fx + dz * fz) / d < 0.6) continue;
+    best = u; bestD = d;
+  }
+  return best;
+}
+
+// Renvoie l'effet ({ healed, say } ou { screen }) ou null si rien ne se passe
+export function useProp(u, stats, now) {
+  if (now - u.last < COOLDOWN) return null;
+  u.last = now;
+  if (u.use.screen) { u.on = !u.on; return { screen: true }; }
+  if (u.use.heal) {
+    if (u.use.max && u.uses >= u.use.max) return { healed: 0, say: u.use.empty ?? 'C\'est vide.' };
+    u.uses++;
+    const before = stats.health;
+    stats.health = Math.min(100, stats.health + u.use.heal);
+    return { healed: stats.health - before, say: u.use.say };
+  }
+  return null;
+}

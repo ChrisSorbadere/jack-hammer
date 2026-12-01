@@ -1,0 +1,2 @@
+Modèles de Kenney (www.kenney.nl) — Furniture Kit, Mini Arcade, Mini Market — licence CC0 (domaine public).
+Source utilisée : miroir GitHub shorepine/kenney (3d/furniture, 3d/mini-arcade, 3d/mini-market).

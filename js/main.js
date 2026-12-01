@@ -14,6 +14,7 @@ import { Triggers } from './triggers.js';
 import { Barrel, BARREL_BLAST } from './barrels.js';
 import { LightPool, asleep } from './sectors.js';
 import { buildMirrors } from './mirrors.js';
+import { findUsable, useProp } from './usables.js';
 import { themeFor, zoneAt, blend } from './zones.js';
 import { pickupMesh } from './pickupmesh.js';
 import { lineOfSight } from './ai.js';
@@ -36,7 +37,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.29.0';
+export const VERSION = '0.30.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -303,7 +304,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   const worldMeshes = createWorldMeshes(world, name => tex(name), TEX_MODE === 'real');
   group.add(worldMeshes.group);
   const g = { def, level, world, worldMeshes, enemies: [], projectiles: new Projectiles(), mixers: [], group, levelMesh, pickups: [],
-    triggers: new Triggers(def.triggers, level.cell), barrels: [], blasts: [], lights, lightT: 0, time: 0, kills: 0, difficulty: D.id };
+    triggers: new Triggers(def.triggers, level.cell), barrels: [], blasts: [], lights, lightT: 0, time: 0, kills: 0, difficulty: D.id, usables: [] };
   placeLights(lights, { x: level.start.x, z: level.start.z });
   g.mirrors = buildMirrors(def.mirrors, (x, z) => groundAt(level, x, z, 0.01), quality === 2 ? 512 : 256);
   group.add(g.mirrors.group);
@@ -329,6 +330,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
     group.add(m);
     if (!loaded.includes(name)) loaded.push(name);
     const box = opt.fly ? null : addCollider(level, m, shrink, !opt.enemy);
+    if (opt.use) g.usables.push({ x, z, obj: m, use: opt.use, uses: 0, last: -99, on: false });
     if (opt.enemy) {
       const size = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
       g.enemies.push(new Enemy({ name, obj: m, clips: m.userData.clips, idle: opt.anim, health: enemyHealth(opt.enemy.health, D.id),
@@ -514,6 +516,8 @@ input.active = () => state === 'playing';
 input.onAction = a => {
   if (state !== 'playing') return;
   if (a === 'use') {
+    const u = findUsable(G.usables, player);
+    if (u) { useThing(u); return; }
     const m = G.world.use(player);
     if (m) { say(m); sound('empty'); }
     if (G.world.lastUsed === 'switch') sound('use');
@@ -539,6 +543,24 @@ input.onAction = a => {
     if (weapons.cycle(a === 'nextWeapon' ? 1 : -1) !== before) { sound('switch'); refreshHud(); }
   }
 };
+
+// Objet du décor utilisé (distributeur, lavabo, écran…)
+function useThing(u) {
+  const r = useProp(u, stats, performance.now() / 1000);
+  if (!r) return;
+  if (r.screen) {
+    sound('switch');
+    u.obj.traverse(o => {
+      if (!o.isMesh) return;
+      o.userData.emissive0 ??= o.material.emissive.getHex();
+      o.material.emissive.setHex(u.on ? (u.use.glow ?? 0x4070a0) : o.userData.emissive0);
+    });
+    return;
+  }
+  if (r.healed > 0) { sound(u.use.sound ?? 'pickup'); refreshHud(); }
+  else sound('empty');
+  if (r.say) say(r.say + (r.healed > 0 ? ` (+${r.healed} santé)` : ''));
+}
 
 // --- Fin de niveau ---
 const WIN_LINES = ['Another day, another scrapyard.', 'That was the warm-up, right?', 'Somebody call a recycling truck.'];

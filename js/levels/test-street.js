@@ -162,6 +162,20 @@ export default {
     // Brutal seulement
     ['soldat2', 'assets/scifi/quadshell.json', 1.5, 12, 19, -Math.PI / 2, 0.7, { anim: 'Idle', enemy: { health: 60, type: 'soldier', skill: 'brutal' } }],
     ['drone2', 'assets/scifi/drone.json', 1.0, 30, 21, -Math.PI / 2, 0.8, { anim: 'Idle', fly: 2.4, enemy: { health: 30, type: 'drone', skill: 'brutal' } }],
+    // T12h : lieux de vie (meubles Kenney) — coin bureau, détente et jeux dans le hall, toilettes dans la salle forte
+    ['bureau', 'assets/furniture/desk.json', 0.78, 6, 10.9, Math.PI, 0.9],
+    ['ecran', 'assets/furniture/computerScreen.json', 0.45, 6, 11.1, Math.PI, 0.9, { fly: 0.78, use: { screen: true, glow: 0x3060a0 } }],
+    ['chaise', 'assets/furniture/chairDesk.json', 1.0, 6, 9.6, 0, 0.8],
+    ['plante', 'assets/furniture/pottedPlant.json', 1.1, 9, 11.2, 0, 0.7],
+    ['canape', 'assets/furniture/loungeSofa.json', 0.85, 14, 11, Math.PI, 0.9],
+    ['distributeur', 'assets/arcade/vending-machine.json', 1.9, 18, 11.2, Math.PI, 0.9, { use: { heal: 10, max: 3, say: 'Mmm, robot-free soda.', empty: 'Plus rien dans la machine.' } }],
+    ['borne1', 'assets/arcade/arcade-machine.json', 1.8, 30, 11.2, Math.PI, 0.9, { use: { screen: true, glow: 0x50a040 } }],
+    ['borne2', 'assets/arcade/arcade-machine.json', 1.8, 31.6, 11.2, Math.PI, 0.9, { use: { screen: true, glow: 0xa04060 } }],
+    ['flipper', 'assets/arcade/pinball.json', 1.3, 34, 11, Math.PI, 0.9],
+    ['etagere', 'assets/furniture/bookcaseOpen.json', 2.0, 39, 11.5, Math.PI, 0.9],
+    ['etagere2', 'assets/furniture/bookcaseClosedWide.json', 2.0, 42, 11.5, Math.PI, 0.9],
+    ['toilettes', 'assets/furniture/toilet.json', 0.8, 41.2, 2.6, 0, 0.9, { use: { heal: 5, max: 2, say: 'Not my proudest drink.', empty: 'Ça suffit comme ça.' } }],
+    ['lavabo', 'assets/furniture/bathroomSink.json', 0.9, 48.4, 2.5, 0, 0.9, { use: { heal: 5, max: 2, say: 'Refreshing.', empty: 'Plus d\'eau.' } }],
     // robots cachés : surgissent sur déclencheur (arène, toit)
     quad('arene1', 67, 9, 0, { health: 20, type: 'crawler', group: 'arene', hidden: true }),
     quad('arene2', 73, 3, 0, { health: 20, type: 'crawler', group: 'arene', hidden: true }),
