@@ -35,7 +35,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.26.0';
+export const VERSION = '0.27.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -273,12 +273,13 @@ const input = new Input(canvas);
 let G = null;                 // { def, level, world, worldMeshes, enemies, projectiles, mixers, group }
 let player = null, weapons = null, stats = null;
 
-function addCollider(level, obj, shrink) {
+// blocksRay : objet du décor qui arrête la vue et les tirs (pas les robots ni les caisses explosives, visés à part)
+function addCollider(level, obj, shrink, blocksRay = false) {
   obj.updateMatrixWorld(true);
   const b = new THREE.Box3().setFromObject(obj);
   const cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2;
   const hx = (b.max.x - b.min.x) / 2 * shrink, hz = (b.max.z - b.min.z) / 2 * shrink;
-  const box = { minX: cx - hx, maxX: cx + hx, minZ: cz - hz, maxZ: cz + hz };
+  const box = { minX: cx - hx, maxX: cx + hx, minZ: cz - hz, maxZ: cz + hz, minY: b.min.y, maxY: b.min.y + (b.max.y - b.min.y) * shrink, blocksRay };
   level.boxes.push(box);
   return box;
 }
@@ -323,7 +324,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
     m.position.set(x, groundAt(level, x, z, 0.01) + (opt.fly || 0), z); m.rotation.y = rot; m.name = name;
     group.add(m);
     if (!loaded.includes(name)) loaded.push(name);
-    const box = opt.fly ? null : addCollider(level, m, shrink);
+    const box = opt.fly ? null : addCollider(level, m, shrink, !opt.enemy);
     if (opt.enemy) {
       const size = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
       g.enemies.push(new Enemy({ name, obj: m, clips: m.userData.clips, idle: opt.anim, health: enemyHealth(opt.enemy.health, D.id),

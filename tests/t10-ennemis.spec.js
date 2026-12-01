@@ -26,8 +26,8 @@ test('T10 — drone, essaim de mini-araignées et brute en action', async () => 
     assert.ok(await pg.evaluate(() => window.__jh.stats.health + window.__jh.stats.armor) < 200, 'le joueur encaisse');
     // La brute charge
     await pg.evaluate(() => { for (const e of window.__jh.enemies) { e.type = e.name === 'brute' ? e._type : null; if (e.name === 'brute') e.chargeCool = 0; } });
-    const bru0 = await E('brute');
-    await pg.evaluate(() => { const p = window.__jh.player; p.x = 32; p.z = 18.5; p.y = 0; p.yaw = Math.PI / 2; window.__jh.stats.health = 100; window.__jh.stats.armor = 0; });
+    const bru0 = await E('brute');   // joueur sur le trottoir sud, pas dans le camion (31,7-36,3 ; 17,8-20,2)
+    await pg.evaluate(() => { const p = window.__jh.player; p.x = 32; p.z = 22.5; p.y = 0.2; p.yaw = Math.PI / 2; window.__jh.stats.health = 100; window.__jh.stats.armor = 0; });
     await pg.waitForTimeout(4000);
     const bru1 = await E('brute');
     assert.ok(Math.hypot(bru1.x - bru0.x, bru1.z - bru0.z) > 2, `la brute avance/charge (${bru0.x.toFixed(1)} → ${bru1.x.toFixed(1)})`);

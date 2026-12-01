@@ -1,5 +1,11 @@
 import { cellAt } from './level.js';
 
+// Point dans un objet solide du décor (camion, caisse…)
+function inBox(lvl, p) {
+  for (const b of lvl.boxes || []) if (b.blocksRay && p.x > b.minX && p.x < b.maxX && p.z > b.minZ && p.z < b.maxZ && p.y > b.minY && p.y < b.maxY) return true;
+  return false;
+}
+
 // Projectiles ennemis (boules de plasma) : visibles et esquivables.
 const PLAYER_R = 0.4, PLAYER_H = 1.8;
 export class Projectiles {
@@ -27,7 +33,7 @@ export class Projectiles {
           return false;
         }
         const cell = cellAt(lvl, Math.floor(p.x / c), Math.floor(p.z / c));
-        if (cell.solid || p.y <= cell.floor || p.y >= cell.ceil) {
+        if (cell.solid || p.y <= cell.floor || p.y >= cell.ceil || inBox(lvl, p)) {
           hits.push({ type: 'wall', damage: 0, x: p.x - p.vx * dt / n, y: p.y - p.vy * dt / n, z: p.z - p.vz * dt / n, p });
           return false;
         }

@@ -17,7 +17,35 @@ export function spreadDirs(yaw, pitch, n, spread, rng = Math.random) {
 
 // Avance par petits pas ; renvoie { dist, point, normal } ou null au-delà de maxDist
 const STEP = 0.04;
+// Rayon contre les objets solides du décor (boîtes marquées blocksRay, avec hauteur) : méthode des « tranches »
+export function rayBoxes(lvl, o, d, maxDist) {
+  let best = null;
+  for (const b of lvl.boxes || []) {
+    if (!b.blocksRay) continue;
+    let t0 = 0, t1 = maxDist, axis = null;
+    for (const [k, lo, hi] of [['x', b.minX, b.maxX], ['y', b.minY, b.maxY], ['z', b.minZ, b.maxZ]]) {
+      if (Math.abs(d[k]) < 1e-9) { if (o[k] < lo || o[k] > hi) { t0 = Infinity; break; } continue; }
+      let a = (lo - o[k]) / d[k], e = (hi - o[k]) / d[k];
+      if (a > e) [a, e] = [e, a];
+      if (a > t0) { t0 = a; axis = k; }
+      if (e < t1) t1 = e;
+      if (t0 > t1) break;
+    }
+    if (t0 > t1 || t0 === Infinity || !axis || (best && t0 >= best.dist)) continue;   // !axis : départ dans la boîte
+    const normal = { x: 0, y: 0, z: 0 };
+    normal[axis] = -Math.sign(d[axis]);
+    best = { dist: t0, point: { x: o.x + d.x * t0, y: o.y + d.y * t0, z: o.z + d.z * t0 }, normal };
+  }
+  return best;
+}
+
 export function raycastLevel(lvl, o, d, maxDist) {
+  const box = rayBoxes(lvl, o, d, maxDist);
+  const wall = raycastCells(lvl, o, d, box ? box.dist : maxDist);
+  return wall ?? box;
+}
+
+function raycastCells(lvl, o, d, maxDist) {
   const c = lvl.cell;
   let prev = null;
   for (let t = 0; t <= maxDist; t += STEP) {
