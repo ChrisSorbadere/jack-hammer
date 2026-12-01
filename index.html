@@ -127,6 +127,13 @@
         <option value="0.75">75 %</option>
         <option value="1">100 %</option>
       </select>
+      <label for="aa">Lissage des contours</label>
+      <select id="aa">
+        <option value="auto">Automatique (qualité Haute seulement)</option>
+        <option value="on">Oui</option>
+        <option value="off">Non</option>
+      </select>
+      <small id="aa-note" hidden>Appliqué au prochain lancement du jeu.</small>
       <label for="vol-sfx">Volume des effets <output id="vol-sfx-out"></output></label>
       <input id="vol-sfx" class="vol" data-kind="sfx" type="range" min="0" max="1" step="0.05">
       <label for="vol-music">Volume de la musique <output id="vol-music-out"></output></label>

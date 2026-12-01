@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { loadModel } from './assets.js';
-import { ResolutionScaler, resolutionRange } from './perf.js';
+import { ResolutionScaler, resolutionRange, wantAntialias } from './perf.js';
 import { removeBox, parseLevel } from './level.js';
 import { buildLevelMesh } from './levelmesh.js';
 import { groundAt } from './physics.js';
@@ -35,12 +35,16 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.25.0';
+export const VERSION = '0.26.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
 const canvas = document.getElementById('view');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+// Lissage des contours : fixé à la création du rendu (changer de réglage recharge la page)
+const store = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const AA_SETTING = store('jh-aa') ?? 'auto';
+const AA = wantAntialias(AA_SETTING, store('jh-quality') === null ? 1 : +store('jh-quality'));
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: AA });
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.autoClear = false;
 
@@ -182,7 +186,16 @@ resSel.addEventListener('change', () => {
 qualityBtn.addEventListener('click', () => {
   quality = (quality + 1) % 3;
   try { localStorage.setItem('jh-quality', quality); } catch {}
+  if (wantAntialias(AA_SETTING, quality) !== AA) { location.reload(); return; }   // le lissage change : nouveau rendu
   applyQuality();
+});
+const aaSel = document.getElementById('aa'), aaNote = document.getElementById('aa-note');
+aaSel.value = AA_SETTING;
+aaSel.addEventListener('change', () => {
+  try { localStorage.setItem('jh-aa', aaSel.value); } catch {}
+  if (wantAntialias(aaSel.value, quality) === AA) { aaNote.hidden = true; return; }
+  if (state === 'controls' && controlsFrom === 'title') location.reload();
+  else aaNote.hidden = false;                         // en pleine partie : au prochain lancement
 });
 
 // --- Arme en main (scène à part, dessinée par-dessus) ---

@@ -21,3 +21,10 @@ export function resolutionRange(q, fixed, dpr) {
   if (fixed > 0) { const r = fixed * dpr; return [r, r]; }
   return [q.min, Math.min(dpr, q.max)];
 }
+
+// Lissage des contours (MSAA) : très coûteux sur les puces Intel anciennes ; par défaut seulement en qualité Haute (indice 2)
+export function wantAntialias(setting, quality) {
+  if (setting === 'on') return true;
+  if (setting === 'off') return false;
+  return quality >= 2;
+}

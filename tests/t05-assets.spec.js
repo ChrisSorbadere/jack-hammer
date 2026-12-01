@@ -32,12 +32,15 @@ test('Qualité graphique : réglable et mémorisée', async () => {
     await b.page.goto(b.url + '?test&god');
     await b.page.waitForFunction(() => window.__jh);
     assert.match(await b.page.textContent('#btn-quality'), /Moyenne/);
-    await b.page.click('#btn-quality');
+    // passer en Haute (ou en sortir) active ou coupe le lissage des contours : la page se recharge
+    await Promise.all([b.page.waitForEvent('load'), b.page.click('#btn-quality')]);
+    await b.page.waitForFunction(() => window.__jh);
     assert.match(await b.page.textContent('#btn-quality'), /Haute/);
     await b.page.reload();
     await b.page.waitForFunction(() => window.__jh);
     assert.match(await b.page.textContent('#btn-quality'), /Haute/);
-    await b.page.click('#btn-quality');
+    await Promise.all([b.page.waitForEvent('load'), b.page.click('#btn-quality')]);
+    await b.page.waitForFunction(() => window.__jh);
     assert.match(await b.page.textContent('#btn-quality'), /Basse/);
     assert.deepEqual(b.errors, []);
   } finally { await b.close(); }

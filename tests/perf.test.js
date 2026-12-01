@@ -40,3 +40,13 @@ test('résolution : automatique selon la qualité, ou fixée par le joueur', asy
   assert.deepEqual(resolutionRange({ min: 0.7, max: 2 }, 0, 1), [0.7, 1], 'plafonnée par l\'écran');
   assert.deepEqual(resolutionRange({ min: 0.7, max: 2 }, 1, 2), [2, 2], '100 % = pleine définition de l\'écran');
 });
+
+test('lissage des contours : automatique (seulement en Haute), forcé ou coupé', async () => {
+  const { wantAntialias } = await import('../js/perf.js');
+  assert.equal(wantAntialias('auto', 0), false);
+  assert.equal(wantAntialias('auto', 1), false);
+  assert.equal(wantAntialias('auto', 2), true);
+  assert.equal(wantAntialias('on', 0), true);
+  assert.equal(wantAntialias('off', 2), false);
+  assert.equal(wantAntialias(null, 2), true, 'valeur absente = automatique');
+});
