@@ -15,12 +15,18 @@ function glowTex() {
   return (_glow = new THREE.CanvasTexture(cv));
 }
 
-export function createWorldMeshes(world, tex) {
+// real : textures réalistes (portes en bois, porte rouge en volet métallique teinté, plateau en tôle à motif)
+export function createWorldMeshes(world, tex, real = false) {
   const lvl = world.lvl, c = lvl.cell;
   const group = new THREE.Group();
   // doors.png : moitié gauche = porte métallique rouge, moitié droite = porte en bois
   const doorTex = (name, half) => { const t = tex(name).clone(); t.repeat.set(0.5, 1); t.offset.set(half * 0.5, 0); t.needsUpdate = true; return t; };
-  const mats = {
+  const mats = real ? {
+    door: new THREE.MeshLambertMaterial({ map: tex('wooden_garage_door.jpg') }),
+    red: new THREE.MeshLambertMaterial({ map: tex('painted_metal_shutter.jpg'), color: 0xd04030 }),
+    gate: new THREE.MeshLambertMaterial({ map: tex('bars.png'), alphaTest: 0.5, side: THREE.DoubleSide }),
+    lift: new THREE.MeshLambertMaterial({ map: tex('metal_grate_rusty.jpg') }),
+  } : {
     door: new THREE.MeshLambertMaterial({ map: doorTex('doors.png', 1) }),
     red: new THREE.MeshLambertMaterial({ map: doorTex('doors.png', 0) }),
     gate: new THREE.MeshLambertMaterial({ map: tex('bars.png'), alphaTest: 0.5, side: THREE.DoubleSide }),

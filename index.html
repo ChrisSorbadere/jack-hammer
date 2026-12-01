@@ -119,6 +119,14 @@
       <label for="sens">Sensibilité de la souris <output id="sens-out"></output></label>
       <input id="sens" type="range" min="0.25" max="3" step="0.05">
       <label class="check"><input id="invert" type="checkbox"> Inverser l'axe vertical</label>
+      <label for="res">Résolution</label>
+      <select id="res">
+        <option value="0">Automatique (selon la qualité)</option>
+        <option value="0.5">50 %</option>
+        <option value="0.6">60 %</option>
+        <option value="0.75">75 %</option>
+        <option value="1">100 %</option>
+      </select>
       <label for="vol-sfx">Volume des effets <output id="vol-sfx-out"></output></label>
       <input id="vol-sfx" class="vol" data-kind="sfx" type="range" min="0" max="1" step="0.05">
       <label for="vol-music">Volume de la musique <output id="vol-music-out"></output></label>

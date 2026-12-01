@@ -32,3 +32,11 @@ test('setRange recadre le ratio', () => {
   s.setRange(0.4, 0.6);
   assert.equal(s.ratio, 0.6);
 });
+
+test('résolution : automatique selon la qualité, ou fixée par le joueur', async () => {
+  const { resolutionRange } = await import('../js/perf.js');
+  assert.deepEqual(resolutionRange({ min: 0.4, max: 0.6 }, 0, 1), [0.4, 0.6], 'auto');
+  assert.deepEqual(resolutionRange({ min: 0.4, max: 0.6 }, 0.75, 1), [0.75, 0.75], 'fixée');
+  assert.deepEqual(resolutionRange({ min: 0.7, max: 2 }, 0, 1), [0.7, 1], 'plafonnée par l\'écran');
+  assert.deepEqual(resolutionRange({ min: 0.7, max: 2 }, 1, 2), [2, 2], '100 % = pleine définition de l\'écran');
+});

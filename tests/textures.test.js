@@ -16,3 +16,8 @@ test('mode mémorisé, réaliste par défaut', () => {
   assert.equal(textureMode({ getItem: () => null }), 'real');
   assert.equal(textureMode({ getItem: () => 'kenney' }), 'kenney');
 });
+
+test('portes et ascenseurs ont aussi leurs textures réalistes', async () => {
+  const { WORLD_REAL } = await import('../js/textures.js');
+  for (const k of ['door', 'red', 'lift']) assert.ok(existsSync(new URL('../assets/textures/' + WORLD_REAL[k] + '.jpg', import.meta.url)), k);
+});

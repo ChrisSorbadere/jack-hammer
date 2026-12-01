@@ -5,7 +5,7 @@ const legend = {
   'W': { solid: true, top: 9.6, wallTex: 'wall.png' },
   'B': { solid: true, top: 12.8, wallTex: 'wall_lines.png' },
   's': { zone: 'rue', floor: 0, ceil: Infinity, floorTex: 'asphalt.png' },
-  '_': { zone: 'rue', floor: 0.2, ceil: Infinity, floorTex: 'tiles.png' },
+  '_': { zone: 'rue', floor: 0.2, ceil: Infinity, floorTex: 'concrete_pavers.jpg' },
   'h': { zone: 'hall', floor: 0.2, ceil: 6.6, floorTex: 'tiles.png', ceilTex: 'roof_plates.png', wallTex: 'metal_wall.png', top: 9.6 },
   'm': { zone: 'hall', floor: 3.2, ceil: 6.6, floorTex: 'planks.png', wallTex: 'metal_wall.png', top: 9.6 },
   'D': { zone: 'hall', floor: 0.2, ceil: 2.8, floorTex: 'tiles.png', wallTex: 'wall.png', top: 9.6, door: {} },

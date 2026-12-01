@@ -19,3 +19,6 @@ export function resolveTexture(name, mode) {
   if (r) return { url: 'assets/textures/' + r + '.jpg', repeatY: WALLS.has(r) ? 1.6 : 1 };
   return { url: 'assets/urban/Textures/' + name, repeatY: 1 };
 }
+
+// Portes et plateaux d'ascenseur en mode réaliste (la grille à barreaux garde son image transparente)
+export const WORLD_REAL = { door: 'wooden_garage_door', red: 'painted_metal_shutter', lift: 'metal_grate_rusty' };

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { loadModel } from './assets.js';
-import { ResolutionScaler } from './perf.js';
+import { ResolutionScaler, resolutionRange } from './perf.js';
 import { removeBox, parseLevel } from './level.js';
 import { buildLevelMesh } from './levelmesh.js';
 import { groundAt } from './physics.js';
@@ -35,7 +35,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.24.0';
+export const VERSION = '0.25.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -94,7 +94,7 @@ function tex(name, rx = 1, ry = 1) {
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(rx, ry * res.repeatY);
-  t.anisotropy = 4;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();   // sols nets même vus de loin
   return t;
 }
 
@@ -154,9 +154,12 @@ const scaler = new ResolutionScaler();
 let quality = 1;
 try { const q = +localStorage.getItem('jh-quality'); if (q >= 0 && q < 3 && localStorage.getItem('jh-quality') !== null) quality = q; } catch {}
 const qualityBtn = document.getElementById('btn-quality');
+// Résolution fixe choisie dans les options (0 = automatique)
+let fixedRes = 0;
+try { const r = +localStorage.getItem('jh-res'); if ([0.5, 0.6, 0.75, 1].includes(r)) fixedRes = r; } catch {}
 function applyQuality() {
   const q = QUALITIES[quality];
-  scaler.setRange(q.min, Math.min(devicePixelRatio, q.max));
+  scaler.setRange(...resolutionRange(q, fixedRes, devicePixelRatio));
   renderer.setPixelRatio(scaler.ratio);
   renderer.shadowMap.enabled = q.shadows;
   scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
@@ -168,6 +171,13 @@ texBtn.textContent = 'Textures : ' + (TEX_MODE === 'real' ? 'réalistes' : 'dess
 texBtn.addEventListener('click', () => {
   try { localStorage.setItem('jh-tex', TEX_MODE === 'real' ? 'kenney' : 'real'); } catch {}
   location.reload();
+});
+const resSel = document.getElementById('res');
+resSel.value = String(fixedRes);
+resSel.addEventListener('change', () => {
+  fixedRes = +resSel.value;
+  try { localStorage.setItem('jh-res', fixedRes); } catch {}
+  applyQuality();
 });
 qualityBtn.addEventListener('click', () => {
   quality = (quality + 1) % 3;
@@ -274,7 +284,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   const lights = buildLights(level);
   group.add(levelMesh, lights);
   const world = new World(level);
-  const worldMeshes = createWorldMeshes(world, name => tex(name));
+  const worldMeshes = createWorldMeshes(world, name => tex(name), TEX_MODE === 'real');
   group.add(worldMeshes.group);
   const g = { def, level, world, worldMeshes, enemies: [], projectiles: new Projectiles(), mixers: [], group, levelMesh, pickups: [],
     triggers: new Triggers(def.triggers, level.cell), barrels: [], blasts: [], lights, lightT: 0, time: 0, kills: 0, difficulty: D.id };
