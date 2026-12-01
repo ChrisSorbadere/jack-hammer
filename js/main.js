@@ -13,6 +13,7 @@ import { applyPickup } from './pickups.js';
 import { Triggers } from './triggers.js';
 import { Barrel, BARREL_BLAST } from './barrels.js';
 import { LightPool, asleep } from './sectors.js';
+import { buildMirrors } from './mirrors.js';
 import { themeFor, zoneAt, blend } from './zones.js';
 import { pickupMesh } from './pickupmesh.js';
 import { lineOfSight } from './ai.js';
@@ -35,7 +36,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.28.0';
+export const VERSION = '0.29.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -290,6 +291,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   if (G) {
     scene.remove(G.group);
     G.levelMesh.traverse(o => { o.geometry?.dispose(); });
+    G.mirrors.dispose();
   }
   const level = parseLevel(def);
   if (def.start) level.start = { x: (def.start[0] + 0.5) * level.cell, z: (def.start[1] + 0.5) * level.cell };
@@ -303,6 +305,8 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   const g = { def, level, world, worldMeshes, enemies: [], projectiles: new Projectiles(), mixers: [], group, levelMesh, pickups: [],
     triggers: new Triggers(def.triggers, level.cell), barrels: [], blasts: [], lights, lightT: 0, time: 0, kills: 0, difficulty: D.id };
   placeLights(lights, { x: level.start.x, z: level.start.z });
+  g.mirrors = buildMirrors(def.mirrors, (x, z) => groundAt(level, x, z, 0.01), quality === 2 ? 512 : 256);
+  group.add(g.mirrors.group);
   g.theme = themeFor(def, zoneAt(level, level.start.x, level.start.z));
   applyTheme(g);
   await Promise.all((def.barrels || []).map(async ({ x, z }) => {
@@ -918,6 +922,7 @@ function frame(now) {
     for (const m of G.mixers) m.update(dt);
     for (const e of G.enemies) if (!asleep(e, player)) e.update(gdt, G.level);
     if ((G.lightT -= dt) <= 0) { G.lightT = 0.15; placeLights(G.lights, player); }
+    G.mirrors.update(player);
     G.theme = blend(G.theme, themeFor(G.def, zoneAt(G.level, player.x, player.z)), 1 - Math.exp(-dt * 1.5));
     applyTheme(G);
     fx.update(gdt);

@@ -35,3 +35,9 @@ export class LightPool {
 export function asleep(e, p, dist = SLEEP_DIST) {
   return e.state === 'idle' && Math.hypot(e.x - p.x, e.z - p.z) > dist;
 }
+
+// Miroirs : un miroir redessine la scène ; on ne le calcule que de près (marge de 1 m pour éviter le clignotement)
+export const MIRROR_RANGE = 10;
+export function mirrorActive(m, p, wasOn) {
+  return Math.hypot(p.x - m.x, p.z - m.z) < MIRROR_RANGE + (wasOn ? 1 : 0);
+}

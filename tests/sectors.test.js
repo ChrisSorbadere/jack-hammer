@@ -29,3 +29,12 @@ test('robots endormis : inactifs et loin seulement', () => {
   assert.equal(asleep({ state: 'idle', x: 20, z: 0 }, p), false);
   assert.equal(asleep({ state: 'chase', x: 80, z: 0 }, p), false);
 });
+
+test('miroirs : calculés seulement quand le joueur est à moins de 10 m (avec une marge pour ne pas clignoter)', async () => {
+  const { mirrorActive } = await import('../js/sectors.js');
+  const m = { x: 0, z: 0 };
+  assert.equal(mirrorActive(m, { x: 9, z: 0 }, false), true);
+  assert.equal(mirrorActive(m, { x: 10.5, z: 0 }, false), false);
+  assert.equal(mirrorActive(m, { x: 10.5, z: 0 }, true), true, 'marge');
+  assert.equal(mirrorActive(m, { x: 11.5, z: 0 }, true), false);
+});

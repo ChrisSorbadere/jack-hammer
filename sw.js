@@ -1,9 +1,9 @@
-const CACHE_VERSION = 'jh-0.28.0';
+const CACHE_VERSION = 'jh-0.29.0';
 const ASSET_CACHE = 'jh-assets-2';      // modèles, textures, sons : gardés d'une version à l'autre
 const ASSETS = ['./', './index.html', './style.css', './manifest.json', './favicon.ico', './icons/icon-192.png', './icons/favicon-32.png',
   './js/main.js', './js/level.js', './js/physics.js', './js/player.js', './js/input.js',
-  './lib/three.module.js', './lib/three.core.js', './js/assets.js', './js/perf.js', './js/levelmesh.js', './js/levels/test-street.js', './js/world.js', './js/triggers.js', './js/barrels.js', './js/sectors.js', './js/zones.js', './js/save.js', './js/difficulty.js', './js/summary.js', './js/voice.js', './js/music.js', './js/textures.js', './js/levels/index.js', './js/worldmesh.js', './js/bindings.js', './js/controls-ui.js', './js/enemies.js', './js/weapons.js', './js/combat.js', './js/fx.js', './js/sfx.js', './js/ai.js', './js/projectiles.js', './js/stats.js', './js/pickups.js', './js/pickupmesh.js',
-  './lib/addons/loaders/GLTFLoader.js', './lib/addons/utils/BufferGeometryUtils.js', './lib/addons/utils/SkeletonUtils.js'];
+  './lib/three.module.js', './lib/three.core.js', './js/assets.js', './js/perf.js', './js/levelmesh.js', './js/levels/test-street.js', './js/world.js', './js/triggers.js', './js/barrels.js', './js/sectors.js', './js/zones.js', './js/save.js', './js/difficulty.js', './js/summary.js', './js/voice.js', './js/music.js', './js/textures.js', './js/mirrors.js', './js/levels/index.js', './js/worldmesh.js', './js/bindings.js', './js/controls-ui.js', './js/enemies.js', './js/weapons.js', './js/combat.js', './js/fx.js', './js/sfx.js', './js/ai.js', './js/projectiles.js', './js/stats.js', './js/pickups.js', './js/pickupmesh.js',
+  './lib/addons/loaders/GLTFLoader.js', './lib/addons/utils/BufferGeometryUtils.js', './lib/addons/utils/SkeletonUtils.js', './lib/addons/objects/Reflector.js'];
 
 // Code (HTML, JS, manifest) : réseau d'abord, en revalidant le cache HTTP → toujours la dernière version en ligne.
 // Modèles, textures, bibliothèques : cache d'abord (lourds, changent rarement).
