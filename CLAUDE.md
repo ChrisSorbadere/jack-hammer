@@ -20,6 +20,13 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   ses déclencheurs (`triggers`), caisses (`barrels`), robots cachés (`enemy: { hidden, group }`) et réservés (`enemy: { skill }`).
   Un niveau terminé est ajouté à LEVELS et à CAMPAIGN (js/levels/index.js) ; quand le niveau 1 existe, retirer 'rue-essai' de CAMPAIGN
   (elle reste dans LEVELS pour les tests). Tester un niveau : `?test&god&level=<id>`.
+- Contenu attendu dans chaque niveau (demande de Chris, 01/12/2026) : au moins 5 ou 6 secrets VARIÉS (murs coulissants, faux murs
+  `fake: true`, murs fissurés, conduits, placards, interrupteurs cachés `hidden` ou à abattre `shootable`, téléporteurs `teleports`),
+  au moins un lieu de vie par zone (bureaux, toilettes avec miroir `mirrors`, restaurant, librairie, cinéma, école, salle d'arcade,
+  supérette…) meublé avec assets/furniture, assets/arcade, assets/market, et des objets utilisables (`opt.use` : distributeur, lavabo,
+  écrans). Exemples de chaque mécanique : js/levels/test-street.js. D'autres kits Kenney CC0 (factory, space-station, city-commercial,
+  food, modular-space…) se récupèrent sur le miroir GitHub shorepine/kenney (git sparse-checkout de 3d/<kit>, puis tools/glb2json.mjs ;
+  les kits « mini-* » ont une texture Textures/colormap.png à copier à côté).
 - Ambiances sonores disponibles pour `zones.<zone>.ambience` : voir AMBIENCES dans js/sfx.js (out, in, chantier, metro).
   Nouvelle ambiance à partir d'un WAV de Chris : `python3 tools/make-loop.py source.wav assets/sfx/amb_<nom>.mp3`, puis l'ajouter à AMBIENCES
   et incrémenter ASSET_CACHE dans sw.js si un fichier existant est remplacé.
