@@ -18,8 +18,10 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
 - Niveaux : js/levels/*.js (grille texte + légende ; vérifier les lettres en double). Voir js/levels/test-street.js comme modèle.
   Chaque niveau a un `id` stable (sauvegardes), au moins une case de sortie (`exit: true`), ses zones (`zones`, `zone:` dans la légende),
   ses déclencheurs (`triggers`), caisses (`barrels`), robots cachés (`enemy: { hidden, group }`) et réservés (`enemy: { skill }`).
-  Un niveau terminé est ajouté à LEVELS et à CAMPAIGN (js/levels/index.js) ; quand le niveau 1 existe, retirer 'rue-essai' de CAMPAIGN
-  (elle reste dans LEVELS pour les tests). Tester un niveau : `?test&god&level=<id>`.
+  Un niveau terminé est ajouté à LEVELS et à CAMPAIGN (js/levels/index.js) ; 'rue-essai' n'est plus dans CAMPAIGN depuis le niveau 1
+  (elle reste dans LEVELS pour les tests). Tester un niveau : `?test&god&level=<id>`. Accessibilité pas à pas : tests/reach.js
+  (modèle : tests/niveau1.test.js) ; parcours navigateur : tests/t16-niveau1.spec.js. Orientation de départ : `start: [i, j, yaw]`.
+  Performance : mesurer appels de dessin et triangles (renderer.info) ; les objets derrière les murs sont masqués (Culler, js/sectors.js).
 - Contenu attendu dans chaque niveau (demande de Chris, 01/12/2026) : au moins 5 ou 6 secrets VARIÉS (murs coulissants, faux murs
   `fake: true`, murs fissurés, conduits, placards, interrupteurs cachés `hidden` ou à abattre `shootable`, téléporteurs `teleports`),
   au moins un lieu de vie par zone (bureaux, toilettes avec miroir `mirrors`, restaurant, librairie, cinéma, école, salle d'arcade,

@@ -12,7 +12,7 @@ import { Weapons, WEAPONS, KICK, ORDER } from './weapons.js';
 import { applyPickup } from './pickups.js';
 import { Triggers } from './triggers.js';
 import { Barrel, BARREL_BLAST } from './barrels.js';
-import { LightPool, asleep } from './sectors.js';
+import { LightPool, asleep, Culler } from './sectors.js';
 import { buildMirrors } from './mirrors.js';
 import { findUsable, useProp } from './usables.js';
 import { themeFor, zoneAt, blend } from './zones.js';
@@ -37,7 +37,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.30.0';
+export const VERSION = '0.31.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -274,6 +274,7 @@ function plasmaMesh(k) {
 const input = new Input(canvas);
 let G = null;                 // { def, level, world, worldMeshes, enemies, projectiles, mixers, group }
 let player = null, weapons = null, stats = null;
+let cullAll = false;          // masquage : tout retester à la prochaine image (téléporteur, chargement)
 
 // blocksRay : objet du décor qui arrête la vue et les tirs (pas les robots ni les caisses explosives, visés à part)
 function addCollider(level, obj, shrink, blocksRay = false) {
@@ -304,7 +305,15 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   const worldMeshes = createWorldMeshes(world, name => tex(name), TEX_MODE === 'real');
   group.add(worldMeshes.group);
   const g = { def, level, world, worldMeshes, enemies: [], projectiles: new Projectiles(), mixers: [], group, levelMesh, pickups: [],
-    triggers: new Triggers(def.triggers, level.cell), barrels: [], blasts: [], lights, lightT: 0, time: 0, kills: 0, difficulty: D.id, usables: [] };
+    triggers: new Triggers(def.triggers, level.cell), barrels: [], blasts: [], lights, lightT: 0, time: 0, kills: 0, difficulty: D.id, usables: [],
+    culler: new Culler() };
+  // masquage par les murs : chaque objet est rangé dans un support qu'on cache quand l'œil ne le voit pas
+  const cullable = (m, r, h) => {
+    const holder = new THREE.Group();
+    holder.add(m); group.add(holder);
+    if (r === undefined) { const sz = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3()); r = Math.max(sz.x, sz.z) / 2; h = sz.y; }
+    g.culler.add(holder, m, r, Math.max(0.3, h));
+  };
   placeLights(lights, { x: level.start.x, z: level.start.z });
   g.mirrors = buildMirrors(def.mirrors, (x, z) => groundAt(level, x, z, 0.01), quality === 2 ? 512 : 256);
   group.add(g.mirrors.group);
@@ -313,21 +322,22 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   await Promise.all((def.barrels || []).map(async ({ x, z }) => {
     const m = await loadModel('assets/props/barrel1.json', 1.1, {});
     m.position.set(x, groundAt(level, x, z, 0.01), z); m.rotation.y = Math.random() * 6;
-    group.add(m);
+    cullable(m, 0.5, 1.1);
     g.barrels.push(new Barrel({ x, z, y: m.position.y, obj: m, box: addCollider(level, m, 0.9) }));
   }));
   await Promise.all((def.pickups || []).map(async ({ type, x, z }) => {
     const mesh = await pickupMesh(type);
     const y = groundAt(level, x, z, 0.01);
     mesh.position.set(x, y, z);
-    group.add(mesh);
+    cullable(mesh, 0.4, 0.8);
     g.pickups.push({ type, x, z, y, mesh, taken: false, phase: Math.random() * 6 });
   }));
   await Promise.all((def.props || []).map(async ([name, path, h, x, z, rot, shrink, opt = {}]) => {
     if (opt.enemy && !keepEnemy(opt.enemy, D.id)) return;     // robot réservé aux difficultés plus élevées
     const m = await loadModel(path, h, opt);
     m.position.set(x, groundAt(level, x, z, 0.01) + (opt.fly || 0), z); m.rotation.y = rot; m.name = name;
-    group.add(m);
+    m.updateMatrixWorld(true);
+    cullable(m);
     if (!loaded.includes(name)) loaded.push(name);
     const box = opt.fly ? null : addCollider(level, m, shrink, !opt.enemy);
     if (opt.use) g.usables.push({ x, z, obj: m, use: opt.use, uses: 0, last: -99, on: false });
@@ -355,6 +365,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   G = g;
   // joueur neuf au point de départ
   player = new Player(level.start);
+  player.yaw = def.start?.[2] ?? 0;     // orientation de départ (3e valeur de def.start)
   player.keys = new Set();
   player.y = groundAt(level, player.x, player.z, 0.35);
   controlsScreen?.applyMouse(player);
@@ -632,6 +643,7 @@ async function loadSave(d) {
   } finally { ui.loading.hidden = true; busy = false; }
   play();
   say('Partie chargée.');
+  cullAll = true;
   return true;
 }
 let slotsMode = 'load', slotsFrom = 'title';
@@ -876,6 +888,7 @@ function step() {
       fx.sparks({ x: player.x, y: player.y + 1, z: player.z }, null, 30, 0x60e8ff, 4);
       player.x = ev.to.x; player.z = ev.to.z; player.yaw = ev.to.yaw; player.vy = 0;
       player.y = groundAt(level, player.x, player.z, 0.3);
+      cullAll = true;
       fx.sparks({ x: player.x, y: player.y + 1, z: player.z }, null, 30, 0x60e8ff, 4);
       sound('teleport');
       const fl = document.getElementById('tpflash'); fl.classList.remove('flash'); void fl.offsetWidth; fl.classList.add('flash');
@@ -944,6 +957,8 @@ function frame(now) {
     for (const m of G.mixers) m.update(dt);
     for (const e of G.enemies) if (!asleep(e, player)) e.update(gdt, G.level);
     if ((G.lightT -= dt) <= 0) { G.lightT = 0.15; placeLights(G.lights, player); }
+    G.culler.update(G.level, { x: player.x, y: player.y + (player.eye ?? PLAYER.eye), z: player.z }, G.fresh || cullAll ? Infinity : 60);
+    cullAll = false;
     G.mirrors.update(player);
     G.theme = blend(G.theme, themeFor(G.def, zoneAt(G.level, player.x, player.z)), 1 - Math.exp(-dt * 1.5));
     applyTheme(G);

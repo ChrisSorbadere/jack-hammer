@@ -1,0 +1,2 @@
+Modèles de Kenney (www.kenney.nl) — Car Kit (berline, SUV, taxi, police, fourgon, citadine, cône) — licence CC0 (domaine public).
+Source utilisée : miroir GitHub shorepine/kenney (3d/car), convertis en glTF .json avec tools/glb2json.mjs.
