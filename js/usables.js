@@ -1,6 +1,6 @@
 // Objets du décor qu'on peut utiliser avec E (à la Duke Nukem) : distributeur de boissons, lavabo, toilettes
 // (un peu de santé), écrans qu'on allume… Logique pure.
-//   props : [..., { use: { heal, max, say, screen, sound } }]
+//   props : [..., { use: { heal, max, say, screen, sound } }] ; sound sans heal : objet qui joue un son (boîte à musique)
 const REACH = 2.2, COOLDOWN = 1;
 
 export function findUsable(list, p) {
@@ -19,6 +19,7 @@ export function useProp(u, stats, now) {
   if (now - u.last < COOLDOWN) return null;
   u.last = now;
   if (u.use.screen) { u.on = !u.on; return { screen: true }; }
+  if (u.use.sound && !u.use.heal) return { sound: u.use.sound, say: u.use.say };   // objet sonore (boîte à musique…)
   if (u.use.heal) {
     if (u.use.max && u.uses >= u.use.max) return { healed: 0, say: u.use.empty ?? 'C\'est vide.' };
     u.uses++;

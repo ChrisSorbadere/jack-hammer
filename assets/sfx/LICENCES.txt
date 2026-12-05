@@ -6,3 +6,5 @@ Sons du jeu Jack Hammer — origines (toutes libres de droits)
 Conversion en MP3 mono, silences de début retirés.
 - Ambiance : boucles construites à partir de Kenney « Sci-Fi Sounds » (spaceEngineLow, computerNoise, engineCircular).
 - Tirs des robots : rawAmbience « Free Sci-Fi Blasters » (gratuit, libre de droits).
+- 05/12 (envoyés par Chris, Sonniss « GDC Game Audio Bundle », libre de droits) : amb_toits (ville, circulation lointaine, avions — KSL KS016, filtrée, boucle de 60 s),
+  fireworks (feux d'artifice, écran de victoire, 15 s), musicbox_a/b/c et musicbox_windup (boîte à musique).

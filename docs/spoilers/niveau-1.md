@@ -11,11 +11,12 @@ Grille 72 × 56 cases de 2 m (144 × 112 m). i = colonne (x = 2i + 1 au centre),
 | `rue` | avenue j 40-48 sur toute la largeur, commerces au sud (j 49-54) | crépuscule, asphalte, briques | out |
 | `parking` | ouest, i 1-19, j 1-38, sol à -3,2 m | béton, néons, brouillard serré | metro |
 | `bureaux` | centre, i 21-47 ; rez-de-chaussée j 12-38, étage de direction j 1-9 (sol 6,6 m) | marbre, moquette, murs beiges | in |
-| `toits` | est, i 48-70, j 1-38, toits à 9,8 / 11 m, château d'eau à 14,6 m | ciel ouvert, chantier | chantier |
+| `toits` | est, i 48-70, j 1-38, toits à 9,8 / 11 m, château d'eau à 14,6 m | ciel ouvert, chantier | toits (ville lointaine, avions) |
 
 ## Lieux de vie
 - Rue : supérette (rayonnages, congélateurs, caisse, chariot, étal de fruits) + réserve ; café-restaurant (tables, chaises, bar, distributeur) + cuisine.
 - Parking : loge du gardien (bureau, écran, télévision, frigo, fauteuil).
+- Étage de direction : l'enceinte du salon joue un air de boîte à musique (E).
 - Bureaux : hall d'accueil (canapés, plantes), open space (bureaux et écrans), toilettes (WC, lavabo, miroir), cafétéria (frigo, cuisine, distributeur), salon de l'étage (canapé, télé), bureau du directeur, salle de réunion, archives.
 - Toits : bar-terrasse (bar, tabourets, tables, canapé, télé).
 

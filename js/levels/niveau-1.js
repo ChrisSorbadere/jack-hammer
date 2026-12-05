@@ -344,7 +344,7 @@ const decor = [
   // étage : salon, réunion, archives, directeur
   P(F + 'loungeSofa.json', 0.85, X(26), X(9) + 0.4, 0), P(F + 'loungeChair.json', 0.9, X(24), X(8), -Math.PI / 2),
   P(F + 'televisionModern.json', 0.8, X(29), X(6) - 0.3, Math.PI, 0.9, { fly: 0.6, ...screen(0x80a0ff) }), P(F + 'cabinetTelevision.json', 0.6, X(29), X(6) - 0.3, Math.PI),
-  P(F + 'pottedPlant.json', 1.4, X(46) + 0.3, X(9) + 0.3), P(F + 'speaker.json', 1.0, X(23) - 0.3, X(9) + 0.3),
+  P(F + 'pottedPlant.json', 1.4, X(46) + 0.3, X(9) + 0.3), P(F + 'speaker.json', 1.0, X(23) - 0.3, X(9) + 0.3, 0, 0.9, { use: { sound: 'musicbox', say: 'A music box. Robots got no soul.' } }),
   P(F + 'table.json', 0.8, X(26), X(2)), P(F + 'table.json', 0.8, X(27), X(2)),
   P(F + 'chair.json', 0.9, X(25), X(1), 0), P(F + 'chair.json', 0.9, X(28), X(3), Math.PI),
   P(F + 'bookcaseClosedWide.json', 2.0, X(33), X(1) - 0.5), P(F + 'bookcaseClosedWide.json', 2.0, X(37), X(1) - 0.5),
@@ -378,7 +378,7 @@ export default {
     rue: { fog: [0x2a2433, 28, 100], hemi: [0xc8b0c8, 0x2a2420, 0.8], moon: 0.55, ambience: 'out' },
     parking: { fog: [0x0b0d10, 6, 40], hemi: [0xa0a8b0, 0x18181a, 0.5], moon: 0.1, ambience: 'metro' },
     bureaux: { wallTex: 'beige_wall_001.jpg', ceilTex: 'roof_plates.png', fog: [0x15171b, 14, 60], hemi: [0xe8ecf4, 0x34322c, 0.8], moon: 0.2, ambience: 'in' },
-    toits: { fog: [0x352b40, 35, 120], hemi: [0xb8c0e8, 0x2a2430, 0.9], moon: 0.7, ambience: 'chantier' },
+    toits: { fog: [0x352b40, 35, 120], hemi: [0xb8c0e8, 0x2a2430, 0.9], moon: 0.7, ambience: 'toits' },
   },
   legend,
   start: [3, 44, -Math.PI / 2],

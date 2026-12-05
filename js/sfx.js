@@ -46,6 +46,9 @@ const BANK = {
   teleport: { files: ['jeton'], gain: 0.6, rate: 1.9 },
   slide: { files: ['slide'], gain: 0.5, rate: 0.8 },
   flyby: { files: ['flyby0', 'flyby2', 'flyby4'], gain: 0.4, pitch: 0.1 },
+  musicbox: { files: ['musicbox_windup'], gain: 0.5, then: 'melody', after: 1.5 },     // boîte à musique : on la remonte, puis un air
+  melody: { files: ['musicbox_a', 'musicbox_b', 'musicbox_c'], gain: 0.6 },
+  fireworks: { files: ['fireworks'], gain: 0.7 },
 };
 const buffers = new Map();     // fichier → AudioBuffer
 
@@ -106,6 +109,7 @@ export function play(name, { volume = 1, delay = 0 } = {}) {
     s.connect(g).connect(master);
     s.start(ctx.currentTime + delay);
     if (name === 'shotgun') play('pump', { delay: 0.42 });
+    if (b.then) play(b.then, { volume, delay: delay + b.after });
     return;
   }
   synth(name, ctx.currentTime + delay);
@@ -133,7 +137,7 @@ function synth(name, t) {
 // Ambiances en boucle (assets/sfx/amb_<nom>.mp3, fabriquées avec tools/make-loop.py) et leur volume.
 // Une zone de niveau choisit la sienne (zones.<zone>.ambience) ; sinon « out » dehors, « in » dedans.
 // Fondu de l'une à l'autre ; dehors, de temps en temps, un vaisseau passe au-dessus de la ville.
-export const AMBIENCES = { out: 0.3, in: 0.14, chantier: 0.22, metro: 0.24 };
+export const AMBIENCES = { out: 0.3, in: 0.14, chantier: 0.22, metro: 0.24, toits: 0.26 };
 const amb = {};
 let flybyT = 20;
 export function ambience(where, dt) {   // where : un nom d'AMBIENCES, ou null (silence)

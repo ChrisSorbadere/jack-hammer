@@ -32,3 +32,10 @@ test('écran : s\'allume et s\'éteint', () => {
   useProp(tv, { health: 100 }, 1);
   assert.equal(tv.on, false);
 });
+
+test('boîte à musique : joue son son à chaque usage (avec une pause), sans limite', () => {
+  const box = { x: 0, z: -1.5, use: { sound: 'musicbox', say: 'Tinkle.' }, uses: 0, last: -99, on: false };
+  assert.deepEqual(useProp(box, { health: 100 }, 0), { sound: 'musicbox', say: 'Tinkle.' });
+  assert.equal(useProp(box, { health: 100 }, 0.5), null, 'trop vite');
+  assert.deepEqual(useProp(box, { health: 100 }, 5), { sound: 'musicbox', say: 'Tinkle.' });
+});

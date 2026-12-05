@@ -37,7 +37,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.31.0';
+export const VERSION = '0.32.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -568,6 +568,7 @@ function useThing(u) {
     });
     return;
   }
+  if (r.sound) { sound(r.sound); if (r.say) say(r.say); return; }
   if (r.healed > 0) { sound(u.use.sound ?? 'pickup'); refreshHud(); }
   else sound('empty');
   if (r.say) say(r.say + (r.healed > 0 ? ` (+${r.healed} santé)` : ''));
@@ -589,7 +590,7 @@ function finishLevel() {
   if (document.pointerLockElement) document.exitPointerLock();
   sound('secret');
   const next = nextLevel(G.def.id);
-  if (!next) { speak('exit'); fillTally(ui.victory.querySelector('.tally')); setState('victory'); return; }
+  if (!next) { speak('exit'); sound('fireworks'); fillTally(ui.victory.querySelector('.tally')); setState('victory'); return; }
   ui.summary.querySelector('#summary-title').textContent = G.def.name + ' : terminé';
   ui.summary.querySelector('.tagline').textContent = '« ' + (speak('exit')?.text ?? WIN_LINES[0]) + ' »';
   fillTally(ui.summary.querySelector('.tally'));
