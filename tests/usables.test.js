@@ -39,3 +39,10 @@ test('boîte à musique : joue son son à chaque usage (avec une pause), sans li
   assert.equal(useProp(box, { health: 100 }, 0.5), null, 'trop vite');
   assert.deepEqual(useProp(box, { health: 100 }, 5), { sound: 'musicbox', say: 'Tinkle.' });
 });
+
+test('cachette (poubelle, carton) : on la fouille une fois', () => {
+  const bin = { x: 0, z: -1.2, use: { stash: true }, uses: 0, last: -99, searched: false };
+  assert.deepEqual(useProp(bin, { health: 100 }, 0), { stash: true });
+  assert.equal(bin.searched, true);
+  assert.match(useProp(bin, { health: 100 }, 5).say, /déjà fouillé/i);
+});

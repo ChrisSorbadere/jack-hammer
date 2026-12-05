@@ -19,6 +19,11 @@ export function useProp(u, stats, now) {
   if (now - u.last < COOLDOWN) return null;
   u.last = now;
   if (u.use.screen) { u.on = !u.on; return { screen: true }; }
+  if (u.use.stash) {                                   // poubelle, carton, benne : le contenu est tiré par le jeu (loot.js)
+    if (u.searched) return { say: 'Déjà fouillé.' };
+    u.searched = true;
+    return { stash: true };
+  }
   if (u.use.sound && !u.use.heal) return { sound: u.use.sound, say: u.use.say };   // objet sonore (boîte à musique…)
   if (u.use.heal) {
     if (u.use.max && u.uses >= u.use.max) return { healed: 0, say: u.use.empty ?? 'C\'est vide.' };

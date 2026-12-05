@@ -27,11 +27,14 @@ export function snapshot(g) {
     enemies: g.enemies.map(e => ({ name: e.name, dead: e.dead, health: e.health, x: e.x, z: e.z, y: e.y, hidden: !!e.hidden, awake: e.state !== 'idle' })),
     pickups: g.pickups.filter(o => o.taken).map(key),
     barrels: g.barrels.filter(b => b.dead).map(b => b.x + ',' + b.z),
+    drops: g.pickups.filter(o => o.dropped && !o.taken).map(o => ({ type: o.type, x: o.x, z: o.z })),   // butin lâché, pas encore ramassé
+    stashes: (g.usables ?? []).filter(u => u.searched).map(u => u.x + ',' + u.z),                       // cachettes déjà fouillées
   };
 }
 
 // Applique un instantané à une partie fraîchement chargée du même niveau.
-// hooks.killEnemy(e) : retire un robot mort ; hooks.wakeEnemy(e) : robot en alerte ; hooks.revealEnemy(e)
+// hooks.killEnemy(e) : retire un robot mort ; hooks.wakeEnemy(e) : robot en alerte ; hooks.revealEnemy(e) ;
+// hooks.spawnPickup(type, x, z) : butin lâché ; hooks.searched(u) : cachette déjà fouillée (carton ouvert)
 export function restore(g, d, hooks = {}) {
   const { player: p, stats, weapons: w, world } = g;
   Object.assign(p, { x: d.player.x, y: d.player.y, z: d.player.z, yaw: d.player.yaw, pitch: d.player.pitch, vy: 0 });
@@ -60,6 +63,8 @@ export function restore(g, d, hooks = {}) {
     if (s.awake) hooks.wakeEnemy?.(e);
   }
   for (const o of g.pickups) if (d.pickups.includes(key(o))) { o.taken = true; if (o.mesh) o.mesh.visible = false; }
+  for (const o of d.drops ?? []) hooks.spawnPickup?.(o.type, o.x, o.z);
+  for (const u of g.usables ?? []) if ((d.stashes ?? []).includes(u.x + ',' + u.z)) { u.searched = true; hooks.searched?.(u); }
   for (const b of g.barrels) if (d.barrels.includes(b.x + ',' + b.z)) { b.dead = true; if (b.obj) b.obj.visible = false; }
   g.time = d.time; g.kills = d.kills; g.difficulty = d.difficulty;
 }

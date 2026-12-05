@@ -120,6 +120,39 @@ But : chaque zone déclare ses textures, son éclairage (couleur, brouillard), s
 Textures réalistes (Poly Haven) à essayer ici.
 - [x] fait
 
+### Demandes de Chris du 05/12 (après le niveau 1)
+### T23 — Butin et cachettes
+But : les robots détruits lâchent parfois un objet utile (la brute toujours) ; poubelles, cartons et bennes se fouillent avec E
+(récompense aléatoire, un objet utile selon l'équipement) ; conservés par la sauvegarde.
+Test : tests/loot.test.js + tests/t23-butin.spec.js
+- [x] fait (v0.33.0)
+
+### T24 — Reflet de Jack dans les miroirs
+But : un corps pour Jack (choix de Chris : « mercenaire » — crâne rasé, gilet tactique kaki, lunettes de soleil ; rien du héros de Duke Nukem),
+visible seulement dans les miroirs (calque à part pour la caméra du joueur), qui suit la position, l'orientation et l'arme en main.
+Modèle CC0 (Quaternius ou Kenney blocky/mini-characters), teint et équipé. Mesurer le coût du reflet.
+- [ ] fait
+
+### T25 — Barre d'état pleine largeur (années 90)
+But : barre en bas de l'écran : santé, armure, munitions de chaque arme (arme en main en surbrillance), visage de Jack qui s'abîme
+avec la santé, cartes-clés et jetpack, robots détruits et secrets trouvés du niveau.
+- [ ] fait
+
+### T26 — Monter sur les objets
+But : caisses, voitures, bureaux, bennes… deviennent des sols (hauteur = haut de la boîte de collision) ; on y monte en sautant (ou
+directement s'ils sont bas). Physique (groundAt), robots et chemins à adapter ; tests de non-régression des niveaux.
+- [ ] fait
+
+### T27 — Ouvrir placards et frigos
+But : meubles à portes (frigos, placards, armoires de cuisine, meuble télé) qui s'ouvrent avec E (porte animée, ou modèle « ouvert »
+du kit Kenney Furniture : cabinetTelevisionDoors, kitchenCabinetDrawer…), parfois avec quelque chose dedans (butin T23).
+- [ ] fait
+
+### T28 — Objets plus réalistes
+But : choix de Chris : garder les modèles Kenney et plaquer des matières réalistes Poly Haven (bois, métal, tissu, plastique) par
+matériau (couleur du modèle → texture), sans alourdir ; capture avant/après et mesure des images/s.
+- [ ] fait
+
 ## Phase 4 — Contenu
 Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
 Pour chaque niveau : 1) plan et solution dans docs/spoilers/niveau-N.md, 2) construction zone par zone, 3) tests, 4) Chris joue et signale les problèmes, 5) ajustements.
@@ -174,3 +207,4 @@ Critères : 8.1, 8.15
 - 01/12 : T12h — meubles Kenney CC0 (assets/furniture : 35 meubles ; assets/arcade : bornes, distributeur ; assets/market : rayonnages, caisse…), récupérés sur le miroir GitHub shorepine/kenney (kenney.nl inaccessible) ; objets utilisables avec E (props opt.use : { heal, max, say, empty } ou { screen, glow }, js/usables.js). Démo : bureau, canapé, distributeur, bornes d'arcade, flipper, étagères dans le hall ; toilettes et lavabo dans la salle forte. Autres kits Kenney disponibles sur ce miroir (factory, space-station, city-commercial, food…).
 - 05/12 : T16 — niveau 1 « Centre-ville envahi » (72 × 56 cases, 4 zones : rue, parking, bureaux, toits ; 6 secrets ; lieux de vie meublés dans chaque zone). Remplace la rue d'essai dans CAMPAIGN (elle reste pour les tests). Ajouts : orientation de départ (3e valeur de def.start), kit Kenney Car (assets/cars), 6 textures Poly Haven (marble_01, dirty_carpet, beige_wall_001, concrete_floor_worn_001, large_floor_tiles_02, laminate_floor_02), outil de test tests/reach.js (cases atteignables, pour tous les niveaux).
 - 05/12 : masquage par les murs (js/sectors.js : seesPoint, Culler) — mesure : au départ du niveau 1, 592 appels de dessin et 377 000 triangles (meubles et robots derrière les murs, le robot soldat pèse 7 500 triangles) ; après : 215 appels et 52 000 triangles. Chaque objet (décor, robot, caisse, objet à ramasser) est caché quand l'œil n'en voit aucun point sur la grille ; tout proche (< 6 m), toujours dessiné. Rendu logiciel : rue d'essai 21-24 → 26 i/s ; niveau 1 : 16 à 26 i/s selon l'endroit (pire : le parking, 62 % de la rue d'essai). À confirmer sur le PC de Chris en qualité Basse.
+- 05/12 : T23 — js/loot.js (tables de butin par type de robot et pour les cachettes, objets utiles seulement) ; cartons et bennes s'ouvrent (modèle « ouvert ») ; sauvegarde : drops et stashes. Sons de Chris (v0.32.0) : amb_toits, feux d'artifice de victoire, boîte à musique (use: { sound }).

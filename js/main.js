@@ -9,7 +9,8 @@ import { createWorldMeshes } from './worldmesh.js';
 import { setupControlsScreen } from './controls-ui.js';
 import { Enemy } from './enemies.js';
 import { Weapons, WEAPONS, KICK, ORDER } from './weapons.js';
-import { applyPickup } from './pickups.js';
+import { applyPickup, PICKUPS } from './pickups.js';
+import { ROBOT_LOOT, STASH_LOOT, rollLoot, isStash } from './loot.js';
 import { Triggers } from './triggers.js';
 import { Barrel, BARREL_BLAST } from './barrels.js';
 import { LightPool, asleep, Culler } from './sectors.js';
@@ -37,7 +38,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.32.0';
+export const VERSION = '0.33.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -314,6 +315,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
     if (r === undefined) { const sz = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3()); r = Math.max(sz.x, sz.z) / 2; h = sz.y; }
     g.culler.add(holder, m, r, Math.max(0.3, h));
   };
+  g.cullable = cullable;
   placeLights(lights, { x: level.start.x, z: level.start.z });
   g.mirrors = buildMirrors(def.mirrors, (x, z) => groundAt(level, x, z, 0.01), quality === 2 ? 512 : 256);
   group.add(g.mirrors.group);
@@ -341,6 +343,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
     if (!loaded.includes(name)) loaded.push(name);
     const box = opt.fly ? null : addCollider(level, m, shrink, !opt.enemy);
     if (opt.use) g.usables.push({ x, z, obj: m, use: opt.use, uses: 0, last: -99, on: false });
+    else if (!opt.enemy && isStash(path)) g.usables.push({ x, z, obj: m, use: { stash: true }, uses: 0, last: -99, searched: false, path, h, rot, opt });
     if (opt.enemy) {
       const size = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
       g.enemies.push(new Enemy({ name, obj: m, clips: m.userData.clips, idle: opt.anim, health: enemyHealth(opt.enemy.health, D.id),
@@ -559,6 +562,15 @@ input.onAction = a => {
 function useThing(u) {
   const r = useProp(u, stats, performance.now() / 1000);
   if (!r) return;
+  if (r.stash) {                                    // poubelle, carton, benne : fouillée
+    openStash(u);
+    const type = rollLoot(STASH_LOOT, lootCtx());
+    sound('use');
+    if (!type) { say('Rien d\'intéressant.'); return; }
+    spawnPickup(type, u.x + (player.x - u.x) * 0.55, u.z + (player.z - u.z) * 0.55);
+    say('Trouvé : ' + PICKUPS[type].label.toLowerCase() + ' !');
+    return;
+  }
   if (r.screen) {
     sound('switch');
     u.obj.traverse(o => {
@@ -629,6 +641,8 @@ async function loadSave(d) {
     restore({ ...G, player, stats, weapons, enemies: G.enemies }, d, {
       killEnemy: e => { e.dead = true; e.health = 0; e.obj.visible = false; removeBox(G.level, e.box); },
       revealEnemy: e => e.reveal(G.level, player),
+      spawnPickup: (t, x, z) => spawnPickup(t, x, z),
+      searched: u => openStash(u),
       wakeEnemy: e => e.wake(player),
     });
     G.time = d.time; G.kills = d.kills; G.difficulty = d.difficulty;
@@ -774,8 +788,41 @@ function rebuildLevelMesh() {
   G.group.remove(old);
   old.traverse(o => o.geometry?.dispose());
 }
+// Butin et cachettes
+const lootCtx = () => ({ owned: weapons.owned, jetpack: player.jetpack.owned });
+async function spawnPickup(type, x, z) {
+  const g = G, mesh = await pickupMesh(type);
+  if (G !== g) return;                               // niveau changé entre-temps
+  const y = groundAt(g.level, x, z, 0.01);
+  mesh.position.set(x, y, z);
+  g.cullable(mesh, 0.4, 0.8);
+  g.pickups.push({ type, x, z, y, mesh, taken: false, phase: Math.random() * 6, dropped: true });
+  fx.sparks({ x, y: y + 0.4, z }, null, 12, 0xffe080, 2);
+}
+// carton qui s'ouvre, benne dont le couvercle se soulève
+const OPENED = { 'cardboardBoxClosed.json': 'cardboardBoxOpen.json', 'detail-dumpster-closed.json': 'detail-dumpster-open.json' };
+async function openStash(u) {
+  const file = u.path.split('/').pop(), alt = OPENED[file];
+  if (!alt) return;
+  const g = G, m = await loadModel(u.path.replace(file, alt), u.h, u.opt);
+  if (G !== g || !u.obj.parent) return;
+  m.position.copy(u.obj.position); m.rotation.y = u.rot;
+  const holder = u.obj.parent;
+  holder.remove(u.obj); holder.add(m);
+  u.obj = m;
+}
+function dropLoot(e) {
+  const type = e.type && rollLoot(ROBOT_LOOT[e.type.kind], lootCtx());
+  if (!type) return;
+  // devant la carcasse, côté joueur (les gros robots restent des obstacles)
+  const dx = player.x - e.x, dz = player.z - e.z, d = Math.hypot(dx, dz) || 1, off = e.gib ? 0 : e.radius + 0.4;
+  let x = e.x + dx / d * off, z = e.z + dz / d * off;
+  if (cellAt(G.level, Math.floor(x / G.level.cell), Math.floor(z / G.level.cell)).solid) { x = e.x; z = e.z; }
+  spawnPickup(type, x, z);
+}
 function onKill(e) {
   G.kills++;
+  dropLoot(e);
   speak(G.inBarrel ? 'blast' : e.type?.kind === 'brute' ? 'big' : 'kill');
   sound('robotDeath', { volume: hearing(e) });
   fx.sparks({ x: e.x, y: e.y + e.height * 0.5, z: e.z }, null, 40, 0xffa040, 5);
