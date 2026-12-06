@@ -48,3 +48,9 @@ test('sauvegarde : objets lâchés non ramassés et cachettes fouillées', () =>
   assert.deepEqual(spawned, [['health', 1, 2]]);
   assert.deepEqual(g2.usables.map(u => u.searched), [true, false]);
 });
+
+test('frigo : souvent de quoi se soigner, rien d\'autre', async () => {
+  const { FRIDGE_LOOT } = await import('../js/loot.js');
+  assert.ok(FRIDGE_LOOT.chance >= 0.6);
+  for (let k = 0; k < 50; k++) assert.ok(['health', 'medkit', null].includes(rollLoot(FRIDGE_LOOT, full, seq(0, k / 50))));
+});

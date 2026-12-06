@@ -6,6 +6,7 @@ export const ROBOT_LOOT = {
   flyer: { chance: 0.45, table: [['bullets', 2], ['fuel', 2], ['health', 1]] },                     // drone
   brute: { chance: 1, table: [['rockets', 2], ['armor', 2], ['medkit', 2]] },
 };
+export const FRIDGE_LOOT = { chance: 0.7, table: [['health', 5], ['medkit', 1]] };                     // frigo : à manger, à boire
 export const STASH_LOOT = { chance: 0.55, table: [['health', 4], ['shells', 3], ['bullets', 3], ['armor', 1], ['rockets', 1], ['fuel', 1], ['medkit', 1]] };
 
 const STASH = /trashcan|cardboardBox|dumpster/;

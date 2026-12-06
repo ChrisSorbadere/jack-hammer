@@ -10,7 +10,7 @@ import { setupControlsScreen } from './controls-ui.js';
 import { Enemy } from './enemies.js';
 import { Weapons, WEAPONS, KICK, ORDER } from './weapons.js';
 import { applyPickup, PICKUPS } from './pickups.js';
-import { ROBOT_LOOT, STASH_LOOT, rollLoot, isStash } from './loot.js';
+import { ROBOT_LOOT, STASH_LOOT, FRIDGE_LOOT, rollLoot, isStash } from './loot.js';
 import { faceState, faceSVG, weaponSlots, tally } from './hud.js';
 import { Triggers } from './triggers.js';
 import { Barrel, BARREL_BLAST } from './barrels.js';
@@ -39,7 +39,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.35.0';
+export const VERSION = '0.36.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -345,7 +345,12 @@ async function loadLevel(def, diff = 'normal', carry = null) {
     if (!loaded.includes(name)) loaded.push(name);
     const box = opt.fly ? null : addCollider(level, m, shrink, !opt.enemy);
     if (box && !opt.enemy) box.top = box.maxY;          // T26 : on peut monter dessus (en sautant s'il le faut)
-    if (opt.use) g.usables.push({ x, z, obj: m, use: opt.use, uses: 0, last: -99, on: false });
+    // meubles à portes (frigos, placards, meuble télé) : E les ouvre ; pivot sur la charnière de chaque porte (T27)
+    const doors = [];
+    if (!opt.enemy) m.traverse(o => { if (o !== m && /^door/i.test(o.name)) doors.push(o); });
+    if (doors.length) g.usables.push({ x, z, obj: m, use: { doors: true, loot: /fridge/i.test(path) ? 'fridge' : 'stash', ...opt.use }, uses: 0, last: -99,
+      on: false, searched: false, path, h, rot, opt, t: 0, doorNodes: doors.map(o => ({ o, angle: hingeSide(o) * 1.75 })) });
+    else if (opt.use) g.usables.push({ x, z, obj: m, use: opt.use, uses: 0, last: -99, on: false });
     else if (!opt.enemy && isStash(path)) g.usables.push({ x, z, obj: m, use: { stash: true }, uses: 0, last: -99, searched: false, path, h, rot, opt });
     if (opt.enemy) {
       const size = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
@@ -599,6 +604,17 @@ input.onAction = a => {
 function useThing(u) {
   const r = useProp(u, stats, performance.now() / 1000);
   if (!r) return;
+  if (r.doors) {
+    sound(r.opened ? 'door' : 'doorClose', { volume: 0.6 });
+    if (r.healed > 0) refreshHud();
+    if (r.first) {
+      const type = rollLoot(u.use.loot === 'fridge' ? FRIDGE_LOOT : STASH_LOOT, lootCtx());
+      if (type) { spawnPickup(type, u.x + (player.x - u.x) * 0.55, u.z + (player.z - u.z) * 0.55); say('Trouvé : ' + PICKUPS[type].label.toLowerCase() + ' !'); }
+      else if (!r.say) say('Vide.');
+    }
+    if (r.say) say(r.say + (r.healed > 0 ? ` (+${r.healed} santé)` : ''));
+    return;
+  }
   if (r.stash) {                                    // poubelle, carton, benne : fouillée
     openStash(u);
     const type = rollLoot(STASH_LOOT, lootCtx());
@@ -836,6 +852,25 @@ async function spawnPickup(type, x, z) {
   g.pickups.push({ type, x, z, y, mesh, taken: false, phase: Math.random() * 6, dropped: true });
   fx.sparks({ x, y: y + 0.4, z }, null, 12, 0xffe080, 2);
 }
+// côté de la charnière d'une porte : la pièce s'étend vers +x (charnière à gauche) ou vers -x (à droite)
+function hingeSide(o) {
+  let mesh = o.isMesh ? o : null;
+  o.traverse(c => { if (!mesh && c.isMesh) mesh = c; });
+  if (!mesh) return -1;
+  mesh.geometry.computeBoundingBox();
+  const b = mesh.geometry.boundingBox;
+  return b.max.x <= Math.abs(b.min.x) ? 1 : -1;
+}
+function animateDoors(dt) {
+  for (const u of G.usables) {
+    if (!u.doorNodes) continue;
+    const target = u.on ? 1 : 0;
+    if (u.t === target) continue;
+    u.t = Math.max(0, Math.min(1, u.t + (target ? 1 : -1) * dt * 3));
+    const e = u.t * u.t * (3 - 2 * u.t);
+    for (const d of u.doorNodes) d.o.rotation.y = d.angle * e;
+  }
+}
 // carton qui s'ouvre, benne dont le couvercle se soulève
 const OPENED = { 'cardboardBoxClosed.json': 'cardboardBoxOpen.json', 'detail-dumpster-closed.json': 'detail-dumpster-open.json' };
 async function openStash(u) {
@@ -1044,6 +1079,7 @@ function frame(now) {
   if (G) {
     const gdt = live ? dt : 0;
     for (const m of G.mixers) m.update(dt);
+    animateDoors(dt);
     for (const e of G.enemies) if (!asleep(e, player)) e.update(gdt, G.level);
     if ((G.lightT -= dt) <= 0) { G.lightT = 0.15; placeLights(G.lights, player); }
     G.culler.update(G.level, { x: player.x, y: player.y + (player.eye ?? PLAYER.eye), z: player.z }, G.fresh || cullAll ? Infinity : 60);

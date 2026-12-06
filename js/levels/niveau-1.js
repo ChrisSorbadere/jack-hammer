@@ -280,6 +280,7 @@ const decor = [
   P(F + 'kitchenStove.json', 1.0, X(31) + 0.3, X(52), -Math.PI / 2),
   P(F + 'kitchenFridgeLarge.json', 2.0, X(31) + 0.3, X(54), -Math.PI / 2),
   P(F + 'kitchenSink.json', 1.0, X(29), X(50) - 0.3, 0, 0.9, { use: { heal: 5, max: 2, say: 'Refreshing.', empty: 'Plus d\'eau.' } }),
+  P(F + 'kitchenCabinet.json', 1.0, X(30), X(50) - 0.3, 0),
   // corniche secrète : une enseigne
   P(U + 'detail-cables-type-a.json', 1.0, X(55), X(50), 0, 0.2),
   // station de métro
@@ -321,6 +322,7 @@ const decor = [
   P(F + 'toilet.json', 0.8, X(22) - 0.2, X(26), -Math.PI / 2),
   P(F + 'bathroomSink.json', 0.9, X(25), X(23) - 0.4, 0, 0.9, { use: { heal: 5, max: 2, say: 'Refreshing.', empty: 'Plus d\'eau.' } }),
   P(F + 'bathroomSink.json', 0.9, X(26), X(23) - 0.4, 0),
+  P(F + 'bathroomCabinet.json', 0.9, X(27) + 0.4, X(26), -Math.PI / 2),
   P(F + 'trashcan.json', 0.6, X(27) + 0.4, X(28) + 0.4),
   // local secret derrière le faux mur
   P(F + 'cardboardBoxClosed.json', 0.6, X(26), X(30)), P(F + 'lampSquareCeiling.json', 0.3, X(24), X(31), 0, 0.1, { fly: 2.4 }),
@@ -351,7 +353,7 @@ const decor = [
   P(F + 'bookcaseOpen.json', 2.0, X(38) + 0.4, X(3), -Math.PI / 2),
   P(F + 'desk.json', 0.8, X(44), X(1) + 0.3, Math.PI), P(F + 'laptop.json', 0.25, X(44) - 0.4, X(1) + 0.3, Math.PI, 0.9, { fly: 0.8, ...screen(0xc0c0ff) }),
   P(F + 'chairDesk.json', 1.0, X(44), X(2) + 0.2, Math.PI, 0.8), P(F + 'bookcaseOpen.json', 2.0, X(40) - 0.4, X(2), Math.PI / 2),
-  P(F + 'pottedPlant.json', 1.4, X(46) + 0.3, X(4) + 0.3),
+  P(F + 'pottedPlant.json', 1.4, X(46) + 0.3, X(4) + 0.3), P(F + 'kitchenFridgeSmall.json', 0.9, X(46) + 0.4, X(2), -Math.PI / 2),
 
   // toits : bar-terrasse, climatiseurs, château d'eau, chantier
   P(F + 'kitchenBar.json', 1.1, X(60), X(2), 0), P(F + 'kitchenBar.json', 1.1, X(61), X(2), 0),

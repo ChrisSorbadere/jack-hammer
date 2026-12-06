@@ -19,18 +19,27 @@ export function useProp(u, stats, now) {
   if (now - u.last < COOLDOWN) return null;
   u.last = now;
   if (u.use.screen) { u.on = !u.on; return { screen: true }; }
+  if (u.use.doors) {                                   // frigo, placard, meuble télé : portes qui s'ouvrent (T27)
+    u.on = !u.on;
+    const r = { doors: true, opened: u.on };
+    if (u.on && !u.searched) { u.searched = true; r.first = true; }
+    if (u.on && u.use.heal) Object.assign(r, heal(u, stats));
+    return r;
+  }
   if (u.use.stash) {                                   // poubelle, carton, benne : le contenu est tiré par le jeu (loot.js)
     if (u.searched) return { say: 'Déjà fouillé.' };
     u.searched = true;
     return { stash: true };
   }
   if (u.use.sound && !u.use.heal) return { sound: u.use.sound, say: u.use.say };   // objet sonore (boîte à musique…)
-  if (u.use.heal) {
-    if (u.use.max && u.uses >= u.use.max) return { healed: 0, say: u.use.empty ?? 'C\'est vide.' };
-    u.uses++;
-    const before = stats.health;
-    stats.health = Math.min(100, stats.health + u.use.heal);
-    return { healed: stats.health - before, say: u.use.say };
-  }
+  if (u.use.heal) return heal(u, stats);
   return null;
+}
+
+function heal(u, stats) {
+  if (u.use.max && u.uses >= u.use.max) return { healed: 0, say: u.use.empty ?? 'C\'est vide.' };
+  u.uses++;
+  const before = stats.health;
+  stats.health = Math.min(100, stats.health + u.use.heal);
+  return { healed: stats.health - before, say: u.use.say };
 }

@@ -148,7 +148,8 @@ Test : tests/physics.test.js + tests/t26-monter.spec.js
 ### T27 — Ouvrir placards et frigos
 But : meubles à portes (frigos, placards, armoires de cuisine, meuble télé) qui s'ouvrent avec E (porte animée, ou modèle « ouvert »
 du kit Kenney Furniture : cabinetTelevisionDoors, kitchenCabinetDrawer…), parfois avec quelque chose dedans (butin T23).
-- [ ] fait
+Test : tests/usables.test.js + tests/t27-portes-meubles.spec.js
+- [x] fait (v0.36.0 ; tout modèle dont une pièce s'appelle « door… » devient un meuble à portes : pivot sur la charnière ; 1re ouverture : frigo → de quoi se soigner (70 %), placard → butin ; ajoutés au kit : kitchenFridge, kitchenFridgeSmall, bathroomCabinet, cabinetTelevisionDoors, kitchenCabinetUpper. Un objet utilisable posé dessus (télé) passe avant le meuble : ne pas poser d'écran sur un meuble à portes)
 
 ### T28 — Objets plus réalistes
 But : choix de Chris : garder les modèles Kenney et plaquer des matières réalistes Poly Haven (bois, métal, tissu, plastique) par
