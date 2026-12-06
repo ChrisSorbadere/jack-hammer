@@ -180,7 +180,8 @@ test('niveau 1 : chaque décalque (fenêtre, vitrine) est posé sur un mur plein
     const nx = Math.sin(d.rot), nz = Math.cos(d.rot);
     const back = cellAt(lvl, ...cellIndex(lvl, d.x - nx * 0.3, d.z - nz * 0.3));
     const front = cellAt(lvl, ...cellIndex(lvl, d.x + nx * 0.3, d.z + nz * 0.3));
-    assert.ok(back.solid, `mur derrière ${d.tex} (${d.x}, ${d.z})`);
+    const aboveDoor = back.door && back.baseCeil - back.baseFloor < d.y - d.h / 2;   // enseigne au-dessus d'une porte (sur le linteau)
+    assert.ok(back.solid || aboveDoor, `mur derrière ${d.tex} (${d.x}, ${d.z})`);
     assert.ok(!front.solid, `espace devant ${d.tex} (${d.x}, ${d.z})`);
     assert.ok(d.y + d.h / 2 < back.top - front.floor + 0.01, `${d.tex} dépasse du toit (${d.x}, ${d.z})`);
   }

@@ -205,6 +205,13 @@ poster('aff_defense', X(30), 78, Math.PI); poster('aff_securite', X(38), 78, Mat
 poster('aff_volt', 40, X(51), Math.PI / 2);
 poster('aff_curfew', X(4), 62, Math.PI); poster('aff_invasion', X(14), 62, Math.PI);
 poster('aff_voyage', 126, X(52), -Math.PI / 2);
+// Enseignes (néon et rétroéclairage : éclairées) et graffitis — images de Chris
+decals.push({ x: 18, z: 98, y: 3.25, w: 6.4, h: 0.72, rot: Math.PI, tex: 'ens_superette.webp', lit: true });
+decals.push({ x: 48, z: 98, y: 3.55, w: 4.8, h: 0.58, rot: Math.PI, tex: 'ens_cafe.webp' });
+decals.push({ x: 122, z: 98, y: 3.4, w: 4.4, h: 0.54, rot: Math.PI, tex: 'ens_metro.webp', lit: true });
+decals.push({ x: 33, z: 80, y: 1.35, w: 3.5, h: 1.13, rot: 0, tex: 'graf_jack.webp' });
+decals.push({ x: 87, z: 98, y: 1.35, w: 3.5, h: 1.11, rot: Math.PI, tex: 'graf_robots.webp' });
+decals.push({ x: 35, z: 62, y: 1.3, w: 3.2, h: 1.03, rot: Math.PI, tex: 'graf_robots.webp' });
 
 // --- Robots ---
 const quad = (name, i, j, rot, enemy, extra = {}) => [name, 'assets/scifi/quadshell.json', enemy.type === 'crawler' ? 0.7 : 1.5, X(i), X(j), rot, 0.7,
@@ -294,7 +301,7 @@ const decor = [
   P(U + 'detail-dumpster-open.json', 1.4, X(36), X(52) + 0.2, Math.PI, 1),
   P(U + 'detail-bench.json', 0.8, X(16), X(40) - 0.5, Math.PI),
   P(U + 'detail-bench.json', 0.8, X(52), X(48) + 0.4, 0),
-  P(U + 'detail-awning-wide.json', 0.8, X(23.5), X(48) + 0.8, 0, 0.1, { fly: 2.8 }),
+  P(U + 'detail-awning-wide.json', 0.45, X(23.5), X(48) + 0.8, 0, 0.1, { fly: 2.85 }),
   P(U + 'tree-small.json', 3.0, X(28), X(40), 0, 0.3),
   P(U + 'tree-small.json', 3.0, X(50), X(40), 0, 0.3),
   // supérette : rayons, congélateurs, caisse, chariot, fruits
@@ -509,6 +516,8 @@ export default {
   ],
   lights: [
     ...lampLights,
+    { x: 18, y: 3.2, z: 96.8, color: 0x3a9cff, intensity: 14, distance: 9 },      // lueur du néon de la supérette
+    { x: 48, y: 4.3, z: 96.4, color: 0xffc890, intensity: 16, distance: 7 },      // spot sur l'enseigne du café
     // rue (lampadaires, vitrines)
     { x: X(3), y: 3, z: X(44), color: 0x6080ff, intensity: 30, distance: 14 },
     { x: X(9), y: 2.6, z: X(52), color: 0xf0f4ff, intensity: 25, distance: 14 },
