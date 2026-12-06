@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../lib/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from '../lib/addons/utils/SkeletonUtils.js';
-import { furnitureMaterial, boxUV, DETAIL_MEAN, textureMode } from './textures.js';
+import { furnitureMaterial, boxUV, DETAIL_MEAN, textureMode, carPart } from './textures.js';
 
 // T28 : matières réalistes des meubles (seulement en mode « textures réalistes »)
 const REAL = textureMode() === 'real';
@@ -16,6 +16,51 @@ function detailTex(url) {
   return details.get(url);
 }
 const v3 = new THREE.Vector3();
+
+// Reflets des voitures : panorama de ciel du soir dessiné (pas de calcul de reflet en temps réel)
+let skyEnv = null;
+function sky() {
+  if (skyEnv) return skyEnv;
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256;
+  const g = cv.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, '#0a1230'); gr.addColorStop(0.42, '#3a3366'); gr.addColorStop(0.5, '#a06a6a'); gr.addColorStop(0.52, '#2a2228'); gr.addColorStop(1, '#0e0d10');
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 256);
+  for (let k = 0; k < 14; k++) {                       // lampadaires et fenêtres éclairées au loin : des reflets qui brillent
+    const x = (k * 97) % 512, y = 108 + (k * 13) % 18, r = 3 + (k % 3) * 2;
+    const rg = g.createRadialGradient(x, y, 0, x, y, r * 3); rg.addColorStop(0, '#ffe2b0'); rg.addColorStop(1, 'rgba(255,200,140,0)');
+    g.fillStyle = rg; g.fillRect(x - r * 3, y - r * 3, r * 6, r * 6);
+  }
+  skyEnv = new THREE.CanvasTexture(cv);
+  skyEnv.mapping = THREE.EquirectangularReflectionMapping; skyEnv.colorSpace = THREE.SRGBColorSpace;
+  return skyEnv;
+}
+const CAR_ORDER = ['paint', 'glass', 'rubber', 'metal'];
+// Regroupe les triangles d'une voiture par sorte de surface (une fois par géométrie, partagée entre les copies)
+function splitCar(g) {
+  if (g.userData.carParts) return;
+  const uv = g.attributes.uv, idx = g.index ? Array.from(g.index.array) : [...Array(g.attributes.position.count).keys()];
+  const buckets = CAR_ORDER.map(() => []);
+  for (let t = 0; t < idx.length; t += 3) {
+    let u = 0, v = 0;
+    for (let k = 0; k < 3; k++) { u += uv.getX(idx[t + k]); v += uv.getY(idx[t + k]); }
+    buckets[CAR_ORDER.indexOf(carPart(u / 3, v / 3))].push(idx[t], idx[t + 1], idx[t + 2]);
+  }
+  g.setIndex(buckets.flat());
+  g.clearGroups();
+  let start = 0;
+  buckets.forEach((b, k) => { if (b.length) g.addGroup(start, b.length, k); start += b.length; });
+  g.userData.carParts = true;
+}
+function carMaterials(m) {
+  const env = sky();
+  return [
+    new THREE.MeshLambertMaterial({ map: m.map, color: 0xf4f4f4, envMap: env, combine: THREE.AddOperation, reflectivity: 0.35 }),  // carrosserie vernie : reflets ajoutés
+    new THREE.MeshLambertMaterial({ color: 0x141a22, envMap: env, combine: THREE.MixOperation, reflectivity: 0.6 }),                // vitres
+    new THREE.MeshLambertMaterial({ color: 0x1d1d20 }),                                                                              // caoutchouc
+    new THREE.MeshLambertMaterial({ map: m.map, color: 0xffffff, envMap: env, combine: THREE.AddOperation, reflectivity: 0.55 }),  // chromes
+  ];
+}
 
 const loader = new GLTFLoader();
 const cache = new Map();
@@ -48,6 +93,7 @@ export async function loadModel(path, height, options = {}) {
     o.material = new THREE.MeshLambertMaterial({ map: m.map, normalMap: m.normalMap, color, vertexColors: m.vertexColors,
       emissiveMap: m.emissiveMap, emissive: m.emissiveMap ? new THREE.Color(options.glow ?? 0xffffff) : m.emissive,
       transparent: m.transparent, opacity: m.opacity, side: m.side });
+    if (REAL && m.map && /\/cars\//.test(path) && o.geometry.attributes.uv) { splitCar(o.geometry); o.material = carMaterials(m); return; }
     const fm = REAL && !m.map && !options.flat && furnitureMaterial(m.name);
     if (fm && o.geometry.attributes.normal) {
       const g = o.geometry;

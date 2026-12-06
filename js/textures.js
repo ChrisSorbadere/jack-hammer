@@ -54,3 +54,16 @@ export function boxUV(pos, nor, scale, tile) {
   }
   return uv;
 }
+
+// Voitures Kenney (assets/cars) : la palette colormap.png est une grille de 8 × 4 dégradés. Chaque case est une sorte de
+// surface : vitres (les deux dégradés bleu clair), caoutchouc (pneus, joints), métal (jantes, chromes) ou carrosserie.
+const CAR_GRID = [
+  ['glass', 'paint', 'paint', 'paint', 'paint', 'paint', 'paint', 'paint'],
+  ['paint', 'paint', 'paint', 'paint', 'paint', 'paint', 'paint', 'paint'],
+  ['paint', 'rubber', 'rubber', 'metal', 'rubber', 'metal', 'paint', 'paint'],
+  ['glass', 'paint', 'paint', 'paint', 'paint', 'paint', 'paint', 'paint'],
+];
+export function carPart(u, v) {
+  if (!(u >= 0 && u < 1 && v >= 0 && v < 1)) return 'paint';
+  return CAR_GRID[Math.floor(v * 4)][Math.floor(u * 8)];
+}

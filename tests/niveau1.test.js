@@ -186,3 +186,14 @@ test('niveau 1 : chaque décalque (fenêtre, vitrine) est posé sur un mur plein
     assert.ok(d.y + d.h / 2 < back.top - front.floor + 0.01, `${d.tex} dépasse du toit (${d.x}, ${d.z})`);
   }
 });
+
+test('niveau 1 : aucun décalque n\'en chevauche un autre sur le même mur', () => {
+  const D = def.decals.map(d => ({ ...d, u: d.rot === 0 || d.rot === Math.PI ? d.x : d.z }));
+  for (let a = 0; a < D.length; a++) for (let b = a + 1; b < D.length; b++) {
+    const p = D[a], q = D[b];
+    if (p.rot !== q.rot || Math.abs((p.u === p.x ? p.z - q.z : p.x - q.x)) > 0.01) continue;
+    const ox = Math.min(p.u + p.w / 2, q.u + q.w / 2) - Math.max(p.u - p.w / 2, q.u - q.w / 2);
+    const oy = Math.min(p.y + p.h / 2, q.y + q.h / 2) - Math.max(p.y - p.h / 2, q.y - q.h / 2);
+    assert.ok(ox < 0.02 || oy < 0.02, `${p.tex} (${p.x}, ${p.z}, y ${p.y}) chevauche ${q.tex} (${q.x}, ${q.z}, y ${q.y})`);
+  }
+});

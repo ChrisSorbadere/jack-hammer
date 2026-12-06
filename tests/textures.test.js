@@ -37,3 +37,14 @@ test('coordonnées de texture : projection sur la face dominante, en mètres / t
   const uv = boxUV(pos, nor, 2, 1).map(v => +v.toFixed(3));
   assert.deepEqual(uv, [0.2, 0.6, 0.4, 0.8, 0.2, 0.5]);
 });
+
+import { carPart } from '../js/textures.js';
+test('voitures : chaque case de la palette Kenney est une vitre, du caoutchouc, du métal ou de la carrosserie', () => {
+  const at = (col, row) => carPart((col + 0.5) / 8, (row + 0.5) / 4);
+  assert.equal(at(0, 0), 'glass', 'dégradé bleu clair : vitres');
+  assert.equal(at(1, 2), 'rubber'); assert.equal(at(2, 2), 'rubber'); assert.equal(at(4, 2), 'rubber');
+  assert.equal(at(3, 2), 'metal'); assert.equal(at(5, 2), 'metal', 'gris argenté : chromes');
+  assert.equal(at(0, 3), 'glass', 'blanc bleuté : vitres des voitures');
+  for (const [c, r] of [[4, 1], [6, 1], [1, 3], [6, 2]]) assert.equal(at(c, r), 'paint');
+  assert.equal(carPart(1.2, -0.3), 'paint', 'hors palette : carrosserie');
+});
