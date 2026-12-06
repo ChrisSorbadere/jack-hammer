@@ -85,3 +85,11 @@ export class Culler {
     return pts.some(([px, py, pz]) => seesPoint(lvl, eye, { x: px, y: py, z: pz }));
   }
 }
+
+// Ce qu'on dessine à l'emplacement d'une lumière : un plafonnier collé au plafond à l'intérieur ; dehors, rien
+// (lumière d'ambiance), sauf une ampoule si la lumière est dans un lampadaire (bulb: true) ; bulb: false : rien.
+export function bulbKind(light, cell) {
+  if (light.bulb === false) return null;
+  if (Number.isFinite(cell.ceil)) return 'ceiling';
+  return light.bulb ? 'bulb' : null;
+}

@@ -173,3 +173,15 @@ test('niveau 1 : des lieux de vie meublés et des objets utilisables dans chaque
   }
   assert.ok(def.mirrors.length >= 1);
 });
+
+test('niveau 1 : chaque décalque (fenêtre, vitrine) est posé sur un mur plein, face à un espace libre', () => {
+  assert.ok(def.decals.length > 60);
+  for (const d of def.decals) {
+    const nx = Math.sin(d.rot), nz = Math.cos(d.rot);
+    const back = cellAt(lvl, ...cellIndex(lvl, d.x - nx * 0.3, d.z - nz * 0.3));
+    const front = cellAt(lvl, ...cellIndex(lvl, d.x + nx * 0.3, d.z + nz * 0.3));
+    assert.ok(back.solid, `mur derrière ${d.tex} (${d.x}, ${d.z})`);
+    assert.ok(!front.solid, `espace devant ${d.tex} (${d.x}, ${d.z})`);
+    assert.ok(d.y + d.h / 2 < back.top - front.floor + 0.01, `${d.tex} dépasse du toit (${d.x}, ${d.z})`);
+  }
+});

@@ -34,6 +34,8 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   les kits « mini-* » ont une texture Textures/colormap.png à copier à côté).
 - Ambiances sonores disponibles pour `zones.<zone>.ambience` : voir AMBIENCES dans js/sfx.js (out, in, chantier, metro, toits).
   Meubles à portes (T27) : tout modèle avec des pièces « door… » (frigos, placards) s'ouvre avec E ; poubelles, cartons, bennes se fouillent (T23).
+  Décor : `decals` (fenêtres, vitrines, affiches : images dans assets/decor, plaquées sur un mur plein, voir tests/niveau1.test.js) ;
+  lampadaires avec lamp() (lumière dans la tête) ; sièges Kenney : dossier vers -Z (banc urbain : +Z ; WC : réservoir vers -X).
   Objet sonore utilisable : `use: { sound: 'musicbox', say }` (boîte à musique : remontage puis un air au hasard).
   Nouvelle ambiance à partir d'un WAV de Chris : `python3 tools/make-loop.py source.wav assets/sfx/amb_<nom>.mp3`, puis l'ajouter à AMBIENCES
   et incrémenter ASSET_CACHE dans sw.js si un fichier existant est remplacé.

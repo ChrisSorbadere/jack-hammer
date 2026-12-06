@@ -86,3 +86,11 @@ test('masquage : le culler cache les objets derrière les murs, montre ceux tout
   many.update(room, { x: 3, y: 1.6, z: 3 }, 4); many.update(room, { x: 3, y: 1.6, z: 3 }, 4);
   assert.equal(objs.filter(o => !o.holder.visible).length, 10);
 });
+
+import { bulbKind } from '../js/sectors.js';
+test('lumières : plafonnier à l\'intérieur, rien dehors (sauf lampadaire), rien si bulb: false', () => {
+  assert.equal(bulbKind({}, { ceil: 3 }), 'ceiling');
+  assert.equal(bulbKind({}, { ceil: Infinity }), null, 'lumière d\'ambiance dehors : pas de boule qui flotte');
+  assert.equal(bulbKind({ bulb: true }, { ceil: Infinity }), 'bulb', 'ampoule dans la tête d\'un lampadaire');
+  assert.equal(bulbKind({ bulb: false }, { ceil: 3 }), null);
+});

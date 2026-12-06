@@ -11,6 +11,8 @@
 - [2026-12-05] Three.js dessine tout ce qui est dans le champ de vision, même derrière un mur (niveau 1 : 592 appels de dessin au départ) — Faire plutôt : tout objet du niveau passe par le masquage (Culler de sectors.js, support « holder » dans loadLevel) ; mesurer appels et triangles avec renderer.info (autoReset coupé) à chaque niveau.
 - [2026-12-05] Les éclats rouges d'un robot détruit dépendent de son nom (« rampant… ») — Faire plutôt : nommer les mini-araignées « rampant-… » (helper crawler du niveau 1).
 
+- [2026-12-06] Chaque lumière dessinait une boule à sa position : dehors, des ampoules flottaient loin des lampadaires (signalé par Chris) — Faire plutôt : lumières de lampadaire via lamp() (tête mesurée sur le modèle), bulb: true seulement là ; les modèles Kenney n'ont pas tous la même face avant (banc urbain, WC) : vérifier le dossier avant d'orienter un siège.
+
 ## Pièges rencontrés
 - [2026-11-30] Renommage trop large en T4 (floorTex → baseFloorTex) : tous les sols rendus en béton pendant 8 versions sans qu'aucun test le voie — Faire plutôt : un test vérifie les textures réellement présentes dans la scène (t12d).
 - [2026-11-30] Une porte qu'un déclencheur referme pendant que le joueur est dans l'encadrement restait ouverte (sécurité anti-écrasement) — Faire plutôt : drapeau `closing`, fermeture dès que le joueur est passé. Specs Playwright parfois lentes en parallèle (T3, T9) : relancer seules avant de conclure.

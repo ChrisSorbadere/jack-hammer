@@ -158,6 +158,15 @@ matériau (couleur du modèle → texture), sans alourdir ; capture avant/après
 Test : tests/textures.test.js (furnitureMaterial, boxUV)
 - [x] fait (v0.37.0 ; meubles du kit Furniture selon le nom de leur matière : bois → chêne / bois sombre (oak_veneer_01, wood_table_001), métal → grain discret, tissu → grain de laine (caban) et teintes de vrai mobilier au lieu des roses Kenney ; coordonnées projetées sur la face dominante (js/textures.js boxUV) ; seulement en mode « textures réalistes ». Mesure : aucun coût visible. Voitures, bornes d'arcade et rayons de supérette gardent leur palette Kenney)
 
+### T29 — Retours de Chris du 06/12 (lumières, butin, sièges, décor de ville)
+- [x] Lampadaires : la lumière et son ampoule sont dans la tête du lampadaire (assistant lamp() du niveau 1, têtes mesurées sur les modèles) ; ailleurs, plus de boule qui flotte : plafonnier collé au plafond à l'intérieur, rien dehors (bulbKind, js/sectors.js)
+- [x] Butin des cachettes : tombe aux pieds de Jack (lootSpot), plus jamais coincé dans un meuble ou contre un mur
+- [x] Sièges tournés vers la pièce (canapés, fauteuils, bancs, WC) — modèles Kenney : dossier vers -Z, sauf le banc urbain (+Z) et les WC (réservoir vers -X)
+- [x] Cartes-clés : faisceau lumineux vertical de leur couleur (repérables de loin, même en hauteur)
+- [x] Décalques (js/decals.js, def.decals) : fenêtres (sombre, éclairée à rideaux, stores, condamnée), vitrines éclairées (tools/make-windows.py) ; regroupés par texture et secteur
+- [ ] Affiches publicitaires, enseignes, graffitis : images à générer par Chris (prompts donnés le 06/12), à poser en décalques
+Test : tests/decals.test.js, tests/sectors.test.js, tests/niveau1.test.js (décalques sur mur plein), tests/t16b-carte-jaune.spec.js (carte jaune obtenue en jouant)
+
 ## Phase 4 — Contenu
 Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
 Pour chaque niveau : 1) plan et solution dans docs/spoilers/niveau-N.md, 2) construction zone par zone, 3) tests, 4) Chris joue et signale les problèmes, 5) ajustements.

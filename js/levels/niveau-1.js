@@ -165,6 +165,28 @@ fill('H', 49, 33, 54, 37); fill('$', 50, 34, 53, 36); fill('%', 54, 35);
 
 const rows = grid.map(r => r.join(''));
 
+// --- Décalques : fenêtres et vitrines des façades (assets/decor, tools/make-windows.py) ---
+const decals = [];
+const WIN = ['win_dark', 'win_lit', 'win_dark', 'win_blinds', 'win_lit', 'win_boarded', 'win_dark', 'win_lit', 'win_blinds', 'win_dark'];
+const ROWS = { '#': [4.6, 7.4], 'B': [4.6, 7.4, 10.3], ':': [4.6, 7.4] };
+// une fenêtre toutes les 2 cases le long d'une façade pleine (j : ligne du mur ; z : face côté rue ; rot : orientation)
+function facade(j, z, rot, skip = () => false) {
+  for (let i = 1; i < W - 1; i += 2) {
+    const ch = grid[j][i];
+    if (!ROWS[ch] || skip(i)) continue;
+    ROWS[ch].forEach((y, k) => {
+      const t = WIN[(i * 7 + k * 3 + j) % WIN.length];
+      decals.push({ x: X(i), z, y, w: 1.3, h: 1.6, rot, tex: t + '.jpg', lit: t !== 'win_dark' && t !== 'win_boarded' });
+    });
+  }
+}
+facade(39, 80, 0);                                         // façade nord de l'avenue
+facade(49, 98, Math.PI, i => i >= 50 && i <= 57);          // façade sud
+// vitrines éclairées de la supérette et du café, de part et d'autre de leur porte
+for (const x of [X(5) + 1, X(11) + 1, X(20) + 1, X(26) + 1]) decals.push({ x, z: 98, y: 1.45, w: 3.4, h: 2.1, rot: Math.PI, tex: 'vitrine.jpg', lit: true });
+// l'immeuble de bureaux vu depuis les toits (mur est, tourné vers +X)
+for (let j = 1; j <= 37; j += 2) if (grid[j][47] === 'B' && grid[j][48] !== 'H' && grid[j][48] !== ':') decals.push({ x: 96, z: X(j), y: 1.7, w: 1.3, h: 1.6, rot: Math.PI / 2, tex: WIN[(j * 3) % WIN.length] + '.jpg', lit: WIN[(j * 3) % WIN.length] !== 'win_dark' && WIN[(j * 3) % WIN.length] !== 'win_boarded' });
+
 // --- Robots ---
 const quad = (name, i, j, rot, enemy, extra = {}) => [name, 'assets/scifi/quadshell.json', enemy.type === 'crawler' ? 0.7 : 1.5, X(i), X(j), rot, 0.7,
   { anim: enemy.type === 'crawler' ? 'Look' : 'Idle', ...(enemy.type === 'crawler' ? { tint: 0xff7060, glow: 0xff3020 } : {}), ...extra, enemy }];
@@ -251,11 +273,8 @@ const decor = [
   P(CAR + 'cone.json', 0.6, X(6), X(42)), P(CAR + 'cone.json', 0.6, X(7), X(43)), P(CAR + 'cone.json', 0.6, X(64), X(41)),
   P(U + 'detail-dumpster-closed.json', 1.4, X(40), X(54) - 0.3, 0, 1),
   P(U + 'detail-dumpster-open.json', 1.4, X(36), X(52) + 0.2, Math.PI, 1),
-  P(U + 'detail-bench.json', 0.8, X(16), X(40) - 0.5, 0),
-  P(U + 'detail-bench.json', 0.8, X(52), X(48) + 0.4, Math.PI),
-  P(U + 'detail-light-single.json', 4.5, X(14), X(48) + 0.6, 0, 0.3),
-  P(U + 'detail-light-single.json', 4.5, X(42), X(40) - 0.6, Math.PI, 0.3),
-  P(U + 'detail-light-single.json', 4.5, X(58), X(48) + 0.6, 0, 0.3),
+  P(U + 'detail-bench.json', 0.8, X(16), X(40) - 0.5, Math.PI),
+  P(U + 'detail-bench.json', 0.8, X(52), X(48) + 0.4, 0),
   P(U + 'detail-awning-wide.json', 0.8, X(23.5), X(48) + 0.8, 0, 0.1, { fly: 2.8 }),
   P(U + 'tree-small.json', 3.0, X(28), X(40), 0, 0.3),
   P(U + 'tree-small.json', 3.0, X(50), X(40), 0, 0.3),
@@ -284,7 +303,6 @@ const decor = [
   // corniche secrète : une enseigne
   P(U + 'detail-cables-type-a.json', 1.0, X(55), X(50), 0, 0.2),
   // station de métro
-  P(U + 'detail-light-double.json', 4.0, X(63) + 0.5, X(48) + 0.6, 0, 0.3),
 
   // parking : voitures, cônes, caisses
   P(CAR + 'sedan.json', 1.4, X(2), X(9), 0, 0.85), P(CAR + 'suv.json', 1.6, X(2), X(12), 0, 0.85),
@@ -299,7 +317,7 @@ const decor = [
   P(F + 'televisionModern.json', 0.7, X(19), X(7), -Math.PI / 2, 0.9, { fly: 0.6, ...screen(0x40a0ff) }),
   P(F + 'cabinetTelevision.json', 0.6, X(19), X(7), -Math.PI / 2),
   P(F + 'kitchenFridgeLarge.json', 2.0, X(14) - 0.3, X(6) - 0.2, Math.PI / 2),
-  P(F + 'loungeChair.json', 0.9, X(17) + 0.5, X(6) + 0.2, Math.PI),
+  P(F + 'loungeChair.json', 0.9, X(17) + 0.5, X(6) + 0.2, 0),
   P(F + 'trashcan.json', 0.6, X(14) - 0.4, X(10) + 0.4),
   // archives du parking
   P(F + 'bookcaseClosedWide.json', 2.0, X(8), X(1) - 0.5, 0), P(F + 'bookcaseClosedWide.json', 2.0, X(11), X(1) - 0.5, 0),
@@ -310,7 +328,7 @@ const decor = [
   // bureaux : hall
   P(F + 'desk.json', 0.95, X(31), X(36), Math.PI / 2), P(F + 'desk.json', 0.95, X(31), X(37), Math.PI / 2),
   P(F + 'computerScreen.json', 0.45, X(31), X(36), Math.PI / 2, 0.9, { fly: 0.95, ...screen(0x50a0e0) }),
-  P(F + 'loungeSofa.json', 0.85, X(38), X(31) - 0.4, Math.PI), P(F + 'loungeChair.json', 0.9, X(40), X(32), -Math.PI / 2),
+  P(F + 'loungeSofa.json', 0.85, X(38), X(31) - 0.4, 0), P(F + 'loungeChair.json', 0.9, X(40), X(32), -Math.PI / 2),
   P(F + 'pottedPlant.json', 1.4, X(28) - 0.3, X(38) + 0.3), P(F + 'pottedPlant.json', 1.4, X(40) + 0.3, X(38) + 0.3),
   P(F + 'pottedPlant.json', 1.4, X(32), X(30) - 0.3), P(F + 'rugRectangle.json', 0.05, X(34.5), X(34), 0, 0.01),
   // sécurité
@@ -318,8 +336,8 @@ const decor = [
   P(F + 'computerScreen.json', 0.45, X(26), X(13) - 0.2, 0, 0.9, { fly: 0.78, ...screen(0x30a050) }),
   P(F + 'chairDesk.json', 1.0, X(25), X(14), Math.PI, 0.8), P(F + 'coatRackStanding.json', 1.8, X(27) + 0.4, X(18) + 0.4),
   // toilettes
-  P(F + 'toilet.json', 0.8, X(22) - 0.2, X(24), -Math.PI / 2, 0.9, { use: { heal: 5, max: 2, say: 'Not my proudest drink.', empty: 'Ça suffit comme ça.' } }),
-  P(F + 'toilet.json', 0.8, X(22) - 0.2, X(26), -Math.PI / 2),
+  P(F + 'toilet.json', 0.8, X(22) - 0.2, X(24), 0, 0.9, { use: { heal: 5, max: 2, say: 'Not my proudest drink.', empty: 'Ça suffit comme ça.' } }),
+  P(F + 'toilet.json', 0.8, X(22) - 0.2, X(26), 0),
   P(F + 'bathroomSink.json', 0.9, X(25), X(23) - 0.4, 0, 0.9, { use: { heal: 5, max: 2, say: 'Refreshing.', empty: 'Plus d\'eau.' } }),
   P(F + 'bathroomSink.json', 0.9, X(26), X(23) - 0.4, 0),
   P(F + 'bathroomCabinet.json', 0.9, X(27) + 0.4, X(26), -Math.PI / 2),
@@ -344,11 +362,11 @@ const decor = [
   // hall des ascenseurs
   P(F + 'pottedPlant.json', 1.4, X(32) - 0.3, X(12) - 0.3), P(F + 'pottedPlant.json', 1.4, X(38) + 0.3, X(12) - 0.3),
   // étage : salon, réunion, archives, directeur
-  P(F + 'loungeSofa.json', 0.85, X(26), X(9) + 0.4, 0), P(F + 'loungeChair.json', 0.9, X(24), X(8), -Math.PI / 2),
-  P(F + 'televisionModern.json', 0.8, X(29), X(6) - 0.3, Math.PI, 0.9, { fly: 0.6, ...screen(0x80a0ff) }), P(F + 'cabinetTelevision.json', 0.6, X(29), X(6) - 0.3, Math.PI),
+  P(F + 'loungeSofa.json', 0.85, X(26), X(9) + 0.4, Math.PI), P(F + 'loungeChair.json', 0.9, X(24), X(8), Math.PI / 2),
+  P(F + 'televisionModern.json', 0.8, X(29), X(6) - 0.3, 0, 0.9, { fly: 0.6, ...screen(0x80a0ff) }), P(F + 'cabinetTelevision.json', 0.6, X(29), X(6) - 0.3, 0),
   P(F + 'pottedPlant.json', 1.4, X(46) + 0.3, X(9) + 0.3), P(F + 'speaker.json', 1.0, X(23) - 0.3, X(9) + 0.3, 0, 0.9, { use: { sound: 'musicbox', say: 'A music box. Robots got no soul.' } }),
   P(F + 'table.json', 0.8, X(26), X(2)), P(F + 'table.json', 0.8, X(27), X(2)),
-  P(F + 'chair.json', 0.9, X(25), X(1), 0), P(F + 'chair.json', 0.9, X(28), X(3), Math.PI),
+  P(F + 'chair.json', 0.9, X(25), X(1), Math.PI / 4), P(F + 'chair.json', 0.9, X(28), X(3), -3 * Math.PI / 4),
   P(F + 'bookcaseClosedWide.json', 2.0, X(33), X(1) - 0.5), P(F + 'bookcaseClosedWide.json', 2.0, X(37), X(1) - 0.5),
   P(F + 'bookcaseOpen.json', 2.0, X(38) + 0.4, X(3), -Math.PI / 2),
   P(F + 'desk.json', 0.8, X(44), X(1) + 0.3, Math.PI), P(F + 'laptop.json', 0.25, X(44) - 0.4, X(1) + 0.3, Math.PI, 0.9, { fly: 0.8, ...screen(0xc0c0ff) }),
@@ -371,6 +389,20 @@ const decor = [
   P(U + 'detail-bricks-type-a.json', 0.6, X(58), X(34)),
 ];
 
+// Lampadaires : le poteau et sa lumière, placée dans la tête (ampoule visible). Têtes mesurées sur les modèles Kenney,
+// en fraction de la hauteur, vers -Z du modèle avant rotation.
+const LAMP = { single: { file: U + 'detail-light-single.json', heads: [-0.121], y: 0.93 }, double: { file: U + 'detail-light-double.json', heads: [-0.214, 0.214], y: 0.93 } };
+const lampLights = [];
+function lamp(kind, x, z, rot, h = 4.5, color = 0xffc080, floor = 0.2) {
+  const L = LAMP[kind];
+  decor.push(P(L.file, h, x, z, rot, 0.3));
+  for (const o of L.heads) lampLights.push({ x: x + o * h * Math.sin(rot), y: floor + L.y * h, z: z + o * h * Math.cos(rot), color, intensity: 42, distance: 20, bulb: true });
+}
+// trottoir sud (tête vers la rue = nord) et trottoir nord (tête vers le sud)
+for (const i of [14, 29, 46, 57]) lamp('single', X(i), X(48) + 0.6, 0);
+for (const i of [4, 22, 42, 62]) lamp('single', X(i), X(40) - 0.6, Math.PI);
+lamp('double', X(63) + 0.5, X(48) + 0.6, Math.PI / 2, 4.0, 0xd8ffe0);   // devant la station de métro
+
 export default {
   id: 'centre-ville',
   name: 'Centre-ville envahi',
@@ -385,6 +417,7 @@ export default {
   legend,
   start: [3, 44, -Math.PI / 2],
   rows,
+  decals,
   keys: [
     { color: 'blue', x: X(10), z: X(2) },
     { color: 'red', x: X(42), z: X(3) },
@@ -456,10 +489,8 @@ export default {
     { when: { switches: ['cible'] }, do: [{ teleport: 'enseigne', on: true }, { say: 'Quelque chose s\'est allumé quelque part…' }] },
   ],
   lights: [
+    ...lampLights,
     // rue (lampadaires, vitrines)
-    { x: X(14), y: 5, z: X(47), color: 0xffc080, intensity: 50, distance: 24 },
-    { x: X(42), y: 5, z: X(41), color: 0xffc080, intensity: 50, distance: 24 },
-    { x: X(58), y: 5, z: X(47), color: 0xffc080, intensity: 50, distance: 24 },
     { x: X(3), y: 3, z: X(44), color: 0x6080ff, intensity: 30, distance: 14 },
     { x: X(9), y: 2.6, z: X(52), color: 0xf0f4ff, intensity: 25, distance: 14 },
     { x: X(24), y: 3, z: X(52), color: 0xffb070, intensity: 35, distance: 14 },

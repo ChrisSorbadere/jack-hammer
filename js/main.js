@@ -12,9 +12,10 @@ import { Weapons, WEAPONS, KICK, ORDER } from './weapons.js';
 import { applyPickup, PICKUPS } from './pickups.js';
 import { ROBOT_LOOT, STASH_LOOT, FRIDGE_LOOT, rollLoot, isStash } from './loot.js';
 import { faceState, faceSVG, weaponSlots, tally } from './hud.js';
+import { buildDecals } from './decals.js';
 import { Triggers } from './triggers.js';
 import { Barrel, BARREL_BLAST } from './barrels.js';
-import { LightPool, asleep, Culler } from './sectors.js';
+import { LightPool, asleep, Culler, bulbKind } from './sectors.js';
 import { buildMirrors } from './mirrors.js';
 import { findUsable, useProp } from './usables.js';
 import { themeFor, zoneAt, blend } from './zones.js';
@@ -39,7 +40,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.38.0';
+export const VERSION = '0.39.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -91,6 +92,16 @@ function crackedTexture(base) {
     t.needsUpdate = true;
   };
   img.src = resolveTexture(base, TEX_MODE).url;
+  return t;
+}
+// décalques (fenêtres, vitrines, affiches) : assets/decor/<nom>
+function decorTex(name) {
+  const key = 'decor:' + name;
+  if (texCache.has(key)) return texCache.get(key);
+  const t = texLoader.load('assets/decor/' + name);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  texCache.set(key, t);
   return t;
 }
 function tex(name, rx = 1, ry = 1) {
@@ -145,8 +156,19 @@ function buildLights(lvl) {
   group.userData.hemi = hemi; group.userData.moon = moon;
   group.userData.picker = new LightPool(lvl.def.lights || [], LIGHT_POOL);
   for (const l of lvl.def.lights || []) {
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), new THREE.MeshBasicMaterial({ color: l.color }));
-    bulb.position.set(l.x, l.y, l.z); group.add(bulb);
+    const cell = cellAt(lvl, Math.floor(l.x / lvl.cell), Math.floor(l.z / lvl.cell));
+    const kind = bulbKind(l, cell);
+    const glow = new THREE.Color(l.color).lerp(new THREE.Color(0xffffff), 0.55);
+    if (kind === 'ceiling') {          // plafonnier : dalle lumineuse sous le plafond, dans son cadre
+      const lamp = new THREE.Group();
+      lamp.add(new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.05, 0.8), new THREE.MeshLambertMaterial({ color: 0x9a9ea6 })));
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.02, 0.66), new THREE.MeshBasicMaterial({ color: glow }));
+      panel.position.y = -0.03; lamp.add(panel);
+      lamp.position.set(l.x, cell.baseCeil - 0.03, l.z); group.add(lamp);
+    } else if (kind === 'bulb') {
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), new THREE.MeshBasicMaterial({ color: glow }));
+      bulb.position.set(l.x, l.y, l.z); group.add(bulb);
+    }
   }
   return group;
 }
@@ -302,7 +324,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   const group = new THREE.Group();
   const levelMesh = buildLevelMesh(level, name => tex(name));
   const lights = buildLights(level);
-  group.add(levelMesh, lights);
+  group.add(levelMesh, lights, buildDecals(def.decals, level.cell, decorTex, (x, z) => groundAt(level, x, z, 0.01)));
   const world = new World(level);
   const worldMeshes = createWorldMeshes(world, name => tex(name), TEX_MODE === 'real');
   group.add(worldMeshes.group);
@@ -609,7 +631,7 @@ function useThing(u) {
     if (r.healed > 0) refreshHud();
     if (r.first) {
       const type = rollLoot(u.use.loot === 'fridge' ? FRIDGE_LOOT : STASH_LOOT, lootCtx());
-      if (type) { spawnPickup(type, u.x + (player.x - u.x) * 0.55, u.z + (player.z - u.z) * 0.55); say('Trouvé : ' + PICKUPS[type].label.toLowerCase() + ' !'); }
+      if (type) { spawnPickup(type, ...lootSpot(u)); say('Trouvé : ' + PICKUPS[type].label.toLowerCase() + ' !'); }
       else if (!r.say) say('Vide.');
     }
     if (r.say) say(r.say + (r.healed > 0 ? ` (+${r.healed} santé)` : ''));
@@ -620,7 +642,7 @@ function useThing(u) {
     const type = rollLoot(STASH_LOOT, lootCtx());
     sound('use');
     if (!type) { say('Rien d\'intéressant.'); return; }
-    spawnPickup(type, u.x + (player.x - u.x) * 0.55, u.z + (player.z - u.z) * 0.55);
+    spawnPickup(type, ...lootSpot(u));
     say('Trouvé : ' + PICKUPS[type].label.toLowerCase() + ' !');
     return;
   }
@@ -842,6 +864,11 @@ function rebuildLevelMesh() {
   old.traverse(o => o.geometry?.dispose());
 }
 // Butin et cachettes
+// où tombe ce qu'on trouve : aux pieds de Jack, un peu vers la cachette (jamais coincé dans un meuble ou un mur voisin)
+function lootSpot(u) {
+  const dx = u.x - player.x, dz = u.z - player.z, d = Math.hypot(dx, dz) || 1;
+  return [player.x + dx / d * 0.3, player.z + dz / d * 0.3];
+}
 const lootCtx = () => ({ owned: weapons.owned, jetpack: player.jetpack.owned });
 async function spawnPickup(type, x, z) {
   const g = G, mesh = await pickupMesh(type);

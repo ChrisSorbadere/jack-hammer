@@ -66,6 +66,11 @@ export function createWorldMeshes(world, tex, real = false) {
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.55 }));
     halo.scale.setScalar(0.7); halo.position.y = 0.25;
     m.add(halo);
+    // faisceau lumineux vertical de la couleur de la carte : on la repère de loin, même posée en hauteur
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.22, 7, 10, 1, true),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    beam.position.y = 3.5; beam.name = 'key-beam';
+    m.add(beam);
     const floor = cellAt(lvl, Math.floor(k.x / c), Math.floor(k.z / c)).floor;
     k.y = floor;
     m.position.set(k.x, floor + 0.8, k.z);
