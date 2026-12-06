@@ -187,6 +187,25 @@ for (const x of [X(5) + 1, X(11) + 1, X(20) + 1, X(26) + 1]) decals.push({ x, z:
 // l'immeuble de bureaux vu depuis les toits (mur est, tourné vers +X)
 for (let j = 1; j <= 37; j += 2) if (grid[j][47] === 'B' && grid[j][48] !== 'H' && grid[j][48] !== ':') decals.push({ x: 96, z: X(j), y: 1.7, w: 1.3, h: 1.6, rot: Math.PI / 2, tex: WIN[(j * 3) % WIN.length] + '.jpg', lit: WIN[(j * 3) % WIN.length] !== 'win_dark' && WIN[(j * 3) % WIN.length] !== 'win_boarded' });
 
+// Affiches (images de Chris, ChatGPT ; découpées par tools/cut-posters.py) : étroites (Volt, Steel…) ou larges (Invasion…)
+const NARROW = new Set(['aff_volt', 'aff_steel', 'aff_curfew', 'aff_burger', 'aff_chat', 'aff_defense']);
+function poster(name, x, z, rot, y = 1.55) {
+  const narrow = NARROW.has(name);
+  decals.push({ x, z, y, w: narrow ? 0.85 : 1.2, h: narrow ? 1.9 : 1.8, rot, tex: name + '.webp' });
+}
+// façade nord (tournée vers +Z, z = 80)
+[['aff_chat', 7], ['aff_volt', 12.3], ['aff_steel', 13.4], ['aff_invasion', 27], ['aff_resistance', 28.4], ['aff_burger', 40.2],
+ ['aff_defense', 52], ['aff_securite', 53.4], ['aff_curfew', 78], ['aff_energie', 104], ['aff_ville', 105.5], ['aff_solidarite', 116],
+ ['aff_vr', 118.5]].forEach(([n, x]) => poster(n, x, 80, 0));
+// façade sud (tournée vers -Z, z = 98) : hors portes, vitrines, ruelle et corniche
+[['aff_chat', 4], ['aff_vr', 33.5], ['aff_burger', 61.5], ['aff_resistance', 75], ['aff_invasion', 76.4], ['aff_solidarite', 82],
+ ['aff_steel', 95.5], ['aff_voyage', 129.6], ['aff_spatial', 131.1], ['aff_curfew', 137]].forEach(([n, x]) => poster(n, x, 98, Math.PI));
+// à l'intérieur : hall des bureaux, café, parking, escalier du métro
+poster('aff_defense', X(30), 78, Math.PI); poster('aff_securite', X(38), 78, Math.PI);
+poster('aff_volt', 40, X(51), Math.PI / 2);
+poster('aff_curfew', X(4), 62, Math.PI); poster('aff_invasion', X(14), 62, Math.PI);
+poster('aff_voyage', 126, X(52), -Math.PI / 2);
+
 // --- Robots ---
 const quad = (name, i, j, rot, enemy, extra = {}) => [name, 'assets/scifi/quadshell.json', enemy.type === 'crawler' ? 0.7 : 1.5, X(i), X(j), rot, 0.7,
   { anim: enemy.type === 'crawler' ? 'Look' : 'Idle', ...(enemy.type === 'crawler' ? { tint: 0xff7060, glow: 0xff3020 } : {}), ...extra, enemy }];

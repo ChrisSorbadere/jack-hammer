@@ -164,7 +164,8 @@ Test : tests/textures.test.js (furnitureMaterial, boxUV)
 - [x] Sièges tournés vers la pièce (canapés, fauteuils, bancs, WC) — modèles Kenney : dossier vers -Z, sauf le banc urbain (+Z) et les WC (réservoir vers -X)
 - [x] Cartes-clés : faisceau lumineux vertical de leur couleur (repérables de loin, même en hauteur)
 - [x] Décalques (js/decals.js, def.decals) : fenêtres (sombre, éclairée à rideaux, stores, condamnée), vitrines éclairées (tools/make-windows.py) ; regroupés par texture et secteur
-- [ ] Affiches publicitaires, enseignes, graffitis : images à générer par Chris (prompts donnés le 06/12), à poser en décalques
+- [x] Affiches : 15 affiches de Chris (ChatGPT), découpées par tools/cut-posters.py (fond transparent, WebP), posées dans la rue et à l'intérieur du niveau 1 (poster())
+- [ ] Enseignes (supérette, café, métro) et graffitis : images à recevoir de Chris
 Test : tests/decals.test.js, tests/sectors.test.js, tests/niveau1.test.js (décalques sur mur plein), tests/t16b-carte-jaune.spec.js (carte jaune obtenue en jouant)
 
 ## Phase 4 — Contenu
