@@ -152,15 +152,24 @@
 <div id="hud" hidden>
   <div class="crosshair"></div>
   <div id="fps"></div>
-  <div id="keys" aria-label="Cartes-clés"></div>
   <div id="hurt"></div>
   <div id="tpflash"></div>
+  <!-- Barre d'état façon années 90 -->
   <div id="bar">
-    <div class="stat" id="st-health"><span class="lab">Santé</span><b>100</b></div>
-    <div class="stat" id="st-armor"><span class="lab">Armure</span><b>0</b></div>
-    <div class="stat" id="st-jet" hidden><span class="lab">Jetpack</span><b>100</b></div>
-    <div class="spacer"></div>
-    <div class="stat right" id="st-ammo"><span class="lab">Fusil à pompe</span><b>24</b></div>
+    <div class="cell stat" id="st-health"><span class="lab">Santé</span><b>100</b></div>
+    <div class="cell stat" id="st-armor"><span class="lab">Armure</span><b>0</b></div>
+    <div class="cell stat wide" id="st-ammo"><span class="lab">Fusil à pompe</span><b>24</b></div>
+    <div class="cell face" id="face" aria-label="Visage de Jack"></div>
+    <div class="cell" id="st-arms"><span class="lab">Armes</span><ol id="arms"></ol></div>
+    <div class="cell" id="st-inv">
+      <span class="lab">Cartes</span>
+      <div id="keys" aria-label="Cartes-clés"></div>
+      <div class="stat" id="st-jet" hidden><span class="lab">Jetpack</span><b>100 %</b><i class="gauge"><i></i></i></div>
+    </div>
+    <div class="cell" id="st-tally"><span class="lab">Niveau</span>
+      <span class="row">Robots <b id="t-kills">0 / 0</b></span>
+      <span class="row">Secrets <b id="t-secrets">0 / 0</b></span>
+    </div>
   </div>
   <p id="msg" role="status" aria-live="polite"></p>
   <p id="subtitle" aria-live="polite"></p>

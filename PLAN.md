@@ -136,7 +136,8 @@ Modèle CC0 (Quaternius ou Kenney blocky/mini-characters), teint et équipé. Me
 ### T25 — Barre d'état pleine largeur (années 90)
 But : barre en bas de l'écran : santé, armure, munitions de chaque arme (arme en main en surbrillance), visage de Jack qui s'abîme
 avec la santé, cartes-clés et jetpack, robots détruits et secrets trouvés du niveau.
-- [ ] fait
+Test : tests/hud.test.js + tests/t25-barre.spec.js
+- [x] fait (v0.34.0 ; visage provisoire dessiné en SVG (js/hud.js) en attendant les 5 portraits de Chris : assets/hud/face-1.png … face-5.png à lister dans assets/hud/index.json ; l'arme tenue est remontée au-dessus de la barre)
 
 ### T26 — Monter sur les objets
 But : caisses, voitures, bureaux, bennes… deviennent des sols (hauteur = haut de la boîte de collision) ; on y monte en sautant (ou
@@ -209,3 +210,4 @@ Critères : 8.1, 8.15
 - 05/12 : masquage par les murs (js/sectors.js : seesPoint, Culler) — mesure : au départ du niveau 1, 592 appels de dessin et 377 000 triangles (meubles et robots derrière les murs, le robot soldat pèse 7 500 triangles) ; après : 215 appels et 52 000 triangles. Chaque objet (décor, robot, caisse, objet à ramasser) est caché quand l'œil n'en voit aucun point sur la grille ; tout proche (< 6 m), toujours dessiné. Rendu logiciel : rue d'essai 21-24 → 26 i/s ; niveau 1 : 16 à 26 i/s selon l'endroit (pire : le parking, 62 % de la rue d'essai). À confirmer sur le PC de Chris en qualité Basse.
 - 05/12 : T23 — js/loot.js (tables de butin par type de robot et pour les cachettes, objets utiles seulement) ; cartons et bennes s'ouvrent (modèle « ouvert ») ; sauvegarde : drops et stashes. Sons de Chris (v0.32.0) : amb_toits, feux d'artifice de victoire, boîte à musique (use: { sound }).
 - 05/12 : mesure de Chris sur son iMac : niveau 1 fluide, jamais sous 60 i/s (v0.33.0). Reste à vérifier sur le PC Linux Mint (Intel intégré) en qualité Basse.
+- 06/12 : décision de Chris — on oublie le PC Linux, l'iMac est la machine de référence. T24 à T28 dans l'ordre, sans se presser. T24 : Chris fait générer Jack (fiche multi-angles ChatGPT → modèle 3D riggé Meshy/Tripo, .glb) ; portraits de la barre d'état (5 états) aussi par ChatGPT ; en attendant, visage provisoire dessiné.

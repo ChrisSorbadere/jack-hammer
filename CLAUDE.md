@@ -14,7 +14,8 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
 - Zéro régression : tous les tests passent avant chaque commit. Messages de commit « Txx — … ».
 - À chaque version : incrémenter VERSION (js/main.js) ET CACHE_VERSION (sw.js) ; ajouter tout nouveau .js à la liste ASSETS de sw.js.
 - Modèles : glTF converti en .json (tools/glb2json.mjs, tools/prep-gltf.mjs) ; textures ≤ 1024 px ; matériaux Lambert (assets.js).
-- Performance : le PC de Chris (Linux Mint, Intel intégré) tient 60 i/s en qualité Basse ; ne pas alourdir sans mesurer.
+- Performance : machine de référence = l'iMac de Chris (décision du 06/12/2026 : on oublie le PC Linux) ; le niveau 1 y tient 60 i/s constants.
+  Ne pas alourdir sans mesurer (mesure relative en rendu logiciel dans les specs).
 - Niveaux : js/levels/*.js (grille texte + légende ; vérifier les lettres en double). Voir js/levels/test-street.js comme modèle.
   Chaque niveau a un `id` stable (sauvegardes), au moins une case de sortie (`exit: true`), ses zones (`zones`, `zone:` dans la légende),
   ses déclencheurs (`triggers`), caisses (`barrels`), robots cachés (`enemy: { hidden, group }`) et réservés (`enemy: { skill }`).

@@ -11,6 +11,7 @@ import { Enemy } from './enemies.js';
 import { Weapons, WEAPONS, KICK, ORDER } from './weapons.js';
 import { applyPickup, PICKUPS } from './pickups.js';
 import { ROBOT_LOOT, STASH_LOOT, rollLoot, isStash } from './loot.js';
+import { faceState, faceSVG, weaponSlots, tally } from './hud.js';
 import { Triggers } from './triggers.js';
 import { Barrel, BARREL_BLAST } from './barrels.js';
 import { LightPool, asleep, Culler } from './sectors.js';
@@ -38,7 +39,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.33.0';
+export const VERSION = '0.34.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -411,6 +412,10 @@ const ui = {
   jet: document.getElementById('st-jet'),
   jetVal: document.querySelector('#st-jet b'),
   hurt: document.getElementById('hurt'),
+  face: document.getElementById('face'),
+  arms: document.getElementById('arms'),
+  tKills: document.getElementById('t-kills'),
+  tSecrets: document.getElementById('t-secrets'),
   loading: document.getElementById('loading'),
 };
 function refreshHud() {
@@ -424,12 +429,37 @@ function refreshHud() {
   ui.ammoBox.classList.toggle('low', weapons.ammo[weapons.current] <= 5);
   refreshJet();
   refreshKeys();
+  refreshFace();
+  refreshArms();
+  refreshTally();
 }
 function refreshJet() {
   const j = player.jetpack;
   ui.jet.hidden = !j.owned;
   ui.jetVal.textContent = Math.ceil(j.fuel) + ' %';
+  ui.jet.style.setProperty('--fuel', Math.max(0, Math.min(100, j.fuel)) + '%');
   ui.jet.classList.toggle('on', j.active);
+}
+// Barre d'état : visage de Jack (portraits de Chris s'ils sont listés dans assets/hud/index.json, sinon dessin provisoire)
+let faceImgs = null, faceShown = 0;
+fetch('assets/hud/index.json').then(r => r.ok ? r.json() : null).then(d => {
+  if (d?.faces?.length === 5) { faceImgs = d.faces.map(f => 'assets/hud/' + f); faceShown = 0; refreshFace(); }
+}).catch(() => {});
+function refreshFace() {
+  const st = faceState(deathT >= 0 ? 0 : stats.health);
+  if (st === faceShown) return;
+  faceShown = st;
+  ui.face.innerHTML = faceImgs ? `<img src="${faceImgs[st - 1]}" alt="">` : faceSVG(st);
+}
+function ouch() { ui.face.classList.remove('ouch'); void ui.face.offsetWidth; ui.face.classList.add('ouch'); }
+const ARM_NAMES = { shotgun: 'Fusil', machinegun: 'Mitrailleuse', rocket: 'Roquettes' };
+function refreshArms() {
+  ui.arms.innerHTML = weaponSlots(weapons).map(w => `<li class="${w.owned ? 'owned' : ''}${w.current ? ' current' : ''}"><span>${w.slot}</span><span>${ARM_NAMES[w.id]}</span><b>${w.owned ? w.ammo : '–'}</b></li>`).join('');
+}
+function refreshTally() {
+  const t = tally(G);
+  ui.tKills.textContent = `${t.kills} / ${t.total}`;
+  ui.tSecrets.textContent = `${t.secrets} / ${t.secretsTotal}`;
 }
 let msgTimer = 0;
 // Répliques de Jack : sous-titre (anglais) + voix si le fichier existe
@@ -449,9 +479,12 @@ function say(text, time = 2.5) {
   msgTimer = time;
 }
 function refreshKeys() {
-  ui.keys.replaceChildren(...[...(player?.keys || [])].map(k => {
+  // trois emplacements : la carte allumée quand on l'a, un creux sinon
+  ui.keys.replaceChildren(...['red', 'blue', 'yellow'].map(k => {
     const el = document.createElement('span');
-    el.className = 'key key-' + k; el.title = 'Carte ' + (KEY_NAMES[k] || k);
+    const has = player?.keys?.has(k);
+    el.className = has ? 'key key-' + k : 'keyslot';
+    el.title = (has ? 'Carte ' : 'Pas de carte ') + (KEY_NAMES[k] || k);
     return el;
   }));
 }
@@ -463,6 +496,7 @@ function hurt(damage) {
   sound('hurt');
   ui.hurt.classList.remove('flash'); void ui.hurt.offsetWidth; ui.hurt.classList.add('flash');
   shake = Math.max(shake, 0.1);
+  ouch();
   refreshHud();
   if (r.dead) die();
 }
@@ -509,6 +543,7 @@ const DEATH_LINES = ['Damn. Those tin cans got lucky.', "I'll be back. With a bi
 function die() {
   setState('dying');
   deathT = 0;
+  refreshFace();
   sound('death');
   if (document.pointerLockElement) document.exitPointerLock();
   ui.dead.querySelector('.tagline').textContent = speak('death')?.text ?? DEATH_LINES[0];
@@ -822,6 +857,7 @@ function dropLoot(e) {
 }
 function onKill(e) {
   G.kills++;
+  refreshTally();
   dropLoot(e);
   speak(G.inBarrel ? 'blast' : e.type?.kind === 'brute' ? 'big' : 'kill');
   sound('robotDeath', { volume: hearing(e) });
@@ -868,9 +904,12 @@ addEventListener('keydown', e => {
 });
 document.querySelectorAll('.version').forEach(el => el.textContent = 'v' + VERSION);
 
+const BAR_H = 96;   // hauteur de la barre d'état (--bar-h dans style.css)
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = vmCamera.aspect = innerWidth / innerHeight;
+  // l'arme tenue remonte au-dessus de la barre d'état (comme dans les jeux des années 90)
+  vmCamera.setViewOffset(innerWidth, innerHeight, 0, BAR_H * 0.75, innerWidth, innerHeight);
   camera.updateProjectionMatrix(); vmCamera.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize(); applyQuality();
@@ -927,7 +966,7 @@ function step() {
   }
   G.time += STEP;
   for (const ev of world.update(STEP, player)) {
-    if (ev.type === 'secret') { sound('secret'); say(`Secret trouvé ! (${ev.found}/${ev.total})`, 3); speak('secret'); }
+    if (ev.type === 'secret') { sound('secret'); say(`Secret trouvé ! (${ev.found}/${ev.total})`, 3); speak('secret'); refreshTally(); }
     if (ev.type === 'key') { sound('key'); say('Carte ' + (KEY_NAMES[ev.color] || ev.color) + ' ramassée.'); refreshKeys(); }
     if (ev.type === 'door') sound(ev.door.target ? 'door' : 'doorClose');
     if (ev.type === 'lift') sound('door');
