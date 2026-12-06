@@ -167,17 +167,28 @@ const rows = grid.map(r => r.join(''));
 
 // --- Décalques : fenêtres et vitrines des façades (assets/decor, tools/make-windows.py) ---
 const decals = [];
-const WIN = ['win_dark', 'win_lit', 'win_dark', 'win_blinds', 'win_lit', 'win_boarded', 'win_dark', 'win_lit', 'win_blinds', 'win_dark'];
-const ROWS = { '#': [4.6, 7.4], 'B': [4.6, 7.4, 10.3], ':': [4.6, 7.4] };
+// Fenêtres de Chris (ChatGPT, fond vert découpé par tools/cut-green.py) : un style par immeuble.
+// Immeubles en brique : fenêtres anciennes à petits carreaux (quelques-unes condamnées, brisées, à rideau métallique) ;
+// bureaux : grandes baies éclairées ou éteintes. Rapport largeur / hauteur de chaque image.
+const WIN_ASPECT = { w_sash: 0.572, w_lit: 0.674, w_boarded: 0.607, w_broken: 0.734, w_shutter: 0.736, w_office: 0.828, w_office_dark: 0.828 };
+const WIN_LIT = new Set(['w_lit', 'w_office']);
+const STYLE = {
+  '#': { h: 1.75, list: ['w_sash', 'w_lit', 'w_sash', 'w_shutter', 'w_lit', 'w_sash', 'w_boarded', 'w_lit', 'w_sash', 'w_broken', 'w_sash', 'w_lit'] },
+  ':': { h: 1.75, list: ['w_sash', 'w_shutter', 'w_lit', 'w_broken', 'w_sash', 'w_boarded', 'w_sash', 'w_lit'] },
+  'B': { h: 1.9, list: ['w_office', 'w_office_dark', 'w_office_dark', 'w_office', 'w_office_dark', 'w_office', 'w_office_dark'] },
+};
+const ROWS = { '#': [4.75, 7.55], 'B': [4.75, 7.6, 10.45], ':': [4.75, 7.55] };
+const hash = (a, b, c) => Math.floor(Math.abs(Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453));   // tirage fixe, sans motif répété
+const winDecal = (style, n, x, z, y, rot) => {
+  const S = STYLE[style], t = S.list[n % S.list.length];
+  decals.push({ x, z, y, w: S.h * WIN_ASPECT[t], h: S.h, rot, tex: t + '.webp', lit: WIN_LIT.has(t) });
+};
 // une fenêtre toutes les 2 cases le long d'une façade pleine (j : ligne du mur ; z : face côté rue ; rot : orientation)
 function facade(j, z, rot, skip = () => false) {
   for (let i = 1; i < W - 1; i += 2) {
     const ch = grid[j][i];
     if (!ROWS[ch] || skip(i)) continue;
-    ROWS[ch].forEach((y, k) => {
-      const t = WIN[(i * 7 + k * 3 + j) % WIN.length];
-      decals.push({ x: X(i), z, y, w: 1.3, h: 1.6, rot, tex: t + '.jpg', lit: t !== 'win_dark' && t !== 'win_boarded' });
-    });
+    ROWS[ch].forEach((y, k) => winDecal(ch, hash(i, k, j), X(i), z, y, rot));
   }
 }
 facade(39, 80, 0);                                         // façade nord de l'avenue
@@ -185,7 +196,7 @@ facade(49, 98, Math.PI, i => i >= 50 && i <= 57);          // façade sud
 // vitrines éclairées de la supérette et du café, de part et d'autre de leur porte
 for (const x of [X(5) + 1, X(11) + 1, X(20) + 1, X(26) + 1]) decals.push({ x, z: 98, y: 1.45, w: 3.4, h: 2.1, rot: Math.PI, tex: 'vitrine.jpg', lit: true });
 // l'immeuble de bureaux vu depuis les toits (mur est, tourné vers +X)
-for (let j = 1; j <= 37; j += 2) if (grid[j][47] === 'B' && grid[j][48] !== 'H' && grid[j][48] !== ':') decals.push({ x: 96, z: X(j), y: 1.7, w: 1.3, h: 1.6, rot: Math.PI / 2, tex: WIN[(j * 3) % WIN.length] + '.jpg', lit: WIN[(j * 3) % WIN.length] !== 'win_dark' && WIN[(j * 3) % WIN.length] !== 'win_boarded' });
+for (let j = 1; j <= 37; j += 2) if (grid[j][47] === 'B' && grid[j][48] !== 'H' && grid[j][48] !== ':') winDecal('B', hash(j, 9, 47), 96, X(j), 1.7, Math.PI / 2);
 
 // Affiches (images de Chris, ChatGPT ; découpées par tools/cut-posters.py) : étroites (Volt, Steel…) ou larges (Invasion…)
 const NARROW = new Set(['aff_volt', 'aff_steel', 'aff_curfew', 'aff_burger', 'aff_chat', 'aff_defense']);

@@ -165,6 +165,8 @@ Test : tests/textures.test.js (furnitureMaterial, boxUV)
 - [x] Cartes-clés : faisceau lumineux vertical de leur couleur (repérables de loin, même en hauteur)
 - [x] Décalques (js/decals.js, def.decals) : fenêtres (sombre, éclairée à rideaux, stores, condamnée), vitrines éclairées (tools/make-windows.py) ; regroupés par texture et secteur
 - [x] Affiches : 15 affiches de Chris (ChatGPT), découpées par tools/cut-posters.py (fond transparent, WebP), posées dans la rue et à l'intérieur du niveau 1 (poster())
+- [x] Fenêtres de Chris (ChatGPT, fond vert, tools/cut-green.py : vert et liseré retirés, brique d'origine rognée) : un style par immeuble (brique : fenêtres anciennes, parfois condamnées, brisées, à rideau ; bureaux : baies éclairées ou éteintes, variante éteinte calculée) ; tirage fixe sans motif répété
+- [ ] Balcons (image + dalle et rambarde en 3D), portes-fenêtres, porte d'immeuble, rideau de commerce, climatiseur, grille d'aération : images à recevoir de Chris
 - [x] Enseignes (supérette au néon, café, métro rétroéclairé) et graffitis de Chris : tools/cut-posters.py --dark pour les fonds noirs ; une enseigne peut être posée au-dessus d'une porte (sur le linteau)
 Test : tests/decals.test.js, tests/sectors.test.js, tests/niveau1.test.js (décalques sur mur plein), tests/t16b-carte-jaune.spec.js (carte jaune obtenue en jouant)
 

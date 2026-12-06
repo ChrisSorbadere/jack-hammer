@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """make-windows.py — fenêtres et vitrines pour les façades (décalques), dessinées par programme.
-  python3 tools/make-windows.py   → assets/decor/win_dark.jpg, win_lit.jpg, win_blinds.jpg, win_boarded.jpg, vitrine.jpg
+  python3 tools/make-windows.py   → assets/decor/win_*.jpg (remplacées le 06/12 par les fenêtres de Chris, cut-green.py) et vitrine.jpg
 Le bois des fenêtres condamnées vient de assets/textures/brown_planks_03.jpg (Poly Haven, CC0)."""
 import random
 import numpy as np
