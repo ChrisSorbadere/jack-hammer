@@ -5,6 +5,7 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
 
 ## À lire avant de travailler
 1. CAHIER-DES-CHARGES.md (périmètre, décisions) — 2. PLAN.md (tâches, cases cochées, « Écarts ») — 3. PIEGES.md (erreurs déjà commises).
+4. docs/PASSATION.md : état du projet, outils, ce qu'on attend de Chris, façon de travailler avec lui (à mettre à jour en fin de grosse séance).
 
 ## Règles
 - Tout en français (interface, commentaires, commits, messages à Chris). Répliques du héros en anglais.

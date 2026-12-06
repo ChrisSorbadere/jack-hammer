@@ -1,0 +1,72 @@
+# Passation — Jack Hammer (état au 06/12/2026, v0.44.0)
+
+Document pour reprendre le travail dans une **nouvelle conversation**, sans relire tout l'historique.
+À lire après CLAUDE.md (règles) ; le détail est dans PLAN.md (tâches et « Écarts »), PIEGES.md (erreurs à ne pas refaire)
+et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Chris** (solutions des niveaux).
+
+## 1. Le projet
+- FPS 3D dans le navigateur inspiré de Duke Nukem 3D, pour Chris (usage personnel). Three.js, sans outil de build, PWA.
+- Dépôt GitHub `ChrisSorbadere/jack-hammer`, publié sur https://chrissorbadere.github.io/jack-hammer/ (push sur main = déploiement).
+- Héros : Jack Hammer, mercenaire (crâne rasé, barbe, lunettes noires, gilet kaki). Ennemis : invasion de robots.
+- Campagne prévue : 4 niveaux + boss (T16 → T20). **Niveau 1 « Centre-ville envahi » fait** (rue, parking, bureaux, toits).
+
+## 2. Comment travailler (rappel des points qui coûtent cher)
+- Tout en français ; répliques du héros en anglais. Test d'abord, zéro régression, commits « Txx — … ».
+- À chaque version : VERSION (js/main.js) + CACHE_VERSION (sw.js) ; tout nouveau .js dans ASSETS de sw.js.
+- `npm test` (logique pure, ~1 s, 146 tests). Specs navigateur : `node --test --test-concurrency=1 tests/*.spec.js`
+  (37 specs, **plus de 10 minutes** : la lancer en arrière-plan avec un fichier journal, et ne jamais en lancer deux à la fois).
+- Après le push : `gh api "repos/ChrisSorbadere/jack-hammer/actions/runs?per_page=1"` → vérifier « success ».
+- Captures pour juger un rendu : petits scripts Playwright jetables (`?test&god&level=centre-ville`, robots passifs avec
+  `e.type = null` avant « Nouvelle partie », placer `window.__jh.player`), à ne pas committer.
+- Machine de référence : **l'iMac de Chris** (60 i/s constants sur le niveau 1). Le PC Linux est abandonné (décision du 06/12).
+- Réseau : seuls npm, GitHub et `dl.polyhaven.org` (URL directes de textures) passent. Pas d'ambientCG, pas de démos hf.space.
+
+## 3. Ce qui existe (au-delà du moteur de base : armes, robots, sauvegardes, difficulté, déclencheurs, secrets…)
+| Fonction | Où | Notes |
+|---|---|---|
+| Masquage des objets derrière les murs | js/sectors.js (seesPoint, Culler) | 592 → 215 appels de dessin au niveau 1 |
+| Monter sur les objets | js/physics.js groundAt(…, y) | dessus des meubles et caisses = sol ; saut max ≈ 1,39 m |
+| Butin des robots, cachettes à fouiller | js/loot.js | poubelles, cartons, bennes ; l'objet tombe aux pieds de Jack |
+| Frigos et placards qui s'ouvrent | main.js (doorNodes) | tout modèle avec des pièces « door… » |
+| Barre d'état années 90 | js/hud.js, index.html #bar | portraits de Chris : assets/hud/face-1…5.jpg |
+| Reflet de Jack dans les miroirs | js/jack.js, js/mirrors.js | 4 vues photo (assets/jack), calque 1 vu seulement par les miroirs |
+| Meubles réalistes | js/textures.js furnitureMaterial, boxUV | bois Poly Haven, grain métal/tissu, teintes réalistes |
+| Voitures réalistes (piste 1) | js/textures.js carPart, js/assets.js | vitres/chromes/carrosserie avec reflets d'un ciel dessiné |
+| Décalques (fenêtres, affiches, enseignes…) | js/decals.js, def.decals | regroupés par texture et secteur ; testés : sur mur plein, sans chevauchement |
+| Lampadaires | niveau-1.js lamp() | lumière dans la tête ; sinon plafonnier ou rien (bulbKind) |
+| Faisceau au-dessus des cartes-clés | js/worldmesh.js | pour repérer une carte posée en hauteur |
+| Sons de Chris | js/sfx.js | amb_toits, feux d'artifice (victoire), boîte à musique (`use: { sound: 'musicbox' }`) |
+
+## 4. Outils de préparation des images et des sons (tools/)
+- `cut-green.py planche cols rows nom[:g,h,d,b] …` : planche d'éléments sur **fond vert** → WebP transparent, liseré retiré, rognage optionnel.
+- `cut-posters.py [--dark] planche cols rows noms…` : planche d'affiches sur fond blanc (ou noir avec --dark) → WebP transparent.
+- `make-jack.py face profil dos fiche` : détourage des vues de Jack pour le reflet.
+- `make-loop.py source.wav sortie.mp3 --start s --length 60 [--lowpass Hz]` : boucle d'ambiance sans couture.
+- `glb2json.mjs`, `prep-gltf.mjs` : modèles .glb → glTF .json (la page ne sert pas les .glb).
+
+## 5. Ce qu'on attend de Chris
+- **Ambiances** (case ouverte dans PLAN.md, rappel à chaque réponse) : bureaux, parking, tunnels, égouts, centrale, hangars,
+  salle de contrôle, vaisseau, arène (les toits sont faits). Sources conseillées : Sonniss GDC, Freesound (CC0), BBC (usage perso).
+- **Répliques MP3** (ElevenLabs, textes dans docs/repliques.md) et **musiques** MP3 (T15, moteur prêt).
+- **Voitures, piste 2** : vrais modèles 3D (image ChatGPT de 3/4 sur fond blanc → Hunyuan3D-2mv ou TRELLIS sur huggingface.co/spaces
+  → .glb) ; à alléger (gltfpack) et brancher. Proposer d'essayer d'abord une seule voiture.
+- **Jack en 3D animé** (facultatif) : même chaîne + Mixamo (squelette et animations) ; remplacerait les 4 vues photo du reflet.
+- Chris produit volontiers des images avec ChatGPT (crédits limités par jour) : demander des **planches en grille, vues de face,
+  sur fond vert pur #00FF00**. Il a écarté les balcons. Affiches non utilisées au niveau 1 : réutilisables plus tard.
+
+## 6. La suite
+- **Tâche planifiée « Jack Hammer — niveau de la semaine »** (samedi 08:54, Europe/Madrid) : prochaine séance le **12/12 → niveau 2,
+  T17 « Métro et souterrains »** (station, tunnels, égouts, centrale). Elle suit son propre prompt (lecture de CLAUDE.md, PLAN, etc.).
+  Penser à y réutiliser : décalques (affiches, enseignes, devantures), lamp(), sièges bien orientés, cachettes, meubles à portes.
+- Pistes ouvertes : voitures piste 2, modèle 3D de Jack, ambiances, musiques et répliques.
+
+## 7. Façon de travailler avec Chris
+- Il préfère **prendre le temps et bien faire** ; aime le **réalisme photo** ; joue et signale des défauts précis (très utile).
+- **Jamais de spoiler** sur un niveau (disposition, secrets, pièges, solution) ; on peut dire « c'est accessible, vérifié par un test ».
+- Réponses courtes : ce qui a changé, le numéro de version, ce qu'il peut tester ; puis le rappel des ambiances.
+- Pour une demande lourde ou ambiguë : 1 à 4 questions à choix (il y répond bien), puis on avance.
+
+## 8. Message de démarrage pour la nouvelle conversation (à coller)
+> Je reprends le projet Jack Hammer (dépôt ChrisSorbadere/jack-hammer). Ajoute le dépôt à la session, clone-le, lis CLAUDE.md puis
+> docs/PASSATION.md, PLAN.md et PIEGES.md, lance `npm ci` et `npm test`, puis dis-moi en quelques lignes où on en est et ce qui
+> attend de ma part. Ensuite : [ta demande].

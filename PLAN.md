@@ -80,7 +80,7 @@ Test : tests/jetpack.test.js + tests/t11-jetpack.spec.js
 - [x] Armes réalistes (Quaternius Ultimate Gun Pack : fusil à pompe, AK) ; carte-clé, trousses, munitions du Sci-Fi Essentials Kit
 - [x] Fusil à pompe Ithaca M37 texturé (CGTrader) ; lance-roquettes RPG (DissonantVoid) ; tirs des robots : Free Sci-Fi Blasters
 - [x] Carcasses du soldat et de la brute : restent des obstacles
-- [ ] Ambiances de qualité : rawAmbience « Free City Ambiences » / Sonniss GDC à recevoir (reçues le 30/11 : rue, chantier, métro ; manquent bureaux, parking, toits, tunnels, égouts, centrale, hangars, tour de contrôle, vaisseau, arène)
+- [ ] Ambiances de qualité : rawAmbience « Free City Ambiences » / Sonniss GDC à recevoir (reçues le 30/11 : rue, chantier, métro ; le 05/12 : toits ; manquent bureaux, parking, tunnels, égouts, centrale, hangars, tour de contrôle, vaisseau, arène)
 - [x] Textures réalistes (Poly Haven) : 12 textures 1k dans assets/textures, réalistes par défaut, bouton « Textures » sur l'écran titre
 
 ### T12 — Secrets, destruction et accroupissement
