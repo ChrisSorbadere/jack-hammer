@@ -22,3 +22,35 @@ export function resolveTexture(name, mode) {
 
 // Portes et plateaux d'ascenseur en mode réaliste (la grille à barreaux garde son image transparente)
 export const WORLD_REAL = { door: 'wooden_garage_door', red: 'painted_metal_shutter', lift: 'metal_grate_rusty' };
+
+// T28 — meubles Kenney plus réalistes : chaque matière nommée reçoit une texture Poly Haven (CC0).
+// Bois : vraie texture de bois. Métal, tissu : grain en niveaux de gris (moyenne ≈ 0,8) qui garde la couleur d'origine.
+// tile : taille du motif en mètres.
+const FURNITURE = {
+  wood: { url: 'assets/textures/wood_oak.jpg', tile: 0.9, keepColor: false },
+  woodDark: { url: 'assets/textures/wood_dark.jpg', tile: 0.9, keepColor: false },
+  metal: { url: 'assets/textures/detail_metal.jpg', tile: 1.2, keepColor: true },
+  // tissus : les roses et saumons de Kenney font « jouet » → teintes de vrai mobilier (anthracite, gris foncé, écru)
+  carpet: { url: 'assets/textures/detail_fabric.jpg', tile: 0.35, keepColor: false, color: 0x5a5e68 },
+  carpetDarker: { url: 'assets/textures/detail_fabric.jpg', tile: 0.35, keepColor: false, color: 0x3c3f46 },
+  carpetWhite: { url: 'assets/textures/detail_fabric.jpg', tile: 0.35, keepColor: false, color: 0xd9d3c7 },
+};
+export const DETAIL_MEAN = 0.8;
+export function furnitureMaterial(name) {
+  if (!name) return null;
+  if (FURNITURE[name]) return FURNITURE[name];
+  if (/^metal/.test(name)) return FURNITURE.metal;
+  return null;
+}
+// Coordonnées de texture projetées sur la face dominante (les modèles Kenney n'ont pas de coordonnées utilisables) ;
+// scale : mètres par unité du modèle ; tile : taille du motif (m)
+export function boxUV(pos, nor, scale, tile) {
+  const uv = new Array(pos.length / 3 * 2), k = scale / tile;
+  for (let v = 0; v < pos.length / 3; v++) {
+    const [x, y, z] = [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]];
+    const [ax, ay, az] = [Math.abs(nor[v * 3]), Math.abs(nor[v * 3 + 1]), Math.abs(nor[v * 3 + 2])];
+    const [u, w] = ay >= ax && ay >= az ? [x, z] : az >= ax ? [x, y] : [z, y];
+    uv[v * 2] = u * k; uv[v * 2 + 1] = w * k;
+  }
+  return uv;
+}

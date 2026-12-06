@@ -1,6 +1,21 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../lib/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from '../lib/addons/utils/SkeletonUtils.js';
+import { furnitureMaterial, boxUV, DETAIL_MEAN, textureMode } from './textures.js';
+
+// T28 : matières réalistes des meubles (seulement en mode « textures réalistes »)
+const REAL = textureMode() === 'real';
+const texLoader = new THREE.TextureLoader();
+const details = new Map();
+function detailTex(url) {
+  if (!details.has(url)) {
+    const t = texLoader.load(url);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    details.set(url, t);
+  }
+  return details.get(url);
+}
+const v3 = new THREE.Vector3();
 
 const loader = new GLTFLoader();
 const cache = new Map();
@@ -21,6 +36,7 @@ export async function loadModel(path, height, options = {}) {
   const wrap = new THREE.Group();
   obj.position.set(-(box.min.x + size.x / 2) * s, -box.min.y * s, -(box.min.z + size.z / 2) * s);
   wrap.add(obj);
+  obj.updateMatrixWorld(true);
   obj.traverse(o => {
     if (!o.isMesh) return;
     o.castShadow = true; o.receiveShadow = true;
@@ -32,6 +48,16 @@ export async function loadModel(path, height, options = {}) {
     o.material = new THREE.MeshLambertMaterial({ map: m.map, normalMap: m.normalMap, color, vertexColors: m.vertexColors,
       emissiveMap: m.emissiveMap, emissive: m.emissiveMap ? new THREE.Color(options.glow ?? 0xffffff) : m.emissive,
       transparent: m.transparent, opacity: m.opacity, side: m.side });
+    const fm = REAL && !m.map && !options.flat && furnitureMaterial(m.name);
+    if (fm && o.geometry.attributes.normal) {
+      const g = o.geometry;
+      if (!g.userData.boxUV) {        // géométrie partagée entre les copies : coordonnées calculées une fois
+        g.setAttribute('uv', new THREE.Float32BufferAttribute(boxUV(g.attributes.position.array, g.attributes.normal.array, o.getWorldScale(v3).x, fm.tile), 2));
+        g.userData.boxUV = true;
+      }
+      o.material.map = detailTex(fm.url);
+      o.material.color = fm.keepColor ? color.multiplyScalar(1 / DETAIL_MEAN) : fm.color ? new THREE.Color(fm.color).multiplyScalar(1 / DETAIL_MEAN) : new THREE.Color(0xf2f2f2);
+    }
   });
   wrap.userData.clips = gltf.animations;
   return wrap;

@@ -154,7 +154,8 @@ Test : tests/usables.test.js + tests/t27-portes-meubles.spec.js
 ### T28 — Objets plus réalistes
 But : choix de Chris : garder les modèles Kenney et plaquer des matières réalistes Poly Haven (bois, métal, tissu, plastique) par
 matériau (couleur du modèle → texture), sans alourdir ; capture avant/après et mesure des images/s.
-- [ ] fait
+Test : tests/textures.test.js (furnitureMaterial, boxUV)
+- [x] fait (v0.37.0 ; meubles du kit Furniture selon le nom de leur matière : bois → chêne / bois sombre (oak_veneer_01, wood_table_001), métal → grain discret, tissu → grain de laine (caban) et teintes de vrai mobilier au lieu des roses Kenney ; coordonnées projetées sur la face dominante (js/textures.js boxUV) ; seulement en mode « textures réalistes ». Mesure : aucun coût visible. Voitures, bornes d'arcade et rayons de supérette gardent leur palette Kenney)
 
 ## Phase 4 — Contenu
 Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
