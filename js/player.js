@@ -55,7 +55,7 @@ export class Player {
     this.vx = (p.x - this.x) / dt; this.vz = (p.z - this.z) / dt;
     this.x = p.x; this.z = p.z;
 
-    const ground = groundAt(lvl, this.x, this.z, PLAYER.radius);
+    const ground = groundAt(lvl, this.x, this.z, PLAYER.radius, this.y);
     if (this.y < ground) { this.stepOffset = (this.stepOffset || 0) - (ground - this.y); this.y = ground; }  // marche montée
     const j = this.jetpack;
     if (j.active) {

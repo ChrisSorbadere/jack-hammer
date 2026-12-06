@@ -142,7 +142,8 @@ Test : tests/hud.test.js + tests/t25-barre.spec.js
 ### T26 — Monter sur les objets
 But : caisses, voitures, bureaux, bennes… deviennent des sols (hauteur = haut de la boîte de collision) ; on y monte en sautant (ou
 directement s'ils sont bas). Physique (groundAt), robots et chemins à adapter ; tests de non-régression des niveaux.
-- [ ] fait
+Test : tests/physics.test.js + tests/t26-monter.spec.js
+- [x] fait (v0.35.0 ; dessus des meubles et caisses = sol ; on monte à pied jusqu'à 0,55 m, en sautant jusqu'à ~1,39 m ; les robots ne montent pas. Niveau 1 vérifié : aucun objet ne permet d'atteindre un endroit interdit (château d'eau, corniche, toits))
 
 ### T27 — Ouvrir placards et frigos
 But : meubles à portes (frigos, placards, armoires de cuisine, meuble télé) qui s'ouvrent avec E (porte animée, ou modèle « ouvert »

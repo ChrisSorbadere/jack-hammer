@@ -13,7 +13,16 @@ function corners(lvl, x, z, r) {
 }
 
 // Sol le plus haut / plafond le plus bas sous l'empreinte du joueur
-export function groundAt(lvl, x, z, r) { return Math.max(...corners(lvl, x, z, r).map(c => c.solid ? -Infinity : c.floor)); }
+// y (facultatif) : hauteur actuelle de celui qui marche ; le dessus d'un objet (boîte avec « top ») compte alors comme
+// un sol s'il est à portée de pas (T26 : monter sur les caisses, voitures, bureaux…). Sans y : sol de la grille seulement.
+export function groundAt(lvl, x, z, r, y) {
+  let g = Math.max(...corners(lvl, x, z, r).map(c => c.solid ? -Infinity : c.floor));
+  if (y !== undefined) for (const b of lvl.boxes || []) {
+    if (b.top === undefined || b.top > y + STEP_UP || b.top <= g) continue;
+    if (x + r > b.minX && x - r < b.maxX && z + r > b.minZ && z - r < b.maxZ) g = b.top;
+  }
+  return g;
+}
 export function ceilAt(lvl, x, z, r) { return Math.min(...corners(lvl, x, z, r).map(c => c.solid ? Infinity : c.ceil)); }
 
 function cellBlocks(c, y, head) {
@@ -49,7 +58,7 @@ export function moveCircle(lvl, pos, dx, dz, r, y = 0, head = HEAD) {
   const steps = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dz)) / maxStep));
   let x = pos.x, z = pos.z;
   for (let s = 0; s < steps; s++) {
-    const ny = Math.max(y, groundAt(lvl, x, z, r));
+    const ny = Math.max(y, groundAt(lvl, x, z, r, y));
     x = slideAxis(lvl, x, z, dx / steps, r, ny, 'x', head);
     z = slideAxis(lvl, x, z, dz / steps, r, ny, 'z', head);
   }

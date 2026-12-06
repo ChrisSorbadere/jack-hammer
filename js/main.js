@@ -39,7 +39,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.34.0';
+export const VERSION = '0.35.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -326,7 +326,8 @@ async function loadLevel(def, diff = 'normal', carry = null) {
     const m = await loadModel('assets/props/barrel1.json', 1.1, {});
     m.position.set(x, groundAt(level, x, z, 0.01), z); m.rotation.y = Math.random() * 6;
     cullable(m, 0.5, 1.1);
-    g.barrels.push(new Barrel({ x, z, y: m.position.y, obj: m, box: addCollider(level, m, 0.9) }));
+    const box = addCollider(level, m, 0.9); box.top = box.maxY;
+    g.barrels.push(new Barrel({ x, z, y: m.position.y, obj: m, box }));
   }));
   await Promise.all((def.pickups || []).map(async ({ type, x, z }) => {
     const mesh = await pickupMesh(type);
@@ -343,6 +344,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
     cullable(m);
     if (!loaded.includes(name)) loaded.push(name);
     const box = opt.fly ? null : addCollider(level, m, shrink, !opt.enemy);
+    if (box && !opt.enemy) box.top = box.maxY;          // T26 : on peut monter dessus (en sautant s'il le faut)
     if (opt.use) g.usables.push({ x, z, obj: m, use: opt.use, uses: 0, last: -99, on: false });
     else if (!opt.enemy && isStash(path)) g.usables.push({ x, z, obj: m, use: { stash: true }, uses: 0, last: -99, searched: false, path, h, rot, opt });
     if (opt.enemy) {
