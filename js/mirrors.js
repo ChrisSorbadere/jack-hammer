@@ -1,6 +1,25 @@
 import * as THREE from 'three';
 import { Reflector } from '../lib/addons/objects/Reflector.js';
 import { mirrorActive } from './sectors.js';
+import { jackView, reflectPoint } from './jack.js';
+
+// Jack n'a pas de corps pour la caméra du joueur : il vit dans un calque que seules les caméras des miroirs voient.
+export const JACK_LAYER = 1;
+const JACK_H = 1.86;
+const views = {};
+function jackMesh() {
+  const loader = new THREE.TextureLoader();
+  for (const v of ['front', 'q34', 'side', 'back']) {
+    const t = loader.load('assets/jack/' + v + '.png', tx => { views[v].aspect = tx.image.width / tx.image.height; });
+    t.colorSpace = THREE.SRGBColorSpace;
+    views[v] = { tex: t, aspect: 0.45 };
+  }
+  const geo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
+  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: views.front.tex, color: 0xc8c4bc, alphaTest: 0.5, side: THREE.DoubleSide }));
+  mesh.layers.set(JACK_LAYER);
+  mesh.visible = false;
+  return mesh;
+}
 
 // Miroirs (comme dans les toilettes des jeux des années 90) : def.mirrors = [{ x, z, y, w, h, rot }]
 // x, z : centre posé contre le mur ; rot : orientation (0 = regarde vers +Z) ; y : hauteur du centre au-dessus du sol.
@@ -21,12 +40,27 @@ export function buildMirrors(defs = [], floorAt, size = 256) {
     group.add(frame, refl, plain);
     return { d, refl, plain, on: false };
   });
-  function update(p) {
+  const jack = list.length ? jackMesh() : null;
+  if (jack) group.add(jack);
+  // p : joueur ; camera : caméra du joueur (ses copies réfléchies doivent voir le calque de Jack)
+  function update(p, camera) {
+    let near = null;
     for (const m of list) {
       m.on = mirrorActive(m.d, p, m.on);
       m.refl.visible = m.on; m.plain.visible = !m.on;
+      if (m.on && camera) m.refl.getReflectionCamera(camera).layers.enable(JACK_LAYER);
+      if (m.on && (!near || Math.hypot(m.d.x - p.x, m.d.z - p.z) < Math.hypot(near.d.x - p.x, near.d.z - p.z))) near = m;
     }
+    if (!jack) return;
+    jack.visible = !!near;
+    if (!jack.visible) return;
+    const e = reflectPoint(p, { x: near.d.x, z: near.d.z, rot: near.d.rot ?? 0 });
+    const v = jackView(p.yaw, p, e), V = views[v.view];
+    jack.material.map = V.tex;
+    jack.position.set(p.x, p.y, p.z);
+    jack.rotation.y = v.faceYaw;
+    jack.scale.set(JACK_H * V.aspect * (v.flip ? -1 : 1), JACK_H, 1);
   }
   function dispose() { for (const m of list) m.refl.dispose(); }
-  return { group, list, update, dispose };
+  return { group, list, update, dispose, jack };
 }

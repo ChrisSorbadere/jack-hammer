@@ -131,7 +131,8 @@ Test : tests/loot.test.js + tests/t23-butin.spec.js
 But : un corps pour Jack (choix de Chris : « mercenaire » — crâne rasé, gilet tactique kaki, lunettes de soleil ; rien du héros de Duke Nukem),
 visible seulement dans les miroirs (calque à part pour la caméra du joueur), qui suit la position, l'orientation et l'arme en main.
 Modèle CC0 (Quaternius ou Kenney blocky/mini-characters), teint et équipé. Mesurer le coût du reflet.
-- [ ] fait
+Test : tests/jack.test.js + tests/t24-reflet.spec.js
+- [x] fait (v0.38.0 — en attendant un modèle 3D animé (payant partout : Chris cherche une autre voie), reflet « à l'ancienne » : 4 vues photoréalistes de Chris (ChatGPT) détourées par tools/make-jack.py (assets/jack/front, q34, side, back), choisies selon l'angle sous lequel le reflet voit Jack (js/jack.js), retournées pour le côté gauche ; calque 1 vu seulement par les caméras des miroirs. Limites : pose fixe, mains vides. Reflets en 512 px dès la qualité Moyenne. Portraits de la barre : assets/hud/face-1…5.jpg)
 
 ### T25 — Barre d'état pleine largeur (années 90)
 But : barre en bas de l'écran : santé, armure, munitions de chaque arme (arme en main en surbrillance), visage de Jack qui s'abîme

@@ -39,7 +39,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.37.0';
+export const VERSION = '0.38.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -318,7 +318,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   };
   g.cullable = cullable;
   placeLights(lights, { x: level.start.x, z: level.start.z });
-  g.mirrors = buildMirrors(def.mirrors, (x, z) => groundAt(level, x, z, 0.01), quality === 2 ? 512 : 256);
+  g.mirrors = buildMirrors(def.mirrors, (x, z) => groundAt(level, x, z, 0.01), quality >= 1 ? 512 : 256);
   group.add(g.mirrors.group);
   g.theme = themeFor(def, zoneAt(level, level.start.x, level.start.z));
   applyTheme(g);
@@ -1084,7 +1084,7 @@ function frame(now) {
     if ((G.lightT -= dt) <= 0) { G.lightT = 0.15; placeLights(G.lights, player); }
     G.culler.update(G.level, { x: player.x, y: player.y + (player.eye ?? PLAYER.eye), z: player.z }, G.fresh || cullAll ? Infinity : 60);
     cullAll = false;
-    G.mirrors.update(player);
+    G.mirrors.update(player, camera);
     G.theme = blend(G.theme, themeFor(G.def, zoneAt(G.level, player.x, player.z)), 1 - Math.exp(-dt * 1.5));
     applyTheme(G);
     fx.update(gdt);
