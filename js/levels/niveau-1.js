@@ -239,6 +239,53 @@ decals.push({ x: 33, z: 80, y: 1.35, w: 3.5, h: 1.13, rot: 0, tex: 'graf_jack.we
 decals.push({ x: 87, z: 98, y: 1.35, w: 3.5, h: 1.11, rot: Math.PI, tex: 'graf_robots.webp' });
 decals.push({ x: 35, z: 62, y: 1.3, w: 3.2, h: 1.03, rot: Math.PI, tex: 'graf_robots.webp' });
 
+// Décoration intérieure (planches Gemini de Chris, 06/12, tools/cut-green.py) : tableaux, posters, tapisseries, horloges,
+// fenêtres intérieures, extincteurs… inner: true → vérifié par le test (jamais derrière un meuble ni sur un interrupteur).
+// Rapport largeur / hauteur de chaque image ; murs : nord z = 2·j0 (rot 0), sud z = 2·(j1+1) (π), ouest x = 2·i0 (π/2), est x = 2·(i1+1) (-π/2).
+const INNER = { barometre: 0.393, barometre_rond: 1, diplome: 1.203, diplome2: 0.771, horloge: 1.006, horloge_bois: 1.006, int_aeration: 1.004,
+  int_armoire: 0.609, int_cloison: 1.057, int_exit: 1.689, int_extincteur: 0.461, int_fen_store: 0.898, int_fen_ville: 0.963,
+  pos_calendrier: 0.648, pos_carte: 1.244, pos_concert: 0.754, pos_evacuation: 1.332, pos_groupe: 0.76, pos_menu: 0.736, pos_securite: 0.723,
+  pos_success: 0.92, tab_abstrait: 1, tab_abstrait2: 1, tab_foret: 1.207, tab_liege: 1.332, tab_liege2: 1, tab_montagne: 1.266,
+  tab_photo_ville: 1.209, tab_planning: 1.35, tab_pont: 1.969, tab_portrait_femme: 0.828, tab_portrait_homme: 0.84, tab_tableau_blanc: 1.35,
+  tap_chasse: 1.105, tap_chateau: 0.996, tap_kilim: 1.955, tap_tapis: 0.633 };
+const LIT_INNER = new Set(['int_exit']);
+const deco = (tex, x, z, rot, y, h) => decals.push({ x, z, y, w: +(h * INNER[tex]).toFixed(3), h, rot, tex: tex + '.webp', inner: true, ...(LIT_INNER.has(tex) ? { lit: true } : {}) });
+const [Nw, Sw, Ww, Ew] = [0, Math.PI, Math.PI / 2, -Math.PI / 2];   // mur nord, sud, ouest, est (orientation du décalque)
+// supérette (x 8-28, z 100-110) et sa réserve (x 30-38)
+deco('int_exit', 18, 100, Nw, 2.85, 0.3); deco('int_extincteur', 14, 100, Nw, 0.8, 0.6); deco('horloge', 14, 110, Sw, 2.4, 0.5);
+deco('int_armoire', 30, 108.5, Ww, 1.4, 1.2); deco('int_aeration', 35, 100, Nw, 2.3, 0.5); deco('pos_securite', 38, 107.5, Ew, 1.5, 1.0);
+// café (x 40-56) et cuisine (x 58-64)
+deco('pos_menu', 40, 107.5, Ww, 1.6, 1.1); deco('tab_photo_ville', 47, 110, Sw, 1.7, 0.8); deco('horloge_bois', 51.5, 110, Sw, 2.3, 0.5);
+deco('tab_montagne', 43, 100, Nw, 1.7, 0.8); deco('pos_groupe', 52.3, 100, Nw, 1.6, 0.9);
+deco('int_extincteur', 59.5, 110, Sw, 0.8, 0.6); deco('pos_calendrier', 58, 108.3, Ww, 1.6, 0.7);
+// parking : loge du gardien (x 28-40, z 12-22), archives (x 2-26, z 2-8), mur est de la grande salle
+deco('tab_liege', 28, 20, Ww, 1.4, 0.7); deco('pos_calendrier', 37.5, 22, Sw, 1.4, 0.7); deco('horloge', 37, 12, Nw, 1.8, 0.4);
+deco('pos_carte', 11, 2, Nw, 1.5, 0.8); deco('pos_evacuation', 20, 8, Sw, 1.5, 0.6);
+deco('int_armoire', 40, 56, Ew, 1.0, 1.2); deco('int_extincteur', 40, 45.5, Ew, 0.8, 0.6);
+// bureaux : hall (x 56-82, z 60-78, 6,4 m sous plafond)
+deco('tab_portrait_homme', 64.5, 60, Nw, 2.6, 1.6); deco('tab_pont', 77, 60, Nw, 2.3, 0.8); deco('tap_chasse', 56, 66, Ww, 3.0, 2.2);
+deco('tab_abstrait', 82, 74, Ew, 2.2, 1.3); deco('horloge', 82, 69, Ew, 3.4, 0.7);
+// sécurité (x 44-56, z 24-38), toilettes (x 44-56, z 46-58)
+deco('tab_liege2', 46, 24, Nw, 1.6, 0.8); deco('pos_evacuation', 44, 35.5, Ww, 1.6, 0.65); deco('tab_planning', 48, 38, Sw, 1.6, 0.9);
+deco('int_aeration', 54, 58, Sw, 2.3, 0.45);
+// open space (x 64-88, z 32-58)
+deco('pos_success', 67, 32, Nw, 1.6, 1.0); deco('tab_tableau_blanc', 76, 32, Nw, 1.6, 1.0); deco('horloge_bois', 80.5, 32, Nw, 2.6, 0.45);
+deco('tab_planning', 76, 58, Sw, 1.6, 0.9); deco('pos_carte', 82, 58, Sw, 1.6, 0.9);
+deco('tab_liege', 64, 38, Ww, 1.6, 0.8); deco('int_cloison', 64, 52, Ww, 1.6, 1.3);
+// cafétéria (x 84-94, z 60-78 ; le mur sud est la façade : vraies fenêtres sur la ville)
+deco('tab_foret', 88, 60, Nw, 1.6, 0.75); deco('int_fen_ville', 86.5, 78, Sw, 1.5, 1.3); deco('int_fen_store', 90.6, 78, Sw, 1.5, 1.3);
+// salle des serveurs (x 80-94, z 24-30), hall des ascenseurs (x 64-78)
+deco('int_armoire', 82.5, 30, Sw, 1.0, 1.2); deco('int_aeration', 90, 24, Nw, 2.2, 0.5);
+deco('tab_portrait_femme', 67, 24, Nw, 1.7, 0.9); deco('tab_montagne', 75, 24, Nw, 1.7, 0.8);
+// étage : salon (x 46-94, z 12-20), réunion (x 46-62, z 2-10), archives (x 64-78), directeur (x 80-94)
+deco('tab_pont', 59, 12, Nw, 2.1, 0.7); deco('tap_chateau', 64, 12, Nw, 1.7, 1.6); deco('tab_abstrait2', 78, 12, Nw, 1.6, 1.0);
+deco('tab_foret', 53, 20, Sw, 1.8, 0.9); deco('barometre', 60, 20, Sw, 1.6, 0.9); deco('tap_kilim', 76, 20, Sw, 1.6, 0.6);
+deco('tab_abstrait', 84, 20, Sw, 1.6, 1.0); deco('diplome', 90, 20, Sw, 1.6, 0.6);
+deco('tab_tableau_blanc', 54, 2, Nw, 1.6, 1.0); deco('pos_success', 46, 6, Ww, 1.6, 0.9); deco('horloge', 62, 6, Ew, 2.1, 0.45);
+deco('pos_carte', 64, 6, Ww, 1.5, 0.9); deco('int_aeration', 66, 10, Sw, 2.1, 0.45);
+deco('tab_portrait_homme', 89, 2, Nw, 1.9, 1.2); deco('diplome', 83.5, 2, Nw, 1.6, 0.6); deco('diplome2', 85, 2, Nw, 1.6, 0.6);
+deco('barometre_rond', 94, 3, Ew, 1.6, 0.55); deco('tap_tapis', 83, 10, Sw, 1.6, 1.2);
+
 // --- Robots ---
 const quad = (name, i, j, rot, enemy, extra = {}) => [name, 'assets/scifi/quadshell.json', enemy.type === 'crawler' ? 0.7 : 1.5, X(i), X(j), rot, 0.7,
   { anim: enemy.type === 'crawler' ? 'Look' : 'Idle', ...(enemy.type === 'crawler' ? { tint: 0xff7060, glow: 0xff3020 } : {}), ...extra, enemy }];

@@ -5,6 +5,7 @@ rogne en option les bords (fractions gauche, haut, droite, bas : la brique autou
 import sys
 import numpy as np
 from PIL import Image, ImageFilter
+from scipy import ndimage
 
 src, cols, rows, specs = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4:]
 im = np.asarray(Image.open(src).convert('RGB')).astype(np.int16); H, W, _ = im.shape
@@ -15,6 +16,11 @@ for k, spec in enumerate(specs):
     cell = im[H * r // rows:H * (r + 1) // rows, W * c // cols:W * (c + 1) // cols].copy()
     R, G, B = cell[..., 0], cell[..., 1], cell[..., 2]
     green = (G > 140) & (G > R + 60) & (G > B + 60)
+    # seul le plus gros élément de la case est gardé (un voisin qui déborde de sa case laisse sinon une lamelle au bord)
+    lab, n = ndimage.label(~green)
+    if n > 1:
+        sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
+        green = lab != 1 + int(np.argmax(sizes))
     ys, xs = np.where(~green)
     cell = cell[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; green = green[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
     h, w = green.shape

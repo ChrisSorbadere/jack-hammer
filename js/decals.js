@@ -18,10 +18,18 @@ export function decalQuad(d, floor = 0) {
   return q;
 }
 
+// Décoration intérieure (inner: true) : un maillage par décalque, rangé à part et masqué derrière les murs (Culler) ;
+// sinon, depuis la rue, on dessinerait les tableaux de toutes les pièces du secteur.
+export function cullSpot(d, floor = 0) {
+  const nx = Math.sin(d.rot ?? 0), nz = Math.cos(d.rot ?? 0), r3 = v => +v.toFixed(3);
+  return { position: { x: r3(d.x + nx * 0.15), y: r3(floor + d.y - d.h / 2), z: r3(d.z + nz * 0.15) }, r: d.w / 2, h: d.h };
+}
+
 export function groupDecals(defs, cell) {
   const out = new Map();
+  let n = 0;
   for (const d of defs) {
-    const k = chunkOf(Math.floor(d.x / cell), Math.floor(d.z / cell)) + '|' + (d.lit ? 'lit:' : '') + d.tex;
+    const k = chunkOf(Math.floor(d.x / cell), Math.floor(d.z / cell)) + '|' + (d.lit ? 'lit:' : '') + d.tex + (d.inner ? '|' + ++n : '');
     if (!out.has(k)) out.set(k, []);
     out.get(k).push(d);
   }
@@ -52,6 +60,7 @@ export function buildDecals(defs = [], cell, tex, floorAt) {
     }
     const mesh = new THREE.Mesh(g, mats.get(name));
     mesh.name = 'decal:' + key;
+    if (list[0].inner) { const d = list[0]; mesh.userData.cull = cullSpot(d, floorAt(d.x + Math.sin(d.rot ?? 0) * 0.3, d.z + Math.cos(d.rot ?? 0) * 0.3) ?? 0); }
     group.add(mesh);
   }
   return group;

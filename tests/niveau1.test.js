@@ -197,3 +197,28 @@ test('niveau 1 : aucun décalque n\'en chevauche un autre sur le même mur', () 
     assert.ok(ox < 0.02 || oy < 0.02, `${p.tex} (${p.x}, ${p.z}, y ${p.y}) chevauche ${q.tex} (${q.x}, ${q.z}, y ${q.y})`);
   }
 });
+
+test('niveau 1 : décoration intérieure jamais cachée par un meuble ni posée sur un interrupteur ou un miroir', () => {
+  const inner = def.decals.filter(d => d.inner);
+  assert.ok(inner.length >= 50);
+  const along = (d, x, z) => { const nx = Math.sin(d.rot), nz = Math.cos(d.rot); return { u: (x - d.x) * nz - (z - d.z) * nx, depth: (x - d.x) * nx + (z - d.z) * nz }; };
+  for (const d of inner) {
+    const bottom = d.y - d.h / 2, top = d.y + d.h / 2;
+    const front = cellAt(lvl, ...cellIndex(lvl, d.x + Math.sin(d.rot) * 0.3, d.z + Math.cos(d.rot) * 0.3));
+    assert.ok(top < front.baseCeil - front.baseFloor - 0.1, `${d.tex} touche le plafond (${d.x}, ${d.z})`);
+    for (const p of def.props) {
+      if (p[7]?.enemy) continue;
+      const { u, depth } = along(d, p[3], p[4]);
+      const h = p[2] + (p[7]?.fly ?? 0);
+      if (depth > -0.1 && depth < 1.1 && Math.abs(u) < d.w / 2 + 0.45 && h > bottom + 0.05) assert.fail(`${d.tex} (${d.x}, ${d.z}) caché par ${p[1]}`);
+    }
+    for (const s of def.switches) {
+      const { u, depth } = along(d, s.x, s.z);
+      if (Math.abs(depth) < 0.4 && Math.abs(u) < d.w / 2 + 0.4) assert.fail(`${d.tex} (${d.x}, ${d.z}) sur l'interrupteur ${s.id ?? s.target}`);
+    }
+    for (const m of def.mirrors) {
+      const { u, depth } = along(d, m.x, m.z);
+      if (Math.abs(depth) < 0.4 && Math.abs(u) < (d.w + m.w) / 2 + 0.1) assert.fail(`${d.tex} sur un miroir`);
+    }
+  }
+});

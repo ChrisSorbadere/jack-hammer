@@ -36,6 +36,8 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
 - Ambiances sonores disponibles pour `zones.<zone>.ambience` : voir AMBIENCES dans js/sfx.js (out, in, chantier, metro, toits).
   Meubles à portes (T27) : tout modèle avec des pièces « door… » (frigos, placards) s'ouvre avec E ; poubelles, cartons, bennes se fouillent (T23).
   Décor : `decals` (fenêtres, vitrines, affiches : images dans assets/decor, plaquées sur un mur plein, voir tests/niveau1.test.js) ;
+  décoration intérieure : `inner: true` (tableaux tab_*, tapisseries tap_*, posters pos_*, int_* : hublot, guichet, aération, extincteur, EXIT…,
+  helper deco() et table INNER des proportions dans niveau-1.js) : chaque pièce de chaque niveau en reçoit, test « jamais derrière un meuble » ;
   lampadaires avec lamp() (lumière dans la tête) ; sièges Kenney : dossier vers -Z (banc urbain : +Z ; WC : réservoir vers -X).
   Objet sonore utilisable : `use: { sound: 'musicbox', say }` (boîte à musique : remontage puis un air au hasard).
   Nouvelle ambiance à partir d'un WAV de Chris : `python3 tools/make-loop.py source.wav assets/sfx/amb_<nom>.mp3`, puis l'ajouter à AMBIENCES

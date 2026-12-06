@@ -40,7 +40,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.44.0';
+export const VERSION = '0.45.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -324,7 +324,8 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   const group = new THREE.Group();
   const levelMesh = buildLevelMesh(level, name => tex(name));
   const lights = buildLights(level);
-  group.add(levelMesh, lights, buildDecals(def.decals, level.cell, decorTex, (x, z) => groundAt(level, x, z, 0.01)));
+  const decalGroup = buildDecals(def.decals, level.cell, decorTex, (x, z) => groundAt(level, x, z, 0.01));
+  group.add(levelMesh, lights, decalGroup);
   const world = new World(level);
   const worldMeshes = createWorldMeshes(world, name => tex(name), TEX_MODE === 'real');
   group.add(worldMeshes.group);
@@ -339,6 +340,12 @@ async function loadLevel(def, diff = 'normal', carry = null) {
     g.culler.add(holder, m, r, Math.max(0.3, h));
   };
   g.cullable = cullable;
+  // décoration intérieure : chaque décalque masqué derrière les murs, comme les meubles
+  for (const m of [...decalGroup.children]) if (m.userData.cull) {
+    const holder = new THREE.Group(), c = m.userData.cull;
+    holder.add(m); group.add(holder);
+    g.culler.add(holder, c, c.r, Math.max(0.3, c.h));
+  }
   placeLights(lights, { x: level.start.x, z: level.start.z });
   g.mirrors = buildMirrors(def.mirrors, (x, z) => groundAt(level, x, z, 0.01), quality >= 1 ? 512 : 256);
   group.add(g.mirrors.group);

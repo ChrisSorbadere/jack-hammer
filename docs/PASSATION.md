@@ -1,4 +1,4 @@
-# Passation — Jack Hammer (état au 06/12/2026, v0.44.0)
+# Passation — Jack Hammer (état au 06/12/2026, v0.45.0)
 
 Document pour reprendre le travail dans une **nouvelle conversation**, sans relire tout l'historique.
 À lire après CLAUDE.md (règles) ; le détail est dans PLAN.md (tâches et « Écarts »), PIEGES.md (erreurs à ne pas refaire)
@@ -35,10 +35,12 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 | Décalques (fenêtres, affiches, enseignes…) | js/decals.js, def.decals | regroupés par texture et secteur ; testés : sur mur plein, sans chevauchement |
 | Lampadaires | niveau-1.js lamp() | lumière dans la tête ; sinon plafonnier ou rien (bulbKind) |
 | Faisceau au-dessus des cartes-clés | js/worldmesh.js | pour repérer une carte posée en hauteur |
+| Décoration intérieure | assets/decor (tab_, tap_, pos_, int_…), def.decals inner: true | 48 images Gemini ; masquées une à une derrière les murs |
 | Sons de Chris | js/sfx.js | amb_toits, feux d'artifice (victoire), boîte à musique (`use: { sound: 'musicbox' }`) |
 
 ## 4. Outils de préparation des images et des sons (tools/)
-- `cut-green.py planche cols rows nom[:g,h,d,b] …` : planche d'éléments sur **fond vert** → WebP transparent, liseré retiré, rognage optionnel.
+- `cut-green.py planche cols rows nom[:g,h,d,b] …` : planche d'éléments sur **fond vert** → WebP transparent, liseré retiré, rognage optionnel ;
+  ne garde que le plus gros élément de chaque case (un voisin qui déborde ne laisse plus de lamelle). Gemini produit aussi de bonnes planches.
 - `cut-posters.py [--dark] planche cols rows noms…` : planche d'affiches sur fond blanc (ou noir avec --dark) → WebP transparent.
 - `make-jack.py face profil dos fiche` : détourage des vues de Jack pour le reflet.
 - `make-loop.py source.wav sortie.mp3 --start s --length 60 [--lowpass Hz]` : boucle d'ambiance sans couture.
@@ -57,7 +59,8 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 ## 6. La suite
 - **Tâche planifiée « Jack Hammer — niveau de la semaine »** (samedi 08:54, Europe/Madrid) : prochaine séance le **12/12 → niveau 2,
   T17 « Métro et souterrains »** (station, tunnels, égouts, centrale). Elle suit son propre prompt (lecture de CLAUDE.md, PLAN, etc.).
-  Penser à y réutiliser : décalques (affiches, enseignes, devantures), lamp(), sièges bien orientés, cachettes, meubles à portes.
+  Penser à y réutiliser : décalques (affiches, enseignes, devantures), décoration intérieure (inner, dont hublot, guichet, verrière, radiateur
+  encore inutilisés), lamp(), sièges bien orientés, cachettes, meubles à portes.
 - Pistes ouvertes : voitures piste 2, modèle 3D de Jack, ambiances, musiques et répliques.
 
 ## 7. Façon de travailler avec Chris
