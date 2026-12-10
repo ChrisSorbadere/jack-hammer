@@ -25,7 +25,7 @@ test('visage provisoire dessiné : de plus en plus abîmé', () => {
   assert.match(faceSVG(5), /class="closed"/, 'yeux fermés');
 });
 
-test('cases d\'armes : les 6 armes dans l\'ordre, munitions, arme en main', () => {
+test('cases d\'armes : les 9 armes dans l\'ordre, munitions, arme en main', () => {
   const w = { owned: new Set(['shotgun', 'rocket']), ammo: { shotgun: 24, machinegun: 0, rocket: 5 }, current: 'rocket' };
   assert.deepEqual(weaponSlots(w), [
     { id: 'shotgun', slot: 1, ammo: 24, owned: true, current: false },
@@ -34,6 +34,9 @@ test('cases d\'armes : les 6 armes dans l\'ordre, munitions, arme en main', () =
     { id: 'pistol', slot: 4, ammo: '∞', owned: false, current: false },
     { id: 'charge', slot: 5, ammo: 0, owned: false, current: false },
     { id: 'mine', slot: 6, ammo: 0, owned: false, current: false },
+    { id: 'shrinker', slot: 7, ammo: 0, owned: false, current: false },
+    { id: 'cryo', slot: 8, ammo: 0, owned: false, current: false },
+    { id: 'drill', slot: 9, ammo: '∞', owned: false, current: false },
   ]);
 });
 

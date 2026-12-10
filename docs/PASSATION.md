@@ -1,4 +1,4 @@
-# Passation — Jack Hammer (état au 10/12/2026, v0.52.0)
+# Passation — Jack Hammer (état au 10/12/2026, v0.53.0)
 
 Document pour reprendre le travail dans une **nouvelle conversation**, sans relire tout l'historique.
 À lire après CLAUDE.md (règles) ; le détail est dans PLAN.md (tâches et « Écarts »), PIEGES.md (erreurs à ne pas refaire)
@@ -13,8 +13,8 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 ## 2. Comment travailler (rappel des points qui coûtent cher)
 - Tout en français ; répliques du héros en anglais. Test d'abord, zéro régression, commits « Txx — … ».
 - À chaque version : VERSION (js/main.js) + CACHE_VERSION (sw.js) ; tout nouveau .js dans ASSETS de sw.js.
-- `npm test` (logique pure, ~2 s, 196 tests). Specs navigateur : `node --test --test-concurrency=1 tests/*.spec.js`
-  (44 specs, **plus de 10 minutes** : la lancer en arrière-plan avec un fichier journal, et ne jamais en lancer deux à la fois).
+- `npm test` (logique pure, ~2 s, 201 tests). Specs navigateur : `node --test --test-concurrency=1 tests/*.spec.js`
+  (45 specs, **plus de 10 minutes** : la lancer en arrière-plan avec un fichier journal, et ne jamais en lancer deux à la fois).
 - Après le push : `gh api "repos/ChrisSorbadere/jack-hammer/actions/runs?per_page=1"` → vérifier « success ».
 - Captures pour juger un rendu : petits scripts Playwright jetables (`?test&god&level=centre-ville`, robots passifs avec
   `e.type = null` avant « Nouvelle partie », placer `window.__jh.player`), à ne pas committer.
@@ -40,6 +40,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 | Décoration intérieure | assets/decor (tab_, tap_, pos_, int_…), def.decals inner: true | 48 images Gemini ; masquées une à une derrière les murs |
 | Sensation de tir (T30) | main.js shoot(), js/fx.js | recul de la vue, impacts et taches en instances (fx.counts()), tir dans la tête (TYPES.head, isHeadshot) |
 | Pistolet, crosse, grenades (T31) | js/weapons.js, js/grenades.js | touches 4, V, G ; pistolet dessiné (buildPistol) ; grenades : pas de mur fissuré |
+| Armes 7-8-9 (T38) | weapons.js (shrinker, cryo, drill), enemies.js shrinkMe/freeze | miroir renvoie le rayon (projectiles.js) ; code « jhstuff » |
 | Ustensiles (T37) | js/items.js (Inventory), main.js useItem | N, H, X, [ ] Entrée ; player.items ; G.decoy ; hazard: 'toxic' |
 | Mouvement (T36) | js/player.js (slide, prone, ladderAt) | C en courant = glissade ; conduits dès 0,65 m ; def.ladders |
 | Nouveaux robots (T35) | js/enemies.js (kamikaze, shield, medic, boss1) | variantes teintées des 3 modèles ; barre du mini-boss #boss |
@@ -73,7 +74,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
   encore inutilisés), lamp(), sièges bien orientés, cachettes, meubles à portes.
 - Pistes ouvertes : voitures piste 2, modèle 3D de Jack, ambiances, musiques et répliques.
 - **Idées tirées des grands FPS** (Duke Nukem 3D, Halo, Ion Fury, Prodeus, Dusk, Shadow Warrior) : 13 lots proposés dans
-  **docs/IDEES.md**. Lots 1 à 8 faits (v0.46.0-0.52.0, T30-T37). Humour de Jack : déjanté, vantard. Suite conseillée : lot 7
+  **docs/IDEES.md**. Lots 1 à 9 faits (v0.46.0-0.53.0, T30-T38). Humour de Jack : déjanté, vantard. Suite conseillée : lot 7
   (glissade, échelles, conduits : utile au niveau 2) ou lot 8 (ustensiles). Demander à Chris son temps au niveau 1 pour ajuster `par`.
 - **Sons à demander à Chris** (synthétisés pour l'instant) : chasse d'eau, eau qui coule / jet, verre brisé, canette, bips d'arcade, néon qui grésille.
 - **Performance (discussion du 06-07/12, rien de codé)** : la mémoire de la carte (512 Mo) est la vraie limite.

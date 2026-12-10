@@ -73,11 +73,14 @@ export class Player {
     if (!this.crouch) this.prone = false;
     else if (this.prone && room >= PLAYER.crouchHeight && !crouchBlocked(lvl, this, sin, cos, f)) this.prone = false;
     else if (!this.prone && (room < PLAYER.crouchHeight || crouchBlocked(lvl, this, sin, cos, f))) this.prone = true;
-    const head = this.prone ? PLAYER.crawlHeight : this.crouch ? PLAYER.crouchHeight : HEAD;
-    const targetEye = this.prone ? PLAYER.crawlEye : this.crouch ? PLAYER.crouchEye : PLAYER.eye;
+    // T38 : réduit par son propre rayon (renvoyé par un miroir) : minuscule pendant quelques secondes
+    if (this.tiny > 0) { this.tiny -= dt; if (this.tiny <= 0 && room < HEAD) this.tiny = 0.1; }
+    const tiny = this.tiny > 0;
+    const head = tiny ? 0.5 : this.prone ? PLAYER.crawlHeight : this.crouch ? PLAYER.crouchHeight : HEAD;
+    const targetEye = tiny ? 0.32 : this.prone ? PLAYER.crawlEye : this.crouch ? PLAYER.crouchEye : PLAYER.eye;
     this.eye = (this.eye ?? PLAYER.eye) + (targetEye - (this.eye ?? PLAYER.eye)) * Math.min(1, dt * 12);
     const len = Math.hypot(f, s) || 1;
-    const speed = (this.prone ? PLAYER.walk * 0.35 : this.crouch ? PLAYER.walk * 0.5 : input.action('run') ? PLAYER.run : PLAYER.walk) * (this.speedMul ?? 1);   // T37 : stimulant
+    const speed = (this.prone ? PLAYER.walk * 0.35 : this.crouch ? PLAYER.walk * 0.5 : input.action('run') ? PLAYER.run : PLAYER.walk) * (this.speedMul ?? 1) * (this.tiny > 0 ? 0.7 : 1);   // T37 : stimulant ; T38 : réduit
     // Avant = -Z quand yaw = 0 (convention Three.js)
     let dx = ((-sin * f) + (cos * s)) / len * speed * dt;
     let dz = ((-cos * f) - (sin * s)) / len * speed * dt;

@@ -72,11 +72,29 @@ export class Enemy {
   // Renvoie 'hit' ou 'kill'
   hit(damage) {
     if (this.dead) return null;
+    // T38 : gelé, il vole en éclats au moindre coup ; réduit, un rien l'achève
+    if ((this.frozen > 0 || this.tiny > 0) && damage > 0) { this.shattered = this.frozen > 0; this.health = 0; this.die(); return 'kill'; }
     this.health -= damage;
     this.flash = 0.12;
     if (this.health <= 0) { this.die(); return 'kill'; }
     if (this.hitAction && !this.charge) this.hitAction.reset().play();
     return 'hit';
+  }
+
+  // T38 : rayon réducteur — rétréci pendant t secondes (les chefs y résistent)
+  shrinkMe(t = 10) {
+    if (this.dead || this.type?.boss) return false;
+    this.tiny = t; this.charge = null; this.fuseT = null;
+    return true;
+  }
+  // T38 : canon cryogénique — le froid s'accumule ; à 1, le robot est gelé (8 s ; 3 s pour un chef)
+  freeze(amount) {
+    if (this.dead) return false;
+    if (this.frozen > 0) return false;
+    this.frost = Math.min(1, (this.frost ?? 0) + amount * (this.type?.boss ? 0.25 : 1));
+    if (this.frost < 1) return false;
+    this.frozen = this.type?.boss ? 3 : 8; this.frost = 0; this.charge = null; this.fuseT = null;
+    return true;
   }
 
   // Animation en boucle (fondu enchaîné)
@@ -174,6 +192,16 @@ export class Enemy {
     const T = this.type;
     if (!T || this.dead || this.hidden) return;
     this.t += dt;
+    // T38 : gelé (immobile) ; le froid retombe peu à peu
+    if (this.frozen > 0) { this.frozen = Math.max(0, this.frozen - dt); return; }
+    if (this.frost > 0) this.frost = Math.max(0, this.frost - dt * 0.25);
+    // T38 : réduit — il fuit, sans attaquer, puis reprend sa taille
+    if (this.tiny > 0) {
+      this.tiny = Math.max(0, this.tiny - dt);
+      const p = ctx.player, dx = this.x - p.x, dz = this.z - p.z, d = Math.hypot(dx, dz) || 1;
+      if (d < 10) { this.anim(T.anims.walk); this.moveTo({ x: this.x + dx / d * 2, z: this.z + dz / d * 2 }, T.speed * 0.6, dt, ctx, { direct: true }); }
+      return;
+    }
     const { lvl, player } = ctx;
     const eye = { x: this.x, y: this.y + this.height * 0.6, z: this.z };
     const target = { x: player.x, y: player.y + 1.2, z: player.z };
@@ -378,7 +406,18 @@ export class Enemy {
   }
 
   update(dt, lvl) {
-    this.mixer.update(dt);
+    this.mixer.update(this.frozen > 0 ? 0 : dt);
+    // T38 : taille (réduit à 30 %) et teinte de givre
+    this.baseScale ??= this.obj.scale.x;
+    const k = this.tiny > 0 ? 0.3 : 1;
+    this.sizeK = (this.sizeK ?? 1) + (k - (this.sizeK ?? 1)) * Math.min(1, dt * 6);
+    if (Math.abs(this.obj.scale.x - this.baseScale * this.sizeK) > 1e-4) {
+      this.obj.scale.setScalar(this.baseScale * this.sizeK);
+      this.fullH ??= this.height; this.fullR ??= this.radius;
+      this.height = this.fullH * this.sizeK; this.radius = Math.max(0.15, this.fullR * this.sizeK);
+    }
+    const icy = this.frozen > 0 && !this.dead;
+    if (icy !== !!this.icy) { this.icy = icy; this.mats.forEach((m, j) => { m.color.copy(this.baseColors[j]); if (icy) m.color.multiply(new THREE.Color(0.55, 0.85, 1.5)); }); }
     if (this.flash > 0) {
       this.flash -= dt;
       const on = this.flash > 0;

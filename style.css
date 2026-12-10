@@ -79,12 +79,12 @@ nav.row { flex-direction: row; flex-wrap: wrap; justify-content: center; }
 @keyframes ouch { 0% { filter: brightness(1.6) sepia(1) hue-rotate(-40deg) saturate(4); transform: translateX(-3px); } 50% { transform: translateX(3px); } 100% { filter: none; transform: none; } }
 @media (prefers-reduced-motion: reduce) { #face.ouch { animation: none; } }
 /* armes : 1 à 6 sur deux colonnes, et leurs munitions */
-#arms { list-style: none; margin: 0; padding: 0; display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1px .8rem; font-size: .76rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
+#arms { list-style: none; margin: 0; padding: 0; display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1px .5rem; font-size: .7rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
 #arms li { display: grid; grid-template-columns: 1em 1fr auto; gap: .3rem; white-space: nowrap; padding: 0 .35rem; border-radius: 3px; color: #7d828c; }
 #arms li.owned { color: #e9e3d6; }
 #arms li.current { background: #f2a33a; color: #1a1206; font-weight: 800; }
 #arms li b { text-align: right; }
-#st-arms { min-width: 22rem; flex: 2; }
+#bar #st-arms { flex: 0 0 25rem; min-width: 0; }
 /* cartes et jetpack */
 #keys { display: flex; gap: .35rem; margin-bottom: .25rem; }
 .key, .keyslot { width: 26px; height: 16px; border-radius: 3px; border: 1px solid #0008; }
@@ -94,7 +94,7 @@ nav.row { flex-direction: row; flex-wrap: wrap; justify-content: center; }
 .key-yellow { background: #ffd020; color: #ffd020; }
 #st-jet { flex-direction: row; align-items: center; gap: .4rem; }
 #st-jet .lab { margin: 0; }
-#st-jet b { font-size: .95rem; color: #ffc060; text-shadow: none; min-width: 4ch; }
+#st-jet b { font-size: .95rem; color: #ffc060; text-shadow: none; min-width: 4ch; white-space: nowrap; }
 #st-jet.on b { color: #ffe9a0; text-shadow: 0 0 8px #ff9020; }
 #st-jet[hidden] { display: none; }
 #st-jet .gauge { display: block; width: 3.5rem; height: 6px; background: #2a2d34; border-radius: 3px; overflow: hidden; }

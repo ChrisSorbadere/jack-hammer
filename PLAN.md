@@ -236,6 +236,15 @@ Test : tests/movement.test.js + tests/t36-mouvement.spec.js
 - [x] Niveau 1 : vision nocturne au parking, leurre dans les bureaux, stimulant dans la rue ; leurre et stimulant parfois dans les cachettes ; bottes à partir du niveau 2 (égouts)
 Test : tests/items.test.js + tests/t37-ustensiles.spec.js
 
+### T38 — Armes à idées (2) : rayon réducteur, canon cryogénique, marteau-piqueur (lot 9 de docs/IDEES.md)
+- [x] Rayon réducteur (7) : boule verte ; le robot touché rétrécit 10 s (30 %), fuit sans attaquer, un rien l'achève, on l'écrase en marchant dessus ; les chefs y résistent ; renvoyé par un miroir, il revient… et réduit Jack 8 s (petit, lent, ne peut pas tirer)
+- [x] Canon cryogénique (8) : jet de froid à 12 m ; le froid s'accumule, le robot gèle 8 s (3 s pour un chef) et vole en éclats au moindre coup
+- [x] Marteau-piqueur (9) : au corps à corps, coups rapides ; contre un mur fissuré, il finit par le percer (2,5 s de forage)
+- [x] Code de triche à la Duke : taper « jhstuff » en jeu donne tout l'arsenal, les ustensiles, le jetpack et l'armure
+- [x] Niveau 1 : le rayon réducteur dans les toilettes (le miroir est tout près) ; canon cryogénique et marteau-piqueur réservés aux niveaux 3-4 (ou au code)
+- [x] Barre d'état : 9 armes sur trois colonnes, noms abrégés ; 8 répliques (docs/repliques.md)
+Test : tests/weapons2.test.js + tests/t38-armes.spec.js
+
 ## Phase 4 — Contenu
 Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
 Pour chaque niveau : 1) plan et solution dans docs/spoilers/niveau-N.md, 2) construction zone par zone, 3) tests, 4) Chris joue et signale les problèmes, 5) ajustements.
@@ -301,3 +310,4 @@ Critères : 8.1, 8.15
 - 10/12 : lot 6 (nouveaux robots, mini-boss) → T35 (v0.50.0). Un mini-boss par niveau à partir de maintenant (type boss1 ou suivant).
 - 10/12 : Chris confie les lots 7 à 10 d'affilée. Lot 7 → T36 (v0.51.0). Le moteur n'ayant pas de pièce au-dessus d'une autre, une échelle monte le long d'un mur vers une plateforme (toit, quai, passerelle) ; devant elle, plafond haut.
 - 10/12 : lot 8 (ustensiles) → T37 (v0.52.0). Texture de sol toxique dessinée par script (vase verte sombre), en attendant mieux.
+- 10/12 : lot 9 → T38 (v0.53.0). Rayon réducteur et canon cryogénique : pistolets Kenney (blaster kit) recolorés, en attendant de vrais modèles. Le marteau-piqueur perce les murs fissurés : ne pas le donner avant que ce soit sans danger pour la progression d'un niveau.

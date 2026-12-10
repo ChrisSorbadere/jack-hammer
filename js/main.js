@@ -8,7 +8,7 @@ import { World, KEY_NAMES } from './world.js';
 import { createWorldMeshes } from './worldmesh.js';
 import { setupControlsScreen } from './controls-ui.js';
 import { Enemy, shieldBlocks, KAMIKAZE_BLAST } from './enemies.js';
-import { Weapons, WEAPONS, KICK, MELEE, PUNCH, SHAKE, ORDER } from './weapons.js';
+import { Weapons, WEAPONS, KICK, MELEE, PUNCH, SHAKE, ORDER, DRILL_WALL } from './weapons.js';
 import { Grenades, GRENADE, CHARGE } from './grenades.js';
 import { Mines, MINE } from './mines.js';
 import { Inventory, ITEMS, ITEM_ORDER, STIM } from './items.js';
@@ -45,7 +45,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.52.0';
+export const VERSION = '0.53.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -248,6 +248,10 @@ const VMS = {
   charge: { build: () => tilt(buildCharge(1), 0.5, -0.3), rest: [0.2, -0.22, -0.4], muzzle: [0, 0.05, -0.1], recoil: 0.3 },
   detonator: { build: () => tilt(buildDetonator(), 0.25, -0.25), rest: [0.18, -0.2, -0.36], muzzle: [0, 0.07, 0], recoil: 0.2 },
   mine: { build: () => tilt(buildMine(0.55), 0.2, -0.6), rest: [0.17, -0.17, -0.38], muzzle: [0, 0, -0.05], recoil: 0.3 },
+  // T38 : rayon réducteur et canon cryogénique (pistolets Kenney recolorés), marteau-piqueur dessiné
+  shrinker: { path: 'assets/blaster/blaster-d.json', h: 0.16, tint: 0x70d080, rotY: Math.PI, rest: [0.24, -0.25, -0.45], muzzle: [0, 0.04, -0.4], recoil: 0.6 },
+  cryo: { path: 'assets/blaster/blaster-k.json', h: 0.17, tint: 0x9fd8ff, rotY: Math.PI, rest: [0.25, -0.26, -0.45], muzzle: [0, 0.04, -0.45], recoil: 0.1 },
+  drill: { build: buildDrill, rest: [0.2, -0.3, -0.5], muzzle: [0, -0.3, -0.25], recoil: 0.1 },
   pistol: { build: buildPistol, rest: [0.16, -0.16, -0.38], muzzle: [-0.022, 0.02, -0.19], recoil: 0.6 },
 };
 // T36 : échelle de bas (y0) en haut (top), dépassant d'un mètre au-dessus de la plateforme
@@ -257,6 +261,18 @@ function buildLadder(y0, top) {
   for (const x of [-0.25, 0.25]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.05, h, 0.05), ladderMat); r.position.set(x, y0 + h / 2, 0.03); g.add(r); }
   for (let y = y0 + 0.3; y < top + 0.95; y += 0.3) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.5, 6), ladderMat); b.rotation.z = Math.PI / 2; b.position.set(0, y, 0.06); g.add(b); }
   return g;
+}
+// T38 : marteau-piqueur (corps jaune, poignées, burin)
+function buildDrill() {
+  const g = new THREE.Group(), L = c => new THREE.MeshLambertMaterial({ color: c });
+  const add = (geo, m, x, y, z, rx = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, 0, rz); g.add(o); return o; };
+  add(new THREE.CylinderGeometry(0.06, 0.07, 0.32, 12), L(0xe0b020), 0, 0, 0);
+  add(new THREE.BoxGeometry(0.32, 0.035, 0.035), L(0x2a2a2a), 0, 0.17, 0);
+  for (const x of [-0.16, 0.16]) add(new THREE.CylinderGeometry(0.022, 0.022, 0.09, 8), L(0x151515), x, 0.17, 0, 0, Math.PI / 2);
+  add(new THREE.CylinderGeometry(0.03, 0.03, 0.08, 8), L(0x555a60), 0, -0.2, 0);
+  const bit = add(new THREE.CylinderGeometry(0.014, 0.004, 0.22, 8), L(0x9a9ea4), 0, -0.34, 0); bit.name = 'bit';
+  g.rotation.set(-1.15, 0, 0.1);
+  return new THREE.Group().add(g);
 }
 function tilt(m, rx, ry) { m.rotation.set(rx, ry, 0); return new THREE.Group().add(m); }
 // arme dessinée en main : la charge devient le détonateur une fois posée
@@ -328,6 +344,7 @@ const fx = createFx(scene);
 muzzleSprite.material.map = fx.flashSprite;
 const plasmaGeo = new THREE.SphereGeometry(0.11, 10, 8);
 const plasmaMat = new THREE.MeshBasicMaterial({ color: 0x9dfcff });
+const shrinkMat = new THREE.MeshBasicMaterial({ color: 0xa8ffb0 });     // T38 : boule du rayon réducteur
 const plasmaPool = [];
 function plasmaMesh(k) {
   while (plasmaPool.length <= k) {
@@ -619,7 +636,7 @@ function refreshFace() {
   ui.face.innerHTML = faceImgs ? `<img src="${faceImgs[st - 1]}" alt="">` : faceSVG(st);
 }
 function ouch() { ui.face.classList.remove('ouch'); void ui.face.offsetWidth; ui.face.classList.add('ouch'); }
-const ARM_NAMES = { shotgun: 'Fusil', machinegun: 'Mitrailleuse', rocket: 'Roquettes', pistol: 'Pistolet', charge: 'Charges', mine: 'Mines' };
+const ARM_NAMES = { shotgun: 'Fusil', machinegun: 'Mitraill.', rocket: 'Roquettes', pistol: 'Pistolet', charge: 'Charges', mine: 'Mines', shrinker: 'Réduct.', cryo: 'Cryo', drill: 'Piqueur' };
 // T30 : marque de touche sur le viseur (blanche ; rouge dans la tête)
 function hitMark(head) {
   const el = ui.hitmark;
@@ -771,7 +788,7 @@ input.onAction = a => {
     sound('empty'); say(weapons.current === 'rocket' ? 'Plus de roquettes !' : 'Plus de munitions !');
     if (weapons.fallback()) { sound('switch'); refreshHud(); }        // T31 : on reprend une arme chargée (au pire le pistolet)
   }
-  const slot = { weapon1: 'shotgun', weapon2: 'machinegun', weapon3: 'rocket', weapon4: 'pistol', weapon5: 'charge', weapon6: 'mine' }[a];
+  const slot = { weapon1: 'shotgun', weapon2: 'machinegun', weapon3: 'rocket', weapon4: 'pistol', weapon5: 'charge', weapon6: 'mine', weapon7: 'shrinker', weapon8: 'cryo', weapon9: 'drill' }[a];
   if (slot) {
     if (weapons.select(slot)) { sound('switch'); refreshHud(); } else say('Tu n\'as pas encore cette arme.');
   }
@@ -981,6 +998,7 @@ const eye = () => ({ x: player.x, y: player.y + (player.eye ?? PLAYER.eye), z: p
 function shoot() {
   const id = weapons.current, spec = WEAPONS[id], o = eye();
   if (spec.kind === 'charge') { throwCharge(); return; }
+  if (spec.kind === 'shrink' || spec.kind === 'cryo' || spec.kind === 'drill') { fireSpecial(id, spec, o); return; }
   sound({ shotgun: 'shotgun', machinegun: 'mg', rocket: 'rocket', pistol: 'pistol' }[id]);
   // T30 : recul de l'arme et de la vue (qui redescend seule), tremblement propre à chaque arme
   recoil = VMS[id].recoil; shake = Math.max(shake, SHAKE[id]); flashFrames = 2;
@@ -1150,6 +1168,7 @@ function kamikazeBoom(e) {
 }
 function onKill(e) {
   G.kills++;
+  if (e.shattered) { fx.burst({ x: e.x, y: e.y + e.height * 0.5, z: e.z }, 16, [0xdff4ff, 0xa8d8f0, 0x8d939b], 0.14, 5); sound('glass'); e.gib = true; e.obj.visible = false; removeBox(G.level, e.box); }
   if (e.type?.kind === 'kamikaze') G.delayed.push({ p: { x: e.x, y: e.y + 0.3, z: e.z }, t: 0.05, spec: KAMIKAZE_BLAST, self: 1 });
   if (e.type?.boss) {                                  // mini-boss : grosse explosion, butin assuré
     fx.blast({ x: e.x, y: e.y + 1, z: e.z }); sound('explosion'); shake = Math.max(shake, 0.4);
@@ -1173,6 +1192,53 @@ function onKill(e) {
   // les carcasses du soldat et de la brute restent des obstacles ; les petits robots explosent
   if (e.gib) removeBox(G.level, e.box);
 }
+// --- T38 : armes à idées (2) ---
+function fireSpecial(id, spec, o) {
+  const md = aimDir(player.yaw, player.pitch);
+  if (spec.kind === 'shrink') {
+    sound('shrink'); recoil = VMS[id].recoil; flashFrames = 2; punch = Math.min(0.12, punch + PUNCH[id]);
+    G.projectiles.spawn({ x: o.x + md.x * 0.6 + Math.cos(player.yaw) * 0.12, y: o.y - 0.12 + md.y * 0.6, z: o.z + md.z * 0.6 - Math.sin(player.yaw) * 0.12 }, md, spec.speed, 0, { owner: 'player', kind: 'shrink', life: 4 });
+    for (const e of G.enemies) if (Math.hypot(e.x - player.x, e.z - player.z) < 15) e.wake(player);
+  } else if (spec.kind === 'cryo') {
+    if ((G.cryoT = (G.cryoT ?? 0) - spec.cooldown) <= 0) { G.cryoT = 0.25; sound('freeze', { volume: 0.5 }); }
+    recoil = 0.08; shake = Math.max(shake, SHAKE[id]);
+    const d = spreadDirs(player.yaw, player.pitch, 1, spec.spread)[0];
+    const h = hitscan(G.level, G.enemies, o, d, spec.range);
+    const end = h ? h.dist : spec.range;
+    for (let k = 0; k < 3; k++) { const t = 0.6 + Math.random() * Math.min(end, 6); fx.sparks({ x: o.x + d.x * t, y: o.y - 0.15 + d.y * t, z: o.z + d.z * t }, d, 1, 0xd8f4ff, 1.2); }
+    if (h?.enemy) {
+      fx.sparks(h.point, null, 3, 0xbfe8ff, 1.5);
+      if (h.enemy.freeze(spec.frost)) { sound('freeze'); speak('freeze'); h.enemy.wake(player); }
+    }
+  } else {                                                     // marteau-piqueur
+    shake = Math.max(shake, SHAKE[id]); recoil = 0.25;
+    if ((G.drillS = (G.drillS ?? 0) - spec.cooldown) <= 0) { G.drillS = 0.16; sound('drill'); }
+    const hitRobot = strike(spec.damage * (player.items.stim ? STIM.melee : 1), spec.range, 1.1, true);
+    if (hitRobot) return;
+    const h = hitscan(G.level, [], o, md, spec.range + 0.3);
+    if (!h) return;
+    fx.sparks(h.point, h.normal, 3, 0xffd890, 2); fx.sparks(h.point, h.normal, 2, 0x8a8478, 1);
+    // mur fissuré : à force de forer, il cède
+    const c = G.level.cell, cell = cellAt(G.level, Math.floor((h.point.x - h.normal.x * 0.1) / c), Math.floor((h.point.z - h.normal.z * 0.1) / c));
+    if (cell.breakable && cell.solid) {
+      cell.drill = (cell.drill ?? 0) + spec.cooldown;
+      if (cell.drill >= DRILL_WALL) {
+        const broken = G.world.breakAt({ x: h.point.x - h.normal.x * 0.3, y: h.point.y, z: h.point.z - h.normal.z * 0.3 }, 0.6);
+        if (broken.length) { rebuildLevelMesh(); sound('crash'); for (const b of broken) fx.burst({ x: b.x, y: groundAt(G.level, b.x, b.z, 0.1) + 1.4, z: b.z }, 14, [0x7a4a38, 0x9a9590, 0x5a3a2a], 0.22, 5); }
+      }
+    }
+  }
+}
+// rayon réducteur : sur un robot, ou sur Jack (renvoyé par un miroir)
+function shrinkHit(h) {
+  fx.sparks(h, null, 16, 0x70ff80, 3);
+  if (h.type === 'enemy' && !h.enemy.isBarrel) {
+    if (h.enemy.shrinkMe(10)) { sound('shrink', { volume: 0.7 }); speak('shrinkHit'); } else sound('plasmaHit');
+  } else if (h.type === 'player') {
+    player.tiny = 8; sound('shrink'); speak('shrunk'); say('Réduit par ton propre rayon !', 3);
+  }
+}
+
 // --- T37 : ustensiles ---
 const ITEM_MSG = { none: 'Tu n\'en as pas.', auto: 'Les bottes s\'enfilent toutes seules sur un sol toxique.', busy: 'Déjà en cours.' };
 function useItem(id) {
@@ -1247,6 +1313,7 @@ function placeMine(h) {
   refreshHud();
 }
 function fireAction() {
+  if (player.tiny > 0) { if ((G.tinyHintT ?? 0) <= G.time) { G.tinyHintT = G.time + 2; say('Trop petit pour tirer !'); } return; }
   if (weapons.current === 'charge' && weapons.detonator) {
     if (!G.charges.list.length) { weapons.detonator = false; refreshHud(); return; }
     if (weapons.tryDetonate()) detonate();
@@ -1335,7 +1402,7 @@ function shatterAt(p, n) {
 }
 
 // Coups au corps à corps : robots devant Jack (cône), sinon le décor. Renvoie vrai si quelque chose est touché.
-function strike(damage, range, y0) {
+function strike(damage, range, y0, robotsOnly = false) {
   const o = eye(), f = aimDir(player.yaw, 0);
   let hitSomething = false;
   for (const e of G.enemies) {
@@ -1349,6 +1416,7 @@ function strike(damage, range, y0) {
     if (r === 'kill') onKill(e);
     hitSomething = true;
   }
+  if (robotsOnly) { if (hitSomething) shake = Math.max(shake, 0.05); return hitSomething; }
   for (const t of G.targets) {                         // bouche d'incendie, fontaine : on peut les frapper
     if (t.kind === 'light' || t.dead) continue;
     const dx = t.x - o.x, dz = t.z - o.z, d = Math.hypot(dx, dz);
@@ -1396,6 +1464,20 @@ let controlsFrom = 'title';
 const controlsScreen = setupControlsScreen({ input, getPlayer: () => player, onBack: () => setState(controlsFrom) });
 for (const [id, from] of [['btn-keys', 'title'], ['btn-keys-pause', 'paused']])
   document.getElementById(id).addEventListener('click', () => { controlsFrom = from; controlsScreen.render(); setState('controls'); });
+// T38 : code de triche à la Duke — taper « jhstuff » en jeu donne tout l'arsenal et les ustensiles
+let cheatBuf = '';
+addEventListener('keydown', e => {
+  if (state !== 'playing' || e.key.length !== 1) return;
+  cheatBuf = (cheatBuf + e.key.toLowerCase()).slice(-12);
+  if (!cheatBuf.endsWith('jhstuff')) return;
+  cheatBuf = '';
+  for (const id of ORDER) weapons.give(id, WEAPONS[id].maxAmmo);
+  weapons.grenades = 8;
+  for (const id of ITEM_ORDER) for (let k = 0; k < 3; k++) player.items.give(id);
+  player.jetpack.owned = true; player.jetpack.fuel = 100;
+  stats.armor = 100;
+  sound('weapon'); say('Triche : tout l\'arsenal !', 3); refreshHud(); refreshInv();
+});
 input.onLockChange = locked => { if (!locked && state === 'playing' && !TEST_MODE) setState('paused'); };
 addEventListener('keydown', e => {
   if (e.code === 'Escape' && TEST_MODE && state === 'playing') setState('paused');
@@ -1469,6 +1551,16 @@ function step() {
     for (const m of G.mines.update(STEP, bodies)) { sound('zap'); explode(m, MINE, 0.6, false); if (state !== 'playing') return; }
   }
   thinkCtx.player = G.decoy ?? player;          // T37 : le leurre attire les robots
+  // T38 : robots réduits — on peut passer dessus… et les écraser
+  for (const e of enemies) {
+    if (e.dead || e.hidden || !e.box) continue;
+    const small = e.tiny > 0;
+    if (small && !e.boxOut) { removeBox(level, e.box); e.boxOut = true; }
+    else if (!small && e.boxOut) { level.boxes.push(e.box); e.boxOut = false; }
+    if (small && Math.hypot(e.x - player.x, e.z - player.z) < e.radius + 0.4 && Math.abs(player.y - e.y) < 0.6) {
+      e.hit(1); onKill(e); sound('kickHit'); speak('squish'); fx.sparks({ x: e.x, y: e.y + 0.1, z: e.z }, null, 20, 0xffa040, 3);
+    }
+  }
   for (const e of enemies) {
     if (asleep(e, player)) continue;           // robot lointain au repos : endormi
     const was = e.state;
@@ -1476,8 +1568,10 @@ function step() {
     if (state !== 'playing') return;
     if (was === 'idle' && e.state !== 'idle') sound('alert', { volume: hearing(e) });
   }
-  for (const h of projectiles.update(STEP, level, player, G.barrels.length ? enemies.concat(G.barrels) : enemies)) {
+  const mirrorPlanes = G.mirrors.list.filter(m => !m.broken).map(m => ({ x: m.d.x + Math.sin(m.d.rot ?? 0) * 0.025, z: m.d.z + Math.cos(m.d.rot ?? 0) * 0.025, y: m.y, w: m.w, h: m.h, nx: Math.sin(m.d.rot ?? 0), nz: Math.cos(m.d.rot ?? 0) }));
+  for (const h of projectiles.update(STEP, level, player, G.barrels.length ? enemies.concat(G.barrels) : enemies, mirrorPlanes)) {
     if (h.p.kind === 'rocket') { explode(h); if (state !== 'playing') return; continue; }
+    if (h.p.kind === 'shrink') { shrinkHit(h); continue; }
     fx.sparks(h, null, 10, 0x60e8ff, 2.5);
     if (h.type === 'player') hurt(h.damage); else sound('plasmaHit');
     if (state !== 'playing') return;
@@ -1603,7 +1697,7 @@ function frame(now) {
         m.userData.flame.material.map = fx.flashSprite;
         m.userData.flame.scale.setScalar(0.4 + Math.random() * 0.25);
         if (live && Math.random() < 0.7) fx.sparks({ x: p.x - p.vx * 0.02, y: p.y - p.vy * 0.02, z: p.z - p.vz * 0.02 }, null, 1, 0x777777, 0.4);
-      } else { const m = plasmaMesh(np++); m.visible = true; m.position.set(p.x, p.y, p.z); }
+      } else { const m = plasmaMesh(np++); m.visible = true; m.position.set(p.x, p.y, p.z); m.children[1].material.color.setHex(p.kind === 'shrink' ? 0x40ff60 : 0x40e0ff); m.children[0].material = p.kind === 'shrink' ? shrinkMat : plasmaMat; }
     }
     for (let k = np; k < plasmaPool.length; k++) plasmaPool[k].visible = false;
     let ng = 0;
@@ -1682,6 +1776,7 @@ function frame(now) {
   renderer.clear();
   renderer.render(scene, camera);
   if (state === 'playing') showViewmodel(vmKey());
+  if (viewmodel) viewmodel.visible = !(player?.tiny > 0);
   if (viewmodel && state === 'playing') {
     const moving = Math.min(1, Math.hypot(player.vx || 0, player.vz || 0) / 5);
     // recul ; mouvement de pompe (fusil) ; arme qui descend/remonte au changement
@@ -1693,7 +1788,7 @@ function frame(now) {
     if (throwT >= 0) { throwT += dt; lower = Math.max(lower, Math.sin(Math.min(1, throwT / 0.4) * Math.PI) * 0.18); if (throwT >= 0.4) throwT = -1; }
     // coup de crosse : l'arme part en avant et pivote (crosse vers l'ennemi)
     const m = weapons.meleeT > 0 ? Math.sin((1 - weapons.meleeT / MELEE.time) * Math.PI) : 0;
-    const jitter = vmId === 'machinegun' && recoil > 0.05 ? (Math.random() - 0.5) * 0.01 : 0;
+    const jitter = (vmId === 'machinegun' || vmId === 'drill') && recoil > 0.05 ? (Math.random() - 0.5) * (vmId === 'drill' ? 0.025 : 0.01) : 0;
     viewmodel.position.set(VM_REST.x + jitter - m * 0.12, VM_REST.y + Math.sin(now / 130) * 0.012 * moving - pump * 0.06 - lower + m * 0.04, VM_REST.z + recoil * 0.14 + pump * 0.05 - m * 0.22);
     viewmodel.rotation.set(recoil * 0.35 - pump * 0.15 - m * 0.5, m * 0.9, pump * 0.2 + m * 0.6);
     const flashOn = flashFrames > 0;
@@ -1734,7 +1829,7 @@ if (TEST_MODE) {
 // Chargement initial : niveau en fond de l'écran titre + arme en main
 const assetsReady = Promise.all([
   loadLevel(LEVEL_DEF),
-  ...Object.entries(VMS).map(([id, v]) => (v.build ? Promise.resolve(v.build()) : loadModel(v.path, v.h, { rotY: v.rotY })).then(m => {
+  ...Object.entries(VMS).map(([id, v]) => (v.build ? Promise.resolve(v.build()) : loadModel(v.path, v.h, { rotY: v.rotY, tint: v.tint })).then(m => {
     m.name = 'viewmodel-' + id; m.visible = false;
     vmScene.add(m); vmModels[id] = m;
     if (id === 'shotgun') { loaded.push('viewmodel'); showViewmodel('shotgun'); }

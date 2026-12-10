@@ -137,3 +137,16 @@ Fichiers MP3 en boucle :
 | lights-2.mp3 | [smooth, flirty] Mood lighting. |
 | hydrant-1.mp3 | [laughing, splashing] Free shower! Don't mind if I do. |
 | hydrant-2.mp3 | [after a gulp] Ahh. City water. Tastes like victory. |
+
+## Armes à idées (ajout du 10/12)
+
+| Fichier | À coller dans ElevenLabs |
+|---|---|
+| shrink-1.mp3 | [delighted, movie parody] Honey, I shrunk the robot! |
+| shrink-2.mp3 | [mocking] Who's the little guy now? |
+| squish-1.mp3 | [gleeful] Squish! |
+| squish-2.mp3 | [fake innocent] Watch your step. Oh wait, I didn't. |
+| shrunk-1.mp3 | [high-pitched, outraged] Hey! Not cool! NOT COOL! |
+| shrunk-2.mp3 | [squeaky, annoyed] Note to self: mirrors bounce stuff. |
+| freeze-1.mp3 | [cool, smug] Chill out. |
+| freeze-2.mp3 | [pun delivery, grinning] Ice to meet you. |

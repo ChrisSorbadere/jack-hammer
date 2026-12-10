@@ -44,7 +44,7 @@ test('T31 — pistolet : toujours en poche, munitions infinies, case 4', () => {
   assert.ok(!w.empty);
   assert.equal(w.addAmmo('pistol', 10), 0);
   const slots = weaponSlots(w);
-  assert.deepEqual(slots.map(s => s.slot), [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(slots.map(s => s.slot), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
   assert.equal(slots.find(s => s.id === 'pistol').ammo, '∞');
   assert.ok(JSON.stringify(w.ammo).length > 0 && !JSON.stringify(w.ammo).includes('null'), 'sauvegardable en JSON');
 });

@@ -7,16 +7,22 @@ export const WEAPONS = {
   // T34 : armes à idées
   charge: { name: 'Charges télécommandées', slot: 5, kind: 'charge', cooldown: 0.6, startAmmo: 0, maxAmmo: 10 },
   mine: { name: 'Mines laser', slot: 6, kind: 'mine', cooldown: 0.8, startAmmo: 0, maxAmmo: 6 },
+  // T38 : armes à idées (2)
+  shrinker: { name: 'Rayon réducteur', slot: 7, kind: 'shrink', speed: 24, cooldown: 0.75, startAmmo: 0, maxAmmo: 30 },
+  cryo: { name: 'Canon cryogénique', slot: 8, kind: 'cryo', range: 12, spread: 0.03, frost: 0.085, cooldown: 0.07, startAmmo: 0, maxAmmo: 200 },
+  drill: { name: 'Marteau-piqueur', slot: 9, kind: 'drill', range: 1.7, damage: 9, cooldown: 0.08, startAmmo: 0, maxAmmo: 0, infinite: true },
   pistol: { name: 'Pistolet', slot: 4, kind: 'hitscan', pellets: 1, spread: 0.01, damage: 11, range: 60, cooldown: 0.3, startAmmo: 0, maxAmmo: 0, infinite: true },
 };
-export const ORDER = ['shotgun', 'machinegun', 'rocket', 'pistol', 'charge', 'mine'];
+export const ORDER = ['shotgun', 'machinegun', 'rocket', 'pistol', 'charge', 'mine', 'shrinker', 'cryo', 'drill'];
 export const KICK = { damage: 30, range: 1.7, cooldown: 0.55, knockback: 3 };
 // T31 : coup de crosse avec l'arme en main (sans en changer)
 export const MELEE = { damage: 40, range: 1.6, cooldown: 0.6, time: 0.35 };
 export const MAX_GRENADES = 8;
+// T38 : temps de forage pour percer un mur fissuré au marteau-piqueur (secondes cumulées)
+export const DRILL_WALL = 2.5;
 // T30 : recul de la vue (radians, la vue redescend toute seule) et tremblement par arme
-export const PUNCH = { shotgun: 0.045, machinegun: 0.012, rocket: 0.06, pistol: 0.02, charge: 0.01, mine: 0.01 };
-export const SHAKE = { shotgun: 0.12, machinegun: 0.04, rocket: 0.16, pistol: 0.03, charge: 0.02, mine: 0.02 };
+export const PUNCH = { shotgun: 0.045, machinegun: 0.012, rocket: 0.06, pistol: 0.02, charge: 0.01, mine: 0.01, shrinker: 0.03, cryo: 0.004, drill: 0.006 };
+export const SHAKE = { shotgun: 0.12, machinegun: 0.04, rocket: 0.16, pistol: 0.03, charge: 0.02, mine: 0.02, shrinker: 0.04, cryo: 0.01, drill: 0.05 };
 // arme reprise d'office quand celle en main est vide (jamais le lance-roquettes)
 const FALLBACK = ['machinegun', 'shotgun', 'pistol'];
 

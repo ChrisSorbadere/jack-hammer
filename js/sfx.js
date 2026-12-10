@@ -132,6 +132,9 @@ function synth(name, t) {
     case 'bleep': for (let k = 0; k < 4; k++) tone(t + k * 0.09, 0.08, [660, 880, 990, 1320][k], [660, 880, 990, 1320][k], 0.18, 'square'); break;
     case 'rumble': tone(t, 1.0, 55, 50, 0.4, 'sawtooth'); break;
     case 'glass': noise(t, 0.35, 6500, 0.55, 'highpass'); for (let k = 0; k < 5; k++) tone(t + 0.04 + k * 0.05, 0.12, 2500 + k * 700, 1800 + k * 500, 0.12, 'triangle'); break;
+    case 'shrink': tone(t, 0.35, 300, 2400, 0.25, 'sawtooth'); tone(t + 0.05, 0.3, 600, 3200, 0.12, 'square'); break;   // T38
+    case 'freeze': noise(t, 0.25, 7000, 0.3, 'highpass'); tone(t, 0.2, 2600, 1800, 0.08, 'triangle'); break;
+    case 'drill': for (let k = 0; k < 4; k++) { tone(t + k * 0.04, 0.035, 90, 70, 0.5, 'square'); noise(t + k * 0.04, 0.03, 1800, 0.35); } break;
     case 'beep': for (let k = 0; k < 5; k++) tone(t + k * 0.13, 0.06, 1800, 1800, 0.25, 'square'); break;   // mèche du kamikaze
     case 'heal': tone(t, 0.5, 500, 900, 0.12, 'sine'); tone(t + 0.1, 0.4, 750, 1200, 0.08, 'triangle'); break;
     case 'zap': tone(t, 0.25, 1800, 120, 0.25, 'sawtooth'); noise(t, 0.2, 4000, 0.2, 'bandpass'); break;

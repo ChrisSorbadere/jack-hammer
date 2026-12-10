@@ -12,6 +12,12 @@ export const PICKUPS = {
   rocket: { label: 'Lance-roquettes', weaponPickup: 'rocket', ammo: 5 },
   charges: { label: 'Charges télécommandées', weaponPickup: 'charge', ammo: 3 },
   mines: { label: 'Mines laser', weaponPickup: 'mine', ammo: 2 },
+  // T38
+  shrinker: { label: 'Rayon réducteur', weaponPickup: 'shrinker', ammo: 10 },
+  cryo: { label: 'Canon cryogénique', weaponPickup: 'cryo', ammo: 80 },
+  drill: { label: 'Marteau-piqueur', weaponPickup: 'drill', ammo: 0 },
+  shrinkcells: { label: 'Cellules du réducteur', amount: 8, weapon: 'shrinker' },
+  cryotank: { label: 'Bonbonne cryogénique', amount: 60, weapon: 'cryo' },
   grenades: { label: 'Grenades', amount: 2 },
   // T37 : ustensiles (inventaire)
   nightvision: { label: 'Vision nocturne', item: 'nightvision' },

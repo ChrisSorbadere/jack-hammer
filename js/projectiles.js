@@ -16,7 +16,8 @@ export class Projectiles {
     return p;
   }
   // Renvoie les impacts : { type: 'player' | 'enemy' | 'wall', damage, x, y, z, p, enemy }
-  update(dt, lvl, player, enemies = []) {
+  // mirrors (T38) : [{ x, z, y, w, h, nx, nz }] — un rayon réducteur de Jack y rebondit et peut revenir sur lui
+  update(dt, lvl, player, enemies = [], mirrors = []) {
     const hits = [];
     const c = lvl.cell;
     this.list = this.list.filter(p => {
@@ -24,7 +25,16 @@ export class Projectiles {
       if (p.life <= 0) return false;
       const n = Math.max(1, Math.ceil(Math.hypot(p.vx, p.vy, p.vz) * dt / 0.1));
       for (let k = 0; k < n; k++) {
+        const ox = p.x, oz = p.z;
         p.x += p.vx * dt / n; p.y += p.vy * dt / n; p.z += p.vz * dt / n;
+        if (p.kind === 'shrink') for (const m of mirrors) {
+          const a = (ox - m.x) * m.nx + (oz - m.z) * m.nz, b = (p.x - m.x) * m.nx + (p.z - m.z) * m.nz;
+          if (a <= 0 || b > 0) continue;                                     // traverse la face réfléchissante
+          if (Math.abs((p.x - m.x) * m.nz - (p.z - m.z) * m.nx) > m.w / 2 || Math.abs(p.y - m.y) > m.h / 2) continue;
+          const vn = p.vx * m.nx + p.vz * m.nz;
+          p.vx -= 2 * vn * m.nx; p.vz -= 2 * vn * m.nz;
+          p.x = ox; p.z = oz; p.owner = 'enemy'; p.reflected = true;         // il revient… vers Jack
+        }
         if (p.owner === 'player') {
           const e = enemies.find(e => !e.dead && !e.hidden && Math.hypot(p.x - e.x, p.z - e.z) < e.radius + 0.1 && p.y >= e.y && p.y <= e.y + e.height);
           if (e) { hits.push({ type: 'enemy', enemy: e, damage: p.damage, x: p.x, y: p.y, z: p.z, p }); return false; }

@@ -545,6 +545,7 @@ export default {
     { type: 'armor', x: X(49), z: X(53) }, { type: 'medkit', x: X(48), z: X(54) },                 // réserve secrète
     { type: 'rockets', x: X(53), z: X(50) }, { type: 'armor', x: X(55), z: X(49) },                 // corniche secrète
     { type: 'stim', x: X(36), z: X(47) },                                                            // T37
+    { type: 'shrinker', x: 49, z: 51 },                                                              // T38 : dans les toilettes (et leur miroir)
     { type: 'medkit', x: X(62), z: X(40) }, { type: 'rockets', x: X(69), z: X(47) }, { type: 'health', x: X(60), z: X(53) },
     // parking
     { type: 'charges', x: X(17), z: X(29) },                                                         // T34
