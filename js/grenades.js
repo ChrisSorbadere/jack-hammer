@@ -8,12 +8,18 @@ const GRAVITY = 15, BOUNCE = 0.42, FRICTION = 0.72, SUB = 0.05;
 function blocked(lvl, x, y, z) {
   const c = lvl.cell, cell = cellAt(lvl, Math.floor(x / c), Math.floor(z / c));
   if (cell.solid || cell.fake) return true;
-  for (const b of lvl.boxes || []) if (b.blocksRay && x > b.minX && x < b.maxX && z > b.minZ && z < b.maxZ && y > b.minY && y < b.maxY) return true;
+  // tout objet solide (meuble, caisse, robot, bouche d'incendie) arrête une grenade ou une charge
+  for (const b of lvl.boxes || []) if (Number.isFinite(b.maxY) && x > b.minX && x < b.maxX && z > b.minZ && z < b.maxZ && y > b.minY && y < b.maxY) return true;
   return false;
 }
 
+// Charges télécommandées (T34) : même vol et mêmes rebonds, sans mèche ni contact ; elles sautent au détonateur.
+export const CHARGE = { damage: 140, radius: 4.8, speed: 6.5, lift: 2.2, fuse: Infinity, r: 0.09 };
+
 export class Grenades {
-  constructor() { this.list = []; }
+  constructor({ contact = true } = {}) { this.list = []; this.contact = contact; }
+  // détonateur : toutes les charges posées sautent (renvoyées dans l'ordre de pose)
+  detonate() { const l = this.list; this.list = []; return l; }
   // o : point de départ, d : direction visée (unitaire), vel : vitesse du lanceur (facultatif)
   throw(o, d, vel = null, spec = GRENADE) {
     const g = { x: o.x, y: o.y, z: o.z, vx: d.x * spec.speed + (vel?.x ?? 0), vy: d.y * spec.speed + spec.lift, vz: d.z * spec.speed + (vel?.z ?? 0),
@@ -33,7 +39,7 @@ export class Grenades {
       for (let k = 0; k < n; k++) {
         const h = dt / n;
         // contact d'un robot : explosion immédiate
-        if (enemies.some(e => !e.dead && !e.hidden && Math.hypot(g.x - e.x, g.z - e.z) < e.radius + r && g.y >= e.y && g.y <= e.y + e.height)) {
+        if (this.contact && enemies.some(e => !e.dead && !e.hidden && Math.hypot(g.x - e.x, g.z - e.z) < e.radius + r && g.y >= e.y && g.y <= e.y + e.height)) {
           out.blasts.push(g); return false;
         }
         const nx = g.x + g.vx * h, nz = g.z + g.vz * h;

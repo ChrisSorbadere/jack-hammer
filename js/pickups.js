@@ -10,6 +10,8 @@ export const PICKUPS = {
   rockets: { label: 'Roquettes', amount: 4, weapon: 'rocket' },
   machinegun: { label: 'Mitrailleuse', weaponPickup: 'machinegun', ammo: 60 },
   rocket: { label: 'Lance-roquettes', weaponPickup: 'rocket', ammo: 5 },
+  charges: { label: 'Charges télécommandées', weaponPickup: 'charge', ammo: 3 },
+  mines: { label: 'Mines laser', weaponPickup: 'mine', ammo: 2 },
   grenades: { label: 'Grenades', amount: 2 },
   jetpack: { label: 'Jetpack' },
   fuel: { label: 'Carburant', amount: 50 },

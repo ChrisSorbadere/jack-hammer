@@ -534,12 +534,14 @@ export default {
     { type: 'rockets', x: X(53), z: X(50) }, { type: 'armor', x: X(55), z: X(49) },                 // corniche secrète
     { type: 'medkit', x: X(62), z: X(40) }, { type: 'rockets', x: X(69), z: X(47) }, { type: 'health', x: X(60), z: X(53) },
     // parking
+    { type: 'charges', x: X(17), z: X(29) },                                                         // T34
     { type: 'machinegun', x: X(1), z: X(29) }, { type: 'bullets', x: X(19), z: X(29) }, { type: 'health', x: X(1), z: X(7) },
     { type: 'shells', x: X(16), z: X(21) }, { type: 'medkit', x: X(18), z: X(9) },
     { type: 'shells', x: X(16), z: X(12) }, { type: 'bullets', x: X(17), z: X(13) }, { type: 'medkit', x: X(18), z: X(12) },   // placard
     { type: 'bullets', x: X(4), z: X(1) }, { type: 'health', x: X(5), z: X(2) },
     // bureaux
     { type: 'shells', x: X(29), z: X(17) }, { type: 'armor', x: X(23), z: X(17) },
+    { type: 'mines', x: X(40), z: X(36) },                                                           // T34
     { type: 'health', x: X(29), z: X(37) }, { type: 'bullets', x: X(39), z: X(36) },
     { type: 'shells', x: X(43), z: X(27) }, { type: 'bullets', x: X(32), z: X(28) }, { type: 'health', x: X(27), z: X(27) },
     { type: 'armor', x: X(23), z: X(31) }, { type: 'bullets', x: X(25), z: X(32) }, { type: 'medkit', x: X(22), z: X(33) },  // faux mur

@@ -203,6 +203,14 @@ Test : tests/decor-vivant.test.js, tests/save.test.js, tests/t32-decor.spec.js (
 - [x] Objectif facultatif (def.bonus : { kind: 'hydrants' | 'barrels' | 'lights' | 'trigger' | 'group', text }) : annoncé au début du niveau, rappelé dans le menu pause, « accompli » dès qu'il l'est ; niveau 1 : les bouches d'incendie de la rue
 Test : tests/medals.test.js + tests/t33-medailles.spec.js
 
+### T34 — Armes à idées (1) : charges télécommandées et mines laser (lot 5 de docs/IDEES.md)
+- [x] Charges télécommandées (touche 5) : lancées doucement, elles roulent et attendent ; le détonateur prend la main (tirer = tout faire sauter, l'une après l'autre) ; 5 de nouveau pour en poser d'autres ; 10 au plus
+- [x] Mines laser (touche 6) : posées sur un mur tout proche, armées après 1,5 s ; un robot ou Jack qui coupe le rayon rouge la fait sauter ; une explosion voisine aussi ; 6 au plus
+- [x] Ni l'une ni l'autre ne cassent les murs fissurés (réservés aux roquettes) ; charges et mines posées sont sauvegardées
+- [x] Niveau 1 : une boîte de chaque à trouver ; ensuite des munitions dans le butin des brutes et des cachettes (seulement une fois l'arme trouvée)
+- [x] Barre d'état : les 6 armes sur deux colonnes ; grenades et charges rebondissent sur tous les objets solides (robots compris)
+Test : tests/explosives.test.js, tests/save.test.js, tests/t34-explosifs.spec.js
+
 ## Phase 4 — Contenu
 Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
 Pour chaque niveau : 1) plan et solution dans docs/spoilers/niveau-N.md, 2) construction zone par zone, 3) tests, 4) Chris joue et signale les problèmes, 5) ajustements.
@@ -264,3 +272,4 @@ Critères : 8.1, 8.15
 - 10/12 : lots 1 et 2 des idées (docs/IDEES.md) lancés par Chris → T30 et T31 (v0.46.0). Le pistolet est la touche 4 pour ne pas changer 1-2-3 ; un vrai modèle 3D pourra remplacer le pistolet dessiné.
 - 10/12 : lot 3 (décor vivant) → T32 (v0.47.0). Chris a choisi un Jack « déjanté, vantard ». Particules rondes au lieu de petits carrés.
 - 10/12 : lot 4 (bilan à médailles) → T33 (v0.48.0). Chaque niveau de la campagne doit avoir par et bonus (test).
+- 10/12 : lot 5 (charges télécommandées, mines laser) → T34 (v0.49.0). Comme chez Duke, la mine saute là où elle est posée : un robot qui coupe le rayon loin d'elle est peu touché.

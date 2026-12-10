@@ -101,3 +101,18 @@ test('T32 — décor cassé sauvegardé puis rejoué au chargement', () => {
   restore(game(), data, { broken: (kind, k) => calls.push(kind + k) });
   assert.deepEqual(calls.sort(), ['glass3', 'lights0', 'lights2', 'mirrors0']);
 });
+
+test('T34 — charges et mines posées sauvegardées, détonateur en main', async () => {
+  const { Grenades } = await import('../js/grenades.js');
+  const { Mines } = await import('../js/mines.js');
+  const g = game(); g.charges = new Grenades({ contact: false }); g.mines = new Mines();
+  g.charges.list.push({ x: 3, y: 0.09, z: 3, vx: 0, vy: 0, vz: 0, t: Infinity, spin: 0, rest: true });
+  g.mines.list.push({ x: 5, y: 1, z: 2.06, nx: 0, nz: 1, len: 3, arm: 0, fuse: -1 });
+  g.weapons.give('charge', 2); g.weapons.select('charge'); g.weapons.detonator = true;
+  const data = JSON.parse(JSON.stringify(snapshot(g)));
+  const h = game(); h.charges = new Grenades({ contact: false }); h.mines = new Mines();
+  restore(h, data);
+  assert.equal(h.charges.list.length, 1); assert.equal(h.charges.list[0].t, Infinity);
+  assert.deepEqual([h.mines.list[0].len, h.mines.list[0].fuse], [3, -1]);
+  assert.ok(h.weapons.detonator);
+});

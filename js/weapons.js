@@ -4,16 +4,19 @@ export const WEAPONS = {
   machinegun: { name: 'Mitrailleuse', slot: 2, kind: 'hitscan', pellets: 1, spread: 0.028, damage: 7, range: 60, cooldown: 0.09, startAmmo: 0, maxAmmo: 250 },
   rocket: { name: 'Lance-roquettes', slot: 3, kind: 'rocket', speed: 22, damage: 130, radius: 4.5, cooldown: 0.95, startAmmo: 0, maxAmmo: 20 },
   // T31 : arme de secours, toujours en poche, munitions infinies
+  // T34 : armes à idées
+  charge: { name: 'Charges télécommandées', slot: 5, kind: 'charge', cooldown: 0.6, startAmmo: 0, maxAmmo: 10 },
+  mine: { name: 'Mines laser', slot: 6, kind: 'mine', cooldown: 0.8, startAmmo: 0, maxAmmo: 6 },
   pistol: { name: 'Pistolet', slot: 4, kind: 'hitscan', pellets: 1, spread: 0.01, damage: 11, range: 60, cooldown: 0.3, startAmmo: 0, maxAmmo: 0, infinite: true },
 };
-export const ORDER = ['shotgun', 'machinegun', 'rocket', 'pistol'];
+export const ORDER = ['shotgun', 'machinegun', 'rocket', 'pistol', 'charge', 'mine'];
 export const KICK = { damage: 30, range: 1.7, cooldown: 0.55, knockback: 3 };
 // T31 : coup de crosse avec l'arme en main (sans en changer)
 export const MELEE = { damage: 40, range: 1.6, cooldown: 0.6, time: 0.35 };
 export const MAX_GRENADES = 8;
 // T30 : recul de la vue (radians, la vue redescend toute seule) et tremblement par arme
-export const PUNCH = { shotgun: 0.045, machinegun: 0.012, rocket: 0.06, pistol: 0.02 };
-export const SHAKE = { shotgun: 0.12, machinegun: 0.04, rocket: 0.16, pistol: 0.03 };
+export const PUNCH = { shotgun: 0.045, machinegun: 0.012, rocket: 0.06, pistol: 0.02, charge: 0.01, mine: 0.01 };
+export const SHAKE = { shotgun: 0.12, machinegun: 0.04, rocket: 0.16, pistol: 0.03, charge: 0.02, mine: 0.02 };
 // arme reprise d'office quand celle en main est vide (jamais le lance-roquettes)
 const FALLBACK = ['machinegun', 'shotgun', 'pistol'];
 
@@ -23,6 +26,7 @@ export class Weapons {
     this.owned = new Set(['shotgun', 'pistol']);
     this.ammo = Object.fromEntries(ORDER.map(id => [id, WEAPONS[id].startAmmo]));
     this.grenades = 2;
+    this.detonator = false;   // T34 : charges posées, le détonateur en main (tirer = tout faire sauter)
     this.cool = 0;
     this.kickCool = 0;
     this.meleeCool = 0;
@@ -31,7 +35,7 @@ export class Weapons {
     this.switchT = 0;       // > 0 : arme en train d'être changée (pas de tir)
   }
   get spec() { return WEAPONS[this.current]; }
-  get empty() { return !this.hasAmmo(this.current); }
+  get empty() { return !(this.current === 'charge' && this.detonator) && !this.hasAmmo(this.current); }
   hasAmmo(id) { return !!WEAPONS[id].infinite || (this.ammo[id] ?? 0) > 0; }
   update(dt) {
     this.cool = Math.max(0, this.cool - dt);
@@ -55,6 +59,8 @@ export class Weapons {
   }
   select(id) {
     if (!this.owned.has(id)) return false;
+    // charges : appuyer de nouveau sur 5 reprend une charge en main pour en poser d'autres (le détonateur attend)
+    if (id === 'charge' && this.current === 'charge' && this.detonator && this.ammo.charge > 0) { this.detonator = false; this.switchT = 0.3; return true; }
     if (id !== this.current) { this.current = id; this.switchT = 0.3; this.cool = Math.max(this.cool, 0.3); }
     return true;
   }
@@ -73,8 +79,16 @@ export class Weapons {
     if (id) this.select(id);
     return id ?? null;
   }
+  // Charges, détonateur en main : renvoie vrai quand on peut appuyer (le jeu fait tout sauter)
+  tryDetonate() {
+    if (this.current !== 'charge' || !this.detonator || this.cool > 0 || this.switchT > 0) return false;
+    this.detonator = false; this.cool = 0.4;
+    return true;
+  }
   tryFire() {
+    if (this.current === 'charge' && this.detonator) return false;
     if (this.cool > 0 || this.switchT > 0 || this.meleeT > 0 || this.empty) return false;
+    if (this.current === 'charge') this.detonator = true;
     if (!this.spec.infinite) this.ammo[this.current]--;
     this.cool = this.spec.cooldown;
     return true;

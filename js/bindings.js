@@ -20,6 +20,8 @@ export const ACTIONS = [
   { id: 'weapon2', label: 'Mitrailleuse', keys: ['Digit2', null] },
   { id: 'weapon3', label: 'Lance-roquettes', keys: ['Digit3', null] },
   { id: 'weapon4', label: 'Pistolet', keys: ['Digit4', null] },
+  { id: 'weapon5', label: 'Charges télécommandées (de nouveau : en poser d\'autres)', keys: ['Digit5', null] },
+  { id: 'weapon6', label: 'Mines laser', keys: ['Digit6', null] },
   { id: 'nextWeapon', label: 'Arme suivante', keys: ['WheelDown', null] },
   { id: 'prevWeapon', label: 'Arme précédente', keys: ['WheelUp', null] },
   { id: 'quicksave', label: 'Sauvegarde rapide', keys: ['F5', null] },

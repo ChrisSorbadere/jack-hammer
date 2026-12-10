@@ -78,13 +78,13 @@ nav.row { flex-direction: row; flex-wrap: wrap; justify-content: center; }
 #face.ouch { animation: ouch 300ms ease-out; }
 @keyframes ouch { 0% { filter: brightness(1.6) sepia(1) hue-rotate(-40deg) saturate(4); transform: translateX(-3px); } 50% { transform: translateX(3px); } 100% { filter: none; transform: none; } }
 @media (prefers-reduced-motion: reduce) { #face.ouch { animation: none; } }
-/* armes : 1 · 2 · 3 · 4 et leurs munitions */
-#arms { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; font-size: .78rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
-#arms li { display: grid; grid-template-columns: 1.2em 1fr 3ch; gap: .4rem; padding: 0 .35rem; border-radius: 3px; color: #7d828c; }
+/* armes : 1 à 6 sur deux colonnes, et leurs munitions */
+#arms { list-style: none; margin: 0; padding: 0; display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1px .4rem; font-size: .76rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
+#arms li { display: grid; grid-template-columns: 1em 1fr auto; gap: .3rem; white-space: nowrap; padding: 0 .35rem; border-radius: 3px; color: #7d828c; }
 #arms li.owned { color: #e9e3d6; }
 #arms li.current { background: #f2a33a; color: #1a1206; font-weight: 800; }
 #arms li b { text-align: right; }
-#st-arms { min-width: 11rem; }
+#st-arms { min-width: 22rem; flex: 2; }
 /* cartes et jetpack */
 #keys { display: flex; gap: .35rem; margin-bottom: .25rem; }
 .key, .keyslot { width: 26px; height: 16px; border-radius: 3px; border: 1px solid #0008; }

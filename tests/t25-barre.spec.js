@@ -16,7 +16,7 @@ test('T25 — barre d\'état complète, visage qui s\'abîme', async () => {
     await pg.waitForTimeout(400);
     await pg.waitForSelector('#face img');
     assert.match(await pg.getAttribute('#face img', 'src'), /face-1\.jpg$/, 'portrait de Chris, état 1');
-    assert.equal(await pg.locator('#arms li').count(), 4);
+    assert.equal(await pg.locator('#arms li').count(), 6);
     assert.match(await pg.textContent('#arms li.current'), /1\s*Fusil\s*24/);
     assert.equal(await pg.locator('#arms li.owned').count(), 2, 'fusil et pistolet');
     assert.equal(await pg.locator('#keys .keyslot').count(), 3);

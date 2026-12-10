@@ -13,7 +13,7 @@ export function snapshot(g) {
     time: g.time ?? 0, kills: g.kills ?? 0,
     player: { x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch, keys: [...p.keys], jetpack: { owned: p.jetpack.owned, fuel: p.jetpack.fuel } },
     stats: { health: stats.health, armor: stats.armor },
-    weapons: { owned: [...w.owned], ammo: { ...w.ammo }, current: w.current, grenades: w.grenades },
+    weapons: { owned: [...w.owned], ammo: { ...w.ammo }, current: w.current, grenades: w.grenades, detonator: !!w.detonator },
     world: {
       doors: world.doors.map(d => ({ open: d.open, target: d.target, locked: d.locked, held: d.held })),
       lifts: world.lifts.map(l => ({ pos: l.pos, target: l.target })),
@@ -29,6 +29,8 @@ export function snapshot(g) {
     barrels: g.barrels.filter(b => b.dead).map(b => b.x + ',' + b.z),
     drops: g.pickups.filter(o => o.dropped && !o.taken).map(o => ({ type: o.type, x: o.x, z: o.z })),   // butin lâché, pas encore ramassé
     stashes: (g.usables ?? []).filter(u => u.searched).map(u => u.x + ',' + u.z),                       // cachettes déjà fouillées
+    // T34 : charges et mines posées
+    explosives: g.charges ? { charges: g.charges.list.map(c => ({ x: c.x, y: c.y, z: c.z })), mines: g.mines.list.map(m => ({ x: m.x, y: m.y, z: m.z, nx: m.nx, nz: m.nz, len: m.len })) } : undefined,
     broken: g.broken ? Object.fromEntries(Object.entries(g.broken).map(([k, v]) => [k, [...v]])) : undefined,   // T32 : vitres, lumières, miroirs, bouches d'incendie
   };
 }
@@ -46,6 +48,7 @@ export function restore(g, d, hooks = {}) {
   w.owned = new Set([...d.weapons.owned, 'pistol']);          // pistolet : toujours en poche (anciennes sauvegardes aussi)
   Object.assign(w.ammo, d.weapons.ammo);
   if (Number.isFinite(d.weapons.grenades)) w.grenades = d.weapons.grenades;
+  w.detonator = !!d.weapons.detonator;
   w.current = w.owned.has(d.weapons.current) ? d.weapons.current : 'shotgun';
   d.world.doors.forEach((s, k) => { const x = world.doors[k]; if (x) Object.assign(x, s, { timer: 0 }); });
   d.world.lifts.forEach((s, k) => { const x = world.lifts[k]; if (x) Object.assign(x, s); });
@@ -68,6 +71,10 @@ export function restore(g, d, hooks = {}) {
   for (const o of g.pickups) if (d.pickups.includes(key(o))) { o.taken = true; if (o.mesh) o.mesh.visible = false; }
   for (const o of d.drops ?? []) hooks.spawnPickup?.(o.type, o.x, o.z);
   for (const u of g.usables ?? []) if ((d.stashes ?? []).includes(u.x + ',' + u.z)) { u.searched = true; hooks.searched?.(u); }
+  if (d.explosives && g.charges) {
+    g.charges.list = d.explosives.charges.map(c => ({ ...c, vx: 0, vy: 0, vz: 0, t: Infinity, spin: 0, rest: true }));
+    g.mines.list = d.explosives.mines.map(m => ({ ...m, arm: 0.5, fuse: -1 }));
+  }
   for (const [kind, list] of Object.entries(d.broken ?? {})) for (const k of list) hooks.broken?.(kind, k);
   for (const b of g.barrels) if (d.barrels.includes(b.x + ',' + b.z)) { b.dead = true; if (b.obj) b.obj.visible = false; }
   g.time = d.time; g.kills = d.kills; g.difficulty = d.difficulty;

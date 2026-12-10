@@ -34,6 +34,35 @@ const MODELS = {
   rocket: ['assets/guns/rpg.json', 0.22, { rotY: -Math.PI / 2 }],
 };
 
+// T34 : charge télécommandée (pain d'explosif, fils, voyant), détonateur, mine laser
+const M = c => new THREE.MeshLambertMaterial({ color: c });
+function part(g, geo, mat, x, y, z, rx = 0, ry = 0) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); g.add(m); return m; }
+export function buildCharge(s = 1) {
+  const g = new THREE.Group();
+  part(g, new THREE.BoxGeometry(0.2 * s, 0.07 * s, 0.13 * s), M(0xc8b896), 0, 0.035 * s, 0);               // pain d'explosif
+  part(g, new THREE.BoxGeometry(0.205 * s, 0.075 * s, 0.025 * s), M(0x2a2a2a), 0, 0.035 * s, 0.02 * s);   // bande adhésive
+  part(g, new THREE.BoxGeometry(0.07 * s, 0.03 * s, 0.05 * s), M(0x30343a), -0.04 * s, 0.085 * s, -0.02 * s);   // boîtier
+  const led = part(g, new THREE.SphereGeometry(0.012 * s, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff2a1a }), -0.02 * s, 0.105 * s, -0.02 * s);
+  led.name = 'led';
+  for (const [c, x] of [[0xd02020, 0.01], [0x2050d0, 0.03]]) part(g, new THREE.CylinderGeometry(0.005 * s, 0.005 * s, 0.09 * s, 5), M(c), x * s, 0.08 * s, -0.02 * s, 0, 0).rotation.z = Math.PI / 2.4;
+  return g;
+}
+export function buildDetonator() {
+  const g = new THREE.Group();
+  part(g, new THREE.BoxGeometry(0.06, 0.11, 0.035), M(0x2e3236), 0, 0, 0);
+  part(g, new THREE.CylinderGeometry(0.018, 0.018, 0.015, 12), new THREE.MeshLambertMaterial({ color: 0xd02018, emissive: 0x400000 }), 0, 0.06, 0);
+  part(g, new THREE.CylinderGeometry(0.004, 0.004, 0.14, 6), M(0x9a9a92), 0.022, 0.12, 0.008);      // antenne
+  part(g, new THREE.BoxGeometry(0.03, 0.012, 0.004), new THREE.MeshBasicMaterial({ color: 0x40ff60 }), 0, 0.02, 0.019);   // petit écran
+  return g;
+}
+export function buildMine(s = 1) {
+  const g = new THREE.Group();
+  part(g, new THREE.CylinderGeometry(0.1 * s, 0.11 * s, 0.05 * s, 16), M(0x4a4f55), 0, 0, 0, Math.PI / 2);      // corps plaqué au mur (axe Z)
+  part(g, new THREE.BoxGeometry(0.12 * s, 0.04 * s, 0.03 * s), M(0x2a2d31), 0, 0.075 * s, 0.01 * s);
+  part(g, new THREE.CylinderGeometry(0.025 * s, 0.025 * s, 0.03 * s, 10), new THREE.MeshBasicMaterial({ color: 0xff3020 }), 0, 0, 0.035 * s, Math.PI / 2);   // lentille
+  return g;
+}
+
 // Équipements du décor vivant (T32), en volumes simples : bouche d'incendie rouge, fontaine à eau
 export function buildFixture(kind) {
   const g = new THREE.Group();
@@ -77,6 +106,10 @@ export async function pickupMesh(type) {
     const box = new THREE.Mesh(new THREE.BoxGeometry(s, s * 0.6, s * 0.8), mat);
     box.position.y = s * 0.3;
     g.add(box);
+  } else if (type === 'charges') {
+    for (const [x, y] of [[-0.12, 0], [0.12, 0], [0, 0.1]]) { const m = buildCharge(1.4); m.position.set(x, 0.05 + y, 0); g.add(m); }
+  } else if (type === 'mines') {
+    for (const x of [-0.12, 0.12]) { const m = buildMine(1.6); m.position.set(x, 0.22, 0); m.rotation.y = x * 4; g.add(m); }
   } else if (type === 'grenades') {
     for (const x of [-0.08, 0.08]) { const m = buildGrenade(1.3); m.position.set(x, 0.12, 0); m.rotation.y = x * 8; g.add(m); }
   } else if (type === 'jetpack') {

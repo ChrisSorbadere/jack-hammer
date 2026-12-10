@@ -9,7 +9,8 @@ import { createWorldMeshes } from './worldmesh.js';
 import { setupControlsScreen } from './controls-ui.js';
 import { Enemy } from './enemies.js';
 import { Weapons, WEAPONS, KICK, MELEE, PUNCH, SHAKE, ORDER } from './weapons.js';
-import { Grenades, GRENADE } from './grenades.js';
+import { Grenades, GRENADE, CHARGE } from './grenades.js';
+import { Mines, MINE } from './mines.js';
 import { applyPickup, PICKUPS } from './pickups.js';
 import { ROBOT_LOOT, STASH_LOOT, FRIDGE_LOOT, rollLoot, isStash } from './loot.js';
 import { faceState, faceSVG, weaponSlots, tally } from './hud.js';
@@ -21,9 +22,9 @@ import { buildMirrors } from './mirrors.js';
 import { findUsable, useProp, defaultUse } from './usables.js';
 import { glassKind, glassAt, fixtureTarget, lightTarget, inBlast, FIXTURES } from './breakables.js';
 import { themeFor, zoneAt, blend } from './zones.js';
-import { pickupMesh, buildGrenade, buildFixture } from './pickupmesh.js';
+import { pickupMesh, buildGrenade, buildFixture, buildCharge, buildDetonator, buildMine } from './pickupmesh.js';
 import { lineOfSight } from './ai.js';
-import { hitscan, spreadDirs, aimDir, explosionDamage, isHeadshot, HEADSHOT, steadySurface } from './combat.js';
+import { hitscan, spreadDirs, aimDir, explosionDamage, isHeadshot, HEADSHOT, steadySurface, raycastLevel } from './combat.js';
 import { createFx } from './fx.js';
 import { Projectiles } from './projectiles.js';
 import { play as sound, unlockAudio, jetLoop, ambience, playVoice } from './sfx.js';
@@ -43,7 +44,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.48.0';
+export const VERSION = '0.49.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -242,8 +243,15 @@ const VMS = {
   shotgun: { path: 'assets/guns/ithaca.json', h: 0.17, rest: [0.22, -0.27, -0.5], muzzle: [0, 0.1, -1.0], recoil: 1 },
   machinegun: { path: 'assets/guns/rifle.json', h: 0.17, rest: [0.27, -0.31, -0.48], muzzle: [0, 0.1, -0.6], recoil: 0.3 },
   rocket: { path: 'assets/guns/rpg.json', h: 0.13, rotY: -Math.PI / 2, rest: [0.3, -0.27, -0.38], muzzle: [0, 0.05, -0.85], recoil: 1.4 },
+  // T34 : charge en main, détonateur (une fois les charges posées), mine laser
+  charge: { build: () => tilt(buildCharge(1), 0.5, -0.3), rest: [0.2, -0.22, -0.4], muzzle: [0, 0.05, -0.1], recoil: 0.3 },
+  detonator: { build: () => tilt(buildDetonator(), 0.25, -0.25), rest: [0.18, -0.2, -0.36], muzzle: [0, 0.07, 0], recoil: 0.2 },
+  mine: { build: () => tilt(buildMine(0.55), 0.2, -0.6), rest: [0.17, -0.17, -0.38], muzzle: [0, 0, -0.05], recoil: 0.3 },
   pistol: { build: buildPistol, rest: [0.16, -0.16, -0.38], muzzle: [-0.022, 0.02, -0.19], recoil: 0.6 },
 };
+function tilt(m, rx, ry) { m.rotation.set(rx, ry, 0); return new THREE.Group().add(m); }
+// arme dessinée en main : la charge devient le détonateur une fois posée
+const vmKey = () => weapons.current === 'charge' && weapons.detonator ? 'detonator' : weapons.current;
 // Pistolet (T31) : dessiné en volumes simples (glissière, carcasse, crosse inclinée, pontet), acier bruni et polymère
 function buildPistol() {
   const g = new THREE.Group();
@@ -329,6 +337,22 @@ function grenadeMesh(k) {
   while (grenadePool.length <= k) { const m = buildGrenade(); scene.add(m); grenadePool.push(m); }
   return grenadePool[k];
 }
+const chargePool = [], minePool = [];
+function chargeMesh(k) {
+  while (chargePool.length <= k) { const m = buildCharge(1); scene.add(m); chargePool.push(m); }
+  return chargePool[k];
+}
+const beamMat = new THREE.MeshBasicMaterial({ color: 0xff2010, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false });
+const beamGeo = new THREE.BoxGeometry(0.012, 0.012, 1).translate(0, 0, 0.5);
+function mineMesh(k) {
+  while (minePool.length <= k) {
+    const m = buildMine(1), beam = new THREE.Mesh(beamGeo, beamMat);
+    beam.position.z = 0.05; m.add(beam); m.userData.beam = beam;
+    scene.add(m); minePool.push(m);
+  }
+  return minePool[k];
+}
+
 // --- Partie en cours : tout ce qui dépend du niveau (recréé à chaque (re)chargement) ---
 const input = new Input(canvas);
 let G = null;                 // { def, level, world, worldMeshes, enemies, projectiles, mixers, group }
@@ -365,7 +389,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   const worldMeshes = createWorldMeshes(world, name => tex(name), TEX_MODE === 'real');
   group.add(worldMeshes.group);
   fx.clear();                        // impacts et taches du niveau précédent
-  const g = { def, level, world, worldMeshes, enemies: [], projectiles: new Projectiles(), grenades: new Grenades(), mixers: [], group, levelMesh, pickups: [],
+  const g = { def, level, world, worldMeshes, enemies: [], projectiles: new Projectiles(), grenades: new Grenades(), charges: new Grenades({ contact: false }), mines: new Mines(), delayed: [], mixers: [], group, levelMesh, pickups: [],
     triggers: new Triggers(def.triggers, level.cell), barrels: [], blasts: [], lights, lightT: 0, time: 0, kills: 0, difficulty: D.id, usables: [],
     culler: new Culler() };
   // masquage par les murs : chaque objet est rangé dans un support qu'on cache quand l'œil ne le voit pas
@@ -476,10 +500,10 @@ async function loadLevel(def, diff = 'normal', carry = null) {
     player.jetpack = { owned: carry.jetpack.owned, active: false, fuel: carry.jetpack.fuel };
   }
   g.total = g.enemies.length;
-  showViewmodel(weapons.current);
+  showViewmodel(vmKey());
   deathT = -1; recoil = 0; kickT = -1; shake = 0; punch = 0; punchYaw = 0; throwT = -1;
   refreshHud();
-  Object.assign(window.__jh, { player, level, world, enemies: g.enemies, weapons, projectiles: g.projectiles, grenades: g.grenades, targets: g.targets, broken: g.broken, mirrors: g.mirrors, stats, pickups: g.pickups, triggers: g.triggers, barrels: g.barrels });
+  Object.assign(window.__jh, { player, level, world, enemies: g.enemies, weapons, projectiles: g.projectiles, grenades: g.grenades, charges: g.charges, mines: g.mines, targets: g.targets, broken: g.broken, mirrors: g.mirrors, stats, pickups: g.pickups, triggers: g.triggers, barrels: g.barrels });
   return g;
 }
 
@@ -521,7 +545,7 @@ function refreshHud() {
   ui.healthBox.classList.toggle('low', stats.health <= 25);
   ui.armor.textContent = Math.ceil(stats.armor);
   ui.armorBox.classList.toggle('none', stats.armor <= 0);
-  ui.weapon.textContent = WEAPONS[weapons.current].name;
+  ui.weapon.textContent = vmKey() === 'detonator' ? 'Détonateur' : WEAPONS[weapons.current].name;
   const inf = WEAPONS[weapons.current].infinite;
   ui.ammo.textContent = inf ? '∞' : weapons.ammo[weapons.current];
   ui.ammoBox.classList.toggle('low', !inf && weapons.ammo[weapons.current] <= 5);
@@ -551,7 +575,7 @@ function refreshFace() {
   ui.face.innerHTML = faceImgs ? `<img src="${faceImgs[st - 1]}" alt="">` : faceSVG(st);
 }
 function ouch() { ui.face.classList.remove('ouch'); void ui.face.offsetWidth; ui.face.classList.add('ouch'); }
-const ARM_NAMES = { shotgun: 'Fusil', machinegun: 'Mitrailleuse', rocket: 'Roquettes', pistol: 'Pistolet' };
+const ARM_NAMES = { shotgun: 'Fusil', machinegun: 'Mitrailleuse', rocket: 'Roquettes', pistol: 'Pistolet', charge: 'Charges', mine: 'Mines' };
 // T30 : marque de touche sur le viseur (blanche ; rouge dans la tête)
 function hitMark(head) {
   const el = ui.hitmark;
@@ -699,7 +723,7 @@ input.onAction = a => {
     sound('empty'); say(weapons.current === 'rocket' ? 'Plus de roquettes !' : 'Plus de munitions !');
     if (weapons.fallback()) { sound('switch'); refreshHud(); }        // T31 : on reprend une arme chargée (au pire le pistolet)
   }
-  const slot = { weapon1: 'shotgun', weapon2: 'machinegun', weapon3: 'rocket', weapon4: 'pistol' }[a];
+  const slot = { weapon1: 'shotgun', weapon2: 'machinegun', weapon3: 'rocket', weapon4: 'pistol', weapon5: 'charge', weapon6: 'mine' }[a];
   if (slot) {
     if (weapons.select(slot)) { sound('switch'); refreshHud(); } else say('Tu n\'as pas encore cette arme.');
   }
@@ -857,7 +881,7 @@ async function loadSave(d) {
     if (G.world.changes.length) rebuildLevelMesh();
     G.world.apply();
     G.worldMeshes.update?.(0);
-    showViewmodel(weapons.current);
+    showViewmodel(vmKey());
     refreshHud(); refreshKeys(); refreshJet();
     placeLights(G.lights, player);
     G.theme = themeFor(G.def, zoneAt(G.level, player.x, player.z)); applyTheme(G);
@@ -908,6 +932,7 @@ let recoil = 0, kickT = -1, shake = 0, flashFrames = 0, punch = 0, punchYaw = 0,
 const eye = () => ({ x: player.x, y: player.y + (player.eye ?? PLAYER.eye), z: player.z });
 function shoot() {
   const id = weapons.current, spec = WEAPONS[id], o = eye();
+  if (spec.kind === 'charge') { throwCharge(); return; }
   sound({ shotgun: 'shotgun', machinegun: 'mg', rocket: 'rocket', pistol: 'pistol' }[id]);
   // T30 : recul de l'arme et de la vue (qui redescend seule), tremblement propre à chaque arme
   recoil = VMS[id].recoil; shake = Math.max(shake, SHAKE[id]); flashFrames = 2;
@@ -986,6 +1011,7 @@ function explode(p, spec = WEAPONS.rocket, selfFactor = 0.5, breakWalls = true) 
       e.wake(player);
     }
   }
+  G.mines.trigger(p, spec.radius * 0.8);                // les mines voisines sautent aussi
   for (const t of inBlast(G.targets, p, spec.radius * 0.7)) hitTarget(t, 999, { x: t.x, y: t.y + t.height / 2, z: t.z });
   // murs fissurés soufflés par l'explosion
   const broken = breakWalls ? G.world.breakAt(p, 2.2) : [];     // les grenades ne cassent pas les murs fissurés (réservés aux roquettes)
@@ -1083,6 +1109,50 @@ function onKill(e) {
   // les carcasses du soldat et de la brute restent des obstacles ; les petits robots explosent
   if (e.gib) removeBox(G.level, e.box);
 }
+// --- T34 : armes à idées ---
+// Charge télécommandée : lancée doucement, elle roule et attend le détonateur
+function throwCharge() {
+  throwT = 0; sound('swing');
+  const o = eye(), d = aimDir(player.yaw, player.pitch);
+  const start = { x: o.x + d.x * 0.4, y: o.y - 0.2, z: o.z + d.z * 0.4 };
+  G.charges.throw(cellAt(G.level, Math.floor(start.x / G.level.cell), Math.floor(start.z / G.level.cell)).solid ? { ...o } : start, d, { x: player.vx || 0, z: player.vz || 0 }, CHARGE);
+  refreshHud();
+}
+function detonate() {
+  sound('switch');
+  G.charges.detonate().forEach((c, k) => G.delayed.push({ p: { x: c.x, y: c.y + 0.1, z: c.z }, t: 0.15 + k * 0.08, spec: CHARGE }));
+  if (weapons.empty) autoSwitch = 0.6;
+  refreshHud();
+}
+// Mine laser : seulement sur un mur (ou un gros objet) tout proche, droit devant
+function mineSpot() {
+  const o = eye(), d = aimDir(player.yaw, player.pitch);
+  const h = raycastLevel(G.level, o, d, MINE.reach);
+  if (!h || Math.abs(h.normal.y) > 0.5 || !steadySurface(G.level, h.point, h.normal)) return null;
+  return h;
+}
+function placeMine(h) {
+  G.mines.place(G.level, h.point, h.normal);
+  sound('use'); recoil = 0.3;
+  if (weapons.empty) autoSwitch = 0.5;
+  refreshHud();
+}
+function fireAction() {
+  if (weapons.current === 'charge' && weapons.detonator) {
+    if (!G.charges.list.length) { weapons.detonator = false; refreshHud(); return; }
+    if (weapons.tryDetonate()) detonate();
+    return;
+  }
+  if (weapons.current === 'mine') {
+    if (weapons.cool > 0 || weapons.switchT > 0 || weapons.empty) return;
+    const h = mineSpot();
+    if (!h) { if ((G.mineHintT ?? 0) <= G.time) { G.mineHintT = G.time + 1.5; say('Une mine se pose sur un mur, tout près.'); } return; }
+    if (weapons.tryFire()) placeMine(h);
+    return;
+  }
+  if (weapons.tryFire()) shoot();
+}
+
 // --- T32 : décor vivant ---
 // Objet du décor touché (lampe, bouche d'incendie, fontaine)
 function hitTarget(t, damage, p) {
@@ -1257,13 +1327,22 @@ function step() {
   player.update(STEP, input, level);
   if (jetWas && !player.jetpack.active) { sound('jetOff'); say('Jetpack à sec !'); }
   weapons.update(STEP);
-  if (input.action('fire') && weapons.tryFire()) shoot();
+  if (input.action('fire')) fireAction();
   if (meleePending >= 0 && (meleePending -= STEP) < 0) strike(MELEE.damage, MELEE.range, 1.2);
   if (autoSwitch >= 0 && (autoSwitch -= STEP) < 0 && weapons.empty && weapons.fallback()) { sound('switch'); refreshHud(); }
   // grenades : rebonds, puis explosion (mèche ou contact d'un robot)
   const gr = G.grenades.update(STEP, level, G.barrels.length ? enemies.concat(G.barrels) : enemies);
   if (gr.bounces) sound('bounce');
   for (const g of gr.blasts) { explode(g, GRENADE, 0.5, false); if (state !== 'playing') return; }
+  // T34 : charges qui roulent, explosions différées (détonateur), mines laser
+  if (G.charges.update(STEP, level, []).bounces) sound('bounce', { volume: 0.6 });
+  for (const x of G.delayed) x.t -= STEP;
+  for (const x of G.delayed.filter(x => x.t <= 0)) { G.delayed.splice(G.delayed.indexOf(x), 1); explode(x.p, x.spec, 0.5, false); if (state !== 'playing') return; }
+  if (G.mines.list.length) {
+    const bodies = enemies.filter(e => !e.dead && !e.hidden);
+    bodies.push({ x: player.x, z: player.z, y: player.y, radius: 0.35, height: 1.8 });
+    for (const m of G.mines.update(STEP, bodies)) { sound('zap'); explode(m, MINE, 0.6, false); if (state !== 'playing') return; }
+  }
   for (const e of enemies) {
     if (asleep(e, player)) continue;           // robot lointain au repos : endormi
     const was = e.state;
@@ -1401,6 +1480,21 @@ function frame(now) {
       m.visible = true; m.position.set(p.x, p.y - 0.02, p.z); m.rotation.set(p.spin, p.spin * 0.6, 0);
     }
     for (let k = ng; k < grenadePool.length; k++) grenadePool[k].visible = false;
+    // T34 : charges posées (voyant qui clignote), mines et leur rayon rouge
+    G.charges.list.forEach((p, k) => {
+      const m = chargeMesh(k);
+      m.visible = true; m.position.set(p.x, p.y - CHARGE.r, p.z); m.rotation.y = p.spin * 0.3;
+      m.getObjectByName('led').visible = Math.floor(now / 400) % 2 === 0;
+    });
+    for (let k = G.charges.list.length; k < chargePool.length; k++) chargePool[k].visible = false;
+    G.mines.list.forEach((p, k) => {
+      const m = mineMesh(k);
+      m.visible = true; m.position.set(p.x - p.nx * 0.03, p.y, p.z - p.nz * 0.03); m.rotation.set(0, Math.atan2(p.nx, p.nz), 0);
+      const beam = m.userData.beam;
+      beam.visible = p.arm <= 0; beam.scale.z = p.len;
+      beam.material.opacity = 0.45 + Math.random() * 0.25;
+    });
+    for (let k = G.mines.list.length; k < minePool.length; k++) minePool[k].visible = false;
     for (let k = nr; k < rocketPool.length; k++) rocketPool[k].visible = false;
     for (const pk of G.pickups) if (!pk.taken) {
       pk.mesh.rotation.y = now / 700 + pk.phase;
@@ -1432,11 +1526,11 @@ function frame(now) {
   }
   renderer.clear();
   renderer.render(scene, camera);
-  if (state === 'playing') showViewmodel(weapons.current);
+  if (state === 'playing') showViewmodel(vmKey());
   if (viewmodel && state === 'playing') {
     const moving = Math.min(1, Math.hypot(player.vx || 0, player.vz || 0) / 5);
     // recul ; mouvement de pompe (fusil) ; arme qui descend/remonte au changement
-    const sinceShot = WEAPONS[vmId].cooldown - weapons.cool;
+    const sinceShot = WEAPONS[weapons.current].cooldown - weapons.cool;
     recoil = Math.max(0, recoil - dt * (vmId === 'machinegun' ? 12 : 5));
     const pump = vmId === 'shotgun' && weapons.cool > 0 && sinceShot > 0.3 && sinceShot < 0.75 ? Math.sin((sinceShot - 0.3) / 0.45 * Math.PI) : 0;
     let lower = weapons.switchT > 0 ? Math.sin(weapons.switchT / 0.3 * Math.PI) * 0.35 : 0;

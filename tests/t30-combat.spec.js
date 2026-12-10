@@ -23,8 +23,8 @@ test('T30-T31 — pistolet, tir dans la tête, impacts et taches, coup de crosse
     await pg.click('#btn-new');
     await pg.mouse.move(640, 360);
     // barre d'état : 4 armes, pistolet à l'infini, 2 grenades
-    assert.equal(await pg.locator('#arms li').count(), 4);
-    assert.match(await pg.textContent('#arms li:last-child'), /4.*Pistolet.*∞/s);
+    assert.equal(await pg.locator('#arms li').count(), 6);
+    assert.match(await pg.textContent('#arms li:nth-child(4)'), /4.*Pistolet.*∞/s);
     assert.equal(await pg.textContent('#st-gren b'), '2');
     // pistolet en main (touche 4)
     await pg.keyboard.press('Digit4');
