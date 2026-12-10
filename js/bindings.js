@@ -15,7 +15,7 @@ export const ACTIONS = [
   { id: 'melee', label: 'Coup de crosse', keys: ['KeyV', null] },
   { id: 'grenade', label: 'Lancer une grenade', keys: ['KeyG', 'Mouse1'] },
   { id: 'jetpack', label: 'Jetpack (allumer / éteindre)', keys: ['KeyJ', null] },
-  { id: 'descend', label: 'S\'accroupir / descendre (jetpack)', keys: ['KeyC', 'ControlRight'] },
+  { id: 'descend', label: 'S\'accroupir, ramper / glisser en courant / descendre (jetpack)', keys: ['KeyC', 'ControlRight'] },
   { id: 'weapon1', label: 'Fusil à pompe', keys: ['Digit1', null] },
   { id: 'weapon2', label: 'Mitrailleuse', keys: ['Digit2', null] },
   { id: 'weapon3', label: 'Lance-roquettes', keys: ['Digit3', null] },

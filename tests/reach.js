@@ -1,12 +1,13 @@
 // Outil de test des niveaux : cases atteignables à pied (parcours en largeur sur la grille à hauteurs).
 // Hypothèses : on monte au plus `climb` mètres d'une case à l'autre (0,55 en marchant, ~1,4 en sautant), on descend de
-// n'importe quelle hauteur, on passe accroupi sous 1 m. Une porte est franchissable si elle est secrète (E), ordinaire,
+// n'importe quelle hauteur, on passe accroupi sous 1 m et à plat ventre dès 0,62 m (T36), on monte aux échelles (def.ladders). Une porte est franchissable si elle est secrète (E), ordinaire,
 // à carte possédée, ou ouverte par l'état donné. Un ascenseur libre se prend dans les deux positions ; un ascenseur
 // verrouillé reste dans la position donnée (lifts[id] = 'low' | 'high' | 'both').
 import { parseLevel, cellAt } from '../js/level.js';
 import { World } from '../js/world.js';
 
 export const CROUCH = 1.0;
+export const CRAWL = 0.62;      // T36 : à plat ventre dans les conduits bas
 
 export function loadForTest(def) {
   const lvl = parseLevel(def);
@@ -72,9 +73,16 @@ export function reachable({ lvl, world }, from, opts = {}) {
     for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       for (const [nf, nc] of spans(i + di, j + dj)) {
         if (nf - f > climb) continue;
-        if (nc - nf < CROUCH || Math.min(c, nc) - Math.max(f, nf) < CROUCH) continue;
+        if (nc - nf < CRAWL || Math.min(c, nc) - Math.max(f, nf) < CRAWL) continue;
         queue.push([i + di, j + dj, nf, nc]);
       }
+    }
+    // T36 : échelles — du pied de l'échelle à la plateforme en haut
+    for (const l of lvl.def?.ladders || []) {
+      const nx = Math.sin(l.rot ?? 0), nz = Math.cos(l.rot ?? 0);
+      const [bi, bj] = cellIndex(lvl, l.x + nx * 0.5, l.z + nz * 0.5), [ti, tj] = cellIndex(lvl, l.x - nx * 0.5, l.z - nz * 0.5);
+      if (bi !== i || bj !== j || f > l.top) continue;
+      for (const sp of spans(ti, tj)) if (Math.abs(sp[0] - l.top) < 0.3) queue.push([ti, tj, sp[0], sp[1]]);
     }
   }
   return cells;

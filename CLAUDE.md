@@ -47,6 +47,8 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   à partir du niveau 2 ; garder des murs plats près des passages étroits (les mines se posent sur un mur).
   Robots (T35) : en plus de soldier, crawler, drone, brute : `kamikaze`, `shield`, `medic` (drone qui soigne), et UN mini-boss par niveau
   (`boss1` = chef de patrouille ; un niveau peut créer le sien dans TYPES avec `boss: 'Nom affiché'`) ; helpers kamikaze/shield/medic dans niveau-1.js.
+  Mouvement (T36) : conduits de 0,65 à 1 m de haut (on y rampe) ; `ladders: [{ x, z, rot, top }]` sur la face d'un mur, vers une plateforme
+  à `top` m, avec un plafond d'au moins top + 1,8 m devant (testé) ; la glissade passe sous les obstacles d'1 m.
   Objet sonore utilisable : `use: { sound: 'musicbox', say }` (boîte à musique : remontage puis un air au hasard).
   Nouvelle ambiance à partir d'un WAV de Chris : `python3 tools/make-loop.py source.wav assets/sfx/amb_<nom>.mp3`, puis l'ajouter à AMBIENCES
   et incrémenter ASSET_CACHE dans sw.js si un fichier existant est remplacé.

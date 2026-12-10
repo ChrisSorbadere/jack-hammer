@@ -220,6 +220,13 @@ Test : tests/explosives.test.js, tests/save.test.js, tests/t34-explosifs.spec.js
 - [x] Niveau 1 : 3 kamikazes, 2 boucliers, 2 réparateurs ; le mini-boss remplace la brute de la dernière embuscade (voir docs/spoilers/niveau-1.md)
 Test : tests/enemies.test.js + tests/t35-robots.spec.js
 
+### T36 — Mouvement : glissade, ramper, échelles (lot 7 de docs/IDEES.md)
+- [x] Glissade : en courant vers l'avant, un appui sur S'accroupir (C) lance Jack au ras du sol (11 m/s qui décroissent en 0,7 s), vue légèrement penchée, son ; s'arrête contre un mur
+- [x] Ramper : accroupi sous un plafond de moins d'1 m (ou face à une ouverture basse), Jack se met à plat ventre (0,62 m, yeux à 0,45 m, lent) : conduits de 0,65 à 1 m de haut
+- [x] Échelles (def.ladders : [{ x, z, rot, top }] sur la face d'un mur) : face à elle, Avancer monte, Reculer descend, Sauter décroche ; en haut, on passe sur la plateforme ; dessinées en acier
+- [x] tests/reach.js : conduits bas et échelles comptés ; test : chaque échelle mène à une plateforme, sous un plafond d'au moins top + 1,8 m
+Test : tests/movement.test.js + tests/t36-mouvement.spec.js
+
 ## Phase 4 — Contenu
 Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
 Pour chaque niveau : 1) plan et solution dans docs/spoilers/niveau-N.md, 2) construction zone par zone, 3) tests, 4) Chris joue et signale les problèmes, 5) ajustements.
@@ -283,3 +290,4 @@ Critères : 8.1, 8.15
 - 10/12 : lot 4 (bilan à médailles) → T33 (v0.48.0). Chaque niveau de la campagne doit avoir par et bonus (test).
 - 10/12 : lot 5 (charges télécommandées, mines laser) → T34 (v0.49.0). Comme chez Duke, la mine saute là où elle est posée : un robot qui coupe le rayon loin d'elle est peu touché.
 - 10/12 : lot 6 (nouveaux robots, mini-boss) → T35 (v0.50.0). Un mini-boss par niveau à partir de maintenant (type boss1 ou suivant).
+- 10/12 : Chris confie les lots 7 à 10 d'affilée. Lot 7 → T36 (v0.51.0). Le moteur n'ayant pas de pièce au-dessus d'une autre, une échelle monte le long d'un mur vers une plateforme (toit, quai, passerelle) ; devant elle, plafond haut.

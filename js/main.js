@@ -44,7 +44,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.50.0';
+export const VERSION = '0.51.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -249,6 +249,14 @@ const VMS = {
   mine: { build: () => tilt(buildMine(0.55), 0.2, -0.6), rest: [0.17, -0.17, -0.38], muzzle: [0, 0, -0.05], recoil: 0.3 },
   pistol: { build: buildPistol, rest: [0.16, -0.16, -0.38], muzzle: [-0.022, 0.02, -0.19], recoil: 0.6 },
 };
+// T36 : échelle de bas (y0) en haut (top), dépassant d'un mètre au-dessus de la plateforme
+const ladderMat = new THREE.MeshLambertMaterial({ color: 0x8a8f96 });
+function buildLadder(y0, top) {
+  const g = new THREE.Group(), h = top + 1 - y0;
+  for (const x of [-0.25, 0.25]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.05, h, 0.05), ladderMat); r.position.set(x, y0 + h / 2, 0.03); g.add(r); }
+  for (let y = y0 + 0.3; y < top + 0.95; y += 0.3) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.5, 6), ladderMat); b.rotation.z = Math.PI / 2; b.position.set(0, y, 0.06); g.add(b); }
+  return g;
+}
 function tilt(m, rx, ry) { m.rotation.set(rx, ry, 0); return new THREE.Group().add(m); }
 // arme dessinée en main : la charge devient le détonateur une fois posée
 const vmKey = () => weapons.current === 'charge' && weapons.detonator ? 'detonator' : weapons.current;
@@ -499,6 +507,12 @@ async function loadLevel(def, diff = 'normal', carry = null) {
     g.usables.push(fx0.usable);
     return fx0;
   });
+  // T36 : échelles (montants et barreaux en acier), rangées avec le décor et masquées derrière les murs
+  for (const l of def.ladders || []) {
+    const lad = buildLadder(groundAt(level, l.x + Math.sin(l.rot ?? 0) * 0.5, l.z + Math.cos(l.rot ?? 0) * 0.5, 0.05), l.top);
+    lad.position.set(l.x + Math.sin(l.rot ?? 0) * 0.06, 0, l.z + Math.cos(l.rot ?? 0) * 0.06); lad.rotation.y = l.rot ?? 0;
+    cullable(lad, 0.4, l.top + 1);
+  }
   // miroir : E pour s'admirer, sauf s'il surplombe déjà un objet utilisable (lavabo…)
   (def.mirrors || []).forEach((d, k) => {
     const x = d.x + Math.sin(d.rot ?? 0) * 0.3, z = d.z + Math.cos(d.rot ?? 0) * 0.3;
@@ -1369,7 +1383,9 @@ function step() {
     if (stepT <= 0) { stepT = 0.42; sound('step'); }
   } else stepT = 0.05;
   const jetWas = player.jetpack.active;
+  player.onSlide ??= () => sound('slide');
   player.update(STEP, input, level);
+  if (player.onLadder && Math.abs(player.vy) > 0.5 && (G.ladderT = (G.ladderT ?? 0) - STEP) <= 0) { G.ladderT = 0.32; sound('step', { volume: 0.8 }); }
   if (jetWas && !player.jetpack.active) { sound('jetOff'); say('Jetpack à sec !'); }
   weapons.update(STEP);
   if (input.action('fire')) fireAction();
@@ -1584,7 +1600,8 @@ function frame(now) {
     camera.position.set(player.x, player.y + ((player.eye ?? PLAYER.eye) - 1.3 * ease) + (player.stepOffset || 0), player.z);
     // T30 : la vue sursaute au tir puis redescend toute seule (la visée ne bouge pas)
     punch *= Math.exp(-dt * 9); punchYaw *= Math.exp(-dt * 9);
-    camera.rotation.set(player.pitch + ease * 0.5 + punch, player.yaw + punchYaw, ease * 0.9, 'YXZ');
+    G.slideRoll = (G.slideRoll ?? 0) + ((player.sliding ? 0.07 : 0) - (G.slideRoll ?? 0)) * Math.min(1, dt * 10);   // T36 : la vue penche en glissade
+    camera.rotation.set(player.pitch + ease * 0.5 + punch, player.yaw + punchYaw, ease * 0.9 + G.slideRoll, 'YXZ');
     if (shake > 0) {
       shake = Math.max(0, shake - dt);
       camera.rotation.x += (Math.random() - 0.3) * shake * 0.25;

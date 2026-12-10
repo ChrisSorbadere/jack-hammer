@@ -3,7 +3,7 @@
 Comparaison faite avec Duke Nukem 3D, Halo, Ion Fury, Prodeus, Dusk et Shadow Warrior.
 Version complète (avec sources) dans le document Claude « Jack Hammer — idées tirées des grands FPS » :
 https://claude.ai/artifact/Rxh8t5bpyhA3JP7Tbd53ft
-**Validé le 10/12** : lots 1 et 2 (v0.46.0, T30-T31), puis lot 3 (v0.47.0, T32), puis lot 4 (v0.48.0, T33), puis lot 5 (v0.49.0, T34), puis lot 6 (v0.50.0, T35). Humour de Jack : déjanté, vantard (façon Duke). Les lots se font un par un, testés, sans spoiler de niveau.
+**Validé le 10/12** : lots 1 et 2 (v0.46.0, T30-T31), puis lot 3 (v0.47.0, T32), puis lot 4 (v0.48.0, T33), puis lot 5 (v0.49.0, T34), puis lot 6 (v0.50.0, T35), puis lot 7 (v0.51.0, T36). Humour de Jack : déjanté, vantard (façon Duke). Les lots se font un par un, testés, sans spoiler de niveau.
 
 ## Ce qu'on retient de chaque jeu
 | Jeu | À reprendre pour Jack Hammer |
@@ -29,7 +29,7 @@ sauvegardes, difficulté, déclencheurs.
 | 4. Bilan et objectifs ✅ T33 | Temps de référence, médailles robots/secrets/temps, objectif secondaire facultatif | Faible | Avant le niveau 2 |
 | 5. Armes à idées (1) ✅ T34 | Charges télécommandées, mines laser | Moyen | Niveau 2 |
 | 6. Nouveaux robots ✅ T35 | Kamikaze, bouclier frontal, réparateur ; un mini-boss par niveau | Moyen | 1 ou 2 par niveau |
-| 7. Mouvement | Glissade, échelles, ramper dans les conduits | Moyen | Niveau 2 (égouts) |
+| 7. Mouvement ✅ T36 | Glissade, échelles, ramper dans les conduits | Moyen | Niveau 2 (égouts) |
 | 8. Ustensiles | Vision nocturne, bottes étanches, leurre holographique, stimulant ; inventaire à l'écran | Moyen | Niveaux 2-3 |
 | 9. Armes à idées (2) | Rayon réducteur (gag : renvoyé par un miroir, il rétrécit Jack), canon cryogénique, marteau-piqueur | Moyen à élevé | Niveaux 3-4 |
 | 10. Carte automatique | Se dessine en explorant ; objet qui révèle toute la carte | Moyen | Avant le niveau 3 |
