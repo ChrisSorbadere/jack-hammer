@@ -196,6 +196,13 @@ Test : tests/combat2.test.js (grenades : js/grenades.js) + tests/save.test.js + 
 - [x] Rayons contre les cylindres : le dessus et le dessous comptent (lampes au plafond, tir plongeant sur une mini-araignée)
 Test : tests/decor-vivant.test.js, tests/save.test.js, tests/t32-decor.spec.js (salle d'essai chargée par le test)
 
+### T33 — Bilan à médailles et objectif facultatif (lot 4 de docs/IDEES.md)
+- [x] Temps de référence par niveau (def.par, affiché au bilan : « 12:34 (réf. 15:00) ») ; niveau 1 : 15 min, à ajuster selon les parties de Chris
+- [x] 4 médailles (js/medals.js) : Exterminateur (tous les robots), Fouineur (tous les secrets), Express (sous le temps de référence), Zèle (objectif facultatif) ; une médaille sans objet n'est pas proposée
+- [x] Médailles et meilleur temps gardés d'une partie à l'autre (localStorage jh-medals), « Nouveau » sur celles gagnées pour la première fois
+- [x] Objectif facultatif (def.bonus : { kind: 'hydrants' | 'barrels' | 'lights' | 'trigger' | 'group', text }) : annoncé au début du niveau, rappelé dans le menu pause, « accompli » dès qu'il l'est ; niveau 1 : les bouches d'incendie de la rue
+Test : tests/medals.test.js + tests/t33-medailles.spec.js
+
 ## Phase 4 — Contenu
 Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
 Pour chaque niveau : 1) plan et solution dans docs/spoilers/niveau-N.md, 2) construction zone par zone, 3) tests, 4) Chris joue et signale les problèmes, 5) ajustements.
@@ -256,3 +263,4 @@ Critères : 8.1, 8.15
 - 06/12 : décoration intérieure (v0.45.0) — planches Gemini de Chris découpées ; décalques « inner » masqués un par un derrière les murs : sans cela, +45 appels de dessin au départ du niveau 1 (379 au lieu de 334) ; avec : 335. Non utilisés au niveau 1, réservés aux niveaux suivants : pos_film, pos_voyage, pos_arcade, pos_anatomie, pos_concert, int_hublot, int_guichet, int_verriere, int_radiateur, int_ecran, miroir, miroir_arche.
 - 10/12 : lots 1 et 2 des idées (docs/IDEES.md) lancés par Chris → T30 et T31 (v0.46.0). Le pistolet est la touche 4 pour ne pas changer 1-2-3 ; un vrai modèle 3D pourra remplacer le pistolet dessiné.
 - 10/12 : lot 3 (décor vivant) → T32 (v0.47.0). Chris a choisi un Jack « déjanté, vantard ». Particules rondes au lieu de petits carrés.
+- 10/12 : lot 4 (bilan à médailles) → T33 (v0.48.0). Chaque niveau de la campagne doit avoir par et bonus (test).

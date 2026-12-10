@@ -505,6 +505,8 @@ lamp('double', X(63) + 0.5, X(48) + 0.6, Math.PI / 2, 4.0, 0xd8ffe0);   // devan
 export default {
   id: 'centre-ville',
   name: 'Centre-ville envahi',
+  par: 15 * 60,                                     // temps de référence (T33), à ajuster selon les parties de Chris
+  bonus: { kind: 'hydrants', text: 'Faire jaillir l\'eau de toutes les bouches d\'incendie de la rue' },
   cell: 2,
   wallTop: 13,
   zones: {

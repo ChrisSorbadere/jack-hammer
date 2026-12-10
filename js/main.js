@@ -32,7 +32,8 @@ import { playMusic, musicDuck } from './music.js';
 import { cellAt } from './level.js';
 import { newStats, applyDamage } from './stats.js';
 import { CAMPAIGN, levelById, nextLevel } from './levels/index.js';
-import { summary } from './summary.js';
+import { summary, formatTime } from './summary.js';
+import { MEDALS, bonusDone, available, earned, record, loadRecords, saveRecords } from './medals.js';
 import { resolveTexture, textureMode } from './textures.js';
 const TEX_MODE = textureMode();
 import { snapshot, restore, SaveSlots } from './save.js';
@@ -42,7 +43,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.47.0';
+export const VERSION = '0.48.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -610,6 +611,7 @@ function setState(s) {
   state = s;
   ui.title.hidden = s !== 'title';
   ui.pause.hidden = s !== 'paused';
+  if (s === 'paused') refreshGoal();
   ui.controls.hidden = s !== 'controls';
   ui.dead.hidden = s !== 'deadmenu';
   ui.slots.hidden = s !== 'slots';
@@ -632,12 +634,17 @@ function play() {
 let busy = false;
 async function startLevel(diff = G?.difficulty ?? 'normal') {
   if (busy) return;
-  if (G?.fresh && G.difficulty === diff) { G.fresh = false; play(); speak('start'); return; }   // niveau déjà prêt et jamais joué
+  if (G?.fresh && G.difficulty === diff) { G.fresh = false; play(); speak('start'); announceGoal(); return; }   // niveau déjà prêt et jamais joué
   busy = true;
   ui.loading.hidden = false;
   try { await loadLevel(LEVEL_DEF, diff); } finally { ui.loading.hidden = true; busy = false; }
   play();
   speak('start');
+  announceGoal();
+}
+// T33 : l'objectif facultatif est rappelé au début du niveau (puis dans le menu pause)
+function announceGoal() {
+  if (G.def.bonus) say('Objectif facultatif : ' + G.def.bonus.text, 6);
 }
 
 // Mort : la caméra tombe, puis l'écran de mort
@@ -752,22 +759,56 @@ function useThing(u) {
 const WIN_LINES = ['Another day, another scrapyard.', 'That was the warm-up, right?', 'Somebody call a recycling truck.'];
 function fillTally(el) {
   el.replaceChildren();
-  const rows = summary({ time: G.time, kills: G.kills, total: G.total, secretsFound: G.world.secrets.filter(s => s.found).length, secretsTotal: G.world.secrets.length });
+  const rows = summary(result());
   for (const [k, v] of rows) {
     const dt = document.createElement('dt'); dt.textContent = k;
     const dd = document.createElement('dd'); dd.textContent = v;
     el.append(dt, dd);
   }
 }
+// T33 : résultat du niveau, médailles (record gardé d'une partie à l'autre)
+function result() {
+  return { time: G.time, kills: G.kills, total: G.total, secretsFound: G.world.secrets.filter(s => s.found).length, secretsTotal: G.world.secrets.length,
+    par: G.def.par ?? 0, bonus: G.def.bonus ?? null, bonusDone: !!G.bonusDone };
+}
+const MEDAL_COLORS = { robots: ['#e8b04a', '#8a5a14'], secrets: ['#9fd0ff', '#2a5a8a'], time: ['#f0f0f0', '#6a6f78'], bonus: ['#9fe08a', '#2a6a2a'] };
+const MEDAL_MARKS = { robots: 'M-7 4 L0 -8 L7 4 Z', secrets: 'M-6 0 A6 6 0 1 1 6 0 A6 6 0 1 1 -6 0 M2 2 L8 8', time: 'M0 -8 V0 L6 4', bonus: 'M-7 0 L-2 6 L8 -6' };
+function medalSVG(id) {
+  const [c1, c2] = MEDAL_COLORS[id];
+  return `<svg viewBox="-20 -24 40 46" aria-hidden="true"><path d="M-9 -24 L-3 -10 L3 -10 L9 -24 Z" fill="#b03028"/><path d="M-3 -24 L0 -12 L3 -24 Z" fill="#e8d8c0"/>`
+    + `<circle r="15" cy="4" fill="${c2}"/><circle r="12.5" cy="4" fill="${c1}"/><g transform="translate(0 4)" stroke="${c2}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${MEDAL_MARKS[id]}"/></g></svg>`;
+}
+function showMedals(el) {
+  const r = result(), got = earned(r);
+  const rec = record(loadRecords(), G.def.id ?? G.def.name, got, G.time);
+  saveRecords(rec.all);
+  el.replaceChildren(...available(r).map(m => {
+    const li = document.createElement('li');
+    li.className = (got.includes(m.id) ? 'got' : '') + (rec.fresh.includes(m.id) ? ' fresh' : '');
+    li.dataset.medal = m.id;
+    const desc = m.id === 'bonus' ? r.bonus.text : m.id === 'time' ? `Moins de ${formatTime(r.par)}` : m.desc;
+    li.innerHTML = medalSVG(m.id) + `<b>${m.name}</b><small>${desc}</small>` + (rec.fresh.includes(m.id) ? '<span class="new">Nouveau</span>' : '');
+    return li;
+  }));
+  return got;
+}
+function refreshGoal() {
+  const el = document.getElementById('pause-goal'), b = G?.def.bonus;
+  el.hidden = !b;
+  if (!b) return;
+  el.textContent = 'Objectif facultatif : ' + b.text + (G.bonusDone ? ' — accompli !' : '');
+  el.classList.toggle('done', !!G.bonusDone);
+}
 function finishLevel() {
   if (state !== 'playing') return;
   if (document.pointerLockElement) document.exitPointerLock();
   sound('secret');
   const next = nextLevel(G.def.id);
-  if (!next) { speak('exit'); sound('fireworks'); fillTally(ui.victory.querySelector('.tally')); setState('victory'); return; }
+  if (!next) { speak('exit'); sound('fireworks'); fillTally(ui.victory.querySelector('.tally')); showMedals(ui.victory.querySelector('.medals')); setState('victory'); return; }
   ui.summary.querySelector('#summary-title').textContent = G.def.name + ' : terminé';
   ui.summary.querySelector('.tagline').textContent = '« ' + (speak('exit')?.text ?? WIN_LINES[0]) + ' »';
   fillTally(ui.summary.querySelector('.tally'));
+  showMedals(ui.summary.querySelector('.medals'));
   setState('summary');
 }
 document.getElementById('btn-continue').addEventListener('click', async () => {
@@ -782,6 +823,7 @@ document.getElementById('btn-continue').addEventListener('click', async () => {
   play();
   say(G.def.name, 3);
   speak('start');
+  if (G.def.bonus) setTimeout(() => { if (state === 'playing') announceGoal(); }, 3200);
 });
 document.getElementById('btn-victory-menu').addEventListener('click', () => setState('title'));
 document.getElementById('btn-credits').addEventListener('click', () => setState('credits'));
@@ -809,6 +851,7 @@ async function loadSave(d) {
       broken: (kind, k) => breakThing(kind, k, true),
     });
     G.time = d.time; G.kills = d.kills; G.difficulty = d.difficulty;
+    G.bonusDone = bonusDone(G.def.bonus, G);
     for (const e of G.enemies) if (!e.dead && !e.hidden) e.syncBox(G.level);
     G.fresh = false;
     if (G.world.changes.length) rebuildLevelMesh();
@@ -1246,6 +1289,11 @@ function step() {
     refreshHud();
   }
   G.time += STEP;
+  // T33 : objectif facultatif (vérifié deux fois par seconde)
+  if (G.def.bonus && !G.bonusDone && (G.bonusT = (G.bonusT ?? 0) - STEP) <= 0) {
+    G.bonusT = 0.5;
+    if (bonusDone(G.def.bonus, G)) { G.bonusDone = true; sound('secret'); say('Objectif facultatif accompli !', 3.5); }
+  }
   for (const ev of world.update(STEP, player)) {
     if (ev.type === 'secret') { sound('secret'); say(`Secret trouvé ! (${ev.found}/${ev.total})`, 3); speak('secret'); refreshTally(); }
     if (ev.type === 'key') { sound('key'); say('Carte ' + (KEY_NAMES[ev.color] || ev.color) + ' ramassée.'); refreshKeys(); }

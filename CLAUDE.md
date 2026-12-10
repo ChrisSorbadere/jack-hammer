@@ -19,7 +19,8 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   Ne pas alourdir sans mesurer (mesure relative en rendu logiciel dans les specs).
 - Niveaux : js/levels/*.js (grille texte + légende ; vérifier les lettres en double). Voir js/levels/test-street.js comme modèle.
   Chaque niveau a un `id` stable (sauvegardes), au moins une case de sortie (`exit: true`), ses zones (`zones`, `zone:` dans la légende),
-  ses déclencheurs (`triggers`), caisses (`barrels`), robots cachés (`enemy: { hidden, group }`) et réservés (`enemy: { skill }`).
+  ses déclencheurs (`triggers`), caisses (`barrels`), robots cachés (`enemy: { hidden, group }`) et réservés (`enemy: { skill }`),
+  un temps de référence `par` (secondes) et un objectif facultatif `bonus: { kind, text }` (js/medals.js ; le texte ne doit rien dévoiler du plan).
   Un niveau terminé est ajouté à LEVELS et à CAMPAIGN (js/levels/index.js) ; 'rue-essai' n'est plus dans CAMPAIGN depuis le niveau 1
   (elle reste dans LEVELS pour les tests). Tester un niveau : `?test&god&level=<id>`. Accessibilité pas à pas : tests/reach.js
   (modèle : tests/niveau1.test.js) ; parcours navigateur : tests/t16-niveau1.spec.js. Orientation de départ : `start: [i, j, yaw]`.
