@@ -293,6 +293,10 @@ const soldier = (name, i, j, rot, more = {}) => quad(name, i, j, rot, { health: 
 const crawler = (name, i, j, rot, more = {}) => quad('rampant-' + name, i, j, rot, { health: 20, type: 'crawler', ...more });   // « rampant » : éclats rouges
 const drone = (name, i, j, fly, more = {}) => [name, 'assets/scifi/drone.json', 1.0, X(i), X(j), 0, 0.8, { anim: 'Idle', fly, enemy: { health: 30, type: 'drone', ...more } }];
 const brute = (name, i, j, rot, h = 2.6, more = {}) => [name, 'assets/scifi/trilobite.json', h, X(i), X(j), rot, 0.7, { anim: 'Idle', enemy: { health: 220, type: 'brute', ...more } }];
+// T35 : kamikaze (petit, jaune, clignote), soldat à bouclier, réparateur (drone vert)
+const kamikaze = (name, i, j, rot, more = {}) => [name, 'assets/scifi/quadshell.json', 0.6, X(i), X(j), rot, 0.7, { anim: 'Look', tint: 0xffc840, glow: 0xff8a00, enemy: { health: 15, type: 'kamikaze', ...more } }];
+const shield = (name, i, j, rot, more = {}) => quad(name, i, j, rot, { health: 80, type: 'shield', ...more }, { tint: 0xa8bcd8 });
+const medic = (name, i, j, fly, more = {}) => [name, 'assets/scifi/drone.json', 0.9, X(i), X(j), 0, 0.8, { anim: 'Idle', fly, tint: 0x80ffa0, glow: 0x20ff60, enemy: { health: 35, type: 'medic', ...more } }];
 const E = -Math.PI / 2, Wd = Math.PI / 2, S = Math.PI, N = 0;   // orientations (vers l'est, l'ouest, le sud, le nord)
 
 const robots = [
@@ -308,7 +312,10 @@ const robots = [
   crawler('superette1', 6, 51, S, { group: 'superette', hidden: true }),
   crawler('superette2', 12, 53, N, { group: 'superette', hidden: true }),
   crawler('superette3', 11, 51, S, { group: 'superette', hidden: true }),
-  brute('final-brute', 58, 44, Wd, 3.0, { group: 'final', hidden: true }),
+  // T35 : mini-boss du niveau (chef de patrouille), qui surgit avec le dernier groupe
+  [ 'final-brute', 'assets/scifi/trilobite.json', 3.8, X(58), X(44), Wd, 0.7, { anim: 'Idle', tint: 0xb05040, glow: 0xff3010, enemy: { health: 650, type: 'boss1', group: 'final', hidden: true } }],
+  kamikaze('rue-kamikaze', 26, 45, Wd),
+  medic('rue-reparateur', 46, 44, 2.6),
   crawler('final1', 63, 46, Wd, { group: 'final', hidden: true }),
   crawler('final2', 64, 42, Wd, { group: 'final', hidden: true }),
   // parking
@@ -318,6 +325,8 @@ const robots = [
   crawler('parking-rampant1', 3, 26, E),
   crawler('parking-rampant2', 6, 27, E),
   brute('parking-brute', 10, 17, S, 2.6, { skill: 'normal' }),
+  shield('parking-bouclier', 15, 24, N),
+  kamikaze('parking-kamikaze', 9, 26, E, { skill: 'normal' }),
   drone('parking-drone', 7, 20, 1.3, { skill: 'brutal' }),
   crawler('parking-cache1', 6, 8, S, { group: 'parking', hidden: true }),
   crawler('parking-cache2', 11, 7, S, { group: 'parking', hidden: true }),
@@ -333,6 +342,7 @@ const robots = [
   crawler('open-rampant1', 36, 28, N, { group: 'openspace' }),
   crawler('open-rampant2', 42, 19, Wd, { group: 'openspace' }),
   soldier('open-soldat4', 33, 17, S, { skill: 'brutal' }),
+  shield('open-bouclier', 39, 22, Wd, { skill: 'normal' }),
   crawler('cafet-rampant', 44, 36, N),
   crawler('wc-rampant', 23, 27, E),
   brute('reunion-brute', 29, 3, S),
@@ -349,6 +359,8 @@ const robots = [
   soldier('toit-soldat2', 66, 10, Wd),
   soldier('toit-soldat3', 68, 31, Wd, { skill: 'normal' }),
   crawler('toit-rampant', 58, 30, N),
+  medic('toit-reparateur', 58, 12, 2.4),
+  kamikaze('toit-kamikaze', 60, 28, N, { skill: 'normal' }),
   brute('toit-brute', 64, 35, Wd, 3.0, { skill: 'brutal' }),
   drone('toit-cache1', 60, 19, 3.0, { group: 'toits', hidden: true }),
   drone('toit-cache2', 68, 24, 3.0, { group: 'toits', hidden: true }),

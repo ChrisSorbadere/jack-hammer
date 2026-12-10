@@ -211,6 +211,15 @@ Test : tests/medals.test.js + tests/t33-medailles.spec.js
 - [x] Barre d'état : les 6 armes sur deux colonnes ; grenades et charges rebondissent sur tous les objets solides (robots compris)
 Test : tests/explosives.test.js, tests/save.test.js, tests/t34-explosifs.spec.js
 
+### T35 — Nouveaux robots et mini-boss (lot 6 de docs/IDEES.md)
+- [x] Kamikaze (petit, jaune) : fonce sur Jack, sa mèche bipe et clignote tout près, puis il explose ; détruit avant, il explose aussi (réaction en chaîne possible) ; compte comme robot détruit
+- [x] Soldat à bouclier : bouclier d'énergie bleu devant lui, qui arrête les tirs de face sous la tête (de dos, de côté, dans la tête : touché ; explosions : normal)
+- [x] Réparateur (drone vert) : soigne l'allié le plus abîmé (rayon vert), se tient loin de Jack, ne tire jamais : cible prioritaire
+- [x] Mini-boss « Chef de patrouille » (boss1 : brute de 3,8 m, salve de 5, charge plus rapide) : barre de vie en haut de l'écran quand il est en alerte, grosse explosion et butin assuré
+- [x] Variantes des modèles existants (teinte, taille, éléments ajoutés) : aucun nouveau modèle à télécharger
+- [x] Niveau 1 : 3 kamikazes, 2 boucliers, 2 réparateurs ; le mini-boss remplace la brute de la dernière embuscade (voir docs/spoilers/niveau-1.md)
+Test : tests/enemies.test.js + tests/t35-robots.spec.js
+
 ## Phase 4 — Contenu
 Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
 Pour chaque niveau : 1) plan et solution dans docs/spoilers/niveau-N.md, 2) construction zone par zone, 3) tests, 4) Chris joue et signale les problèmes, 5) ajustements.
@@ -273,3 +282,4 @@ Critères : 8.1, 8.15
 - 10/12 : lot 3 (décor vivant) → T32 (v0.47.0). Chris a choisi un Jack « déjanté, vantard ». Particules rondes au lieu de petits carrés.
 - 10/12 : lot 4 (bilan à médailles) → T33 (v0.48.0). Chaque niveau de la campagne doit avoir par et bonus (test).
 - 10/12 : lot 5 (charges télécommandées, mines laser) → T34 (v0.49.0). Comme chez Duke, la mine saute là où elle est posée : un robot qui coupe le rayon loin d'elle est peu touché.
+- 10/12 : lot 6 (nouveaux robots, mini-boss) → T35 (v0.50.0). Un mini-boss par niveau à partir de maintenant (type boss1 ou suivant).

@@ -23,7 +23,7 @@ test('T23 — la brute lâche du butin ; la benne se fouille une fois ; sauvegar
     await pg.waitForFunction(() => window.__jh.pickups.some(p => p.dropped), null, { timeout: 3000 });
     const loot = await drops();
     assert.equal(loot.length, 1);
-    assert.ok(['rockets', 'armor', 'medkit'].includes(loot[0]), loot[0]);
+    assert.ok(['rockets', 'armor', 'medkit', 'grenades'].includes(loot[0]), loot[0]);
     // la benne : tirage forcé (quelque chose, et le 1er objet de la table : une trousse, qui reste au sol, santé pleine)
     await J(() => { const p = window.__jh.player; p.x = 8; p.z = 17.2; p.y = 0.2; p.yaw = 0; p.pitch = -0.3; window.__rnd = Math.random; Math.random = () => 0; });
     await pg.waitForTimeout(200);

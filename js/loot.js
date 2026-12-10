@@ -4,6 +4,8 @@ export const ROBOT_LOOT = {
   melee: { chance: 0.3, table: [['health', 2], ['shells', 1]] },                                   // mini-araignée
   shooter: { chance: 0.6, table: [['shells', 3], ['bullets', 3], ['health', 2], ['armor', 1], ['grenades', 1]] },    // soldat
   flyer: { chance: 0.45, table: [['bullets', 2], ['fuel', 2], ['health', 1]] },                     // drone
+  kamikaze: { chance: 0.25, table: [['health', 1]] },
+  medic: { chance: 0.8, table: [['health', 2], ['medkit', 1], ['fuel', 1]] },                     // réparateur : du matériel de soin
   brute: { chance: 1, table: [['rockets', 2], ['armor', 2], ['medkit', 2], ['grenades', 2], ['charges', 1], ['mines', 1]] },
 };
 export const FRIDGE_LOOT = { chance: 0.7, table: [['health', 5], ['medkit', 1]] };                     // frigo : à manger, à boire

@@ -61,3 +61,8 @@ Grille 72 × 56 cases de 2 m (144 × 112 m). i = colonne (x = 2i + 1 au centre),
 - `skill: 'normal'` : brute du parking, une mini-araignée de la rue, un soldat des toits.
 - `skill: 'brutal'` : un soldat de la rue, un drone du parking, un soldat de l'open space (hors groupe), une brute sur le toit sud.
 - Les groupes utilisés par des déclencheurs « killed » (`openspace`) n'ont aucun robot réservé.
+
+## Ajouts du 10/12 (T35, v0.50.0)
+- Le groupe « final » (déclencheur carte jaune + entrée dans la rue est) contient désormais le mini-boss « Chef de patrouille » (type boss1, 650 PV) à la place de la brute finale : barre de vie en haut de l'écran, butin assuré (trousse + roquettes).
+- Nouveaux robots : rue-kamikaze (rue, case 26,45), rue-reparateur (drone vert, 46,44), parking-bouclier (15,24), parking-kamikaze (9,26, normal+), open-bouclier (open space 39,22, normal+), toit-reparateur (58,12), toit-kamikaze (60,28, normal+).
+- T34 : charges télécommandées au parking (case 17,29), mines laser dans le hall des bureaux (40,36). T32 : bouches d'incendie (27 ; 83,4), (107 ; 83,4), (77 ; 94,6), fontaine dans le hall (56,3 ; 72). Objectif facultatif : ouvrir les 3 bouches.

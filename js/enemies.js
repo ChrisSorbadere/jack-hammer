@@ -8,6 +8,8 @@ import { groundAt } from './physics.js';
 //   flyer   : vole, tourne autour du joueur et tire vite (drone)
 //   melee   : fonce et mord, en groupe (mini-araignée)
 //   brute   : lent, salve de 3 tirs, et charge quand il est à mi-distance (grand marcheur)
+//   T35 : kamikaze (fonce, clignote, explose), bouclier (soldat protégé de face), réparateur (drone qui soigne ses alliés),
+//         chef de patrouille (mini-boss : brute plus grosse, plus rapide, salve de 5)
 export const TYPES = {
   // head : à partir de quelle fraction de la hauteur un tir compte comme « dans la tête » (T30)
   soldier: { kind: 'shooter', head: 0.68, speed: 2.4, sight: 30, fov: 0.2, attackRange: 18, reaction: 0.7, fireRate: 1.7,
@@ -19,7 +21,26 @@ export const TYPES = {
   brute: { kind: 'brute', head: 0.74, speed: 1.5, sight: 30, fov: 0.1, attackRange: 20, reaction: 1.0, fireRate: 3.0,
     projSpeed: 12, damage: 10, spread: 0.02, volley: 3, chargeMin: 5, chargeMax: 14, chargeSpeed: 7.5,
     chargeTime: 1.8, chargeCool: 6, chargeDamage: 25, anims: { walk: 'Walk', run: 'Run', attack: 'Attack', idle: 'Idle' } },
+  kamikaze: { kind: 'kamikaze', speed: 6.4, sight: 24, fov: -0.3, reaction: 0.25, fuseRange: 1.7, fuse: 0.7,
+    anims: { walk: 'Run', attack: 'Attack', idle: 'Idle' } },
+  shield: { kind: 'shooter', head: 0.68, shield: 0.85, speed: 1.8, sight: 28, fov: 0.2, attackRange: 16, reaction: 0.8, fireRate: 1.9,
+    projSpeed: 14, damage: 8, spread: 0.035, anims: { walk: 'Walk', attack: 'Attack', idle: 'Idle' } },
+  medic: { kind: 'medic', speed: 3.6, sight: 26, fov: 0, reaction: 0.4, healRate: 14, healRange: 7, keepAway: 9, scan: 18,
+    anims: { walk: 'Idle', attack: 'Attack', idle: 'Idle' } },
+  boss1: { kind: 'brute', head: 0.74, boss: 'Chef de patrouille', speed: 2.0, sight: 34, fov: 0.1, attackRange: 24, reaction: 0.7, fireRate: 2.3,
+    projSpeed: 14, damage: 11, spread: 0.03, volley: 5, chargeMin: 4, chargeMax: 16, chargeSpeed: 9, chargeTime: 1.8, chargeCool: 4.5, chargeDamage: 30,
+    anims: { walk: 'Walk', run: 'Run', attack: 'Attack', idle: 'Idle' } },
 };
+// Explosion d'un kamikaze (faite par le jeu : événement 'explode')
+export const KAMIKAZE_BLAST = { damage: 45, radius: 3.6 };
+
+// T35 : bouclier frontal — le tir venant de face (cône de ±55°) et sous la tête est arrêté
+export function shieldBlocks(e, from, point) {
+  if (!e.type?.shield || e.dead) return false;
+  if (point && e.head != null && point.y >= e.y + e.height * e.head) return false;
+  const dx = from.x - e.x, dz = from.z - e.z, d = Math.hypot(dx, dz) || 1, h = e.heading;
+  return (Math.sin(h) * dx + Math.cos(h) * dz) / d > Math.cos(55 * Math.PI / 180);
+}
 
 export class Enemy {
   constructor({ name, obj, clips = [], health = 60, radius = 0.6, height = 1.5, fly = 0, idle = 'Idle', box = null, type = null, yawOffset = 0, group = null, hidden = false }) {
@@ -170,7 +191,7 @@ export class Enemy {
     if (this.state === 'idle') { this.anim(T.anims.idle); return; }
     this.react = Math.max(0, this.react - dt);
     if (this.stun > 0) { this.stun -= dt; this.anim(T.anims.idle); return; }
-    const behaviour = { shooter: this.shooter, flyer: this.flyer, melee: this.melee, brute: this.bruteThink }[T.kind];
+    const behaviour = { shooter: this.shooter, flyer: this.flyer, melee: this.melee, brute: this.bruteThink, kamikaze: this.kamikaze, medic: this.medic }[T.kind];
     behaviour.call(this, dt, ctx, { sees, dist, target });
   }
 
@@ -249,6 +270,55 @@ export class Enemy {
     if (!sees && Math.hypot(goal.x - this.x, goal.z - this.z) < 1) { this.lastSeen = null; this.state = 'idle'; }
   }
 
+  // Kamikaze : fonce droit sur le joueur ; tout près, la mèche s'allume (bips, clignotement), puis il explose
+  kamikaze(dt, ctx, { sees, dist }) {
+    const T = this.type, { player } = ctx;
+    if (this.fuseT != null) {
+      this.fuseT -= dt;
+      this.flash = Math.floor(this.fuseT * 10) % 2 ? 0.05 : 0;
+      if (this.fuseT <= 0) { this.fuseT = null; ctx.onEvent?.(this, 'explode'); }
+      return;
+    }
+    if (!sees && !this.lastSeen) { this.state = 'idle'; return; }
+    if (sees && dist < this.radius + T.fuseRange && Math.abs(player.y - this.y) < 1.5) {
+      this.fuseT = T.fuse; this.anim(T.anims.attack); ctx.onEvent?.(this, 'fuse');
+      return;
+    }
+    this.anim(T.anims.walk);
+    const goal = sees ? { x: player.x, z: player.z } : this.lastSeen;
+    this.moveTo(goal, T.speed, dt, ctx, { direct: sees });
+    if (!sees && Math.hypot(goal.x - this.x, goal.z - this.z) < 1) { this.lastSeen = null; this.state = 'idle'; }
+  }
+
+  // Réparateur : vole vers l'allié le plus abîmé et le soigne (rayon vert) en restant loin du joueur ; ne tire jamais
+  medic(dt, ctx, { sees, dist }) {
+    const T = this.type, { player, others = [] } = ctx;
+    let best = null, worst = 1;
+    for (const o of others) {
+      if (o === this || o.dead || o.hidden || !o.type || o.type.kind === 'medic') continue;
+      const ratio = o.health / o.maxHealth;
+      if (ratio < worst && Math.hypot(o.x - this.x, o.z - this.z) < T.scan) { worst = ratio; best = o; }
+    }
+    this.healing = null;
+    let goal = null;
+    if (best) {
+      const d = Math.hypot(best.x - this.x, best.z - this.z);
+      if (d < T.healRange) {
+        this.healing = best;
+        best.health = Math.min(best.maxHealth, best.health + T.healRate * dt);
+        if ((this.healSound = (this.healSound ?? 0) - dt) <= 0) { this.healSound = 0.8; ctx.onEvent?.(this, 'heal'); }
+      }
+      // garde l'allié à portée, du côté opposé au joueur
+      const ax = best.x - player.x, az = best.z - player.z, a = Math.hypot(ax, az) || 1;
+      goal = { x: best.x + ax / a * 3, z: best.z + az / a * 3 };
+    } else if (sees && dist < T.keepAway) {
+      goal = { x: this.x - (player.x - this.x) / (dist || 1) * 4, z: this.z - (player.z - this.z) / (dist || 1) * 4 };   // s'éloigne
+    }
+    if (goal) this.moveTo(goal, T.speed, dt, ctx, { direct: true, faceGoal: !this.healing });
+    if (this.healing) this.face(this.healing.x, this.healing.z, dt, 8);
+    else if (sees) this.face(player.x, player.z, dt, 4);
+  }
+
   bruteThink(dt, ctx, { sees, dist, target }) {
     const T = this.type, { player, lvl } = ctx;
     if (this.charge) {
@@ -295,7 +365,8 @@ export class Enemy {
     this.deadT = 0;
     this.charge = null;
     // les petits robots (mini-araignées, drone) volent en éclats ; les gros s'effondrent
-    this.gib = this.type?.kind === 'melee' || this.type?.kind === 'flyer' || this.height < 1;
+    this.gib = ['melee', 'flyer', 'kamikaze', 'medic'].includes(this.type?.kind) || this.height < 1;
+    this.healing = null;
     if (this.clips.death) {
       this.mixer.stopAllAction();
       const a = this.mixer.clipAction(this.clips.death);

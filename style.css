@@ -79,7 +79,7 @@ nav.row { flex-direction: row; flex-wrap: wrap; justify-content: center; }
 @keyframes ouch { 0% { filter: brightness(1.6) sepia(1) hue-rotate(-40deg) saturate(4); transform: translateX(-3px); } 50% { transform: translateX(3px); } 100% { filter: none; transform: none; } }
 @media (prefers-reduced-motion: reduce) { #face.ouch { animation: none; } }
 /* armes : 1 à 6 sur deux colonnes, et leurs munitions */
-#arms { list-style: none; margin: 0; padding: 0; display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1px .4rem; font-size: .76rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
+#arms { list-style: none; margin: 0; padding: 0; display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1px .8rem; font-size: .76rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
 #arms li { display: grid; grid-template-columns: 1em 1fr auto; gap: .3rem; white-space: nowrap; padding: 0 .35rem; border-radius: 3px; color: #7d828c; }
 #arms li.owned { color: #e9e3d6; }
 #arms li.current { background: #f2a33a; color: #1a1206; font-weight: 800; }
@@ -103,6 +103,12 @@ nav.row { flex-direction: row; flex-wrap: wrap; justify-content: center; }
 #st-gren { flex-direction: row; align-items: center; gap: .4rem; }
 #st-gren .lab { margin: 0; }
 #st-gren b { font-size: .95rem; color: #c8d890; text-shadow: none; min-width: 2ch; }
+/* T35 : barre de vie du mini-boss */
+#boss { position: absolute; top: 1.2rem; left: 50%; transform: translateX(-50%); width: min(34rem, 70vw); text-align: center; pointer-events: none; }
+#boss[hidden] { display: none; }
+#boss b { display: block; font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; color: #ffb0a0; text-shadow: 0 2px 3px #000; margin-bottom: .25rem; }
+#boss > i { display: block; height: 10px; background: #2a1414cc; border: 1px solid #ff705080; border-radius: 5px; overflow: hidden; }
+#boss > i > i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #c02010, #ff6a30); transition: width .15s; }
 /* T30 : marque de touche sur le viseur (rouge : dans la tête) */
 .hitmark { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; transform: translate(-50%, -50%); color: #fff; opacity: 0; pointer-events: none; }
 .hitmark.show { animation: hitmark 260ms ease-out; }

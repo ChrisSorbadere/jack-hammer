@@ -7,7 +7,7 @@ import { groundAt } from './physics.js';
 import { World, KEY_NAMES } from './world.js';
 import { createWorldMeshes } from './worldmesh.js';
 import { setupControlsScreen } from './controls-ui.js';
-import { Enemy } from './enemies.js';
+import { Enemy, shieldBlocks, KAMIKAZE_BLAST } from './enemies.js';
 import { Weapons, WEAPONS, KICK, MELEE, PUNCH, SHAKE, ORDER } from './weapons.js';
 import { Grenades, GRENADE, CHARGE } from './grenades.js';
 import { Mines, MINE } from './mines.js';
@@ -44,7 +44,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.49.0';
+export const VERSION = '0.50.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -337,6 +337,27 @@ function grenadeMesh(k) {
   while (grenadePool.length <= k) { const m = buildGrenade(); scene.add(m); grenadePool.push(m); }
   return grenadePool[k];
 }
+// T35 : bouclier d'énergie (hexagones bleus) et rayon de soin
+let shieldTex = null;
+function shieldMesh(e) {
+  if (!shieldTex) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+    const c = cv.getContext('2d');
+    c.strokeStyle = 'rgba(140,210,255,0.9)'; c.lineWidth = 2;
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+      const cx = x * 18 + (y % 2) * 9 + 4, cy = y * 16 + 6;
+      c.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; c.lineTo(cx + Math.cos(a) * 8, cy + Math.sin(a) * 8); } c.closePath(); c.stroke();
+    }
+    const g = c.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(60,160,255,0.15)'); g.addColorStop(1, 'rgba(60,160,255,0.45)');
+    c.fillStyle = g; c.fillRect(0, 0, 128, 128);
+    shieldTex = new THREE.CanvasTexture(cv); shieldTex.colorSpace = THREE.SRGBColorSpace;
+  }
+  const w = e.radius * 2.4, h = e.height * e.type.head * 0.95;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: shieldTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+  m.userData.h = h;
+  return m;
+}
+const healBeamMat = new THREE.MeshBasicMaterial({ color: 0x40ff70, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false });
 const chargePool = [], minePool = [];
 function chargeMesh(k) {
   while (chargePool.length <= k) { const m = buildCharge(1); scene.add(m); chargePool.push(m); }
@@ -447,8 +468,11 @@ async function loadLevel(def, diff = 'normal', carry = null) {
         radius: Math.max(0.3, Math.min(size.x, size.z) * 0.5 * shrink), height: size.y, fly: opt.fly || 0, box,
         type: opt.enemy.type, yawOffset: opt.enemy.yawOffset ?? 0, group: opt.enemy.group, hidden: !!opt.enemy.hidden }));
       if (opt.enemy.hidden) removeBox(level, box);
-      const T = g.enemies[g.enemies.length - 1].type;
+      const en = g.enemies[g.enemies.length - 1], T = en.type;
       if (T) { T.reaction *= D.reaction; for (const k of ['fireRate', 'biteRate']) if (T[k]) T[k] *= D.fire; }
+      // T35 : bouclier d'énergie devant le soldat (rangé avec lui : masqué derrière les murs) ; rayon vert du réparateur
+      if (T?.shield) { en.shieldMesh = shieldMesh(en); m.parent.add(en.shieldMesh); }
+      if (T?.kind === 'medic') { en.beam = new THREE.Mesh(beamGeo, healBeamMat); en.beam.visible = false; group.add(en.beam); }
       return;
     }
     const clip = m.userData.clips.find(c => c.name === opt.anim) || m.userData.clips[0];
@@ -530,6 +554,7 @@ const ui = {
   weapon: document.querySelector('#st-ammo .lab'),
   jet: document.getElementById('st-jet'),
   gren: document.querySelector('#st-gren b'),
+  boss: document.getElementById('boss'), bossName: document.querySelector('#boss b'), bossBar: document.querySelector('#boss i i'),
   hitmark: document.getElementById('hitmark'),
   jetVal: document.querySelector('#st-jet b'),
   hurt: document.getElementById('hurt'),
@@ -958,6 +983,11 @@ function shoot() {
       if (h.enemy.hit(spec.damage) === 'kill') blastBarrel(h.enemy, 0.05);
       fx.sparks(h.point, null, 4, 0xffc080, 2);
       wallHit = true;
+    } else if (h.enemy && shieldBlocks(h.enemy, player, h.point)) {
+      // T35 : le bouclier arrête le tir (de face, sous la tête)
+      fx.sparks(h.point, null, 6, 0x8fd0ff, 3);
+      if (!touched) sound('plasmaHit', { volume: 0.6 });
+      h.enemy.wake(player); wallHit = true;
     } else if (h.enemy) {
       // T30 : tir dans la tête = dégâts doublés ; étincelles de métal (plus fournies dans la tête)
       const inHead = isHeadshot(h.enemy, h.point);
@@ -1091,8 +1121,19 @@ function dropLoot(e) {
   if (cellAt(G.level, Math.floor(x / G.level.cell), Math.floor(z / G.level.cell)).solid) { x = e.x; z = e.z; }
   spawnPickup(type, x, z);
 }
+// T35 : kamikaze — il explose (mèche ou détruit), blessant tout ce qui l'entoure
+function kamikazeBoom(e) {
+  if (!e.dead) { e.hit(1e6); onKill(e); }
+}
 function onKill(e) {
   G.kills++;
+  if (e.type?.kind === 'kamikaze') G.delayed.push({ p: { x: e.x, y: e.y + 0.3, z: e.z }, t: 0.05, spec: KAMIKAZE_BLAST, self: 1 });
+  if (e.type?.boss) {                                  // mini-boss : grosse explosion, butin assuré
+    fx.blast({ x: e.x, y: e.y + 1, z: e.z }); sound('explosion'); shake = Math.max(shake, 0.4);
+    fx.sparks({ x: e.x, y: e.y + e.height * 0.6, z: e.z }, null, 80, 0xffa040, 8);
+    const dx = player.x - e.x, dz = player.z - e.z, d = Math.hypot(dx, dz) || 1, off = e.radius + 0.6;
+    for (const [k, t] of [[-0.6, 'medkit'], [0.6, 'rockets']]) spawnPickup(t, e.x + (dx / d) * off - (dz / d) * k, e.z + (dz / d) * off + (dx / d) * k);
+  }
   refreshTally();
   dropLoot(e);
   speak(G.inBarrel ? 'blast' : e.type?.kind === 'brute' ? 'big' : 'kill');
@@ -1306,7 +1347,7 @@ addEventListener('resize', resize); resize(); applyQuality();
 const STEP = 1 / 60;
 let acc = 0, last = performance.now(), fpsT = 0, frames = 0;
 const fpsEl = document.getElementById('fps');
-const ENEMY_SOUNDS = { bite: 'bite', charge: 'roar', slam: 'kickHit', crash: 'crash' };
+const ENEMY_SOUNDS = { bite: 'bite', charge: 'roar', slam: 'kickHit', crash: 'crash', fuse: 'beep', heal: 'heal' };
 let thinkCtx = null, jetT = 0, stepT = 0;
 function step() {
   const { level, world, enemies, projectiles } = G;
@@ -1315,7 +1356,11 @@ function step() {
     onShot: e => sound({ flyer: 'droneShot', brute: 'bruteShot' }[e.type.kind] || 'enemyShot', { volume: hearing(e) }),
     hurt: d => hurt(d),
     push: (dx, dz, f) => player.push(dx, dz, f),
-    onEvent: (e, name) => { sound(ENEMY_SOUNDS[name], { volume: hearing(e) }); if (name === 'slam' || name === 'crash') shake = Math.max(shake, 0.25); },
+    onEvent: (e, name) => {
+      if (name === 'explode') { kamikazeBoom(e); return; }
+      sound(ENEMY_SOUNDS[name], { volume: hearing(e) });
+      if (name === 'slam' || name === 'crash') shake = Math.max(shake, 0.25);
+    },
   };
   // bruits de pas
   const spd = Math.hypot(player.vx || 0, player.vz || 0);
@@ -1337,7 +1382,7 @@ function step() {
   // T34 : charges qui roulent, explosions différées (détonateur), mines laser
   if (G.charges.update(STEP, level, []).bounces) sound('bounce', { volume: 0.6 });
   for (const x of G.delayed) x.t -= STEP;
-  for (const x of G.delayed.filter(x => x.t <= 0)) { G.delayed.splice(G.delayed.indexOf(x), 1); explode(x.p, x.spec, 0.5, false); if (state !== 'playing') return; }
+  for (const x of G.delayed.filter(x => x.t <= 0)) { G.delayed.splice(G.delayed.indexOf(x), 1); explode(x.p, x.spec, x.self ?? 0.5, false); if (state !== 'playing') return; }
   if (G.mines.list.length) {
     const bodies = enemies.filter(e => !e.dead && !e.hidden);
     bodies.push({ x: player.x, z: player.z, y: player.y, radius: 0.35, height: 1.8 });
@@ -1495,6 +1540,28 @@ function frame(now) {
       beam.material.opacity = 0.45 + Math.random() * 0.25;
     });
     for (let k = G.mines.list.length; k < minePool.length; k++) minePool[k].visible = false;
+    // T35 : boucliers devant les soldats, rayons de soin, barre de vie du mini-boss
+    let boss = null;
+    for (const e of G.enemies) {
+      if (e.shieldMesh) {
+        const s = e.shieldMesh, on = !e.dead && !e.hidden, h = e.heading;
+        s.visible = on;
+        if (on) { s.position.set(e.x + Math.sin(h) * (e.radius + 0.18), e.y + s.userData.h / 2 + 0.05, e.z + Math.cos(h) * (e.radius + 0.18)); s.rotation.y = h; s.material.opacity = 0.75 + Math.sin(now / 90) * 0.15; }
+      }
+      if (e.beam) {
+        const t = !e.dead && e.healing;
+        e.beam.visible = !!t;
+        if (t) {
+          const a = { x: e.x, y: e.y + e.height * 0.4, z: e.z }, b = { x: t.x, y: t.y + t.height * 0.6, z: t.z };
+          e.beam.position.set(a.x, a.y, a.z); e.beam.lookAt(b.x, b.y, b.z);
+          e.beam.scale.set(3, 3, Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z));
+          e.beam.material.opacity = 0.45 + Math.random() * 0.3;
+        }
+      }
+      if (e.type?.boss && !e.dead && !e.hidden && e.state !== 'idle' && Math.hypot(e.x - player.x, e.z - player.z) < 45) boss = e;
+    }
+    ui.boss.hidden = !boss || state !== 'playing';
+    if (boss) { ui.bossName.textContent = boss.type.boss; ui.bossBar.style.width = Math.max(0, boss.health / boss.maxHealth * 100) + '%'; }
     for (let k = nr; k < rocketPool.length; k++) rocketPool[k].visible = false;
     for (const pk of G.pickups) if (!pk.taken) {
       pk.mesh.rotation.y = now / 700 + pk.phase;

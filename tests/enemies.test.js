@@ -96,3 +96,51 @@ test('brute : s\'étourdit en chargeant dans un mur', () => {
   run(e, 3, ctx);
   assert.ok(ctx.log.events.includes('crash') || ctx.log.events.includes('charge'));
 });
+
+// T35 — nouveaux robots
+import { shieldBlocks, TYPES } from '../js/enemies.js';
+test('T35 — kamikaze : fonce, allume sa mèche tout près, puis explose (événement)', () => {
+  const player = { x: 20, y: 0, z: 7 };
+  const ctx = context(player);
+  const e = make('kamikaze', 4, 7, { h: 0.7 }); ctx.others = [e];
+  e.wake(player);
+  run(e, 5, ctx);
+  assert.ok(ctx.log.events.includes('fuse'));
+  assert.ok(ctx.log.events.includes('explode'));
+  assert.equal(ctx.log.hurt, 0, 'il ne mord pas : c\'est l\'explosion (faite par le jeu) qui blesse');
+});
+
+test('T35 — bouclier : arrête les tirs de face sous la tête, pas ceux de dos ni dans la tête', () => {
+  const e = make('shield', 10, 10);
+  e.obj.rotation.y = 0;                             // regarde vers +Z
+  assert.ok(shieldBlocks(e, { x: 10, z: 20 }, { y: 0.8 }), 'de face');
+  assert.ok(shieldBlocks(e, { x: 14, z: 20 }, { y: 0.8 }), 'un peu de biais');
+  assert.ok(!shieldBlocks(e, { x: 10, z: 0 }, { y: 0.8 }), 'de dos');
+  assert.ok(!shieldBlocks(e, { x: 20, z: 10 }, { y: 0.8 }), 'de côté');
+  assert.ok(!shieldBlocks(e, { x: 10, z: 20 }, { y: 1.4 }), 'dans la tête');
+  assert.ok(!shieldBlocks(make('soldier', 10, 10), { x: 10, z: 20 }, { y: 0.8 }), 'soldier sans bouclier');
+});
+
+test('T35 — réparateur : soigne l\'allié abîmé à portée, ne blesse jamais', () => {
+  const player = { x: 26, y: 0, z: 7 };
+  const ctx = context(player);
+  const ally = make('soldier', 10, 7); ally.health = 30; ally.type = { ...ally.type, sight: 0 };   // allié aveugle : reste sur place
+  const m = make('medic', 4, 3, { fly: 2 });
+  ctx.others = [ally, m];
+  m.wake(player);
+  run(m, 4, ctx);
+  assert.ok(ally.health > 60, `soigné : ${ally.health.toFixed(0)}`);
+  assert.ok(ctx.log.events.includes('heal'));
+  assert.equal(ctx.log.hurt, 0);
+  run(m, 10, ctx);
+  assert.equal(ally.health, ally.maxHealth, 'jamais au-delà du maximum');
+});
+
+test('T35 — chef de patrouille : brute renforcée, avec un nom pour la barre de vie', () => {
+  assert.equal(TYPES.boss1.kind, 'brute');
+  assert.ok(TYPES.boss1.volley > TYPES.brute.volley && TYPES.boss1.chargeSpeed > TYPES.brute.chargeSpeed);
+  assert.match(TYPES.boss1.boss, /\w/);
+  const b = make('boss1', 4, 7, { h: 4 });
+  b.die();
+  assert.ok(!b.gib, 'il s\'effondre');
+});
