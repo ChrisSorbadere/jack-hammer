@@ -1,4 +1,4 @@
-# Passation — Jack Hammer (état au 06/12/2026, v0.45.0)
+# Passation — Jack Hammer (état au 10/12/2026, v0.45.0)
 
 Document pour reprendre le travail dans une **nouvelle conversation**, sans relire tout l'historique.
 À lire après CLAUDE.md (règles) ; le détail est dans PLAN.md (tâches et « Écarts »), PIEGES.md (erreurs à ne pas refaire)
@@ -18,7 +18,9 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 - Après le push : `gh api "repos/ChrisSorbadere/jack-hammer/actions/runs?per_page=1"` → vérifier « success ».
 - Captures pour juger un rendu : petits scripts Playwright jetables (`?test&god&level=centre-ville`, robots passifs avec
   `e.type = null` avant « Nouvelle partie », placer `window.__jh.player`), à ne pas committer.
-- Machine de référence : **l'iMac de Chris** (60 i/s constants sur le niveau 1). Le PC Linux est abandonné (décision du 06/12).
+- Machine de référence : **l'iMac de Chris** — iMac 21,5" mi-2011 (iMac12,1) sous Linux Mint, SSD, 8 Go, carte **Radeon 6750M/6770M
+  à 512 Mo seulement** (non remplaçable raisonnablement), écran 1920 × 1080. Chris a vu des baisses à 50 i/s et a dû baisser la
+  résolution. Le PC Linux est abandonné (décision du 06/12). Voir §6 « Performance » et « Matériel ».
 - Réseau : seuls npm, GitHub et `dl.polyhaven.org` (URL directes de textures) passent. Pas d'ambientCG, pas de démos hf.space.
 
 ## 3. Ce qui existe (au-delà du moteur de base : armes, robots, sauvegardes, difficulté, déclencheurs, secrets…)
@@ -62,6 +64,23 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
   Penser à y réutiliser : décalques (affiches, enseignes, devantures), décoration intérieure (inner, dont hublot, guichet, verrière, radiateur
   encore inutilisés), lamp(), sièges bien orientés, cachettes, meubles à portes.
 - Pistes ouvertes : voitures piste 2, modèle 3D de Jack, ambiances, musiques et répliques.
+- **Idées tirées des grands FPS** (Duke Nukem 3D, Halo, Ion Fury, Prodeus, Dusk, Shadow Warrior) : 13 lots proposés dans
+  **docs/IDEES.md** (sensation de tir, grenade + coup de crosse, décor vivant, bilan à médailles, nouvelles armes et robots,
+  glissade, ustensiles, carte automatique, moments forts…). **Non validés** : 2 questions ouvertes (par quoi commencer ;
+  degré d'humour). Les poser à Chris avant d'attaquer un lot.
+- **Performance (discussion du 06-07/12, rien de codé)** : la mémoire de la carte (512 Mo) est la vraie limite.
+  1. D'abord demander à Chris ce qu'affiche `chrome://gpu` (WebGL doit être « Hardware accelerated ») et
+     `glxinfo -B | grep -E "Device|OpenGL version"` (paquet mesa-utils) ; lui conseiller le plein écran (F11) et les mises à jour Mint.
+  2. Puis, côté jeu : textures compressées KTX2/Basis (≈ ÷4 à ÷6 en mémoire ; décodeur three.js ≈ 0,5 Mo ; outil de conversion
+     à trouver et tester dans l'environnement — vérifier la doc three.js via Context7), résolution automatique sous 60 i/s,
+     budget par niveau vérifié par les tests (mémoire des textures, appels de dessin, lumières).
+  3. Découper un niveau en secteurs chargés à la demande : écarté pour l'instant (gain faible, modèles partagés entre zones).
+  - Mesure du 06/12 : 36 images de décoration = 0,9 Mo à télécharger, ≈ 52 Mo en mémoire graphique ; appels de dessin
+    inchangés grâce au masquage (335 au départ du niveau 1).
+- **Matériel (07/12)** : Chris envisage un mini-PC (Radeon 780M) + écran 24". Configurations comparées : Minisforum UM870 Slim
+  32/1 To ≈ 749 € (Amazon.es) ; GMKtec K8 Plus ≈ 919 € complet ou 389,99 € sans mémoire ni disque ; Beelink SER8 ≈ 969 € ;
+  écrans Viewsonic VA2432-MHD-3 ≈ 93 € ou Lenovo L24-4C 144 Hz ≈ 120 € (PcComponentes). Rien d'acheté. Si l'achat se fait,
+  l'iMac reste la machine « petite config » pour tester, et l'aider à installer Linux Mint sur le mini-PC.
 
 ## 7. Façon de travailler avec Chris
 - Il préfère **prendre le temps et bien faire** ; aime le **réalisme photo** ; joue et signale des défauts précis (très utile).

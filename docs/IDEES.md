@@ -1,0 +1,46 @@
+# Idées tirées des grands FPS — feuille de route proposée (07/12/2026)
+
+Comparaison faite avec Duke Nukem 3D, Halo, Ion Fury, Prodeus, Dusk et Shadow Warrior.
+Version complète (avec sources) dans le document Claude « Jack Hammer — idées tirées des grands FPS » :
+https://claude.ai/artifact/Rxh8t5bpyhA3JP7Tbd53ft
+**Rien n'est validé par Chris** : deux questions restent ouvertes (voir en bas). Les lots se font un par un, testés, sans spoiler de niveau.
+
+## Ce qu'on retient de chaque jeu
+| Jeu | À reprendre pour Jack Hammer |
+|---|---|
+| Duke Nukem 3D | Interactivité partout (tout s'utilise ou se casse), routes multiples, armes « à idées », petites histoires dans le décor |
+| Halo | Grenade et coup de crosse sans changer d'arme ; groupes d'ennemis avec un chef ; « 30 s de fun » rejouées dans des lieux variés |
+| Ion Fury | Beaucoup de secrets, tirs secondaires, dégâts localisés (tête), niveaux en boucle, un niveau à bord d'un véhicule en marche |
+| Prodeus | Robots qui se démontent, traces qui restent au sol, bilan avec objectifs, carte automatique, capacités débloquées pour revenir |
+| Dusk | Glissade, secrets en cascade de plus en plus généreux, niveau secret, montrer la porte avant la clé |
+| Shadow Warrior | Véhicules et tourelles, gadgets de piège, réparties du héros |
+
+## Déjà en place (ne pas refaire)
+Coup de pied, fusil à pompe, mitrailleuse, lance-roquettes, jetpack, 4 robots (soldat, araignée, drone, brute), clés, interrupteurs,
+murs fissurés/coulissants/faux, téléporteurs, cachettes, butin, placards et frigos, miroirs, monter sur les meubles, bilan de niveau,
+sauvegardes, difficulté, déclencheurs.
+
+## Lots proposés (ordre conseillé)
+| Lot | Contenu | Effort | Idéal pour |
+|---|---|---|---|
+| 1. Sensation de tir | Recul, tremblement d'écran, étincelles, impacts et taches persistants, dégâts à la tête | Faible | Tout de suite |
+| 2. Triangle de combat | Touche grenade, coup de crosse, pistolet de départ à munitions infinies | Faible | Tout de suite |
+| 3. Décor vivant | Toilettes/fontaines/bouches d'incendie soignantes, vitres et néons qui cassent, objets « pour le plaisir » avec répliques | Faible à moyen | Chaque niveau |
+| 4. Bilan et objectifs | Temps de référence, médailles robots/secrets/temps, objectif secondaire facultatif | Faible | Avant le niveau 2 |
+| 5. Armes à idées (1) | Charges télécommandées, mines laser | Moyen | Niveau 2 |
+| 6. Nouveaux robots | Kamikaze, bouclier frontal, réparateur ; un mini-boss par niveau | Moyen | 1 ou 2 par niveau |
+| 7. Mouvement | Glissade, échelles, ramper dans les conduits | Moyen | Niveau 2 (égouts) |
+| 8. Ustensiles | Vision nocturne, bottes étanches, leurre holographique, stimulant ; inventaire à l'écran | Moyen | Niveaux 2-3 |
+| 9. Armes à idées (2) | Rayon réducteur (gag : renvoyé par un miroir, il rétrécit Jack), canon cryogénique, marteau-piqueur | Moyen à élevé | Niveaux 3-4 |
+| 10. Carte automatique | Se dessine en explorant ; objet qui révèle toute la carte | Moyen | Avant le niveau 3 |
+| 11. Groupes intelligents | Chef + sous-fifres qui fuient, couverture, apparitions par téléportation, arènes à vagues | Élevé | Progressif |
+| 12. Moments forts | Rame de métro en marche, tourelle pilotable, eau et plongée, niveau secret | Élevé | Un par niveau |
+| 13. Musique dynamique | Calme en exploration, montée en combat | Faible (dès réception des MP3) | Dès les musiques |
+
+Autres idées notées : tir secondaire par arme, bombes rouleuses à tête chercheuse, chausse-trapes, écrans de surveillance (caméras),
+billard/flipper/juke-box, secrets en cascade, méga-secret par niveau, histoires sans texte dans le décor, niveaux qui jouent avec
+l'espace en fin de campagne (vaisseau), humour visuel (affiches et enseignes parodiques inventées, aucune marque réelle).
+
+## Questions ouvertes à Chris (posées en commentaire dans le document, sans réponse au 10/12)
+1. Commencer par les lots 1 et 2, ou par les armes à idées, ou attendre la fin du niveau 2 ?
+2. Degré d'humour de Jack : second degré sobre (façon Ion Fury) ou plus déjanté (façon Duke) ?
