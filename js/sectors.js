@@ -19,7 +19,7 @@ export class LightPool {
   update(p) {
     const near = this.lights
       .map(l => ({ l, d: Math.hypot(l.x - p.x, l.z - p.z) }))
-      .filter(o => o.d < (o.l.distance || 20) + this.margin)
+      .filter(o => !o.l.broken && o.d < (o.l.distance || 20) + this.margin)     // lumière cassée (T32) : éteinte
       .sort((a, b) => a.d - b.d)
       .slice(0, this.slots.length)
       .map(o => o.l);

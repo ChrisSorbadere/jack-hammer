@@ -16,6 +16,34 @@ function holeTexture() {
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
+// Fêlure en étoile : impact blanc, rayons et cercles brisés
+export function crackTexture(size = 256, bg = null) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = size;
+  const g = cv.getContext('2d'), c = size / 2;
+  if (bg) { const b = g.createLinearGradient(0, 0, size, size); b.addColorStop(0, bg[0]); b.addColorStop(1, bg[1]); g.fillStyle = b; g.fillRect(0, 0, size, size); }
+  g.strokeStyle = 'rgba(235,245,250,0.85)'; g.lineCap = 'round';
+  const rays = 11 + Math.floor(Math.random() * 5), ends = [];
+  for (let k = 0; k < rays; k++) {
+    const a = k / rays * 6.283 + Math.random() * 0.3, len = c * (0.55 + Math.random() * 0.42);
+    g.lineWidth = 1.2 + Math.random() * 1.2;
+    g.beginPath(); g.moveTo(c, c);
+    let x = c, y = c;
+    for (let s = 1; s <= 4; s++) { const r = len * s / 4, b = a + (Math.random() - 0.5) * 0.25; x = c + Math.cos(b) * r; y = c + Math.sin(b) * r; g.lineTo(x, y); }
+    g.stroke(); ends.push(a);
+  }
+  for (const r of [0.14, 0.3, 0.5]) {                                  // cercles brisés entre les rayons
+    g.lineWidth = 1;
+    for (let k = 0; k < rays; k++) if (Math.random() < 0.7) {
+      const a0 = ends[k], a1 = ends[(k + 1) % rays] + (k + 1 === rays ? 6.283 : 0), R = c * r * (0.85 + Math.random() * 0.3);
+      g.beginPath(); g.moveTo(c + Math.cos(a0) * R, c + Math.sin(a0) * R); g.lineTo(c + Math.cos(a1) * R, c + Math.sin(a1) * R); g.stroke();
+    }
+  }
+  const gr = g.createRadialGradient(c, c, 0, c, c, c * 0.12);
+  gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, size, size);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
 // Tache irrégulière (huile, brûlure) : plusieurs disques flous superposés
 function blotTexture(rgb, alpha) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 128;
@@ -63,21 +91,25 @@ export function createFx(scene) {
   }
   const mat = map => new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
   const holes = pool(mat(holeTexture()), 0.16, 240);
+  const cracks = pool(mat(crackTexture()), 1, 60);
   const oil = pool(mat(blotTexture('rgba(14,12,10,', 0.85)), 1.2, 40);
   const scorch = pool(mat(blotTexture('rgba(6,5,4,', 0.9)), 2.6, 30);
   function decal(p, n) { put(holes, p, n, 0.7 + Math.random() * 0.6, 0.012); }
   const UP = { x: 0, y: 1, z: 0 };
   function stain(p, kind = 'oil', size = 1) { put(kind === 'oil' ? oil : scorch, p, UP, size * (0.8 + Math.random() * 0.4), 0.015 + Math.random() * 0.004); }
-  function clear() { for (const P of [holes, oil, scorch]) { P.n = 0; P.m.count = 0; } }
+  function clear() { for (const P of [holes, oil, scorch, cracks]) { P.n = 0; P.m.count = 0; } }
+  // T32 : vitre fêlée en étoile (taille en mètres)
+  function crack(p, n, size = 0.7) { put(cracks, p, n, size * (0.9 + Math.random() * 0.2), 0.03); }
 
-  // Étincelles : 300 particules
-  const N = 300;
+  // Étincelles : 500 particules
+  const N = 500;
   const pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
   const vel = new Float32Array(N * 3), life = new Float32Array(N);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  const points = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.07, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  // particules rondes et douces (T32 : plus de petits carrés)
+  const points = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.09, map: radialTexture('rgba(255,255,255,1)', 'rgba(255,255,255,0)'), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   points.frustumCulled = false;
   scene.add(points);
   let pIdx = 0;
@@ -91,6 +123,18 @@ export function createFx(scene) {
       vel.set([(Math.random() - 0.5 + nx) * speed, (Math.random() * 0.8 + ny * 0.5) * speed, (Math.random() - 0.5 + nz) * speed], i * 3);
       col.set([c.r, c.g, c.b], i * 3);
       life[i] = 0.25 + Math.random() * 0.3;
+    }
+  }
+
+  // T32 : jet d'eau étroit (bouche d'incendie) : gouttes qui montent presque droit puis retombent
+  function jet(p, count, color, up = 5.5, spread = 0.35) {
+    c.set(color);
+    for (let k = 0; k < count; k++) {
+      const i = pIdx++ % N;
+      pos.set([p.x + (Math.random() - 0.5) * 0.06, p.y, p.z + (Math.random() - 0.5) * 0.06], i * 3);
+      vel.set([(Math.random() - 0.5) * spread, up * (0.8 + Math.random() * 0.3), (Math.random() - 0.5) * spread], i * 3);
+      col.set([c.r, c.g, c.b], i * 3);
+      life[i] = 1.1 + Math.random() * 0.3;
     }
   }
 
@@ -154,5 +198,5 @@ export function createFx(scene) {
     flashT = Math.max(0, flashT - dt);
   }
   for (let i = 0; i < N; i++) pos[i * 3 + 1] = -999;
-  return { decal, stain, clear, counts: () => ({ holes: holes.m.count, oil: oil.m.count, scorch: scorch.m.count }), sparks, muzzle, blast, burst, setFloor, update, flashSprite: radialTexture('rgba(255,240,180,1)', 'rgba(255,140,30,0)') };
+  return { decal, stain, crack, jet, clear, counts: () => ({ holes: holes.m.count, oil: oil.m.count, scorch: scorch.m.count, cracks: cracks.m.count }), sparks, muzzle, blast, burst, setFloor, update, flashSprite: radialTexture('rgba(255,240,180,1)', 'rgba(255,140,30,0)') };
 }

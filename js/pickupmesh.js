@@ -34,6 +34,35 @@ const MODELS = {
   rocket: ['assets/guns/rpg.json', 0.22, { rotY: -Math.PI / 2 }],
 };
 
+// Équipements du décor vivant (T32), en volumes simples : bouche d'incendie rouge, fontaine à eau
+export function buildFixture(kind) {
+  const g = new THREE.Group();
+  const L = c => new THREE.MeshLambertMaterial({ color: c });
+  if (kind === 'hydrant') {
+    const red = L(0xb5251c), dark = L(0x5a1410), metal = L(0x9a9a92);
+    const add = (geo, mat, x, y, z, rx = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, 0, rz); g.add(m); return m; };
+    add(new THREE.CylinderGeometry(0.17, 0.19, 0.06, 14), dark, 0, 0.03, 0);                   // socle
+    add(new THREE.CylinderGeometry(0.12, 0.13, 0.5, 14), red, 0, 0.31, 0);                    // fût
+    add(new THREE.CylinderGeometry(0.15, 0.15, 0.05, 14), red, 0, 0.56, 0);                   // collerette
+    const cap = new THREE.Group(); cap.name = 'cap';
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), red); dome.position.y = 0.58; cap.add(dome);
+    const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.06, 5), metal); nut.position.y = 0.72; cap.add(nut);
+    g.add(cap);
+    for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.045, 0.05, 0.12, 10), red, s * 0.15, 0.4, 0, 0, Math.PI / 2);   // sorties latérales
+    add(new THREE.CylinderGeometry(0.065, 0.07, 0.1, 10), red, 0, 0.36, 0.15, Math.PI / 2);   // grosse sortie avant
+    add(new THREE.CylinderGeometry(0.04, 0.04, 0.03, 5), metal, 0, 0.36, 0.21, Math.PI / 2);
+  } else if (kind === 'fountain') {
+    const steel = L(0xb8bcc2), base = L(0x6d7178), dark = L(0x3a3d42);
+    const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
+    add(new THREE.BoxGeometry(0.34, 0.86, 0.3), base, 0, 0.43, -0.02);                        // colonne
+    add(new THREE.BoxGeometry(0.46, 0.08, 0.42), steel, 0, 0.9, 0.02);                        // vasque
+    add(new THREE.BoxGeometry(0.36, 0.02, 0.3), dark, 0, 0.94, 0.03);                         // fond de la vasque
+    add(new THREE.CylinderGeometry(0.015, 0.02, 0.08, 8), steel, 0.06, 0.98, -0.02);          // bec
+    add(new THREE.BoxGeometry(0.06, 0.04, 0.05), dark, 0.16, 0.72, 0.14);                     // bouton
+  }
+  return g;
+}
+
 export async function pickupMesh(type) {
   const g = new THREE.Group();
   if (MODELS[type]) {

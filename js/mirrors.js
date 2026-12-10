@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Reflector } from '../lib/addons/objects/Reflector.js';
 import { mirrorActive } from './sectors.js';
 import { jackView, reflectPoint } from './jack.js';
+import { crackTexture } from './fx.js';
 
 // Jack n'a pas de corps pour la caméra du joueur : il vit dans un calque que seules les caméras des miroirs voient.
 export const JACK_LAYER = 1;
@@ -38,14 +39,31 @@ export function buildMirrors(defs = [], floorAt, size = 256) {
     frame.position.set(d.x, y, d.z); frame.rotation.y = d.rot ?? 0;
     refl.visible = false;
     group.add(frame, refl, plain);
-    return { d, refl, plain, on: false };
+    return { d, refl, plain, on: false, broken: false, y, w, h };
   });
+  // T32 : miroir brisé par un tir — plus de reflet, glace grise fêlée
+  let brokenMat = null;
+  function shatter(k) {
+    const m = list[k];
+    if (!m || m.broken) return false;
+    brokenMat ??= new THREE.MeshLambertMaterial({ map: crackTexture(512, ['#6f7a84', '#3e464e']) });
+    m.broken = true; m.on = false; m.refl.visible = false; m.plain.visible = true; m.plain.material = brokenMat;
+    return true;
+  }
+  // indice du miroir sous le point touché (sur le mur), ou -1
+  function at(p) {
+    return list.findIndex(m => {
+      const nx = Math.sin(m.d.rot ?? 0), nz = Math.cos(m.d.rot ?? 0), dx = p.x - m.d.x, dz = p.z - m.d.z;
+      return Math.abs(dx * nx + dz * nz) < 0.25 && Math.abs(dx * nz - dz * nx) <= m.w / 2 && Math.abs(p.y - m.y) <= m.h / 2;
+    });
+  }
   const jack = list.length ? jackMesh() : null;
   if (jack) group.add(jack);
   // p : joueur ; camera : caméra du joueur (ses copies réfléchies doivent voir le calque de Jack)
   function update(p, camera) {
     let near = null;
     for (const m of list) {
+      if (m.broken) continue;
       m.on = mirrorActive(m.d, p, m.on);
       m.refl.visible = m.on; m.plain.visible = !m.on;
       if (m.on && camera) m.refl.getReflectionCamera(camera).layers.enable(JACK_LAYER);
@@ -62,5 +80,5 @@ export function buildMirrors(defs = [], floorAt, size = 256) {
     jack.scale.set(JACK_H * V.aspect * (v.flip ? -1 : 1), JACK_H, 1);
   }
   function dispose() { for (const m of list) m.refl.dispose(); }
-  return { group, list, update, dispose, jack };
+  return { group, list, update, dispose, jack, at, shatter };
 }

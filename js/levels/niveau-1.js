@@ -565,6 +565,9 @@ export default {
     { id: 'serveurs', x: X(43), z: 24.25 },
   ],
   mirrors: [{ x: X(25) + 1, z: 46.02, y: 1.5, w: 3, h: 1.3, rot: 0 }],
+  // T32 : bouches d'incendie au bord des trottoirs, fontaine à eau dans le hall des bureaux
+  fixtures: [{ kind: 'hydrant', x: 27, z: 83.4 }, { kind: 'hydrant', x: 107, z: 83.4 }, { kind: 'hydrant', x: 77, z: 94.6, rot: Math.PI },
+    { kind: 'fountain', x: 56.3, z: 72, rot: Math.PI / 2 }],
   teleports: [{ id: 'enseigne', x: X(30), z: X(53), to: [X(53), X(50), 0], active: false }],
   barrels: [
     { x: X(65), z: X(41) }, { x: X(64) + 0.3, z: X(41) + 0.9 }, { x: X(37), z: X(54) - 0.2 },

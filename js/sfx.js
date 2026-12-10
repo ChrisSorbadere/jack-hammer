@@ -125,6 +125,14 @@ function synth(name, t) {
     case 'mg': noise(t, 0.09, 3000, 0.45); tone(t, 0.06, 160, 60, 0.4); break;
     case 'pistol': noise(t, 0.08, 3600, 0.4); tone(t, 0.05, 200, 80, 0.35); break;
     case 'headshot': tone(t, 0.1, 520, 140, 0.5, 'square'); break;
+    // T32 : décor vivant (sons synthétisés en attendant de vrais enregistrements)
+    case 'flush': noise(t, 1.4, 700, 0.45); noise(t + 0.2, 1.0, 1800, 0.2, 'bandpass'); break;
+    case 'water': noise(t, 0.7, 1500, 0.35, 'bandpass'); noise(t, 0.5, 600, 0.2); break;
+    case 'can': tone(t, 0.08, 900, 700, 0.3, 'triangle'); noise(t + 0.1, 0.35, 5000, 0.25, 'bandpass'); break;
+    case 'bleep': for (let k = 0; k < 4; k++) tone(t + k * 0.09, 0.08, [660, 880, 990, 1320][k], [660, 880, 990, 1320][k], 0.18, 'square'); break;
+    case 'rumble': tone(t, 1.0, 55, 50, 0.4, 'sawtooth'); break;
+    case 'glass': noise(t, 0.35, 6500, 0.55, 'highpass'); for (let k = 0; k < 5; k++) tone(t + 0.04 + k * 0.05, 0.12, 2500 + k * 700, 1800 + k * 500, 0.12, 'triangle'); break;
+    case 'zap': tone(t, 0.25, 1800, 120, 0.25, 'sawtooth'); noise(t, 0.2, 4000, 0.2, 'bandpass'); break;
     case 'rocket': noise(t, 0.6, 900, 0.5); break;
     case 'explosion': noise(t, 1.1, 500, 1.0); tone(t, 0.8, 90, 25, 0.9); break;
     case 'empty': noise(t, 0.04, 4000, 0.3, 'bandpass'); break;

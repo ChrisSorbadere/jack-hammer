@@ -111,3 +111,29 @@ Fichiers MP3 en boucle :
 | death-1.mp3 | [pained, bitter] Damn. Those tin cans got lucky. |
 | death-2.mp3 | [gasping, defiant] I'll be back. With a bigger gun. |
 | death-3.mp3 | [weak, sarcastic] Note to self: dodge the glowing balls. |
+
+## Décor vivant (ajout du 10/12, ton « déjanté, vantard »)
+
+| Fichier | À coller dans ElevenLabs |
+|---|---|
+| toilet-1.mp3 | [relieved sigh] Ahh. Even heroes gotta go. |
+| toilet-2.mp3 | [proud, grinning] Flushed with success! |
+| toilet-3.mp3 | [smug] That's one load the robots won't get. |
+| drink-1.mp3 | [after a gulp, satisfied] Tap water. The breakfast of champions. |
+| drink-2.mp3 | [cocky] Hydrated and dangerous. |
+| soda-1.mp3 | [after a burp, delighted] Sugar, caffeine, and pure awesome. |
+| soda-2.mp3 | [satisfied] Ahh. Robot-free since 1987. |
+| arcade-1.mp3 | [scoffing] High score? Please. I AM the high score. |
+| arcade-2.mp3 | [reluctant] No time to play. Real robots to scrap. |
+| arcade-3.mp3 | [playful] Insert coin. Insert Jack. |
+| washer-1.mp3 | [firm, amused] Nope. This vest stays dirty. It's lucky. |
+| tv-1.mp3 | [bored] Nothing on. Just like always. |
+| tv-2.mp3 | [news anchor voice, then smug] Breaking news: Jack Hammer is awesome. |
+| mirror-1.mp3 | [admiring himself] Damn, I'm good-looking. |
+| mirror-2.mp3 | [mock surprise] Who's the handsome devil? Oh. It's me. |
+| glass-1.mp3 | [not sorry at all] Oops. Put it on my tab. |
+| glass-2.mp3 | [shrugging] Who needs windows anyway? |
+| lights-1.mp3 | [menacing whisper] Lights out, tin cans. |
+| lights-2.mp3 | [smooth, flirty] Mood lighting. |
+| hydrant-1.mp3 | [laughing, splashing] Free shower! Don't mind if I do. |
+| hydrant-2.mp3 | [after a gulp] Ahh. City water. Tastes like victory. |

@@ -19,7 +19,8 @@ test('T12h — meubles : distributeur (santé), borne d\'arcade qui s\'allume', 
     await pg.keyboard.press('KeyE');
     await pg.waitForTimeout(300);
     assert.equal(await J(() => window.__jh.stats.health), 60, '+10 santé');
-    assert.match(await pg.textContent('#msg'), /soda/);
+    assert.match(await pg.textContent('#msg'), /\+10 santé/);
+    assert.match(await pg.textContent('#subtitle'), /Sugar|Robot-free/, 'réplique de Jack (T32)');
     // borne d'arcade : E l'allume
     await J(() => { const p = window.__jh.player; p.x = 30; p.z = 9.4; p.yaw = Math.PI; });
     const glow = () => J(() => { let e = 0; window.__jh.scene.getObjectByName('borne1').traverse(o => { if (o.isMesh) e = Math.max(e, o.material.emissive.getHex()); }); return e; });

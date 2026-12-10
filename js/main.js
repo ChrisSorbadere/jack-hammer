@@ -18,9 +18,10 @@ import { Triggers } from './triggers.js';
 import { Barrel, BARREL_BLAST } from './barrels.js';
 import { LightPool, asleep, Culler, bulbKind } from './sectors.js';
 import { buildMirrors } from './mirrors.js';
-import { findUsable, useProp } from './usables.js';
+import { findUsable, useProp, defaultUse } from './usables.js';
+import { glassKind, glassAt, fixtureTarget, lightTarget, inBlast, FIXTURES } from './breakables.js';
 import { themeFor, zoneAt, blend } from './zones.js';
-import { pickupMesh, buildGrenade } from './pickupmesh.js';
+import { pickupMesh, buildGrenade, buildFixture } from './pickupmesh.js';
 import { lineOfSight } from './ai.js';
 import { hitscan, spreadDirs, aimDir, explosionDamage, isHeadshot, HEADSHOT, steadySurface } from './combat.js';
 import { createFx } from './fx.js';
@@ -41,7 +42,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.46.0';
+export const VERSION = '0.47.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -155,20 +156,24 @@ function buildLights(lvl) {
   }
   group.userData.pool = pool;
   group.userData.hemi = hemi; group.userData.moon = moon;
-  group.userData.picker = new LightPool(lvl.def.lights || [], LIGHT_POOL);
-  for (const l of lvl.def.lights || []) {
+  // copies : une lumière cassée (T32) ne doit pas l'être encore au prochain chargement du niveau
+  const list = (lvl.def.lights || []).map(l => ({ ...l }));
+  group.userData.list = list;
+  group.userData.picker = new LightPool(list, LIGHT_POOL);
+  for (const l of list) {
     const cell = cellAt(lvl, Math.floor(l.x / lvl.cell), Math.floor(l.z / lvl.cell));
     const kind = bulbKind(l, cell);
+    l.kind = kind; l.ceil = cell.baseCeil;
     const glow = new THREE.Color(l.color).lerp(new THREE.Color(0xffffff), 0.55);
     if (kind === 'ceiling') {          // plafonnier : dalle lumineuse sous le plafond, dans son cadre
       const lamp = new THREE.Group();
       lamp.add(new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.05, 0.8), new THREE.MeshLambertMaterial({ color: 0x9a9ea6 })));
       const panel = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.02, 0.66), new THREE.MeshBasicMaterial({ color: glow }));
-      panel.position.y = -0.03; lamp.add(panel);
+      panel.position.y = -0.03; lamp.add(panel); l.glow = panel;
       lamp.position.set(l.x, cell.baseCeil - 0.03, l.z); group.add(lamp);
     } else if (kind === 'bulb') {
       const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), new THREE.MeshBasicMaterial({ color: glow }));
-      bulb.position.set(l.x, l.y, l.z); group.add(bulb);
+      bulb.position.set(l.x, l.y, l.z); group.add(bulb); l.glow = bulb;
     }
   }
   return group;
@@ -409,7 +414,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
     if (!opt.enemy) m.traverse(o => { if (o !== m && /^door/i.test(o.name)) doors.push(o); });
     if (doors.length) g.usables.push({ x, z, obj: m, use: { doors: true, loot: /fridge/i.test(path) ? 'fridge' : 'stash', ...opt.use }, uses: 0, last: -99,
       on: false, searched: false, path, h, rot, opt, t: 0, doorNodes: doors.map(o => ({ o, angle: hingeSide(o) * 1.75 })) });
-    else if (opt.use) g.usables.push({ x, z, obj: m, use: opt.use, uses: 0, last: -99, on: false });
+    else if (opt.use || (!opt.enemy && defaultUse(path))) g.usables.push({ x, z, obj: m, use: { ...defaultUse(path), ...opt.use }, uses: 0, last: -99, on: false });
     else if (!opt.enemy && isStash(path)) g.usables.push({ x, z, obj: m, use: { stash: true }, uses: 0, last: -99, searched: false, path, h, rot, opt });
     if (opt.enemy) {
       const size = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
@@ -429,6 +434,28 @@ async function loadLevel(def, diff = 'normal', carry = null) {
       g.mixers.push(mixer);
     }
   }));
+  // T32 : décor vivant — lumières à casser, bouches d'incendie et fontaines, miroirs où l'on s'admire
+  g.broken = { glass: new Set(), lights: new Set(), fixtures: new Set(), mirrors: new Set() };
+  g.targets = [];
+  lights.userData.list.forEach((l, k) => { const t = lightTarget(l, l.kind, k, l.ceil); if (t) g.targets.push(t); });
+  g.fixtures = (def.fixtures || []).map((f, k) => {
+    const y = groundAt(level, f.x, f.z, 0.01), m = buildFixture(f.kind);
+    m.position.set(f.x, y, f.z); m.rotation.y = f.rot ?? 0; m.updateMatrixWorld(true);
+    cullable(m, 0.4, FIXTURES[f.kind].height);
+    const box = addCollider(level, m, 1, false); box.top = box.maxY;     // les tirs visent le cylindre de la cible, pas la boîte
+    const t = fixtureTarget(f, k, y), fx0 = { f, mesh: m, target: t, jet: false };
+    g.targets.push(t);
+    const use = f.kind === 'fountain' ? { heal: 5, max: 4, sound: 'water', voice: 'drink', empty: 'Plus d\'eau.' } : { hint: 'Fermée. Un bon coup de pied ?' };
+    fx0.usable = { x: f.x, z: f.z, obj: m, use, uses: 0, last: -99, on: false };
+    g.usables.push(fx0.usable);
+    return fx0;
+  });
+  // miroir : E pour s'admirer, sauf s'il surplombe déjà un objet utilisable (lavabo…)
+  (def.mirrors || []).forEach((d, k) => {
+    const x = d.x + Math.sin(d.rot ?? 0) * 0.3, z = d.z + Math.cos(d.rot ?? 0) * 0.3;
+    if (g.usables.some(u => Math.hypot(u.x - x, u.z - z) < 1.2)) return;
+    g.usables.push({ x, z, mirror: k, use: { voice: 'mirror' }, uses: 0, last: -99, on: false });
+  });
   scene.add(group);
   fx.setFloor((x, z) => groundAt(level, x, z, 0.05));
   g.fresh = true;
@@ -451,7 +478,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   showViewmodel(weapons.current);
   deathT = -1; recoil = 0; kickT = -1; shake = 0; punch = 0; punchYaw = 0; throwT = -1;
   refreshHud();
-  Object.assign(window.__jh, { player, level, world, enemies: g.enemies, weapons, projectiles: g.projectiles, grenades: g.grenades, stats, pickups: g.pickups, triggers: g.triggers, barrels: g.barrels });
+  Object.assign(window.__jh, { player, level, world, enemies: g.enemies, weapons, projectiles: g.projectiles, grenades: g.grenades, targets: g.targets, broken: g.broken, mirrors: g.mirrors, stats, pickups: g.pickups, triggers: g.triggers, barrels: g.barrels });
   return g;
 }
 
@@ -699,8 +726,13 @@ function useThing(u) {
     say('Trouvé : ' + PICKUPS[type].label.toLowerCase() + ' !');
     return;
   }
+  if (r.voice) {                                  // T32 : réplique de Jack ; le message ne garde que la santé gagnée
+    const line = speak(r.voice);
+    if (line && r.say && !r.healed) r.say = null;
+    if (line && r.healed > 0) r.say = null;
+  }
   if (r.screen) {
-    sound('switch');
+    sound(r.fun ?? 'switch');
     u.obj.traverse(o => {
       if (!o.isMesh) return;
       o.userData.emissive0 ??= o.material.emissive.getHex();
@@ -709,9 +741,11 @@ function useThing(u) {
     return;
   }
   if (r.sound) { sound(r.sound); if (r.say) say(r.say); return; }
+  if (r.fun !== undefined || (r.voice && r.healed === undefined)) { if (r.fun) sound(r.fun); return; }
   if (r.healed > 0) { sound(u.use.sound ?? 'pickup'); refreshHud(); }
   else sound('empty');
   if (r.say) say(r.say + (r.healed > 0 ? ` (+${r.healed} santé)` : ''));
+  else if (r.healed > 0) say(`+${r.healed} santé`);
 }
 
 // --- Fin de niveau ---
@@ -772,6 +806,7 @@ async function loadSave(d) {
       spawnPickup: (t, x, z) => spawnPickup(t, x, z),
       searched: u => openStash(u),
       wakeEnemy: e => e.wake(player),
+      broken: (kind, k) => breakThing(kind, k, true),
     });
     G.time = d.time; G.kills = d.kills; G.difficulty = d.difficulty;
     for (const e of G.enemies) if (!e.dead && !e.hidden) e.syncBox(G.level);
@@ -846,10 +881,11 @@ function shoot() {
     return;
   }
   let touched = 0, wallHit = false, head = false;
-  const targets = G.enemies.concat(G.barrels);
+  const targets = G.enemies.concat(G.barrels, G.targets);
   for (const d of spreadDirs(player.yaw, player.pitch, spec.pellets, spec.spread)) {
     const h = hitscan(G.level, targets, o, d, spec.range);
     if (!h) continue;
+    if (h.enemy?.isTarget) { hitTarget(h.enemy, spec.damage, h.point); wallHit = true; continue; }
     if (h.enemy?.isBarrel) {
       if (h.enemy.hit(spec.damage) === 'kill') blastBarrel(h.enemy, 0.05);
       fx.sparks(h.point, null, 4, 0xffc080, 2);
@@ -864,7 +900,8 @@ function shoot() {
       if (r === 'kill') onKill(h.enemy);
       touched++; head ||= inHead;
     } else {
-      if (steadySurface(G.level, h.point, h.normal)) fx.decal(h.point, h.normal);
+      // T32 : vitre ou néon fêlé, miroir brisé ; sinon un impact
+      if (!shatterAt(h.point, h.normal) && steadySurface(G.level, h.point, h.normal)) fx.decal(h.point, h.normal);
       fx.sparks(h.point, h.normal, 3, 0xffc080, 2.5);
       fx.sparks(h.point, h.normal, 2, 0x8a8478, 1);          // poussière
       wallHit = true;
@@ -906,6 +943,7 @@ function explode(p, spec = WEAPONS.rocket, selfFactor = 0.5, breakWalls = true) 
       e.wake(player);
     }
   }
+  for (const t of inBlast(G.targets, p, spec.radius * 0.7)) hitTarget(t, 999, { x: t.x, y: t.y + t.height / 2, z: t.z });
   // murs fissurés soufflés par l'explosion
   const broken = breakWalls ? G.world.breakAt(p, 2.2) : [];     // les grenades ne cassent pas les murs fissurés (réservés aux roquettes)
   if (broken.length) {
@@ -1002,6 +1040,78 @@ function onKill(e) {
   // les carcasses du soldat et de la brute restent des obstacles ; les petits robots explosent
   if (e.gib) removeBox(G.level, e.box);
 }
+// --- T32 : décor vivant ---
+// Objet du décor touché (lampe, bouche d'incendie, fontaine)
+function hitTarget(t, damage, p) {
+  if (t.hit(damage) === 'break') breakThing(t.kind === 'light' ? 'lights' : 'fixtures', t.idx);
+  else fx.sparks(p, null, 4, 0xffd890, 2.5);
+}
+// Casse un élément du décor (k : son indice) ; quiet : rejoué au chargement d'une sauvegarde, sans effet ni son
+function breakThing(kind, k, quiet = false) {
+  if (G.broken[kind]?.has(k)) return;
+  G.broken[kind]?.add(k);
+  if (kind === 'lights') {
+    const l = G.lights.userData.list[k];
+    if (!l) return;
+    l.broken = true;
+    const t = G.targets.find(t => t.kind === 'light' && t.idx === k); if (t) t.dead = true;
+    if (l.glow) l.glow.material = new THREE.MeshLambertMaterial({ color: 0x2a2a2c });
+    placeLights(G.lights, player);
+    if (quiet) return;
+    fx.sparks({ x: l.x, y: l.kind === 'ceiling' ? l.ceil - 0.1 : l.y, z: l.z }, null, 25, 0xfff0c0, 4);
+    fx.burst({ x: l.x, y: l.kind === 'ceiling' ? l.ceil - 0.1 : l.y, z: l.z }, 6, [0xdfeef5, 0xb8d4e0], 0.05, 2);
+    sound('glass'); sound('zap', { delay: 0.05 });
+    speak('lights');
+  } else if (kind === 'fixtures') {
+    const F = G.fixtures[k];
+    if (!F) return;
+    F.target.dead = true;
+    if (F.f.kind === 'hydrant') {
+      F.jet = true;
+      F.mesh.getObjectByName('cap')?.removeFromParent();
+      F.usable.use = { heal: 5, max: 6, sound: 'water', voice: 'hydrant', empty: 'Plus de pression.' };
+      if (quiet) return;
+      fx.burst({ x: F.f.x, y: F.target.y + 0.7, z: F.f.z }, 6, [0xb5251c, 0x9a9a92], 0.07, 5);
+      sound('kickHit'); sound('water', { delay: 0.1 });
+    }
+  } else if (kind === 'mirrors') {
+    if (!G.mirrors.shatter(k)) return;
+    const u = G.usables.find(u => u.mirror === k);
+    if (u) u.use = { hint: 'Sept ans de malheur…' };
+    if (quiet) return;
+    const m = G.mirrors.list[k];
+    fx.burst({ x: m.d.x + Math.sin(m.d.rot ?? 0) * 0.1, y: m.y, z: m.d.z + Math.cos(m.d.rot ?? 0) * 0.1 }, 12, [0xdfeef5, 0xb8d4e0, 0x8a949c], 0.06, 2.5);
+    sound('glass');
+    speak('glass');
+  } else if (kind === 'glass') {
+    const d = G.def.decals?.[k];
+    if (!d) return;
+    const fl = groundAt(G.level, d.x, d.z, 0.01), n = { x: Math.sin(d.rot ?? 0), y: 0, z: Math.cos(d.rot ?? 0) };
+    const p = quiet || !d._hit ? { x: d.x, y: fl + d.y, z: d.z } : d._hit;
+    fx.crack(p, n, Math.min(1.1, Math.max(0.5, Math.min(d.w ?? 1, d.h ?? 1) * 0.8)));
+    if (quiet) return;
+    const neon = glassKind(d.tex) === 'neon';
+    fx.sparks(p, n, neon ? 18 : 8, neon ? 0x9fe8ff : 0xe8f4ff, neon ? 4 : 2.5);
+    fx.burst({ x: p.x + n.x * 0.1, y: p.y, z: p.z + n.z * 0.1 }, 8, [0xdfeef5, 0xb8d4e0], 0.05, 2.5);
+    sound('glass'); if (neon) sound('zap', { delay: 0.04 });
+    speak('glass');
+  }
+}
+// Vitre, néon ou miroir sous le point touché : renvoie vrai si quelque chose s'est brisé
+function shatterAt(p, n) {
+  const mk = G.mirrors.at(p);
+  if (mk >= 0 && !G.broken.mirrors.has(mk)) { breakThing('mirrors', mk); return true; }
+  const k = glassAt(G.def.decals, p, (x, z) => groundAt(G.level, x, z, 0.01));
+  if (k >= 0 && !G.broken.glass.has(k)) {
+    const d = G.def.decals[k];
+    d._hit = { x: p.x, y: p.y, z: p.z };
+    breakThing('glass', k);
+    delete d._hit;
+    return true;
+  }
+  return false;
+}
+
 // Coups au corps à corps : robots devant Jack (cône), sinon le décor. Renvoie vrai si quelque chose est touché.
 function strike(damage, range, y0) {
   const o = eye(), f = aimDir(player.yaw, 0);
@@ -1015,6 +1125,13 @@ function strike(damage, range, y0) {
     e.wake(player);
     fx.sparks({ x: e.x - f.x * e.radius, y: Math.min(e.y + e.height * 0.8, player.y + y0), z: e.z - f.z * e.radius }, null, 8, 0xffffff, 2.5);
     if (r === 'kill') onKill(e);
+    hitSomething = true;
+  }
+  for (const t of G.targets) {                         // bouche d'incendie, fontaine : on peut les frapper
+    if (t.kind === 'light' || t.dead) continue;
+    const dx = t.x - o.x, dz = t.z - o.z, d = Math.hypot(dx, dz);
+    if (d - t.radius > range || (dx * f.x + dz * f.z) / d < 0.6) continue;
+    hitTarget(t, damage, { x: t.x - f.x * t.radius, y: t.y + t.height * 0.6, z: t.z - f.z * t.radius });
     hitSomething = true;
   }
   if (!hitSomething) {
@@ -1242,6 +1359,16 @@ function frame(now) {
       pk.mesh.position.y = pk.y + 0.15 + Math.sin(now / 400 + pk.phase) * 0.06;
     }
     G.worldMeshes.update(now / 1000);
+    // T32 : jets d'eau des bouches d'incendie cassées (de près seulement) ; bruit d'eau quand on est à côté
+    if (live) for (const F of G.fixtures) {
+      if (!F.jet) continue;
+      const d = Math.hypot(F.f.x - player.x, F.f.z - player.z);
+      if (d > 25) continue;
+      F.drops = (F.drops ?? 0) + dt * 80;                     // 80 gouttes par seconde, quelle que soit la cadence
+      const n = Math.floor(F.drops); F.drops -= n;
+      if (n) fx.jet({ x: F.f.x, y: F.target.y + 0.62, z: F.f.z }, n, 0x7fb8e0);
+      if (d < 7 && (F.splash = (F.splash ?? 0) - dt) <= 0) { F.splash = 0.7; sound('water', { volume: Math.max(0.2, 1 - d / 7) }); }
+    }
     // caméra : à la mort, elle s'affaisse au sol en basculant
     const fall = deathT >= 0 ? Math.min(1, deathT / 0.9) : 0;
     const ease = 1 - (1 - fall) ** 3;
@@ -1302,7 +1429,10 @@ function frame(now) {
 }
 
 window.__jh = { THREE, leg, fx, renderer, scene, camera, get state() { return state; }, assetsReady: false, loadedModels: () => [...loaded] };
-if (TEST_MODE) window.__jh.loadLevel = async def => { await loadLevel(def); play(); };
+if (TEST_MODE) {
+  window.__jh.loadLevel = async def => { await loadLevel(def); play(); };
+  window.__jh.lightsOn = () => G.lights.userData.pool.filter(l => l.intensity > 0).length;
+}
 
 // Chargement initial : niveau en fond de l'écran titre + arme en main
 const assetsReady = Promise.all([

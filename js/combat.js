@@ -67,21 +67,31 @@ function raycastCells(lvl, o, d, maxDist) {
   return null;
 }
 
-// Rayon contre un cylindre vertical { x, z, y (pied), radius, height } ; renvoie la distance ou null
+// Rayon contre un cylindre vertical { x, z, y (pied), radius, height } : côté, dessus ou dessous ; renvoie la distance ou null
 export function rayCylinder(o, d, e) {
   const ox = o.x - e.x, oz = o.z - e.z;
+  let best = null;
   const a = d.x * d.x + d.z * d.z;
-  if (a < 1e-12) return null;
-  const b = 2 * (ox * d.x + oz * d.z), cc = ox * ox + oz * oz - e.radius * e.radius;
-  const disc = b * b - 4 * a * cc;
-  if (disc < 0) return null;
-  const s = Math.sqrt(disc);
-  for (const t of [(-b - s) / (2 * a), (-b + s) / (2 * a)]) {
-    if (t < 0) continue;
-    const y = o.y + d.y * t;
-    if (y >= e.y && y <= e.y + e.height) return t;
+  if (a > 1e-12) {
+    const b = 2 * (ox * d.x + oz * d.z), cc = ox * ox + oz * oz - e.radius * e.radius;
+    const disc = b * b - 4 * a * cc;
+    if (disc >= 0) {
+      const s = Math.sqrt(disc);
+      for (const t of [(-b - s) / (2 * a), (-b + s) / (2 * a)]) {
+        if (t < 0) continue;
+        const y = o.y + d.y * t;
+        if (y >= e.y && y <= e.y + e.height) { best = t; break; }
+      }
+    }
   }
-  return null;
+  // faces du dessus et du dessous (tir vers le haut sur une lampe, vers le bas sur une mini-araignée)
+  if (Math.abs(d.y) > 1e-9) for (const py of [e.y, e.y + e.height]) {
+    const t = (py - o.y) / d.y;
+    if (t < 0 || (best !== null && t >= best)) continue;
+    const x = ox + d.x * t, z = oz + d.z * t;
+    if (x * x + z * z <= e.radius * e.radius) best = t;
+  }
+  return best;
 }
 
 // Résultat : { enemy | null, dist, point, normal }

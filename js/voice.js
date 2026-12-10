@@ -52,6 +52,46 @@ export const LINES = {
     { id: 'exit-2', text: 'That was the warm-up, right?' },
     { id: 'exit-3', text: 'Somebody call a recycling truck.' },
   ],
+  // T32 : décor vivant (humour « déjanté, vantard », choix de Chris du 10/12)
+  toilet: [
+    { id: 'toilet-1', text: 'Ahh. Even heroes gotta go.' },
+    { id: 'toilet-2', text: 'Flushed with success!' },
+    { id: 'toilet-3', text: 'That\'s one load the robots won\'t get.' },
+  ],
+  drink: [
+    { id: 'drink-1', text: 'Tap water. The breakfast of champions.' },
+    { id: 'drink-2', text: 'Hydrated and dangerous.' },
+  ],
+  soda: [
+    { id: 'soda-1', text: 'Sugar, caffeine, and pure awesome.' },
+    { id: 'soda-2', text: 'Ahh. Robot-free since 1987.' },
+  ],
+  arcade: [
+    { id: 'arcade-1', text: 'High score? Please. I AM the high score.' },
+    { id: 'arcade-2', text: 'No time to play. Real robots to scrap.' },
+    { id: 'arcade-3', text: 'Insert coin. Insert Jack.' },
+  ],
+  washer: [{ id: 'washer-1', text: 'Nope. This vest stays dirty. It\'s lucky.' }],
+  tv: [
+    { id: 'tv-1', text: 'Nothing on. Just like always.' },
+    { id: 'tv-2', text: 'Breaking news: Jack Hammer is awesome.' },
+  ],
+  mirror: [
+    { id: 'mirror-1', text: 'Damn, I\'m good-looking.' },
+    { id: 'mirror-2', text: 'Who\'s the handsome devil? Oh. It\'s me.' },
+  ],
+  glass: [
+    { id: 'glass-1', text: 'Oops. Put it on my tab.' },
+    { id: 'glass-2', text: 'Who needs windows anyway?' },
+  ],
+  lights: [
+    { id: 'lights-1', text: 'Lights out, tin cans.' },
+    { id: 'lights-2', text: 'Mood lighting.' },
+  ],
+  hydrant: [
+    { id: 'hydrant-1', text: 'Free shower! Don\'t mind if I do.' },
+    { id: 'hydrant-2', text: 'Ahh. City water. Tastes like victory.' },
+  ],
   death: [
     { id: 'death-1', text: 'Damn. Those tin cans got lucky.' },
     { id: 'death-2', text: 'I\'ll be back. With a bigger gun.' },
@@ -63,6 +103,10 @@ const RULES = {
   start: { chance: 1 }, kill: { chance: 0.3 }, big: { chance: 0.9 }, blast: { chance: 0.6 }, secret: { chance: 0.8 },
   weapon: { chance: 1 }, lowHealth: { chance: 1 }, jetpack: { chance: 0.5 }, ambush: { chance: 1 },
   exit: { chance: 1, always: true }, death: { chance: 1, always: true },
+  // objets utilisés avec E : la réplique passe toujours ; casse : de temps en temps
+  toilet: { chance: 1, always: true }, drink: { chance: 0.7, always: true }, soda: { chance: 0.8, always: true },
+  arcade: { chance: 1, always: true }, washer: { chance: 1, always: true }, tv: { chance: 0.8, always: true },
+  mirror: { chance: 1, always: true }, hydrant: { chance: 1, always: true }, glass: { chance: 0.35 }, lights: { chance: 0.35 },
 };
 
 export class VoicePicker {

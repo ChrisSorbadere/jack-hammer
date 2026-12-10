@@ -124,6 +124,7 @@ export default {
   ],
   // T12g : miroir dans la salle forte
   mirrors: [{ x: 45, z: 2.02, y: 1.5, w: 3, h: 1.8, rot: 0 }],
+  fixtures: [{ kind: 'hydrant', x: 3.5, z: 15.4 }],
   // T12f : téléporteurs (le placard derrière le faux mur ; retour de l'arène vers la rue)
   teleports: [
     { id: 'placard', x: 56.5, z: 27, to: [22, 27, -Math.PI / 2], active: false },

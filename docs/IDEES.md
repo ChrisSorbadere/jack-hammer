@@ -3,7 +3,7 @@
 Comparaison faite avec Duke Nukem 3D, Halo, Ion Fury, Prodeus, Dusk et Shadow Warrior.
 Version complète (avec sources) dans le document Claude « Jack Hammer — idées tirées des grands FPS » :
 https://claude.ai/artifact/Rxh8t5bpyhA3JP7Tbd53ft
-**Validé le 10/12** : Chris commence par les lots 1 et 2 (faits en v0.46.0, T30-T31). Question encore ouverte : le degré d'humour. Les lots se font un par un, testés, sans spoiler de niveau.
+**Validé le 10/12** : lots 1 et 2 (v0.46.0, T30-T31), puis lot 3 (v0.47.0, T32). Humour de Jack : déjanté, vantard (façon Duke). Les lots se font un par un, testés, sans spoiler de niveau.
 
 ## Ce qu'on retient de chaque jeu
 | Jeu | À reprendre pour Jack Hammer |
@@ -25,7 +25,7 @@ sauvegardes, difficulté, déclencheurs.
 |---|---|---|---|
 | 1. Sensation de tir ✅ T30 | Recul, tremblement d'écran, étincelles, impacts et taches persistants, dégâts à la tête | Faible | Tout de suite |
 | 2. Triangle de combat ✅ T31 | Touche grenade, coup de crosse, pistolet de départ à munitions infinies | Faible | Tout de suite |
-| 3. Décor vivant | Toilettes/fontaines/bouches d'incendie soignantes, vitres et néons qui cassent, objets « pour le plaisir » avec répliques | Faible à moyen | Chaque niveau |
+| 3. Décor vivant ✅ T32 | Toilettes/fontaines/bouches d'incendie soignantes, vitres et néons qui cassent, objets « pour le plaisir » avec répliques | Faible à moyen | Chaque niveau |
 | 4. Bilan et objectifs | Temps de référence, médailles robots/secrets/temps, objectif secondaire facultatif | Faible | Avant le niveau 2 |
 | 5. Armes à idées (1) | Charges télécommandées, mines laser | Moyen | Niveau 2 |
 | 6. Nouveaux robots | Kamikaze, bouclier frontal, réparateur ; un mini-boss par niveau | Moyen | 1 ou 2 par niveau |
@@ -43,4 +43,4 @@ l'espace en fin de campagne (vaisseau), humour visuel (affiches et enseignes par
 
 ## Questions ouvertes à Chris
 1. ~~Par quoi commencer~~ → lots 1 et 2 (réponse du 10/12).
-2. Degré d'humour de Jack : second degré sobre (façon Ion Fury) ou plus déjanté (façon Duke) ?
+2. ~~Degré d'humour~~ → déjanté, vantard (réponse du 10/12).

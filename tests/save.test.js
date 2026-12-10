@@ -92,3 +92,12 @@ test('T31 — grenades sauvegardées ; une ancienne sauvegarde (sans pistolet ni
   assert.ok(k.weapons.owned.has('pistol'));
   assert.equal(k.weapons.grenades, 2);
 });
+
+test('T32 — décor cassé sauvegardé puis rejoué au chargement', () => {
+  const g = game();
+  g.broken = { glass: new Set([3]), lights: new Set([0, 2]), fixtures: new Set(), mirrors: new Set([0]) };
+  const data = JSON.parse(JSON.stringify(snapshot(g)));
+  const calls = [];
+  restore(game(), data, { broken: (kind, k) => calls.push(kind + k) });
+  assert.deepEqual(calls.sort(), ['glass3', 'lights0', 'lights2', 'mirrors0']);
+});

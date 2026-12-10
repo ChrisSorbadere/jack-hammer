@@ -39,6 +39,9 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   décoration intérieure : `inner: true` (tableaux tab_*, tapisseries tap_*, posters pos_*, int_* : hublot, guichet, aération, extincteur, EXIT…,
   helper deco() et table INNER des proportions dans niveau-1.js) : chaque pièce de chaque niveau en reçoit, test « jamais derrière un meuble » ;
   lampadaires avec lamp() (lumière dans la tête) ; sièges Kenney : dossier vers -Z (banc urbain : +Z ; WC : réservoir vers -X).
+  Décor vivant (T32) : toilettes, lavabos, distributeurs, bornes d'arcade, écrans… ont un usage par défaut (usables.js defaultUse) ;
+  `fixtures: [{ kind: 'hydrant' | 'fountain', x, z, rot }]` (bouches d'incendie au bord des trottoirs, fontaines dos au mur, testé) ;
+  plafonniers, lampadaires, vitres, vitrines, néons (ens_*) et miroirs se cassent tout seuls : rien à déclarer.
   Objet sonore utilisable : `use: { sound: 'musicbox', say }` (boîte à musique : remontage puis un air au hasard).
   Nouvelle ambiance à partir d'un WAV de Chris : `python3 tools/make-loop.py source.wav assets/sfx/amb_<nom>.mp3`, puis l'ajouter à AMBIENCES
   et incrémenter ASSET_CACHE dans sw.js si un fichier existant est remplacé.

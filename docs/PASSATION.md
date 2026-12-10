@@ -1,4 +1,4 @@
-# Passation — Jack Hammer (état au 10/12/2026, v0.46.0)
+# Passation — Jack Hammer (état au 10/12/2026, v0.47.0)
 
 Document pour reprendre le travail dans une **nouvelle conversation**, sans relire tout l'historique.
 À lire après CLAUDE.md (règles) ; le détail est dans PLAN.md (tâches et « Écarts »), PIEGES.md (erreurs à ne pas refaire)
@@ -13,8 +13,8 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 ## 2. Comment travailler (rappel des points qui coûtent cher)
 - Tout en français ; répliques du héros en anglais. Test d'abord, zéro régression, commits « Txx — … ».
 - À chaque version : VERSION (js/main.js) + CACHE_VERSION (sw.js) ; tout nouveau .js dans ASSETS de sw.js.
-- `npm test` (logique pure, ~2 s, 161 tests). Specs navigateur : `node --test --test-concurrency=1 tests/*.spec.js`
-  (38 specs, **plus de 10 minutes** : la lancer en arrière-plan avec un fichier journal, et ne jamais en lancer deux à la fois).
+- `npm test` (logique pure, ~2 s, 171 tests). Specs navigateur : `node --test --test-concurrency=1 tests/*.spec.js`
+  (39 specs, **plus de 10 minutes** : la lancer en arrière-plan avec un fichier journal, et ne jamais en lancer deux à la fois).
 - Après le push : `gh api "repos/ChrisSorbadere/jack-hammer/actions/runs?per_page=1"` → vérifier « success ».
 - Captures pour juger un rendu : petits scripts Playwright jetables (`?test&god&level=centre-ville`, robots passifs avec
   `e.type = null` avant « Nouvelle partie », placer `window.__jh.player`), à ne pas committer.
@@ -40,6 +40,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 | Décoration intérieure | assets/decor (tab_, tap_, pos_, int_…), def.decals inner: true | 48 images Gemini ; masquées une à une derrière les murs |
 | Sensation de tir (T30) | main.js shoot(), js/fx.js | recul de la vue, impacts et taches en instances (fx.counts()), tir dans la tête (TYPES.head, isHeadshot) |
 | Pistolet, crosse, grenades (T31) | js/weapons.js, js/grenades.js | touches 4, V, G ; pistolet dessiné (buildPistol) ; grenades : pas de mur fissuré |
+| Décor vivant (T32) | js/breakables.js, usables.js defaultUse | def.fixtures (hydrant, fountain) ; lumières, vitres, néons, miroirs qui cassent (G.broken, sauvegardé) |
 | Sons de Chris | js/sfx.js | amb_toits, feux d'artifice (victoire), boîte à musique (`use: { sound: 'musicbox' }`) |
 
 ## 4. Outils de préparation des images et des sons (tools/)
@@ -67,8 +68,9 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
   encore inutilisés), lamp(), sièges bien orientés, cachettes, meubles à portes.
 - Pistes ouvertes : voitures piste 2, modèle 3D de Jack, ambiances, musiques et répliques.
 - **Idées tirées des grands FPS** (Duke Nukem 3D, Halo, Ion Fury, Prodeus, Dusk, Shadow Warrior) : 13 lots proposés dans
-  **docs/IDEES.md**. Lots 1 et 2 faits (v0.46.0, T30-T31). Suite conseillée : lot 3 (décor vivant) ou 4 (bilan à médailles),
-  au choix de Chris. Question encore ouverte : degré d'humour de Jack (sobre ou déjanté) — à poser avant le lot 3.
+  **docs/IDEES.md**. Lots 1, 2 et 3 faits (v0.46.0-0.47.0, T30-T32). Humour de Jack : déjanté, vantard. Suite conseillée : lot 4
+  (bilan à médailles, avant le niveau 2) ou lot 5 (charges télécommandées, mines laser).
+- **Sons à demander à Chris** (synthétisés pour l'instant) : chasse d'eau, eau qui coule / jet, verre brisé, canette, bips d'arcade, néon qui grésille.
 - **Performance (discussion du 06-07/12, rien de codé)** : la mémoire de la carte (512 Mo) est la vraie limite.
   1. D'abord demander à Chris ce qu'affiche `chrome://gpu` (WebGL doit être « Hardware accelerated ») et
      `glxinfo -B | grep -E "Device|OpenGL version"` (paquet mesa-utils) ; lui conseiller le plein écran (F11) et les mises à jour Mint.

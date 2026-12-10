@@ -187,6 +187,15 @@ Test : tests/combat2.test.js + tests/t30-combat.spec.js
 - [x] Grenades (G ou clic milieu) : 2 au départ, 8 au plus ; rebondissent, explosent au bout de 2,2 s ou au contact d'un robot ; ne cassent pas les murs fissurés (réservés aux roquettes) ; à ramasser (par 2) dans le butin des soldats, des brutes et des cachettes ; sauvegardées et conservées d'un niveau à l'autre
 Test : tests/combat2.test.js (grenades : js/grenades.js) + tests/save.test.js + tests/t30-combat.spec.js
 
+### T32 — Décor vivant (lot 3 de docs/IDEES.md ; humour « déjanté, vantard », choix de Chris du 10/12)
+- [x] Usages par défaut selon le modèle (usables.js defaultUse) : toilettes, lavabos, éviers, distributeur soignent ; bornes d'arcade, flipper, machine à pinces, écrans, télé, lave-linge, miroir de salle de bains : objets « pour le plaisir » (son, écran, réplique) ; opt.use du niveau l'emporte
+- [x] Bouches d'incendie et fontaines à eau (def.fixtures, js/breakables.js, dessinées en volumes simples) : la bouche s'ouvre d'un coup de pied, d'un tir ou d'une explosion → jet d'eau où l'on boit ; la fontaine soigne
+- [x] Ce qui casse : plafonniers et têtes de lampadaires (éteints pour de bon), vitres, vitrines, devantures, hublots (fêlure en étoile), enseignes au néon (étincelles), miroirs (plus de reflet) ; sauvegardé (save.broken)
+- [x] 21 répliques anglaises (toilettes, eau, soda, arcade, télé, lave-linge, miroir, vitre, lumières, bouche d'incendie) ajoutées à docs/repliques.md ; sons synthétisés en attendant de vrais enregistrements
+- [x] Niveau 1 : 3 bouches d'incendie dans la rue, 1 fontaine dans le hall des bureaux
+- [x] Rayons contre les cylindres : le dessus et le dessous comptent (lampes au plafond, tir plongeant sur une mini-araignée)
+Test : tests/decor-vivant.test.js, tests/save.test.js, tests/t32-decor.spec.js (salle d'essai chargée par le test)
+
 ## Phase 4 — Contenu
 Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
 Pour chaque niveau : 1) plan et solution dans docs/spoilers/niveau-N.md, 2) construction zone par zone, 3) tests, 4) Chris joue et signale les problèmes, 5) ajustements.
@@ -246,3 +255,4 @@ Critères : 8.1, 8.15
 - 06/12 : décision de Chris — on oublie le PC Linux, l'iMac est la machine de référence. T24 à T28 dans l'ordre, sans se presser. T24 : Chris fait générer Jack (fiche multi-angles ChatGPT → modèle 3D riggé Meshy/Tripo, .glb) ; portraits de la barre d'état (5 états) aussi par ChatGPT ; en attendant, visage provisoire dessiné.
 - 06/12 : décoration intérieure (v0.45.0) — planches Gemini de Chris découpées ; décalques « inner » masqués un par un derrière les murs : sans cela, +45 appels de dessin au départ du niveau 1 (379 au lieu de 334) ; avec : 335. Non utilisés au niveau 1, réservés aux niveaux suivants : pos_film, pos_voyage, pos_arcade, pos_anatomie, pos_concert, int_hublot, int_guichet, int_verriere, int_radiateur, int_ecran, miroir, miroir_arche.
 - 10/12 : lots 1 et 2 des idées (docs/IDEES.md) lancés par Chris → T30 et T31 (v0.46.0). Le pistolet est la touche 4 pour ne pas changer 1-2-3 ; un vrai modèle 3D pourra remplacer le pistolet dessiné.
+- 10/12 : lot 3 (décor vivant) → T32 (v0.47.0). Chris a choisi un Jack « déjanté, vantard ». Particules rondes au lieu de petits carrés.
