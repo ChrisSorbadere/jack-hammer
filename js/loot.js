@@ -9,7 +9,7 @@ export const ROBOT_LOOT = {
   brute: { chance: 1, table: [['rockets', 2], ['armor', 2], ['medkit', 2], ['grenades', 2], ['charges', 1], ['mines', 1]] },
 };
 export const FRIDGE_LOOT = { chance: 0.7, table: [['health', 5], ['medkit', 1]] };                     // frigo : à manger, à boire
-export const STASH_LOOT = { chance: 0.55, table: [['health', 4], ['shells', 3], ['bullets', 3], ['armor', 1], ['rockets', 1], ['fuel', 1], ['medkit', 1], ['grenades', 1], ['charges', 1], ['mines', 1]] };
+export const STASH_LOOT = { chance: 0.55, table: [['health', 4], ['shells', 3], ['bullets', 3], ['armor', 1], ['rockets', 1], ['fuel', 1], ['medkit', 1], ['grenades', 1], ['charges', 1], ['mines', 1], ['stim', 1], ['holo', 1]] };
 
 const STASH = /trashcan|cardboardBox|dumpster/;
 export const isStash = path => STASH.test(path);

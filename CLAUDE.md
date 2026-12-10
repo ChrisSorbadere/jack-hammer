@@ -49,6 +49,8 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   (`boss1` = chef de patrouille ; un niveau peut créer le sien dans TYPES avec `boss: 'Nom affiché'`) ; helpers kamikaze/shield/medic dans niveau-1.js.
   Mouvement (T36) : conduits de 0,65 à 1 m de haut (on y rampe) ; `ladders: [{ x, z, rot, top }]` sur la face d'un mur, vers une plateforme
   à `top` m, avec un plafond d'au moins top + 1,8 m devant (testé) ; la glissade passe sous les obstacles d'1 m.
+  Ustensiles (T37) : objets `nightvision`, `boots`, `holo`, `stim` ; sol toxique : légende `hazard: 'toxic', floorTex: 'toxic_sludge.jpg'`
+  (égouts, centrale) — toujours des bottes AVANT la première zone toxique obligatoire ; zones sombres = vision nocturne utile.
   Objet sonore utilisable : `use: { sound: 'musicbox', say }` (boîte à musique : remontage puis un air au hasard).
   Nouvelle ambiance à partir d'un WAV de Chris : `python3 tools/make-loop.py source.wav assets/sfx/amb_<nom>.mp3`, puis l'ajouter à AMBIENCES
   et incrémenter ASSET_CACHE dans sw.js si un fichier existant est remplacé.

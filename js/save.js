@@ -11,7 +11,7 @@ export function snapshot(g) {
     level: g.def.id ?? g.def.name,
     difficulty: g.difficulty ?? 'normal',
     time: g.time ?? 0, kills: g.kills ?? 0,
-    player: { x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch, keys: [...p.keys], jetpack: { owned: p.jetpack.owned, fuel: p.jetpack.fuel } },
+    player: { x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch, keys: [...p.keys], jetpack: { owned: p.jetpack.owned, fuel: p.jetpack.fuel }, items: p.items?.save() },
     stats: { health: stats.health, armor: stats.armor },
     weapons: { owned: [...w.owned], ammo: { ...w.ammo }, current: w.current, grenades: w.grenades, detonator: !!w.detonator },
     world: {
@@ -44,6 +44,7 @@ export function restore(g, d, hooks = {}) {
   Object.assign(p, { x: d.player.x, y: d.player.y, z: d.player.z, yaw: d.player.yaw, pitch: d.player.pitch, vy: 0 });
   p.keys = new Set(d.player.keys);
   p.jetpack = { owned: d.player.jetpack.owned, active: false, fuel: d.player.jetpack.fuel };
+  if (d.player.items && p.items) p.items.load(d.player.items);
   stats.health = d.stats.health; stats.armor = d.stats.armor;
   w.owned = new Set([...d.weapons.owned, 'pistol']);          // pistolet : toujours en poche (anciennes sauvegardes aussi)
   Object.assign(w.ammo, d.weapons.ammo);

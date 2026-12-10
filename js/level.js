@@ -38,6 +38,7 @@ export function parseLevel(def, cellSize = 2) {
         door: spec.door ? { ...spec.door } : null,
         secret: !!spec.secret,
         exit: !!spec.exit,
+        hazard: spec.hazard ?? null,                            // T37 : sol toxique ('toxic') : il faut des bottes étanches
         fake: !!spec.fake,                                      // faux mur : a l'air plein, se traverse                                      // sortie du niveau                                  // zone secrète (compteur)
         breakable: spec.breakable ? { ...spec.breakable } : null,  // mur fissuré : sol/plafond une fois détruit
         lift: spec.lift ? { ...spec.lift } : null,

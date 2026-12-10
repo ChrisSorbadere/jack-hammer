@@ -103,6 +103,16 @@ nav.row { flex-direction: row; flex-wrap: wrap; justify-content: center; }
 #st-gren { flex-direction: row; align-items: center; gap: .4rem; }
 #st-gren .lab { margin: 0; }
 #st-gren b { font-size: .95rem; color: #c8d890; text-shadow: none; min-width: 2ch; }
+/* T37 : inventaire (au-dessus de la barre, à droite) ; vision nocturne ; stimulant */
+#inv { position: absolute; right: .8rem; bottom: calc(var(--bar-h) + .6rem); list-style: none; margin: 0; padding: .35rem; display: flex; gap: .35rem;
+  background: #0b0d11cc; border: 1px solid #ffffff22; border-radius: 6px; pointer-events: none; }
+#inv[hidden] { display: none; }
+#inv li { display: grid; justify-items: center; min-width: 4.6rem; padding: .2rem .4rem; border-radius: 4px; font-size: .72rem; color: #c9c3b6; }
+#inv li b { font-size: .9rem; color: #e9e3d6; font-variant-numeric: tabular-nums; }
+#inv li.sel { outline: 2px solid #f2a33a; }
+#inv li.on { background: #2a5a2a; }
+body.nv #view { filter: grayscale(1) sepia(1) hue-rotate(65deg) saturate(3.2) brightness(1.35) contrast(1.15); }
+body.stim #hurt { opacity: .25; background: radial-gradient(ellipse at center, transparent 55%, #ff602080 100%); }
 /* T35 : barre de vie du mini-boss */
 #boss { position: absolute; top: 1.2rem; left: 50%; transform: translateX(-50%); width: min(34rem, 70vw); text-align: center; pointer-events: none; }
 #boss[hidden] { display: none; }

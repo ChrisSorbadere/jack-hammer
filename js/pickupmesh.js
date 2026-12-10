@@ -106,6 +106,21 @@ export async function pickupMesh(type) {
     const box = new THREE.Mesh(new THREE.BoxGeometry(s, s * 0.6, s * 0.8), mat);
     box.position.y = s * 0.3;
     g.add(box);
+  } else if (type === 'nightvision') {                         // T37 : lunettes de vision nocturne
+    const body = M(0x2a2e26), lens = new THREE.MeshLambertMaterial({ color: 0x40ff60, emissive: 0x106a20 });
+    for (const x of [-0.07, 0.07]) { part(g, new THREE.CylinderGeometry(0.045, 0.05, 0.12, 12), body, x, 0.2, 0, Math.PI / 2); part(g, new THREE.CylinderGeometry(0.038, 0.038, 0.01, 12), lens, x, 0.2, 0.062, Math.PI / 2); }
+    part(g, new THREE.BoxGeometry(0.16, 0.05, 0.08), body, 0, 0.24, -0.03);
+    part(g, new THREE.TorusGeometry(0.13, 0.012, 6, 20, Math.PI), M(0x111111), 0, 0.22, -0.08, 0, 0).rotation.x = Math.PI / 2;
+  } else if (type === 'boots') {                               // bottes étanches jaunes
+    const rub = M(0xd8b020), sole = M(0x222222);
+    for (const x of [-0.08, 0.08]) { part(g, new THREE.BoxGeometry(0.11, 0.28, 0.12), rub, x, 0.17, -0.03); part(g, new THREE.BoxGeometry(0.11, 0.08, 0.24), rub, x, 0.06, 0.03); part(g, new THREE.BoxGeometry(0.12, 0.025, 0.25), sole, x, 0.012, 0.03); }
+  } else if (type === 'holo') {                                // projecteur de leurre
+    part(g, new THREE.CylinderGeometry(0.09, 0.11, 0.08, 14), M(0x3a3f48), 0, 0.06, 0);
+    part(g, new THREE.SphereGeometry(0.07, 14, 10), new THREE.MeshBasicMaterial({ color: 0x60c0ff, transparent: true, opacity: 0.8 }), 0, 0.16, 0);
+  } else if (type === 'stim') {                                // seringue de stimulant
+    part(g, new THREE.CylinderGeometry(0.03, 0.03, 0.2, 10), new THREE.MeshLambertMaterial({ color: 0xff4030, emissive: 0x501008 }), 0, 0.18, 0);
+    part(g, new THREE.CylinderGeometry(0.035, 0.035, 0.03, 10), M(0xdddddd), 0, 0.29, 0);
+    part(g, new THREE.CylinderGeometry(0.004, 0.004, 0.08, 6), M(0xcccccc), 0, 0.04, 0);
   } else if (type === 'charges') {
     for (const [x, y] of [[-0.12, 0], [0.12, 0], [0, 0.1]]) { const m = buildCharge(1.4); m.position.set(x, 0.05 + y, 0); g.add(m); }
   } else if (type === 'mines') {

@@ -77,7 +77,7 @@ export class Player {
     const targetEye = this.prone ? PLAYER.crawlEye : this.crouch ? PLAYER.crouchEye : PLAYER.eye;
     this.eye = (this.eye ?? PLAYER.eye) + (targetEye - (this.eye ?? PLAYER.eye)) * Math.min(1, dt * 12);
     const len = Math.hypot(f, s) || 1;
-    const speed = this.prone ? PLAYER.walk * 0.35 : this.crouch ? PLAYER.walk * 0.5 : input.action('run') ? PLAYER.run : PLAYER.walk;
+    const speed = (this.prone ? PLAYER.walk * 0.35 : this.crouch ? PLAYER.walk * 0.5 : input.action('run') ? PLAYER.run : PLAYER.walk) * (this.speedMul ?? 1);   // T37 : stimulant
     // Avant = -Z quand yaw = 0 (convention Three.js)
     let dx = ((-sin * f) + (cos * s)) / len * speed * dt;
     let dz = ((-cos * f) - (sin * s)) / len * speed * dt;

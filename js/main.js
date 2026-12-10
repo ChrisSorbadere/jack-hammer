@@ -11,6 +11,7 @@ import { Enemy, shieldBlocks, KAMIKAZE_BLAST } from './enemies.js';
 import { Weapons, WEAPONS, KICK, MELEE, PUNCH, SHAKE, ORDER } from './weapons.js';
 import { Grenades, GRENADE, CHARGE } from './grenades.js';
 import { Mines, MINE } from './mines.js';
+import { Inventory, ITEMS, ITEM_ORDER, STIM } from './items.js';
 import { applyPickup, PICKUPS } from './pickups.js';
 import { ROBOT_LOOT, STASH_LOOT, FRIDGE_LOOT, rollLoot, isStash } from './loot.js';
 import { faceState, faceSVG, weaponSlots, tally } from './hud.js';
@@ -44,7 +45,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.51.0';
+export const VERSION = '0.52.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -527,6 +528,8 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   player = new Player(level.start);
   player.yaw = def.start?.[2] ?? 0;     // orientation de départ (3e valeur de def.start)
   player.keys = new Set();
+  player.items = new Inventory();                       // T37 : ustensiles
+  G.decoy = null;
   player.y = groundAt(level, player.x, player.z, 0.35);
   controlsScreen?.applyMouse(player);
   weapons = new Weapons();
@@ -536,12 +539,13 @@ async function loadLevel(def, diff = 'normal', carry = null) {
     weapons.owned = new Set([...carry.owned, 'pistol']); Object.assign(weapons.ammo, carry.ammo); weapons.current = carry.current;
     if (Number.isFinite(carry.grenades)) weapons.grenades = carry.grenades;
     player.jetpack = { owned: carry.jetpack.owned, active: false, fuel: carry.jetpack.fuel };
+    player.items.load(carry.items);
   }
   g.total = g.enemies.length;
   showViewmodel(vmKey());
   deathT = -1; recoil = 0; kickT = -1; shake = 0; punch = 0; punchYaw = 0; throwT = -1;
   refreshHud();
-  Object.assign(window.__jh, { player, level, world, enemies: g.enemies, weapons, projectiles: g.projectiles, grenades: g.grenades, charges: g.charges, mines: g.mines, targets: g.targets, broken: g.broken, mirrors: g.mirrors, stats, pickups: g.pickups, triggers: g.triggers, barrels: g.barrels });
+  Object.assign(window.__jh, { player, level, world, enemies: g.enemies, weapons, projectiles: g.projectiles, getDecoy: () => G.decoy, grenades: g.grenades, charges: g.charges, mines: g.mines, targets: g.targets, broken: g.broken, mirrors: g.mirrors, stats, pickups: g.pickups, triggers: g.triggers, barrels: g.barrels });
   return g;
 }
 
@@ -568,6 +572,7 @@ const ui = {
   weapon: document.querySelector('#st-ammo .lab'),
   jet: document.getElementById('st-jet'),
   gren: document.querySelector('#st-gren b'),
+  inv: document.getElementById('inv'),
   boss: document.getElementById('boss'), bossName: document.querySelector('#boss b'), bossBar: document.querySelector('#boss i i'),
   hitmark: document.getElementById('hitmark'),
   jetVal: document.querySelector('#st-jet b'),
@@ -748,6 +753,10 @@ input.onAction = a => {
   }
   if (a === 'kick') kick();
   if (a === 'melee') melee();
+  // T37 : ustensiles
+  if (a === 'nightvision' || a === 'holo' || a === 'stim') useItem(a);
+  if (a === 'invPrev' || a === 'invNext') { if (player.items.cycle(a === 'invNext' ? 1 : -1)) { sound('switch', { volume: 0.5 }); refreshInv(); } }
+  if (a === 'invUse') { if (player.items.selected) useItem(player.items.selected); else say('Inventaire vide.'); }
   if (a === 'grenade') throwGrenade();
   if (a === 'quicksave') { saveTo('quick'); say('Sauvegarde rapide.'); }
   if (a === 'quickload') { const d = saves.read('quick'); if (d) loadSave(d); else say('Pas de sauvegarde rapide.'); }
@@ -878,7 +887,7 @@ document.getElementById('btn-continue').addEventListener('click', async () => {
   const next = nextLevel(G.def.id);
   if (!next || busy) return;
   const carry = { health: stats.health, armor: stats.armor, owned: [...weapons.owned], ammo: { ...weapons.ammo }, current: weapons.current, grenades: weapons.grenades,
-    jetpack: { owned: player.jetpack.owned, fuel: player.jetpack.fuel } };
+    jetpack: { owned: player.jetpack.owned, fuel: player.jetpack.fuel }, items: player.items.save() };
   busy = true; ui.loading.hidden = false;
   try { await loadLevel(next, G.difficulty, carry); } finally { ui.loading.hidden = true; busy = false; }
   G.fresh = false;
@@ -1164,6 +1173,51 @@ function onKill(e) {
   // les carcasses du soldat et de la brute restent des obstacles ; les petits robots explosent
   if (e.gib) removeBox(G.level, e.box);
 }
+// --- T37 : ustensiles ---
+const ITEM_MSG = { none: 'Tu n\'en as pas.', auto: 'Les bottes s\'enfilent toutes seules sur un sol toxique.', busy: 'Déjà en cours.' };
+function useItem(id) {
+  const r = player.items.use(id);
+  if (!r.ok) { say(ITEM_MSG[r.why] ?? ''); sound('empty'); return; }
+  if (id === 'nightvision') { sound(r.on ? 'switch' : 'jetOff'); say(r.on ? 'Vision nocturne allumée.' : 'Vision nocturne éteinte.'); }
+  if (id === 'holo') spawnDecoy();
+  if (id === 'stim') { sound('heal'); say('Stimulant ! Plus vite, plus fort.'); }
+  refreshInv();
+}
+// leurre : un Jack en hologramme, à 1,5 m devant ; les robots le prennent pour cible
+let decoyTex = null;
+function spawnDecoy() {
+  decoyTex ??= new THREE.TextureLoader().load('assets/jack/front.png', t => { t.colorSpace = THREE.SRGBColorSpace; });
+  const d = aimDir(player.yaw, 0);
+  let x = player.x + d.x * 1.5, z = player.z + d.z * 1.5;
+  if (cellAt(G.level, Math.floor(x / G.level.cell), Math.floor(z / G.level.cell)).solid) { x = player.x; z = player.z; }
+  const y = groundAt(G.level, x, z, 0.3);
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: decoyTex, color: 0x9fd8ff, transparent: true, opacity: 0.85, depthWrite: false }));
+  spr.scale.set(0.84, 1.86, 1); spr.position.set(x, y + 0.93, z);
+  G.group.add(spr);
+  G.decoy = { x, z, y, mesh: spr, keys: player.keys, jetpack: player.jetpack, push() {} };
+  sound('teleport');
+  fx.sparks({ x, y: y + 1, z }, null, 30, 0x60c0ff, 3);
+  for (const e of G.enemies) if (!e.dead && !e.hidden && Math.hypot(e.x - x, e.z - z) < 25) { e.wake(G.decoy); e.lastSeen = { x, z }; }
+}
+function endDecoy() {
+  if (!G.decoy) return;
+  fx.sparks({ x: G.decoy.x, y: G.decoy.y + 1, z: G.decoy.z }, null, 20, 0x60c0ff, 2);
+  G.group.remove(G.decoy.mesh); G.decoy.mesh.material.dispose();
+  G.decoy = null;
+}
+function refreshInv() {
+  const inv = player.items, el = ui.inv;
+  const l = inv.list();
+  el.hidden = !l.length;
+  el.replaceChildren(...l.map(id => {
+    const li = document.createElement('li'), I = ITEMS[id];
+    const active = (id === 'nightvision' && inv.on.nightvision) || inv.timers[id] > 0 || (id === 'boots' && G.toxicT > 0);
+    li.className = (id === inv.selected ? 'sel' : '') + (active ? ' on' : '');
+    li.innerHTML = `<span>${I.short}</span><b>${I.kind === 'charge' ? Math.ceil(inv.have[id]) + ' %' : '× ' + inv.have[id]}</b>`;
+    return li;
+  }));
+}
+
 // --- T34 : armes à idées ---
 // Charge télécommandée : lancée doucement, elle roule et attend le détonateur
 function throwCharge() {
@@ -1313,7 +1367,7 @@ function kick() {
   if (!weapons.tryKick()) return;
   kickT = 0;
   sound('kick');
-  strike(KICK.damage, KICK.range, 0.7);
+  strike(KICK.damage * (player.items.stim ? STIM.melee : 1), KICK.range, 0.7);
 }
 // T31 : coup de crosse avec l'arme en main ; le coup porte au milieu du geste
 let meleePending = -1;
@@ -1321,6 +1375,7 @@ function melee() {
   if (!weapons.tryMelee()) return;
   sound('swing');
   meleePending = 0.12;
+  G.meleeMul = player.items.stim ? STIM.melee : 1;
 }
 // T31 : grenade lancée de la main gauche, sans lâcher l'arme
 function throwGrenade() {
@@ -1365,11 +1420,11 @@ const ENEMY_SOUNDS = { bite: 'bite', charge: 'roar', slam: 'kickHit', crash: 'cr
 let thinkCtx = null, jetT = 0, stepT = 0;
 function step() {
   const { level, world, enemies, projectiles } = G;
-  if (thinkCtx?.lvl !== level || thinkCtx.player !== player) thinkCtx = {
-    lvl: level, player, projectiles, others: enemies,
+  if (thinkCtx?.lvl !== level || thinkCtx.me !== player) thinkCtx = {
+    lvl: level, player, me: player, projectiles, others: enemies,
     onShot: e => sound({ flyer: 'droneShot', brute: 'bruteShot' }[e.type.kind] || 'enemyShot', { volume: hearing(e) }),
-    hurt: d => hurt(d),
-    push: (dx, dz, f) => player.push(dx, dz, f),
+    hurt: d => { if (!G.decoy) hurt(d); },            // T37 : un coup porté au leurre ne blesse pas Jack
+    push: (dx, dz, f) => { if (!G.decoy) player.push(dx, dz, f); },
     onEvent: (e, name) => {
       if (name === 'explode') { kamikazeBoom(e); return; }
       sound(ENEMY_SOUNDS[name], { volume: hearing(e) });
@@ -1382,6 +1437,15 @@ function step() {
     stepT -= STEP * spd / 5;
     if (stepT <= 0) { stepT = 0.42; sound('step'); }
   } else stepT = 0.05;
+  // T37 : ustensiles — sol toxique, stimulant, leurre, vision nocturne
+  const under = cellAt(level, Math.floor(player.x / level.cell), Math.floor(player.z / level.cell));
+  const toxic = under.hazard === 'toxic' && player.y <= under.floor + 0.05 && !player.jetpack.active;
+  const ir = player.items.update(STEP, { toxic });
+  G.toxicT = ir.bootsUsed ? 0.3 : Math.max(0, (G.toxicT ?? 0) - STEP);
+  if (ir.damage) { G.toxicDmg = (G.toxicDmg ?? 0) + ir.damage; if (G.toxicDmg >= 4) { hurt(G.toxicDmg); G.toxicDmg = 0; if (state !== 'playing') return; } }
+  for (const id of ir.ended) { say(ITEMS[id].name + (id === 'nightvision' || id === 'boots' ? ' : à plat.' : ' : terminé.')); if (id === 'holo') endDecoy(); }
+  if ((G.invT = (G.invT ?? 0) - STEP) <= 0 || ir.ended.length) { G.invT = 0.25; refreshInv(); }
+  player.speedMul = player.items.stim ? STIM.speed : 1;
   const jetWas = player.jetpack.active;
   player.onSlide ??= () => sound('slide');
   player.update(STEP, input, level);
@@ -1389,7 +1453,7 @@ function step() {
   if (jetWas && !player.jetpack.active) { sound('jetOff'); say('Jetpack à sec !'); }
   weapons.update(STEP);
   if (input.action('fire')) fireAction();
-  if (meleePending >= 0 && (meleePending -= STEP) < 0) strike(MELEE.damage, MELEE.range, 1.2);
+  if (meleePending >= 0 && (meleePending -= STEP) < 0) strike(MELEE.damage * (G.meleeMul ?? 1), MELEE.range, 1.2);
   if (autoSwitch >= 0 && (autoSwitch -= STEP) < 0 && weapons.empty && weapons.fallback()) { sound('switch'); refreshHud(); }
   // grenades : rebonds, puis explosion (mèche ou contact d'un robot)
   const gr = G.grenades.update(STEP, level, G.barrels.length ? enemies.concat(G.barrels) : enemies);
@@ -1404,6 +1468,7 @@ function step() {
     bodies.push({ x: player.x, z: player.z, y: player.y, radius: 0.35, height: 1.8 });
     for (const m of G.mines.update(STEP, bodies)) { sound('zap'); explode(m, MINE, 0.6, false); if (state !== 'playing') return; }
   }
+  thinkCtx.player = G.decoy ?? player;          // T37 : le leurre attire les robots
   for (const e of enemies) {
     if (asleep(e, player)) continue;           // robot lointain au repos : endormi
     const was = e.state;
@@ -1519,6 +1584,12 @@ function frame(now) {
     G.mirrors.update(player, camera);
     G.theme = blend(G.theme, themeFor(G.def, zoneAt(G.level, player.x, player.z)), 1 - Math.exp(-dt * 1.5));
     applyTheme(G);
+    // T37 : vision nocturne (lumière d'ambiance forte + image verte) ; stimulant (bords rouges) ; leurre qui scintille
+    const nv = !!player.items?.on.nightvision;
+    if (nv) G.lights.userData.hemi.intensity = Math.max(2.5, G.lights.userData.hemi.intensity * 4);
+    document.body.classList.toggle('nv', nv && state === 'playing');
+    document.body.classList.toggle('stim', !!player.items?.stim && state === 'playing');
+    if (G.decoy) G.decoy.mesh.material.opacity = 0.55 + Math.random() * 0.35;
     fx.update(gdt);
     if (state === 'dying' || state === 'deadmenu') {   // les tirs en vol finissent leur course
       for (const h of G.projectiles.update(gdt, G.level, null)) fx.sparks(h, null, 6, 0x60e8ff, 2);

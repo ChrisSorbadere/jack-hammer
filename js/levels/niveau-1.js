@@ -544,9 +544,11 @@ export default {
     { type: 'shells', x: X(45), z: X(53) },
     { type: 'armor', x: X(49), z: X(53) }, { type: 'medkit', x: X(48), z: X(54) },                 // réserve secrète
     { type: 'rockets', x: X(53), z: X(50) }, { type: 'armor', x: X(55), z: X(49) },                 // corniche secrète
+    { type: 'stim', x: X(36), z: X(47) },                                                            // T37
     { type: 'medkit', x: X(62), z: X(40) }, { type: 'rockets', x: X(69), z: X(47) }, { type: 'health', x: X(60), z: X(53) },
     // parking
     { type: 'charges', x: X(17), z: X(29) },                                                         // T34
+    { type: 'nightvision', x: X(10), z: X(25) },                                                     // T37 : le parking est sombre
     { type: 'machinegun', x: X(1), z: X(29) }, { type: 'bullets', x: X(19), z: X(29) }, { type: 'health', x: X(1), z: X(7) },
     { type: 'shells', x: X(16), z: X(21) }, { type: 'medkit', x: X(18), z: X(9) },
     { type: 'shells', x: X(16), z: X(12) }, { type: 'bullets', x: X(17), z: X(13) }, { type: 'medkit', x: X(18), z: X(12) },   // placard
@@ -554,6 +556,7 @@ export default {
     // bureaux
     { type: 'shells', x: X(29), z: X(17) }, { type: 'armor', x: X(23), z: X(17) },
     { type: 'mines', x: X(40), z: X(36) },                                                           // T34
+    { type: 'holo', x: X(32), z: X(33) },                                                            // T37
     { type: 'health', x: X(29), z: X(37) }, { type: 'bullets', x: X(39), z: X(36) },
     { type: 'shells', x: X(43), z: X(27) }, { type: 'bullets', x: X(32), z: X(28) }, { type: 'health', x: X(27), z: X(27) },
     { type: 'armor', x: X(23), z: X(31) }, { type: 'bullets', x: X(25), z: X(32) }, { type: 'medkit', x: X(22), z: X(33) },  // faux mur

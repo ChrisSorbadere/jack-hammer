@@ -227,6 +227,15 @@ Test : tests/enemies.test.js + tests/t35-robots.spec.js
 - [x] tests/reach.js : conduits bas et échelles comptés ; test : chaque échelle mène à une plateforme, sous un plafond d'au moins top + 1,8 m
 Test : tests/movement.test.js + tests/t36-mouvement.spec.js
 
+### T37 — Ustensiles et inventaire (lot 8 de docs/IDEES.md)
+- [x] Inventaire à l'écran (au-dessus de la barre, à droite) : objets possédés, charge ou nombre, objet choisi ; [ et ] pour choisir, Entrée pour utiliser (js/items.js)
+- [x] Vision nocturne (N) : image verte et lumière d'ambiance forte ; la charge s'use allumée
+- [x] Bottes étanches : sol toxique (légende `hazard: 'toxic'`, texture toxic_sludge.jpg) = 10 dégâts/s sans elles ; elles s'enfilent seules et ne s'usent que là
+- [x] Leurre holographique (H) : un Jack en hologramme à 1,5 m devant, 10 s ; les robots le visent, leurs coups au corps à corps ne blessent pas Jack
+- [x] Stimulant (X) : 12 s plus rapide (×1,45) et coups (pied, crosse) deux fois plus forts ; bords de l'écran orangés
+- [x] Niveau 1 : vision nocturne au parking, leurre dans les bureaux, stimulant dans la rue ; leurre et stimulant parfois dans les cachettes ; bottes à partir du niveau 2 (égouts)
+Test : tests/items.test.js + tests/t37-ustensiles.spec.js
+
 ## Phase 4 — Contenu
 Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
 Pour chaque niveau : 1) plan et solution dans docs/spoilers/niveau-N.md, 2) construction zone par zone, 3) tests, 4) Chris joue et signale les problèmes, 5) ajustements.
@@ -291,3 +300,4 @@ Critères : 8.1, 8.15
 - 10/12 : lot 5 (charges télécommandées, mines laser) → T34 (v0.49.0). Comme chez Duke, la mine saute là où elle est posée : un robot qui coupe le rayon loin d'elle est peu touché.
 - 10/12 : lot 6 (nouveaux robots, mini-boss) → T35 (v0.50.0). Un mini-boss par niveau à partir de maintenant (type boss1 ou suivant).
 - 10/12 : Chris confie les lots 7 à 10 d'affilée. Lot 7 → T36 (v0.51.0). Le moteur n'ayant pas de pièce au-dessus d'une autre, une échelle monte le long d'un mur vers une plateforme (toit, quai, passerelle) ; devant elle, plafond haut.
+- 10/12 : lot 8 (ustensiles) → T37 (v0.52.0). Texture de sol toxique dessinée par script (vase verte sombre), en attendant mieux.

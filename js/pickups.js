@@ -13,6 +13,11 @@ export const PICKUPS = {
   charges: { label: 'Charges télécommandées', weaponPickup: 'charge', ammo: 3 },
   mines: { label: 'Mines laser', weaponPickup: 'mine', ammo: 2 },
   grenades: { label: 'Grenades', amount: 2 },
+  // T37 : ustensiles (inventaire)
+  nightvision: { label: 'Vision nocturne', item: 'nightvision' },
+  boots: { label: 'Bottes étanches', item: 'boots' },
+  holo: { label: 'Leurre holographique', item: 'holo' },
+  stim: { label: 'Stimulant', item: 'stim' },
   jetpack: { label: 'Jetpack' },
   fuel: { label: 'Carburant', amount: 50 },
 };
@@ -43,6 +48,11 @@ export function applyPickup(type, stats, weapons, player = null) {
     if (stats.armor >= 100) return { taken: false };
     stats.armor = Math.min(100, stats.armor + p.amount);
     return { taken: true, message: `${p.label} : armure ${stats.armor}` };
+  }
+  if (p.item) {
+    const inv = player?.items;
+    if (!inv || !inv.give(p.item)) return { taken: false };
+    return { taken: true, message: `${p.label} !`, item: p.item };
   }
   if (type === 'grenades') {
     const added = weapons.addGrenades(p.amount);
