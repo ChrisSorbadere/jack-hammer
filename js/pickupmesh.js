@@ -106,6 +106,13 @@ export async function pickupMesh(type) {
     const box = new THREE.Mesh(new THREE.BoxGeometry(s, s * 0.6, s * 0.8), mat);
     box.position.y = s * 0.3;
     g.add(box);
+  } else if (type === 'map') {                                 // T39 : tablette avec un plan lumineux
+    part(g, new THREE.BoxGeometry(0.3, 0.02, 0.22), M(0x22262c), 0, 0.12, 0, -0.5);
+    const cv = document.createElement('canvas'); cv.width = 64; cv.height = 48;
+    const c = cv.getContext('2d'); c.fillStyle = '#06210f'; c.fillRect(0, 0, 64, 48); c.strokeStyle = '#4dff88'; c.lineWidth = 2;
+    c.strokeRect(6, 6, 52, 36); c.beginPath(); c.moveTo(26, 6); c.lineTo(26, 30); c.moveTo(26, 22); c.lineTo(58, 22); c.moveTo(40, 22); c.lineTo(40, 42); c.stroke();
+    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+    part(g, new THREE.PlaneGeometry(0.26, 0.18), new THREE.MeshBasicMaterial({ map: tx }), 0, 0.132, 0.006, -0.5 - Math.PI / 2);
   } else if (type === 'nightvision') {                         // T37 : lunettes de vision nocturne
     const body = M(0x2a2e26), lens = new THREE.MeshLambertMaterial({ color: 0x40ff60, emissive: 0x106a20 });
     for (const x of [-0.07, 0.07]) { part(g, new THREE.CylinderGeometry(0.045, 0.05, 0.12, 12), body, x, 0.2, 0, Math.PI / 2); part(g, new THREE.CylinderGeometry(0.038, 0.038, 0.01, 12), lens, x, 0.2, 0.062, Math.PI / 2); }

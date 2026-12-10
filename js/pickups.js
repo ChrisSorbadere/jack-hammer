@@ -24,6 +24,7 @@ export const PICKUPS = {
   boots: { label: 'Bottes étanches', item: 'boots' },
   holo: { label: 'Leurre holographique', item: 'holo' },
   stim: { label: 'Stimulant', item: 'stim' },
+  map: { label: 'Plan du secteur' },                                       // T39 : révèle toute la carte
   jetpack: { label: 'Jetpack' },
   fuel: { label: 'Carburant', amount: 50 },
 };
@@ -55,6 +56,7 @@ export function applyPickup(type, stats, weapons, player = null) {
     stats.armor = Math.min(100, stats.armor + p.amount);
     return { taken: true, message: `${p.label} : armure ${stats.armor}` };
   }
+  if (type === 'map') return { taken: true, message: 'Plan du secteur : la carte est complète (Tab).', map: true };
   if (p.item) {
     const inv = player?.items;
     if (!inv || !inv.give(p.item)) return { taken: false };

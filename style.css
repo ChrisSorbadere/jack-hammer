@@ -113,6 +113,9 @@ nav.row { flex-direction: row; flex-wrap: wrap; justify-content: center; }
 #inv li.on { background: #2a5a2a; }
 body.nv #view { filter: grayscale(1) sepia(1) hue-rotate(65deg) saturate(3.2) brightness(1.35) contrast(1.15); }
 body.stim #hurt { opacity: .25; background: radial-gradient(ellipse at center, transparent 55%, #ff602080 100%); }
+/* T39 : carte automatique (par-dessus la vue, la partie continue) */
+#automap { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - var(--bar-h)); pointer-events: none; }
+#automap[hidden] { display: none; }
 /* T35 : barre de vie du mini-boss */
 #boss { position: absolute; top: 1.2rem; left: 50%; transform: translateX(-50%); width: min(34rem, 70vw); text-align: center; pointer-events: none; }
 #boss[hidden] { display: none; }

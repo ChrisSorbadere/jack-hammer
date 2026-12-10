@@ -13,6 +13,10 @@
 
 - [2026-12-06] Chaque lumière dessinait une boule à sa position : dehors, des ampoules flottaient loin des lampadaires (signalé par Chris) — Faire plutôt : lumières de lampadaire via lamp() (tête mesurée sur le modèle), bulb: true seulement là ; les modèles Kenney n'ont pas tous la même face avant (banc urbain, WC) : vérifier le dossier avant d'orienter un siège.
 
+- [2026-12-10] Specs sur une salle d'essai chargée par window.__jh.loadLevel : des tirs qui « ne touchent rien » venaient d'un départ DANS un mur (case de bordure) ou d'un robot passif qui marchait quand même (réveillé par le bruit) — Faire plutôt : vérifier les cases (x = 2i+1) avant d'écrire le test, et rendre les robots immobiles avec `type = { ...type, sight: 0, speed: 0 }`.
+- [2026-12-10] `#bar .cell { flex: 1 }` l'emporte sur `#st-arms { … }` (spécificité) : la case des armes restait étroite — Faire plutôt : `#bar #st-arms`.
+- [2026-12-10] Ne jamais modifier les fichiers du jeu pendant que la suite Playwright tourne (elle les relit à chaque page) : écrire les nouveaux modules à part, intégrer après.
+
 ## Pièges rencontrés
 - [2026-11-30] Renommage trop large en T4 (floorTex → baseFloorTex) : tous les sols rendus en béton pendant 8 versions sans qu'aucun test le voie — Faire plutôt : un test vérifie les textures réellement présentes dans la scène (t12d).
 - [2026-11-30] Une porte qu'un déclencheur referme pendant que le joueur est dans l'encadrement restait ouverte (sécurité anti-écrasement) — Faire plutôt : drapeau `closing`, fermeture dès que le joueur est passé. Specs Playwright parfois lentes en parallèle (T3, T9) : relancer seules avant de conclure.

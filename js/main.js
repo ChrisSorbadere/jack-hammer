@@ -12,6 +12,7 @@ import { Weapons, WEAPONS, KICK, MELEE, PUNCH, SHAKE, ORDER, DRILL_WALL } from '
 import { Grenades, GRENADE, CHARGE } from './grenades.js';
 import { Mines, MINE } from './mines.js';
 import { Inventory, ITEMS, ITEM_ORDER, STIM } from './items.js';
+import { Automap, mapCell } from './automap.js';
 import { applyPickup, PICKUPS } from './pickups.js';
 import { ROBOT_LOOT, STASH_LOOT, FRIDGE_LOOT, rollLoot, isStash } from './loot.js';
 import { faceState, faceSVG, weaponSlots, tally } from './hud.js';
@@ -45,7 +46,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.53.0';
+export const VERSION = '0.54.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -436,6 +437,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   const worldMeshes = createWorldMeshes(world, name => tex(name), TEX_MODE === 'real');
   group.add(worldMeshes.group);
   fx.clear();                        // impacts et taches du niveau précédent
+  mapOpen = false; ui.map && (ui.map.hidden = true);
   const g = { def, level, world, worldMeshes, enemies: [], projectiles: new Projectiles(), grenades: new Grenades(), charges: new Grenades({ contact: false }), mines: new Mines(), delayed: [], mixers: [], group, levelMesh, pickups: [],
     triggers: new Triggers(def.triggers, level.cell), barrels: [], blasts: [], lights, lightT: 0, time: 0, kills: 0, difficulty: D.id, usables: [],
     culler: new Culler() };
@@ -511,6 +513,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   }));
   // T32 : décor vivant — lumières à casser, bouches d'incendie et fontaines, miroirs où l'on s'admire
   g.broken = { glass: new Set(), lights: new Set(), fixtures: new Set(), mirrors: new Set() };
+  g.automap = new Automap(level);                      // T39 : carte automatique
   g.targets = [];
   lights.userData.list.forEach((l, k) => { const t = lightTarget(l, l.kind, k, l.ceil); if (t) g.targets.push(t); });
   g.fixtures = (def.fixtures || []).map((f, k) => {
@@ -562,7 +565,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   showViewmodel(vmKey());
   deathT = -1; recoil = 0; kickT = -1; shake = 0; punch = 0; punchYaw = 0; throwT = -1;
   refreshHud();
-  Object.assign(window.__jh, { player, level, world, enemies: g.enemies, weapons, projectiles: g.projectiles, getDecoy: () => G.decoy, grenades: g.grenades, charges: g.charges, mines: g.mines, targets: g.targets, broken: g.broken, mirrors: g.mirrors, stats, pickups: g.pickups, triggers: g.triggers, barrels: g.barrels });
+  Object.assign(window.__jh, { player, level, world, enemies: g.enemies, weapons, projectiles: g.projectiles, getDecoy: () => G.decoy, automap: g.automap, grenades: g.grenades, charges: g.charges, mines: g.mines, targets: g.targets, broken: g.broken, mirrors: g.mirrors, stats, pickups: g.pickups, triggers: g.triggers, barrels: g.barrels });
   return g;
 }
 
@@ -589,6 +592,7 @@ const ui = {
   weapon: document.querySelector('#st-ammo .lab'),
   jet: document.getElementById('st-jet'),
   gren: document.querySelector('#st-gren b'),
+  map: document.getElementById('automap'),
   inv: document.getElementById('inv'),
   boss: document.getElementById('boss'), bossName: document.querySelector('#boss b'), bossBar: document.querySelector('#boss i i'),
   hitmark: document.getElementById('hitmark'),
@@ -770,6 +774,7 @@ input.onAction = a => {
   }
   if (a === 'kick') kick();
   if (a === 'melee') melee();
+  if (a === 'map') { mapOpen = !mapOpen; ui.map.hidden = !mapOpen; if (mapOpen) drawMap(); }
   // T37 : ustensiles
   if (a === 'nightvision' || a === 'holo' || a === 'stim') useItem(a);
   if (a === 'invPrev' || a === 'invNext') { if (player.items.cycle(a === 'invNext' ? 1 : -1)) { sound('switch', { volume: 0.5 }); refreshInv(); } }
@@ -1192,6 +1197,46 @@ function onKill(e) {
   // les carcasses du soldat et de la brute restent des obstacles ; les petits robots explosent
   if (e.gib) removeBox(G.level, e.box);
 }
+// --- T39 : carte automatique ---
+let mapOpen = false;
+const KEY_COLORS = { red: '#ff4030', blue: '#3a8aff', yellow: '#ffd020' };
+function drawMap() {
+  const cv = ui.map, lvl = G.level, m = G.automap;
+  const W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const g = cv.getContext('2d');
+  g.clearRect(0, 0, W, H);
+  const s = Math.floor(Math.min((W * 0.9) / lvl.width, (H * 0.82) / lvl.height));
+  const ox = Math.floor((W - s * lvl.width) / 2), oy = Math.floor((H - s * lvl.height) / 2) + 14;
+  g.fillStyle = 'rgba(6,8,12,0.78)'; g.fillRect(0, 0, W, H);
+  for (let j = 0; j < lvl.height; j++) for (let i = 0; i < lvl.width; i++) {
+    const c = mapCell(lvl, m, i, j);
+    if (!c) continue;
+    g.globalAlpha = c.dim ? 0.4 : 1;
+    if (c.kind === 'wall') g.fillStyle = '#4a4f58';
+    else if (c.kind === 'door') g.fillStyle = c.key ? KEY_COLORS[c.key] : '#c89a50';
+    else if (c.hazard) g.fillStyle = '#2f6a1e';
+    else { const l = Math.max(0, Math.min(1, (c.floor + 4) / 18)); g.fillStyle = c.outside ? `hsl(215, 18%, ${14 + l * 30}%)` : `hsl(35, 14%, ${16 + l * 30}%)`; }
+    g.fillRect(ox + i * s, oy + j * s, s, s);
+    if (c.exit) { g.strokeStyle = '#40ff70'; g.lineWidth = 2; g.strokeRect(ox + i * s + 1, oy + j * s + 1, s - 2, s - 2); }
+  }
+  g.globalAlpha = 1;
+  // cartes-clés pas encore ramassées, là où on les a vues
+  for (const k of G.world.keys) {
+    if (k.taken) continue;
+    const i = Math.floor(k.x / lvl.cell), j = Math.floor(k.z / lvl.cell);
+    if (m.seen[j * lvl.width + i] !== 1) continue;
+    g.fillStyle = KEY_COLORS[k.color] ?? '#fff'; g.fillRect(ox + (k.x / lvl.cell) * s - 3, oy + (k.z / lvl.cell) * s - 3, 6, 6);
+  }
+  // Jack : flèche dans le sens du regard
+  const px = ox + player.x / lvl.cell * s, pz = oy + player.z / lvl.cell * s, a = player.yaw;
+  g.save(); g.translate(px, pz); g.rotate(-a);
+  g.fillStyle = '#ffb43c'; g.beginPath(); g.moveTo(0, -9); g.lineTo(6, 7); g.lineTo(0, 3); g.lineTo(-6, 7); g.closePath(); g.fill();
+  g.restore();
+  g.fillStyle = '#f2a33a'; g.font = '700 16px system-ui, sans-serif'; g.textAlign = 'center';
+  g.fillText(`${G.def.name} — ${Math.round(m.ratio * 100)} % exploré · Tab pour fermer`, W / 2, oy - 12);
+}
+
 // --- T38 : armes à idées (2) ---
 function fireSpecial(id, spec, o) {
   const md = aimDir(player.yaw, player.pitch);
@@ -1580,6 +1625,7 @@ function step() {
     if (pk.taken || Math.hypot(pk.x - player.x, pk.z - player.z) > 0.9 || Math.abs(pk.y - player.y) > 1.5) continue;
     const r = applyPickup(pk.type, stats, weapons, player);
     if (!r.taken) continue;
+    if (r.map) { G.automap.revealAll(); if (mapOpen) drawMap(); }
     pk.taken = true; pk.mesh.visible = false;
     G.triggers.pickup(pk.type);
     sound(r.newWeapon ? 'weapon' : 'pickup');
@@ -1588,6 +1634,10 @@ function step() {
     refreshHud();
   }
   G.time += STEP;
+  if ((G.mapT = (G.mapT ?? 0) - STEP) <= 0) {          // T39 : la carte se dessine au fil de l'exploration
+    G.mapT = 0.2; G.automap.reveal({ x: player.x, z: player.z });
+    if (mapOpen) drawMap();
+  }
   // T33 : objectif facultatif (vérifié deux fois par seconde)
   if (G.def.bonus && !G.bonusDone && (G.bonusT = (G.bonusT ?? 0) - STEP) <= 0) {
     G.bonusT = 0.5;

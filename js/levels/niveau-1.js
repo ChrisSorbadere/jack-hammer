@@ -558,6 +558,7 @@ export default {
     { type: 'shells', x: X(29), z: X(17) }, { type: 'armor', x: X(23), z: X(17) },
     { type: 'mines', x: X(40), z: X(36) },                                                           // T34
     { type: 'holo', x: X(32), z: X(33) },                                                            // T37
+    { type: 'map', x: X(25), z: X(15) },                                                             // T39 : plan du secteur (salle de sécurité)
     { type: 'health', x: X(29), z: X(37) }, { type: 'bullets', x: X(39), z: X(36) },
     { type: 'shells', x: X(43), z: X(27) }, { type: 'bullets', x: X(32), z: X(28) }, { type: 'health', x: X(27), z: X(27) },
     { type: 'armor', x: X(23), z: X(31) }, { type: 'bullets', x: X(25), z: X(32) }, { type: 'medkit', x: X(22), z: X(33) },  // faux mur

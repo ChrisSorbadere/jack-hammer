@@ -33,6 +33,7 @@ export const ACTIONS = [
   { id: 'weapon9', label: 'Marteau-piqueur', keys: ['Digit9', null] },
   { id: 'nextWeapon', label: 'Arme suivante', keys: ['WheelDown', null] },
   { id: 'prevWeapon', label: 'Arme précédente', keys: ['WheelUp', null] },
+  { id: 'map', label: 'Carte (afficher / masquer)', keys: ['Tab', 'KeyM'] },
   { id: 'quicksave', label: 'Sauvegarde rapide', keys: ['F5', null] },
   { id: 'quickload', label: 'Chargement rapide', keys: ['F9', null] },
 ];
