@@ -13,7 +13,7 @@ export function snapshot(g) {
     time: g.time ?? 0, kills: g.kills ?? 0,
     player: { x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch, keys: [...p.keys], jetpack: { owned: p.jetpack.owned, fuel: p.jetpack.fuel } },
     stats: { health: stats.health, armor: stats.armor },
-    weapons: { owned: [...w.owned], ammo: { ...w.ammo }, current: w.current },
+    weapons: { owned: [...w.owned], ammo: { ...w.ammo }, current: w.current, grenades: w.grenades },
     world: {
       doors: world.doors.map(d => ({ open: d.open, target: d.target, locked: d.locked, held: d.held })),
       lifts: world.lifts.map(l => ({ pos: l.pos, target: l.target })),
@@ -41,8 +41,9 @@ export function restore(g, d, hooks = {}) {
   p.keys = new Set(d.player.keys);
   p.jetpack = { owned: d.player.jetpack.owned, active: false, fuel: d.player.jetpack.fuel };
   stats.health = d.stats.health; stats.armor = d.stats.armor;
-  w.owned = new Set(d.weapons.owned);
+  w.owned = new Set([...d.weapons.owned, 'pistol']);          // pistolet : toujours en poche (anciennes sauvegardes aussi)
   Object.assign(w.ammo, d.weapons.ammo);
+  if (Number.isFinite(d.weapons.grenades)) w.grenades = d.weapons.grenades;
   w.current = w.owned.has(d.weapons.current) ? d.weapons.current : 'shotgun';
   d.world.doors.forEach((s, k) => { const x = world.doors[k]; if (x) Object.assign(x, s, { timer: 0 }); });
   d.world.lifts.forEach((s, k) => { const x = world.lifts[k]; if (x) Object.assign(x, s); });

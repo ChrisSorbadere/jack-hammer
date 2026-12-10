@@ -12,6 +12,18 @@ function crossTexture() {
 }
 let crossTex = null;
 
+// Grenade à main (T31) : lancée par Jack, et par paire en objet à ramasser
+export function buildGrenade(s = 1) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.075 * s, 12, 10), new THREE.MeshLambertMaterial({ color: 0x4b5a30 }));
+  body.scale.y = 1.25; g.add(body);
+  const metal = new THREE.MeshLambertMaterial({ color: 0x9a9a90 });
+  const fuse = new THREE.Mesh(new THREE.CylinderGeometry(0.028 * s, 0.032 * s, 0.05 * s, 10), metal); fuse.position.y = 0.11 * s; g.add(fuse);
+  const lever = new THREE.Mesh(new THREE.BoxGeometry(0.02 * s, 0.12 * s, 0.012 * s), metal); lever.position.set(0, 0.06 * s, 0.07 * s); lever.rotation.x = 0.25; g.add(lever);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.022 * s, 0.004 * s, 6, 14), metal); ring.position.set(0.035 * s, 0.13 * s, 0); g.add(ring);
+  return g;
+}
+
 const MODELS = {
   shells: ['assets/props/ammo_small.json', 0.3, { tint: 0xffb090 }],
   bullets: ['assets/props/ammo.json', 0.38, {}],
@@ -36,6 +48,8 @@ export async function pickupMesh(type) {
     const box = new THREE.Mesh(new THREE.BoxGeometry(s, s * 0.6, s * 0.8), mat);
     box.position.y = s * 0.3;
     g.add(box);
+  } else if (type === 'grenades') {
+    for (const x of [-0.08, 0.08]) { const m = buildGrenade(1.3); m.position.set(x, 0.12, 0); m.rotation.y = x * 8; g.add(m); }
   } else if (type === 'jetpack') {
     const metal = new THREE.MeshLambertMaterial({ color: 0xb8bcc6 }), red = new THREE.MeshLambertMaterial({ color: 0xc83a2a, emissive: 0x300800 });
     for (const x of [-0.13, 0.13]) {

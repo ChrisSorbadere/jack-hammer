@@ -3,7 +3,7 @@
 Comparaison faite avec Duke Nukem 3D, Halo, Ion Fury, Prodeus, Dusk et Shadow Warrior.
 Version complète (avec sources) dans le document Claude « Jack Hammer — idées tirées des grands FPS » :
 https://claude.ai/artifact/Rxh8t5bpyhA3JP7Tbd53ft
-**Rien n'est validé par Chris** : deux questions restent ouvertes (voir en bas). Les lots se font un par un, testés, sans spoiler de niveau.
+**Validé le 10/12** : Chris commence par les lots 1 et 2 (faits en v0.46.0, T30-T31). Question encore ouverte : le degré d'humour. Les lots se font un par un, testés, sans spoiler de niveau.
 
 ## Ce qu'on retient de chaque jeu
 | Jeu | À reprendre pour Jack Hammer |
@@ -23,8 +23,8 @@ sauvegardes, difficulté, déclencheurs.
 ## Lots proposés (ordre conseillé)
 | Lot | Contenu | Effort | Idéal pour |
 |---|---|---|---|
-| 1. Sensation de tir | Recul, tremblement d'écran, étincelles, impacts et taches persistants, dégâts à la tête | Faible | Tout de suite |
-| 2. Triangle de combat | Touche grenade, coup de crosse, pistolet de départ à munitions infinies | Faible | Tout de suite |
+| 1. Sensation de tir ✅ T30 | Recul, tremblement d'écran, étincelles, impacts et taches persistants, dégâts à la tête | Faible | Tout de suite |
+| 2. Triangle de combat ✅ T31 | Touche grenade, coup de crosse, pistolet de départ à munitions infinies | Faible | Tout de suite |
 | 3. Décor vivant | Toilettes/fontaines/bouches d'incendie soignantes, vitres et néons qui cassent, objets « pour le plaisir » avec répliques | Faible à moyen | Chaque niveau |
 | 4. Bilan et objectifs | Temps de référence, médailles robots/secrets/temps, objectif secondaire facultatif | Faible | Avant le niveau 2 |
 | 5. Armes à idées (1) | Charges télécommandées, mines laser | Moyen | Niveau 2 |
@@ -41,6 +41,6 @@ Autres idées notées : tir secondaire par arme, bombes rouleuses à tête cherc
 billard/flipper/juke-box, secrets en cascade, méga-secret par niveau, histoires sans texte dans le décor, niveaux qui jouent avec
 l'espace en fin de campagne (vaisseau), humour visuel (affiches et enseignes parodiques inventées, aucune marque réelle).
 
-## Questions ouvertes à Chris (posées en commentaire dans le document, sans réponse au 10/12)
-1. Commencer par les lots 1 et 2, ou par les armes à idées, ou attendre la fin du niveau 2 ?
+## Questions ouvertes à Chris
+1. ~~Par quoi commencer~~ → lots 1 et 2 (réponse du 10/12).
 2. Degré d'humour de Jack : second degré sobre (façon Ion Fury) ou plus déjanté (façon Duke) ?

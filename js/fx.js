@@ -1,6 +1,34 @@
 import * as THREE from 'three';
 
-// Effets visuels : impacts sur les murs (pool), étincelles (particules), éclair du canon.
+// Effets visuels : impacts sur les murs et taches au sol (instances), étincelles (particules), éclair du canon.
+// Impact de balle : trou noir, bord brûlé, éclats clairs autour
+function holeTexture() {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+  const g = cv.getContext('2d');
+  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(5,4,3,1)'); gr.addColorStop(0.28, 'rgba(12,10,8,0.95)'); gr.addColorStop(0.5, 'rgba(30,24,18,0.45)'); gr.addColorStop(1, 'rgba(30,24,18,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  g.strokeStyle = 'rgba(200,190,170,0.35)'; g.lineWidth = 1.2;
+  for (let k = 0; k < 7; k++) {
+    const a = Math.random() * 6.28, r0 = 9 + Math.random() * 3, r1 = r0 + 5 + Math.random() * 9;
+    g.beginPath(); g.moveTo(32 + Math.cos(a) * r0, 32 + Math.sin(a) * r0); g.lineTo(32 + Math.cos(a) * r1, 32 + Math.sin(a) * r1); g.stroke();
+  }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+// Tache irrégulière (huile, brûlure) : plusieurs disques flous superposés
+function blotTexture(rgb, alpha) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  const g = cv.getContext('2d');
+  for (let k = 0; k < 14; k++) {
+    const a = Math.random() * 6.28, d = k ? Math.random() * 34 : 0, x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d, r = k ? 10 + Math.random() * 22 : 38;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, rgb + alpha * (k ? 0.6 : 1) + ')'); gr.addColorStop(1, rgb + '0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
 function radialTexture(inner, outer) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 64;
   const g = cv.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -11,23 +39,36 @@ function radialTexture(inner, outer) {
 }
 
 export function createFx(scene) {
-  // Impacts : 80 petits disques sombres réutilisés
-  const decalMat = new THREE.MeshBasicMaterial({ map: radialTexture('rgba(10,8,6,0.95)', 'rgba(10,8,6,0)'), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
-  const decalGeo = new THREE.PlaneGeometry(0.16, 0.16);
-  const decals = [];
-  let decalIdx = 0;
-  for (let k = 0; k < 80; k++) { const m = new THREE.Mesh(decalGeo, decalMat); m.visible = false; scene.add(m); decals.push(m); }
-  const tmpN = new THREE.Vector3();
-  function decal(p, n) {
-    const m = decals[decalIdx++ % decals.length];
+  // Impacts (T30) : jusqu'à 240 petits disques sombres qui restent jusqu'à la fin du niveau (les plus anciens sont
+  // réutilisés) ; taches au sol (huile des robots, brûlures d'explosion). Un seul appel de dessin par sorte (instances).
+  const dummy = new THREE.Object3D(), tmpN = new THREE.Vector3();
+  function pool(mat, size, max) {
+    const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(size, size), mat, max);
+    m.count = 0; m.frustumCulled = false; m.renderOrder = 1;
+    scene.add(m);
+    return { m, max, n: 0 };
+  }
+  function put(P, p, n, scale, lift) {
     tmpN.set(n.x, n.y, n.z);
     if (tmpN.lengthSq() < 0.5) return;
-    m.position.set(p.x + n.x * 0.012, p.y + n.y * 0.012, p.z + n.z * 0.012);
-    m.lookAt(m.position.x + n.x, m.position.y + n.y, m.position.z + n.z);
-    m.rotation.z = Math.random() * 6.28;
-    m.scale.setScalar(0.7 + Math.random() * 0.6);
-    m.visible = true;
+    dummy.position.set(p.x + n.x * lift, p.y + n.y * lift, p.z + n.z * lift);
+    dummy.lookAt(dummy.position.x + n.x, dummy.position.y + n.y, dummy.position.z + n.z);
+    dummy.rotateZ(Math.random() * 6.28);
+    dummy.scale.setScalar(scale);
+    dummy.updateMatrix();
+    P.m.setMatrixAt(P.n % P.max, dummy.matrix);
+    P.n++;
+    P.m.count = Math.min(P.n, P.max);
+    P.m.instanceMatrix.needsUpdate = true;
   }
+  const mat = map => new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+  const holes = pool(mat(holeTexture()), 0.16, 240);
+  const oil = pool(mat(blotTexture('rgba(14,12,10,', 0.85)), 1.2, 40);
+  const scorch = pool(mat(blotTexture('rgba(6,5,4,', 0.9)), 2.6, 30);
+  function decal(p, n) { put(holes, p, n, 0.7 + Math.random() * 0.6, 0.012); }
+  const UP = { x: 0, y: 1, z: 0 };
+  function stain(p, kind = 'oil', size = 1) { put(kind === 'oil' ? oil : scorch, p, UP, size * (0.8 + Math.random() * 0.4), 0.015 + Math.random() * 0.004); }
+  function clear() { for (const P of [holes, oil, scorch]) { P.n = 0; P.m.count = 0; } }
 
   // Étincelles : 300 particules
   const N = 300;
@@ -113,5 +154,5 @@ export function createFx(scene) {
     flashT = Math.max(0, flashT - dt);
   }
   for (let i = 0; i < N; i++) pos[i * 3 + 1] = -999;
-  return { decal, sparks, muzzle, blast, burst, setFloor, update, flashSprite: radialTexture('rgba(255,240,180,1)', 'rgba(255,140,30,0)') };
+  return { decal, stain, clear, counts: () => ({ holes: holes.m.count, oil: oil.m.count, scorch: scorch.m.count }), sparks, muzzle, blast, burst, setFloor, update, flashSprite: radialTexture('rgba(255,240,180,1)', 'rgba(255,140,30,0)') };
 }

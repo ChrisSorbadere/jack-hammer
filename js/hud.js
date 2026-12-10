@@ -14,7 +14,7 @@ export function faceState(health) {
 }
 
 export function weaponSlots(w) {
-  return ORDER.map(id => ({ id, slot: WEAPONS[id].slot, ammo: w.ammo[id] ?? 0, owned: w.owned.has(id), current: w.current === id }));
+  return ORDER.map(id => ({ id, slot: WEAPONS[id].slot, ammo: WEAPONS[id].infinite ? '∞' : w.ammo[id] ?? 0, owned: w.owned.has(id), current: w.current === id }));
 }
 
 export function tally(g) {

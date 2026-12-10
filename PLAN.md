@@ -174,6 +174,19 @@ Test : tests/textures.test.js (furnitureMaterial, boxUV)
 - [x] Décoration intérieure (v0.45.0) : 48 éléments de Chris (4 planches Gemini, fond vert) dans assets/decor — tableaux (tab_*), tapisseries (tap_*), posters (pos_*), horloges, baromètres, diplômes, miroirs encadrés, fenêtres intérieures, hublot, guichet, aération, armoire électrique, extincteur, EXIT éclairé, radiateur, écran (int_*) ; 61 posés dans les pièces du niveau 1 (deco(), inner: true), chacun masqué derrière les murs (un maillage par décalque, Culler) ; cut-green.py ne garde que le plus gros élément de chaque case
 Test : tests/decals.test.js, tests/sectors.test.js, tests/niveau1.test.js (décalques sur mur plein ; décoration jamais derrière un meuble, sur un interrupteur ou un miroir, ni dans le plafond), tests/t16b-carte-jaune.spec.js (carte jaune obtenue en jouant)
 
+### T30 — Sensation de tir (lot 1 de docs/IDEES.md, demandé par Chris le 10/12)
+- [x] Recul : la vue sursaute à chaque tir puis redescend seule (la visée ne bouge pas) ; tremblement propre à chaque arme (PUNCH, SHAKE dans weapons.js)
+- [x] Étincelles de métal sur les robots (plus fournies dans la tête, petits éclats), poussière sur les murs
+- [x] Impacts persistants jusqu'à la fin du niveau (240, instances : 1 appel de dessin) ; flaque d'huile sous chaque robot détruit, brûlure au sol sous les explosions ; rien sur ce qui bouge (portes, ascenseurs, murs fissurés, faux murs : steadySurface)
+- [x] Tir dans la tête : dégâts ×2 sur le soldat et la brute (partie haute, TYPES.head) ; marque de touche sur le viseur (rouge dans la tête) et son propre
+Test : tests/combat2.test.js + tests/t30-combat.spec.js
+
+### T31 — Triangle de combat (lot 2 de docs/IDEES.md)
+- [x] Pistolet (touche 4) : toujours en poche, munitions infinies ; dessiné en volumes simples (pas de modèle) ; arme vide → la meilleure arme chargée prend le relais (jamais les roquettes d'office)
+- [x] Coup de crosse (V) avec l'arme en main, plus fort que le coup de pied
+- [x] Grenades (G ou clic milieu) : 2 au départ, 8 au plus ; rebondissent, explosent au bout de 2,2 s ou au contact d'un robot ; ne cassent pas les murs fissurés (réservés aux roquettes) ; à ramasser (par 2) dans le butin des soldats, des brutes et des cachettes ; sauvegardées et conservées d'un niveau à l'autre
+Test : tests/combat2.test.js (grenades : js/grenades.js) + tests/save.test.js + tests/t30-combat.spec.js
+
 ## Phase 4 — Contenu
 Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
 Pour chaque niveau : 1) plan et solution dans docs/spoilers/niveau-N.md, 2) construction zone par zone, 3) tests, 4) Chris joue et signale les problèmes, 5) ajustements.
@@ -232,3 +245,4 @@ Critères : 8.1, 8.15
 - 05/12 : mesure de Chris sur son iMac : niveau 1 fluide, jamais sous 60 i/s (v0.33.0). Reste à vérifier sur le PC Linux Mint (Intel intégré) en qualité Basse.
 - 06/12 : décision de Chris — on oublie le PC Linux, l'iMac est la machine de référence. T24 à T28 dans l'ordre, sans se presser. T24 : Chris fait générer Jack (fiche multi-angles ChatGPT → modèle 3D riggé Meshy/Tripo, .glb) ; portraits de la barre d'état (5 états) aussi par ChatGPT ; en attendant, visage provisoire dessiné.
 - 06/12 : décoration intérieure (v0.45.0) — planches Gemini de Chris découpées ; décalques « inner » masqués un par un derrière les murs : sans cela, +45 appels de dessin au départ du niveau 1 (379 au lieu de 334) ; avec : 335. Non utilisés au niveau 1, réservés aux niveaux suivants : pos_film, pos_voyage, pos_arcade, pos_anatomie, pos_concert, int_hublot, int_guichet, int_verriere, int_radiateur, int_ecran, miroir, miroir_arche.
+- 10/12 : lots 1 et 2 des idées (docs/IDEES.md) lancés par Chris → T30 et T31 (v0.46.0). Le pistolet est la touche 4 pour ne pas changer 1-2-3 ; un vrai modèle 3D pourra remplacer le pistolet dessiné.

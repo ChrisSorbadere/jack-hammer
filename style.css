@@ -78,8 +78,8 @@ nav.row { flex-direction: row; flex-wrap: wrap; justify-content: center; }
 #face.ouch { animation: ouch 300ms ease-out; }
 @keyframes ouch { 0% { filter: brightness(1.6) sepia(1) hue-rotate(-40deg) saturate(4); transform: translateX(-3px); } 50% { transform: translateX(3px); } 100% { filter: none; transform: none; } }
 @media (prefers-reduced-motion: reduce) { #face.ouch { animation: none; } }
-/* armes : 1 · 2 · 3 et leurs munitions */
-#arms { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: .85rem; font-variant-numeric: tabular-nums; }
+/* armes : 1 · 2 · 3 · 4 et leurs munitions */
+#arms { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; font-size: .78rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
 #arms li { display: grid; grid-template-columns: 1.2em 1fr 3ch; gap: .4rem; padding: 0 .35rem; border-radius: 3px; color: #7d828c; }
 #arms li.owned { color: #e9e3d6; }
 #arms li.current { background: #f2a33a; color: #1a1206; font-weight: 800; }
@@ -100,6 +100,14 @@ nav.row { flex-direction: row; flex-wrap: wrap; justify-content: center; }
 #st-jet .gauge { display: block; width: 3.5rem; height: 6px; background: #2a2d34; border-radius: 3px; overflow: hidden; }
 #st-jet .gauge i { display: block; height: 100%; width: var(--fuel, 100%); background: linear-gradient(90deg, #ff8a20, #ffd060); }
 #st-inv { min-width: 9.5rem; }
+#st-gren { flex-direction: row; align-items: center; gap: .4rem; }
+#st-gren .lab { margin: 0; }
+#st-gren b { font-size: .95rem; color: #c8d890; text-shadow: none; min-width: 2ch; }
+/* T30 : marque de touche sur le viseur (rouge : dans la tête) */
+.hitmark { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; transform: translate(-50%, -50%); color: #fff; opacity: 0; pointer-events: none; }
+.hitmark.show { animation: hitmark 260ms ease-out; }
+.hitmark.head { color: #ff3a2a; width: 32px; height: 32px; }
+@keyframes hitmark { 0% { opacity: 1; } 100% { opacity: 0; } }
 /* compteurs du niveau */
 #st-tally .row { display: flex; justify-content: space-between; gap: .8rem; font-size: .85rem; color: #c9c3b6; font-variant-numeric: tabular-nums; }
 #st-tally .row b { color: #e9e3d6; }

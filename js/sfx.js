@@ -15,6 +15,10 @@ const BANK = {
   shotgun: { files: ['shotgun', 'shotgun2'], gain: 0.9, pitch: 0.04 },
   mg: { files: ['rifle', 'rifle2'], gain: 0.55, pitch: 0.06 },
   rocket: { files: ['rocket'], gain: 0.8 },
+  pistol: { files: ['rifle', 'rifle2'], gain: 0.5, rate: 1.18, pitch: 0.05 },
+  swing: { files: ['kick'], gain: 0.4, rate: 1.25, pitch: 0.1 },                 // coup de crosse, lancer de grenade
+  bounce: { files: ['wall', 'wall2', 'wall3'], gain: 0.45, rate: 0.62, pitch: 0.12 },   // grenade qui rebondit
+  headshot: { files: ['kickhit'], gain: 0.7, rate: 1.5, pitch: 0.05 },
   explosion: { files: ['explosion', 'explosion2'], gain: 1.0, pitch: 0.08 },
   robotDeath: { files: ['robotdeath', 'robotdeath2'], gain: 0.8, pitch: 0.1 },
   enemyShot: { files: ['plasma', 'plasma2', 'plasma3'], gain: 0.45, pitch: 0.08 },
@@ -119,6 +123,8 @@ function synth(name, t) {
   switch (name) {
     case 'shotgun': noise(t, 0.45, 2200, 0.9); tone(t, 0.25, 110, 40, 0.9); break;
     case 'mg': noise(t, 0.09, 3000, 0.45); tone(t, 0.06, 160, 60, 0.4); break;
+    case 'pistol': noise(t, 0.08, 3600, 0.4); tone(t, 0.05, 200, 80, 0.35); break;
+    case 'headshot': tone(t, 0.1, 520, 140, 0.5, 'square'); break;
     case 'rocket': noise(t, 0.6, 900, 0.5); break;
     case 'explosion': noise(t, 1.1, 500, 1.0); tone(t, 0.8, 90, 25, 0.9); break;
     case 'empty': noise(t, 0.04, 4000, 0.3, 'bandpass'); break;

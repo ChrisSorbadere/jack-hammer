@@ -3,25 +3,43 @@ export const WEAPONS = {
   shotgun: { name: 'Fusil à pompe', slot: 1, kind: 'hitscan', pellets: 8, spread: 0.075, damage: 9, range: 45, cooldown: 0.9, startAmmo: 24, maxAmmo: 50 },
   machinegun: { name: 'Mitrailleuse', slot: 2, kind: 'hitscan', pellets: 1, spread: 0.028, damage: 7, range: 60, cooldown: 0.09, startAmmo: 0, maxAmmo: 250 },
   rocket: { name: 'Lance-roquettes', slot: 3, kind: 'rocket', speed: 22, damage: 130, radius: 4.5, cooldown: 0.95, startAmmo: 0, maxAmmo: 20 },
+  // T31 : arme de secours, toujours en poche, munitions infinies
+  pistol: { name: 'Pistolet', slot: 4, kind: 'hitscan', pellets: 1, spread: 0.01, damage: 11, range: 60, cooldown: 0.3, startAmmo: 0, maxAmmo: 0, infinite: true },
 };
-export const ORDER = ['shotgun', 'machinegun', 'rocket'];
+export const ORDER = ['shotgun', 'machinegun', 'rocket', 'pistol'];
 export const KICK = { damage: 30, range: 1.7, cooldown: 0.55, knockback: 3 };
+// T31 : coup de crosse avec l'arme en main (sans en changer)
+export const MELEE = { damage: 40, range: 1.6, cooldown: 0.6, time: 0.35 };
+export const MAX_GRENADES = 8;
+// T30 : recul de la vue (radians, la vue redescend toute seule) et tremblement par arme
+export const PUNCH = { shotgun: 0.045, machinegun: 0.012, rocket: 0.06, pistol: 0.02 };
+export const SHAKE = { shotgun: 0.12, machinegun: 0.04, rocket: 0.16, pistol: 0.03 };
+// arme reprise d'office quand celle en main est vide (jamais le lance-roquettes)
+const FALLBACK = ['machinegun', 'shotgun', 'pistol'];
 
 export class Weapons {
   constructor() {
     this.current = 'shotgun';
-    this.owned = new Set(['shotgun']);
+    this.owned = new Set(['shotgun', 'pistol']);
     this.ammo = Object.fromEntries(ORDER.map(id => [id, WEAPONS[id].startAmmo]));
+    this.grenades = 2;
     this.cool = 0;
     this.kickCool = 0;
+    this.meleeCool = 0;
+    this.meleeT = 0;        // > 0 : coup de crosse en cours (pas de tir)
+    this.throwCool = 0;
     this.switchT = 0;       // > 0 : arme en train d'être changée (pas de tir)
   }
   get spec() { return WEAPONS[this.current]; }
-  get empty() { return (this.ammo[this.current] ?? 0) <= 0; }
+  get empty() { return !this.hasAmmo(this.current); }
+  hasAmmo(id) { return !!WEAPONS[id].infinite || (this.ammo[id] ?? 0) > 0; }
   update(dt) {
     this.cool = Math.max(0, this.cool - dt);
     this.kickCool = Math.max(0, this.kickCool - dt);
     this.switchT = Math.max(0, this.switchT - dt);
+    this.meleeCool = Math.max(0, this.meleeCool - dt);
+    this.meleeT = Math.max(0, this.meleeT - dt);
+    this.throwCool = Math.max(0, this.throwCool - dt);
   }
   give(id, ammo = 0) {
     const isNew = !this.owned.has(id);
@@ -30,6 +48,7 @@ export class Weapons {
     return isNew;
   }
   addAmmo(id, n) {
+    if (WEAPONS[id].infinite) return 0;
     const before = this.ammo[id];
     this.ammo[id] = Math.min(WEAPONS[id].maxAmmo, this.ammo[id] + n);
     return this.ammo[id] - before;
@@ -44,14 +63,38 @@ export class Weapons {
     const k = ORDER.indexOf(this.current);
     for (let n = 1; n < ORDER.length; n++) {
       const id = ORDER[(k + dir * n + ORDER.length * 3) % ORDER.length];
-      if (this.owned.has(id) && this.ammo[id] > 0) { this.select(id); return id; }
+      if (this.owned.has(id) && this.hasAmmo(id)) { this.select(id); return id; }
     }
     return this.current;
   }
+  // Arme vide : on reprend la meilleure arme chargée (le pistolet en dernier recours)
+  fallback() {
+    const id = FALLBACK.find(id => id !== this.current && this.owned.has(id) && this.hasAmmo(id));
+    if (id) this.select(id);
+    return id ?? null;
+  }
   tryFire() {
-    if (this.cool > 0 || this.switchT > 0 || this.empty) return false;
-    this.ammo[this.current]--;
+    if (this.cool > 0 || this.switchT > 0 || this.meleeT > 0 || this.empty) return false;
+    if (!this.spec.infinite) this.ammo[this.current]--;
     this.cool = this.spec.cooldown;
+    return true;
+  }
+  tryMelee() {
+    if (this.meleeCool > 0 || this.switchT > 0) return false;
+    this.meleeCool = MELEE.cooldown; this.meleeT = MELEE.time;
+    this.cool = Math.max(this.cool, MELEE.time);
+    return true;
+  }
+  addGrenades(n) {
+    const before = this.grenades;
+    this.grenades = Math.min(MAX_GRENADES, this.grenades + n);
+    return this.grenades - before;
+  }
+  tryThrow(cooldown = 0.8) {
+    if (this.throwCool > 0 || this.grenades <= 0 || this.meleeT > 0) return false;
+    this.grenades--;
+    this.throwCool = cooldown;
+    this.cool = Math.max(this.cool, 0.3);
     return true;
   }
   tryKick() {

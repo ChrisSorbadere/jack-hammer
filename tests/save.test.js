@@ -76,3 +76,19 @@ test('emplacements : 5 + rapide, le plus récent, données abîmées ignorées',
   assert.equal(s.read(3), null);
   assert.equal(s.list().find(x => x.slot === 3).empty, true);
 });
+
+test('T31 — grenades sauvegardées ; une ancienne sauvegarde (sans pistolet ni grenades) reçoit le pistolet', () => {
+  const g = game();
+  g.weapons.grenades = 5; g.weapons.select('pistol');
+  const data = JSON.parse(JSON.stringify(snapshot(g)));
+  const h = game();
+  restore(h, data);
+  assert.equal(h.weapons.grenades, 5);
+  assert.equal(h.weapons.current, 'pistol');
+  const old = JSON.parse(JSON.stringify(snapshot(game())));
+  old.weapons = { owned: ['shotgun'], ammo: { shotgun: 10, machinegun: 0, rocket: 0 }, current: 'shotgun' };
+  const k = game(); k.weapons.owned = new Set(['shotgun']);
+  restore(k, old);
+  assert.ok(k.weapons.owned.has('pistol'));
+  assert.equal(k.weapons.grenades, 2);
+});

@@ -10,6 +10,7 @@ export const PICKUPS = {
   rockets: { label: 'Roquettes', amount: 4, weapon: 'rocket' },
   machinegun: { label: 'Mitrailleuse', weaponPickup: 'machinegun', ammo: 60 },
   rocket: { label: 'Lance-roquettes', weaponPickup: 'rocket', ammo: 5 },
+  grenades: { label: 'Grenades', amount: 2 },
   jetpack: { label: 'Jetpack' },
   fuel: { label: 'Carburant', amount: 50 },
 };
@@ -40,6 +41,11 @@ export function applyPickup(type, stats, weapons, player = null) {
     if (stats.armor >= 100) return { taken: false };
     stats.armor = Math.min(100, stats.armor + p.amount);
     return { taken: true, message: `${p.label} : armure ${stats.armor}` };
+  }
+  if (type === 'grenades') {
+    const added = weapons.addGrenades(p.amount);
+    if (!added) return { taken: false };
+    return { taken: true, message: `${p.label} : +${added}` };
   }
   if (p.weapon) {
     const added = weapons.addAmmo(p.weapon, p.amount);

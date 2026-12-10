@@ -9,13 +9,14 @@ import { groundAt } from './physics.js';
 //   melee   : fonce et mord, en groupe (mini-araignée)
 //   brute   : lent, salve de 3 tirs, et charge quand il est à mi-distance (grand marcheur)
 export const TYPES = {
-  soldier: { kind: 'shooter', speed: 2.4, sight: 30, fov: 0.2, attackRange: 18, reaction: 0.7, fireRate: 1.7,
+  // head : à partir de quelle fraction de la hauteur un tir compte comme « dans la tête » (T30)
+  soldier: { kind: 'shooter', head: 0.68, speed: 2.4, sight: 30, fov: 0.2, attackRange: 18, reaction: 0.7, fireRate: 1.7,
     projSpeed: 14, damage: 8, spread: 0.035, anims: { walk: 'Walk', attack: 'Attack', idle: 'Idle' } },
   drone: { kind: 'flyer', speed: 4, sight: 32, fov: 0, attackRange: 22, reaction: 0.5, fireRate: 1.1,
     projSpeed: 18, damage: 5, spread: 0.05, keepAway: 8, anims: { walk: 'Idle', attack: 'Attack', idle: 'Idle' } },
   crawler: { kind: 'melee', speed: 5.2, sight: 22, fov: -0.2, reaction: 0.3, biteRate: 0.7, damage: 6, reach: 0.7,
     anims: { walk: 'Run', attack: 'Attack', idle: 'Idle' } },
-  brute: { kind: 'brute', speed: 1.5, sight: 30, fov: 0.1, attackRange: 20, reaction: 1.0, fireRate: 3.0,
+  brute: { kind: 'brute', head: 0.74, speed: 1.5, sight: 30, fov: 0.1, attackRange: 20, reaction: 1.0, fireRate: 3.0,
     projSpeed: 12, damage: 10, spread: 0.02, volley: 3, chargeMin: 5, chargeMax: 14, chargeSpeed: 7.5,
     chargeTime: 1.8, chargeCool: 6, chargeDamage: 25, anims: { walk: 'Walk', run: 'Run', attack: 'Attack', idle: 'Idle' } },
 };
@@ -25,6 +26,7 @@ export class Enemy {
     Object.assign(this, { name, obj, health, maxHealth: health, radius, height, fly, box, yawOffset, group, hidden });
     if (hidden) obj.visible = false;
     this.type = type && TYPES[type] ? { id: type, ...TYPES[type] } : null;
+    this.head = this.type?.head ?? null;     // gardé même si le robot est rendu passif (tests)
     this.state = 'idle';
     this.cool = 0; this.react = 0; this.pathT = 0; this.path = null; this.lastSeen = null;
     this.charge = null; this.chargeCool = 2; this.stun = 0; this.orbit = Math.random() < 0.5 ? 1 : -1; this.t = Math.random() * 10;

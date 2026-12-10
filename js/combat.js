@@ -103,3 +103,20 @@ export function explosionDamage(d, radius, damage) {
   if (d >= radius) return 0;
   return Math.round(damage * (1 - d / radius));
 }
+
+// T30 : tir dans la tête (partie haute du robot, selon son type) : dégâts doublés
+export const HEADSHOT = 2;
+export function isHeadshot(e, point) {
+  return e?.head != null && !!point && point.y >= e.y + e.height * e.head;
+}
+
+// T30 : un impact peut-il rester sur cette surface ? Pas sur ce qui bouge ou disparaît
+// (porte, passage secret, ascenseur, mur fissuré, faux mur) : il flotterait dans le vide ensuite.
+export function steadySurface(lvl, p, n) {
+  const c = lvl.cell;
+  for (const q of [p, { x: p.x - (n?.x ?? 0) * 0.1, z: p.z - (n?.z ?? 0) * 0.1 }]) {
+    const cell = cellAt(lvl, Math.floor(q.x / c), Math.floor(q.z / c));
+    if (cell.door || cell.lift || cell.breakable || cell.fake) return false;
+  }
+  return true;
+}

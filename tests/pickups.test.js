@@ -5,9 +5,9 @@ import { Weapons, WEAPONS } from '../js/weapons.js';
 import { applyPickup, PICKUPS } from '../js/pickups.js';
 import { explosionDamage } from '../js/combat.js';
 
-test('armes : on démarre avec le fusil seul ; ramasser une arme l\'ajoute avec des munitions', () => {
+test('armes : on démarre avec le fusil et le pistolet ; ramasser une arme l\'ajoute avec des munitions', () => {
   const w = new Weapons();
-  assert.deepEqual([...w.owned], ['shotgun']);
+  assert.deepEqual([...w.owned], ['shotgun', 'pistol']);
   assert.equal(w.select('machinegun'), false);
   const s = newStats();
   const r = applyPickup('machinegun', s, w);
@@ -22,7 +22,9 @@ test('changer d\'arme : numéro, suivante / précédente, armes vides sautées',
   w.give('machinegun', 50); w.give('rocket', 0);
   assert.ok(w.select('shotgun'));
   assert.equal(w.cycle(1), 'machinegun');
-  assert.equal(w.cycle(1), 'shotgun', 'le lance-roquettes vide est sauté');
+  assert.equal(w.cycle(1), 'pistol', 'le lance-roquettes vide est sauté');
+  assert.equal(w.cycle(1), 'shotgun');
+  assert.equal(w.cycle(-1), 'pistol');
   assert.equal(w.cycle(-1), 'machinegun');
   assert.equal(w.select('rocket'), true, 'on peut choisir une arme vide au numéro');
 });

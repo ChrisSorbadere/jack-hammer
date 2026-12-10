@@ -2,12 +2,12 @@
 //   spec = { chance, table: [[type d'objet, poids], …] } ; ctx = { owned: armes possédées, jetpack: possédé ? }
 export const ROBOT_LOOT = {
   melee: { chance: 0.3, table: [['health', 2], ['shells', 1]] },                                   // mini-araignée
-  shooter: { chance: 0.6, table: [['shells', 3], ['bullets', 3], ['health', 2], ['armor', 1]] },    // soldat
+  shooter: { chance: 0.6, table: [['shells', 3], ['bullets', 3], ['health', 2], ['armor', 1], ['grenades', 1]] },    // soldat
   flyer: { chance: 0.45, table: [['bullets', 2], ['fuel', 2], ['health', 1]] },                     // drone
-  brute: { chance: 1, table: [['rockets', 2], ['armor', 2], ['medkit', 2]] },
+  brute: { chance: 1, table: [['rockets', 2], ['armor', 2], ['medkit', 2], ['grenades', 2]] },
 };
 export const FRIDGE_LOOT = { chance: 0.7, table: [['health', 5], ['medkit', 1]] };                     // frigo : à manger, à boire
-export const STASH_LOOT = { chance: 0.55, table: [['health', 4], ['shells', 3], ['bullets', 3], ['armor', 1], ['rockets', 1], ['fuel', 1], ['medkit', 1]] };
+export const STASH_LOOT = { chance: 0.55, table: [['health', 4], ['shells', 3], ['bullets', 3], ['armor', 1], ['rockets', 1], ['fuel', 1], ['medkit', 1], ['grenades', 1]] };
 
 const STASH = /trashcan|cardboardBox|dumpster/;
 export const isStash = path => STASH.test(path);
