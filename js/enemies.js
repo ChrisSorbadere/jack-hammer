@@ -42,9 +42,29 @@ export function shieldBlocks(e, from, point) {
   return (Math.sin(h) * dx + Math.cos(h) * dz) / d > Math.cos(55 * Math.PI / 180);
 }
 
+// T40 : abri — derrière un objet solide (assez haut pour cacher un robot), à l'opposé du joueur, à moins de 10 m.
+// Renvoie { x, z } ou null.
+export function findCover(lvl, e, player, reach = 10) {
+  let best = null, bestD = Infinity;
+  for (const b of lvl.boxes || []) {
+    if (!b.blocksRay || b.maxY - b.minY < 0.9) continue;
+    const cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2;
+    const dEnemy = Math.hypot(cx - e.x, cz - e.z);
+    if (dEnemy > reach) continue;
+    const ax = cx - player.x, az = cz - player.z, a = Math.hypot(ax, az) || 1;
+    const half = Math.max(b.maxX - b.minX, b.maxZ - b.minZ) / 2;
+    const x = cx + ax / a * (half + e.radius + 0.35), z = cz + az / a * (half + e.radius + 0.35);
+    const cell = cellAt(lvl, Math.floor(x / lvl.cell), Math.floor(z / lvl.cell));
+    if (cell.solid || cell.fake || Math.abs(cell.floor - e.y) > 0.6) continue;
+    if (lvl.boxes.some(o => o !== b && o.blocksRay && x > o.minX - e.radius && x < o.maxX + e.radius && z > o.minZ - e.radius && z < o.maxZ + e.radius)) continue;
+    if (dEnemy < bestD) { bestD = dEnemy; best = { x, z }; }
+  }
+  return best;
+}
+
 export class Enemy {
-  constructor({ name, obj, clips = [], health = 60, radius = 0.6, height = 1.5, fly = 0, idle = 'Idle', box = null, type = null, yawOffset = 0, group = null, hidden = false }) {
-    Object.assign(this, { name, obj, health, maxHealth: health, radius, height, fly, box, yawOffset, group, hidden });
+  constructor({ name, obj, clips = [], health = 60, radius = 0.6, height = 1.5, fly = 0, idle = 'Idle', box = null, type = null, yawOffset = 0, group = null, hidden = false, squad = null, leader = false }) {
+    Object.assign(this, { name, obj, health, maxHealth: health, radius, height, fly, box, yawOffset, group, hidden, squad, leader });   // T40 : escouade, chef
     if (hidden) obj.visible = false;
     this.type = type && TYPES[type] ? { id: type, ...TYPES[type] } : null;
     this.head = this.type?.head ?? null;     // gardé même si le robot est rendu passif (tests)
@@ -202,6 +222,15 @@ export class Enemy {
       if (d < 10) { this.anim(T.anims.walk); this.moveTo({ x: this.x + dx / d * 2, z: this.z + dz / d * 2 }, T.speed * 0.6, dt, ctx, { direct: true }); }
       return;
     }
+    // T40 : panique (leur chef vient de tomber) — ils détalent sans tirer
+    if (this.panic > 0) {
+      this.panic = Math.max(0, this.panic - dt);
+      const p = ctx.player, dx = this.x - p.x, dz = this.z - p.z, d = Math.hypot(dx, dz) || 1;
+      if (this.fly) this.hover(dt, ctx.lvl);
+      this.anim(T.anims.run ?? T.anims.walk);
+      this.moveTo({ x: this.x + dx / d * 3, z: this.z + dz / d * 3 }, T.speed * 1.3, dt, ctx, { direct: true });
+      return;
+    }
     const { lvl, player } = ctx;
     const eye = { x: this.x, y: this.y + this.height * 0.6, z: this.z };
     const target = { x: player.x, y: player.y + 1.2, z: player.z };
@@ -234,6 +263,22 @@ export class Enemy {
 
   shooter(dt, ctx, { sees, dist, target }) {
     const T = this.type, { player } = ctx;
+    // T40 : mise à couvert — touché sérieusement, il file derrière l'objet le plus proche, s'y tient, puis ressort
+    this.coverCool = Math.max(0, (this.coverCool ?? 0) - dt);
+    if (this.cover) {
+      const c = this.cover;
+      if (c.t > 0) {
+        if (Math.hypot(c.x - this.x, c.z - this.z) > 0.4) { this.anim(T.anims.run ?? T.anims.walk); this.moveTo(c, T.speed * 1.4, dt, ctx, { direct: true }); c.t -= dt * 0.5; }
+        else { this.anim(T.anims.idle); this.face(player.x, player.z, dt); c.t -= dt; }
+        return;
+      }
+      this.cover = null; this.coverCool = 7;
+    } else if (sees && this.coverCool === 0 && this.health < this.maxHealth * 0.6 && this.health > 0 && this.lastHealth > this.health) {
+      const c = findCover(ctx.lvl, this, player);
+      if (c) { this.cover = { ...c, t: 2.6 }; this.lastHealth = this.health; return; }
+      this.coverCool = 3;
+    }
+    this.lastHealth = this.health;
     if (sees && dist < T.attackRange) {
       const off = this.face(player.x, player.z, dt);
       if (this.react === 0 && this.cool === 0 && off < 0.25) {

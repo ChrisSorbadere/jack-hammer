@@ -150,3 +150,12 @@ Fichiers MP3 en boucle :
 | shrunk-2.mp3 | [squeaky, annoyed] Note to self: mirrors bounce stuff. |
 | freeze-1.mp3 | [cool, smug] Chill out. |
 | freeze-2.mp3 | [pun delivery, grinning] Ice to meet you. |
+
+## Groupes et arènes (ajout du 11/12)
+
+| Fichier | À coller dans ElevenLabs |
+|---|---|
+| leader-1.mp3 | [triumphant shout] Your boss is scrap. Run, tin cans! |
+| leader-2.mp3 | [smug] Who's in charge now? Me. |
+| arena-1.mp3 | [cocky, then mock disappointment] Next! Oh. That was everyone. |
+| arena-2.mp3 | [taunting] Is that all you got? |

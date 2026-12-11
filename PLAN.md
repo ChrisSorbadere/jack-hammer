@@ -252,6 +252,14 @@ Test : tests/weapons2.test.js + tests/t38-armes.spec.js
 - [x] Sauvegardée avec la partie ; niveau 1 : un plan dans la salle de sécurité
 Test : tests/automap.test.js + tests/t39-carte.spec.js
 
+### T40 — Groupes intelligents (lot 11 de docs/IDEES.md)
+- [x] Escouades (`enemy: { squad, leader }`) : un membre en alerte réveille les autres ; le chef porte un losange rouge au-dessus de la tête ; s'il tombe, les autres paniquent 5 s (ils fuient sans tirer)
+- [x] Mise à couvert : un soldat sérieusement touché file derrière l'objet solide le plus proche (≥ 0,9 m, à l'opposé de Jack), s'y tient ~2,5 s puis ressort (enemies.js findCover)
+- [x] Apparitions par téléportation : tout robot caché qui surgit (déclencheur ou arène) arrive dans une colonne d'étincelles, en grandissant d'un coup
+- [x] Arènes à vagues (`arenas: [{ id, area: [i0, j0, i1, j1], doors, waves: [groupes], pause }]`, js/arenas.js) : portes verrouillées à l'entrée, vagues successives, « Arène nettoyée ! » et portes rouvertes ; sauvegardées
+- [x] Niveau 1 : l'open space devient une escouade avec un chef ; arènes : à partir du niveau secret et du niveau 2
+Test : tests/squads.test.js + tests/t40-groupes.spec.js
+
 ## Phase 4 — Contenu
 Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
 Pour chaque niveau : 1) plan et solution dans docs/spoilers/niveau-N.md, 2) construction zone par zone, 3) tests, 4) Chris joue et signale les problèmes, 5) ajustements.
@@ -319,3 +327,4 @@ Critères : 8.1, 8.15
 - 10/12 : lot 8 (ustensiles) → T37 (v0.52.0). Texture de sol toxique dessinée par script (vase verte sombre), en attendant mieux.
 - 10/12 : lot 9 → T38 (v0.53.0). Rayon réducteur et canon cryogénique : pistolets Kenney (blaster kit) recolorés, en attendant de vrais modèles. Le marteau-piqueur perce les murs fissurés : ne pas le donner avant que ce soit sans danger pour la progression d'un niveau.
 - 10/12 : lot 10 (carte automatique) → T39 (v0.54.0). Les 10 lots de docs/IDEES.md sont faits (T30 à T39, v0.46.0 à v0.54.0).
+- 11/12 : Chris confie les lots 11 et 12 d'affilée. Lot 11 → T40 (v0.55.0).

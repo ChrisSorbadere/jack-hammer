@@ -1,4 +1,4 @@
-# Passation — Jack Hammer (état au 10/12/2026, v0.54.0)
+# Passation — Jack Hammer (état au 11/12/2026, v0.55.0)
 
 Document pour reprendre le travail dans une **nouvelle conversation**, sans relire tout l'historique.
 À lire après CLAUDE.md (règles) ; le détail est dans PLAN.md (tâches et « Écarts »), PIEGES.md (erreurs à ne pas refaire)
@@ -13,8 +13,8 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 ## 2. Comment travailler (rappel des points qui coûtent cher)
 - Tout en français ; répliques du héros en anglais. Test d'abord, zéro régression, commits « Txx — … ».
 - À chaque version : VERSION (js/main.js) + CACHE_VERSION (sw.js) ; tout nouveau .js dans ASSETS de sw.js.
-- `npm test` (logique pure, ~2 s, 204 tests). Specs navigateur : `node --test --test-concurrency=1 tests/*.spec.js`
-  (46 specs, **plus de 10 minutes** : la lancer en arrière-plan avec un fichier journal, et ne jamais en lancer deux à la fois).
+- `npm test` (logique pure, ~2 s, 208 tests). Specs navigateur : `node --test --test-concurrency=1 tests/*.spec.js`
+  (47 specs, **plus de 10 minutes** : la lancer en arrière-plan avec un fichier journal, et ne jamais en lancer deux à la fois).
 - Après le push : `gh api "repos/ChrisSorbadere/jack-hammer/actions/runs?per_page=1"` → vérifier « success ».
 - Captures pour juger un rendu : petits scripts Playwright jetables (`?test&god&level=centre-ville`, robots passifs avec
   `e.type = null` avant « Nouvelle partie », placer `window.__jh.player`), à ne pas committer.
@@ -40,6 +40,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 | Décoration intérieure | assets/decor (tab_, tap_, pos_, int_…), def.decals inner: true | 48 images Gemini ; masquées une à une derrière les murs |
 | Sensation de tir (T30) | main.js shoot(), js/fx.js | recul de la vue, impacts et taches en instances (fx.counts()), tir dans la tête (TYPES.head, isHeadshot) |
 | Pistolet, crosse, grenades (T31) | js/weapons.js, js/grenades.js | touches 4, V, G ; pistolet dessiné (buildPistol) ; grenades : pas de mur fissuré |
+| Groupes et arènes (T40) | enemies.js (squad, leader, panic, findCover), js/arenas.js | def.arenas ; warpIn() ; __jh.kill(nom) dans les tests |
 | Carte automatique (T39) | js/automap.js, main.js drawMap | Tab ou M ; objet `map` (plan du secteur) ; sauvegardée |
 | Armes 7-8-9 (T38) | weapons.js (shrinker, cryo, drill), enemies.js shrinkMe/freeze | miroir renvoie le rayon (projectiles.js) ; code « jhstuff » |
 | Ustensiles (T37) | js/items.js (Inventory), main.js useItem | N, H, X, [ ] Entrée ; player.items ; G.decoy ; hazard: 'toxic' |

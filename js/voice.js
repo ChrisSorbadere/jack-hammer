@@ -92,6 +92,9 @@ export const LINES = {
     { id: 'hydrant-1', text: 'Free shower! Don\'t mind if I do.' },
     { id: 'hydrant-2', text: 'Ahh. City water. Tastes like victory.' },
   ],
+  // T40
+  leaderDown: [{ id: 'leader-1', text: 'Your boss is scrap. Run, tin cans!' }, { id: 'leader-2', text: 'Who\'s in charge now? Me.' }],
+  arenaClear: [{ id: 'arena-1', text: 'Next! Oh. That was everyone.' }, { id: 'arena-2', text: 'Is that all you got?' }],
   // T38
   shrinkHit: [{ id: 'shrink-1', text: 'Honey, I shrunk the robot!' }, { id: 'shrink-2', text: 'Who\'s the little guy now?' }],
   squish: [{ id: 'squish-1', text: 'Squish!' }, { id: 'squish-2', text: 'Watch your step. Oh wait, I didn\'t.' }],
@@ -111,6 +114,7 @@ const RULES = {
   // objets utilisés avec E : la réplique passe toujours ; casse : de temps en temps
   toilet: { chance: 1, always: true }, drink: { chance: 0.7, always: true }, soda: { chance: 0.8, always: true },
   arcade: { chance: 1, always: true }, washer: { chance: 1, always: true }, tv: { chance: 0.8, always: true },
+  leaderDown: { chance: 1, always: true }, arenaClear: { chance: 1, always: true },
   shrinkHit: { chance: 0.6 }, squish: { chance: 1, always: true }, shrunk: { chance: 1, always: true }, freeze: { chance: 0.5 },
   mirror: { chance: 1, always: true }, hydrant: { chance: 1, always: true }, glass: { chance: 0.35 }, lights: { chance: 0.35 },
 };

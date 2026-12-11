@@ -13,6 +13,7 @@ import { Grenades, GRENADE, CHARGE } from './grenades.js';
 import { Mines, MINE } from './mines.js';
 import { Inventory, ITEMS, ITEM_ORDER, STIM } from './items.js';
 import { Automap, mapCell } from './automap.js';
+import { Arenas } from './arenas.js';
 import { applyPickup, PICKUPS } from './pickups.js';
 import { ROBOT_LOOT, STASH_LOOT, FRIDGE_LOOT, rollLoot, isStash } from './loot.js';
 import { faceState, faceSVG, weaponSlots, tally } from './hud.js';
@@ -46,7 +47,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.54.0';
+export const VERSION = '0.55.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -494,12 +495,14 @@ async function loadLevel(def, diff = 'normal', carry = null) {
       const size = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
       g.enemies.push(new Enemy({ name, obj: m, clips: m.userData.clips, idle: opt.anim, health: enemyHealth(opt.enemy.health, D.id),
         radius: Math.max(0.3, Math.min(size.x, size.z) * 0.5 * shrink), height: size.y, fly: opt.fly || 0, box,
-        type: opt.enemy.type, yawOffset: opt.enemy.yawOffset ?? 0, group: opt.enemy.group, hidden: !!opt.enemy.hidden }));
+        type: opt.enemy.type, yawOffset: opt.enemy.yawOffset ?? 0, group: opt.enemy.group, hidden: !!opt.enemy.hidden,
+        squad: opt.enemy.squad ?? null, leader: !!opt.enemy.leader }));
       if (opt.enemy.hidden) removeBox(level, box);
       const en = g.enemies[g.enemies.length - 1], T = en.type;
       if (T) { T.reaction *= D.reaction; for (const k of ['fireRate', 'biteRate']) if (T[k]) T[k] *= D.fire; }
       // T35 : bouclier d'énergie devant le soldat (rangé avec lui : masqué derrière les murs) ; rayon vert du réparateur
       if (T?.shield) { en.shieldMesh = shieldMesh(en); m.parent.add(en.shieldMesh); }
+      if (en.leader) { en.crown = new THREE.Mesh(new THREE.OctahedronGeometry(0.14), new THREE.MeshBasicMaterial({ color: 0xff3020 })); m.parent.add(en.crown); }   // T40 : chef
       if (T?.kind === 'medic') { en.beam = new THREE.Mesh(beamGeo, healBeamMat); en.beam.visible = false; group.add(en.beam); }
       return;
     }
@@ -514,6 +517,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   // T32 : décor vivant — lumières à casser, bouches d'incendie et fontaines, miroirs où l'on s'admire
   g.broken = { glass: new Set(), lights: new Set(), fixtures: new Set(), mirrors: new Set() };
   g.automap = new Automap(level);                      // T39 : carte automatique
+  g.arenas = new Arenas(def.arenas, level.cell);         // T40 : arènes à vagues
   g.targets = [];
   lights.userData.list.forEach((l, k) => { const t = lightTarget(l, l.kind, k, l.ceil); if (t) g.targets.push(t); });
   g.fixtures = (def.fixtures || []).map((f, k) => {
@@ -565,7 +569,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   showViewmodel(vmKey());
   deathT = -1; recoil = 0; kickT = -1; shake = 0; punch = 0; punchYaw = 0; throwT = -1;
   refreshHud();
-  Object.assign(window.__jh, { player, level, world, enemies: g.enemies, weapons, projectiles: g.projectiles, getDecoy: () => G.decoy, automap: g.automap, grenades: g.grenades, charges: g.charges, mines: g.mines, targets: g.targets, broken: g.broken, mirrors: g.mirrors, stats, pickups: g.pickups, triggers: g.triggers, barrels: g.barrels });
+  Object.assign(window.__jh, { player, level, world, enemies: g.enemies, weapons, projectiles: g.projectiles, getDecoy: () => G.decoy, automap: g.automap, arenas: g.arenas, grenades: g.grenades, charges: g.charges, mines: g.mines, targets: g.targets, broken: g.broken, mirrors: g.mirrors, stats, pickups: g.pickups, triggers: g.triggers, barrels: g.barrels });
   return g;
 }
 
@@ -1173,6 +1177,12 @@ function kamikazeBoom(e) {
 }
 function onKill(e) {
   G.kills++;
+  if (e.leader && e.squad) {                           // T40 : le chef tombe, la troupe panique
+    let any = false;
+    for (const o of G.enemies) if (o !== e && o.squad === e.squad && !o.dead && !o.hidden) { o.panic = 5; o.cover = null; any = true; }
+    if (any) speak('leaderDown');
+  }
+  if (e.crown) e.crown.visible = false;
   if (e.shattered) { fx.burst({ x: e.x, y: e.y + e.height * 0.5, z: e.z }, 16, [0xdff4ff, 0xa8d8f0, 0x8d939b], 0.14, 5); sound('glass'); e.gib = true; e.obj.visible = false; removeBox(G.level, e.box); }
   if (e.type?.kind === 'kamikaze') G.delayed.push({ p: { x: e.x, y: e.y + 0.3, z: e.z }, t: 0.05, spec: KAMIKAZE_BLAST, self: 1 });
   if (e.type?.boss) {                                  // mini-boss : grosse explosion, butin assuré
@@ -1634,6 +1644,15 @@ function step() {
     refreshHud();
   }
   G.time += STEP;
+  // T40 : arènes à vagues ; une escouade se prévient (un membre en alerte réveille les autres)
+  for (const ev of G.arenas.update(STEP, player, G.enemies)) { arenaEvent(ev); if (state !== 'playing') return; }
+  if ((G.squadT = (G.squadT ?? 0) - STEP) <= 0) {
+    G.squadT = 0.3;
+    for (const e of G.enemies) {
+      if (!e.squad || e.dead || e.hidden || e.state === 'idle' || e.panic > 0) continue;
+      for (const o of G.enemies) if (o.squad === e.squad && o.state === 'idle' && !o.dead && !o.hidden) o.wake(e.lastSeen ?? player);
+    }
+  }
   if ((G.mapT = (G.mapT ?? 0) - STEP) <= 0) {          // T39 : la carte se dessine au fil de l'exploration
     G.mapT = 0.2; G.automap.reveal({ x: player.x, z: player.z });
     if (mapOpen) drawMap();
@@ -1680,13 +1699,27 @@ function step() {
     if (state !== 'playing') return;
   }
 }
+// T40 : apparition par téléportation — colonne d'étincelles, le robot grandit en un éclair
+function warpIn(e) {
+  for (let k = 0; k < 4; k++) fx.sparks({ x: e.x, y: e.y + e.height * (k / 3), z: e.z }, null, 12, 0x60e8ff, 3);
+  fx.muzzle({ x: e.x, y: e.y + e.height * 0.5, z: e.z });
+  e.sizeK = 0.05;
+  sound('teleport', { volume: hearing(e) });
+}
+// T40 : arènes — portes verrouillées, vagues, libération
+function arenaEvent(ev) {
+  const a = ev.arena;
+  if (ev.type === 'start') { for (const d of a.doors || []) G.world.act({ close: d, lock: true }, player); say('Les portes se verrouillent !', 3); sound('beep'); shake = Math.max(shake, 0.1); }
+  if (ev.type === 'wave') { runAction({ spawn: ev.group }); say(`Vague ${ev.n} / ${a.waves.length}`, 2.5); }
+  if (ev.type === 'clear') { for (const d of a.doors || []) G.world.act({ open: d, unlock: true }, player); say('Arène nettoyée !', 3); sound('secret'); speak('arenaClear'); }
+}
 // Actions des déclencheurs côté jeu (le monde gère portes, ascenseurs, éboulements)
 function runAction(a) {
   G.world.act(a, player);
   if (a.spawn && G.enemies.some(e => e.group === a.spawn && e.hidden)) speak('ambush');
   if (a.spawn) for (const e of G.enemies) if (e.group === a.spawn && e.hidden) {
     e.reveal(G.level, player);
-    fx.sparks({ x: e.x, y: e.y + e.height * 0.5, z: e.z }, null, 30, 0x60e8ff, 4);
+    warpIn(e);
   }
   if (a.wake) for (const e of G.enemies) if (e.group === a.wake) e.wake(player);
   if (a.say) say(a.say, 3);
@@ -1779,6 +1812,7 @@ function frame(now) {
         s.visible = on;
         if (on) { s.position.set(e.x + Math.sin(h) * (e.radius + 0.18), e.y + s.userData.h / 2 + 0.05, e.z + Math.cos(h) * (e.radius + 0.18)); s.rotation.y = h; s.material.opacity = 0.75 + Math.sin(now / 90) * 0.15; }
       }
+      if (e.crown && !e.dead) { e.crown.visible = !e.hidden; e.crown.position.set(e.x, e.y + e.height + 0.35 + Math.sin(now / 250) * 0.05, e.z); e.crown.rotation.y = now / 400; }
       if (e.beam) {
         const t = !e.dead && e.healing;
         e.beam.visible = !!t;
@@ -1873,6 +1907,7 @@ function frame(now) {
 window.__jh = { THREE, leg, fx, renderer, scene, camera, get state() { return state; }, assetsReady: false, loadedModels: () => [...loaded] };
 if (TEST_MODE) {
   window.__jh.loadLevel = async def => { await loadLevel(def); play(); };
+  window.__jh.kill = name => { const e = G.enemies.find(e => e.name === name); if (e && e.hit(1e6) === 'kill') onKill(e); };   // T40
   window.__jh.lightsOn = () => G.lights.userData.pool.filter(l => l.intensity > 0).length;
 }
 

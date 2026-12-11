@@ -67,3 +67,4 @@ Grille 72 × 56 cases de 2 m (144 × 112 m). i = colonne (x = 2i + 1 au centre),
 - Nouveaux robots : rue-kamikaze (rue, case 26,45), rue-reparateur (drone vert, 46,44), parking-bouclier (15,24), parking-kamikaze (9,26, normal+), open-bouclier (open space 39,22, normal+), toit-reparateur (58,12), toit-kamikaze (60,28, normal+).
 - T34 : charges télécommandées au parking (case 17,29), mines laser dans le hall des bureaux (40,36). T32 : bouches d'incendie (27 ; 83,4), (107 ; 83,4), (77 ; 94,6), fontaine dans le hall (56,3 ; 72). Objectif facultatif : ouvrir les 3 bouches.
 - T37-T38 (v0.52-0.53) : vision nocturne au parking (10,25), leurre dans le hall (32,33), stimulant sur le trottoir sud (36,47), rayon réducteur dans les toilettes (49 ; 51 en mètres), près du miroir.
+- T40 (v0.55) : escouade « open » (open-soldat1 = chef, 90 PV ; soldat2, soldat3, soldat4).
