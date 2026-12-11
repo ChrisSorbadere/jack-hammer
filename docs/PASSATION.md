@@ -79,6 +79,11 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 - **Idées tirées des grands FPS** (Duke Nukem 3D, Halo, Ion Fury, Prodeus, Dusk, Shadow Warrior) : 13 lots proposés dans
   **docs/IDEES.md**. Lots 1 à 12 faits les 10 et 11/12 (v0.46.0-0.56.0, T30-T41) ; niveau secret « Entrepôt clandestin » (docs/spoilers/secret-1.md). Humour de Jack : déjanté, vantard. Reste le lot 13
   (musique dynamique, dès les MP3).
+- **Idées, 2ᵉ série (11/12, rien de validé)** : comparaison avec Doom Eternal, Ultrakill, Doom, Selaco, Cultic, Turbo Overkill →
+  12 lots (14 à 25) dans **docs/IDEES-2.md** : se servir sur l'ennemi (exécutions), jauge de style et rang S-D, robots qui
+  s'entretuent, annonce des tirs et réactions aux coups, robots qui parlent, décor cassable partout, améliorations d'armes,
+  ambiance (lampe torche, pannes), repères, notes à lire, mode survie, fluidité (résolution auto, KTX2). Tous légers pour l'iMac.
+  **Questions posées à Chris, sans réponse** : enchaîner 14→18 dans l'ordre ou choisir ? améliorations par établi ou selon le rang ?
   Le niveau 2 (samedi) doit utiliser les nouveautés : échelles, conduits bas, sol toxique + bottes, charges/mines, nouveaux robots + 1 mini-boss,
   par/bonus, bouches d'incendie… (voir CLAUDE.md). Code de triche « jhstuff » pour tester tout l'arsenal. Demander à Chris son temps au niveau 1 pour ajuster `par`.
 - **Sons à demander à Chris** (synthétisés pour l'instant) : chasse d'eau, eau qui coule / jet, verre brisé, canette, bips d'arcade, néon qui grésille.
@@ -104,5 +109,5 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 
 ## 8. Message de démarrage pour la nouvelle conversation (à coller)
 > Je reprends le projet Jack Hammer (dépôt ChrisSorbadere/jack-hammer). Ajoute le dépôt à la session, clone-le, lis CLAUDE.md puis
-> docs/PASSATION.md, PLAN.md et PIEGES.md, lance `npm ci` et `npm test`, puis dis-moi en quelques lignes où on en est et ce qui
+> docs/PASSATION.md, docs/IDEES-2.md, PLAN.md et PIEGES.md, lance `npm ci` et `npm test`, puis dis-moi en quelques lignes où on en est et ce qui
 > attend de ma part. Ensuite : [ta demande].
