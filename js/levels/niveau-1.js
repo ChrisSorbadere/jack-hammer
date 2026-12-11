@@ -85,6 +85,8 @@ add('J', { zone: 'toits', floor: 11.0, ceil: Infinity, floorTex: 'roof.png', ste
 add('^', { zone: 'toits', floor: 14.6, ceil: Infinity, floorTex: 'metal.png', stepTex: 'metal_wall.png' });       // château d'eau
 add('K', { zone: 'toits', floor: 9.8, ceil: Infinity, floorTex: 'concrete.png', stepTex: 'wall_garage.png' });    // toit du chantier
 add('$', { zone: 'toits', floor: 9.8, ceil: 12.6, floorTex: 'planks.png', ceilTex: 'roof_plates.png', secret: true });
+// T41 : sortie secrète (trappe au fond de la réserve de la cabane) vers le niveau secret
+add('¤', { zone: 'toits', floor: 9.8, ceil: 12.6, floorTex: 'metal.png', ceilTex: 'roof_plates.png', exit: 'entrepot-secret' });   // pas « secret » : ce n'est pas un secret de plus
 add(']', { zone: 'toits', floor: 9.8, ceil: 12.4, door: { id: 'barriere', locked: true } });
 add('M', { zone: 'rue', lift: { id: 'monte-charge', low: 0.2, high: 9.8, locked: true }, ceil: Infinity, floorTex: 'metal.png', stepTex: 'metal_wall.png' });
 
@@ -161,7 +163,7 @@ fill('J', 49, 16, 70, 25); fill('^', 64, 18, 67, 21);
 fill('V', 60, 26, 61, 26); fill('F', 60, 27, 61, 27);
 fill('K', 49, 28, 70, 37);
 fill(':', 48, 38, 70, 38); fill(']', 66, 38, 67, 38);
-fill('H', 49, 33, 54, 37); fill('$', 50, 34, 53, 36); fill('%', 54, 35);
+fill('H', 49, 33, 54, 37); fill('$', 50, 34, 53, 36); fill('%', 54, 35); fill('¤', 50, 34);
 
 const rows = grid.map(r => r.join(''));
 

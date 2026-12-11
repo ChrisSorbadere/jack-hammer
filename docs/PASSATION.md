@@ -1,4 +1,4 @@
-# Passation — Jack Hammer (état au 11/12/2026, v0.55.0)
+# Passation — Jack Hammer (état au 11/12/2026, v0.56.0)
 
 Document pour reprendre le travail dans une **nouvelle conversation**, sans relire tout l'historique.
 À lire après CLAUDE.md (règles) ; le détail est dans PLAN.md (tâches et « Écarts »), PIEGES.md (erreurs à ne pas refaire)
@@ -8,13 +8,13 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 - FPS 3D dans le navigateur inspiré de Duke Nukem 3D, pour Chris (usage personnel). Three.js, sans outil de build, PWA.
 - Dépôt GitHub `ChrisSorbadere/jack-hammer`, publié sur https://chrissorbadere.github.io/jack-hammer/ (push sur main = déploiement).
 - Héros : Jack Hammer, mercenaire (crâne rasé, barbe, lunettes noires, gilet kaki). Ennemis : invasion de robots.
-- Campagne prévue : 4 niveaux + boss (T16 → T20). **Niveau 1 « Centre-ville envahi » fait** (rue, parking, bureaux, toits).
+- Campagne prévue : 4 niveaux + boss (T16 → T20). **Niveau 1 « Centre-ville envahi » fait** (rue, parking, bureaux, toits), plus un niveau secret (« Entrepôt clandestin », par une sortie secrète du niveau 1).
 
 ## 2. Comment travailler (rappel des points qui coûtent cher)
 - Tout en français ; répliques du héros en anglais. Test d'abord, zéro régression, commits « Txx — … ».
 - À chaque version : VERSION (js/main.js) + CACHE_VERSION (sw.js) ; tout nouveau .js dans ASSETS de sw.js.
-- `npm test` (logique pure, ~2 s, 208 tests). Specs navigateur : `node --test --test-concurrency=1 tests/*.spec.js`
-  (47 specs, **plus de 10 minutes** : la lancer en arrière-plan avec un fichier journal, et ne jamais en lancer deux à la fois).
+- `npm test` (logique pure, ~2 s, 213 tests). Specs navigateur : `node --test --test-concurrency=1 tests/*.spec.js`
+  (48 specs, **plus de 10 minutes** : la lancer en arrière-plan avec un fichier journal, et ne jamais en lancer deux à la fois).
 - Après le push : `gh api "repos/ChrisSorbadere/jack-hammer/actions/runs?per_page=1"` → vérifier « success ».
 - Captures pour juger un rendu : petits scripts Playwright jetables (`?test&god&level=centre-ville`, robots passifs avec
   `e.type = null` avant « Nouvelle partie », placer `window.__jh.player`), à ne pas committer.
@@ -40,6 +40,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 | Décoration intérieure | assets/decor (tab_, tap_, pos_, int_…), def.decals inner: true | 48 images Gemini ; masquées une à une derrière les murs |
 | Sensation de tir (T30) | main.js shoot(), js/fx.js | recul de la vue, impacts et taches en instances (fx.counts()), tir dans la tête (TYPES.head, isHeadshot) |
 | Pistolet, crosse, grenades (T31) | js/weapons.js, js/grenades.js | touches 4, V, G ; pistolet dessiné (buildPistol) ; grenades : pas de mur fissuré |
+| Moments forts (T41) | js/turret.js, js/water.js, main.js (trainFrame, mountTurret), levels/index.js followUp | tourelle, eau, rames, sorties et niveaux secrets |
 | Groupes et arènes (T40) | enemies.js (squad, leader, panic, findCover), js/arenas.js | def.arenas ; warpIn() ; __jh.kill(nom) dans les tests |
 | Carte automatique (T39) | js/automap.js, main.js drawMap | Tab ou M ; objet `map` (plan du secteur) ; sauvegardée |
 | Armes 7-8-9 (T38) | weapons.js (shrinker, cryo, drill), enemies.js shrinkMe/freeze | miroir renvoie le rayon (projectiles.js) ; code « jhstuff » |
@@ -76,8 +77,8 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
   encore inutilisés), lamp(), sièges bien orientés, cachettes, meubles à portes.
 - Pistes ouvertes : voitures piste 2, modèle 3D de Jack, ambiances, musiques et répliques.
 - **Idées tirées des grands FPS** (Duke Nukem 3D, Halo, Ion Fury, Prodeus, Dusk, Shadow Warrior) : 13 lots proposés dans
-  **docs/IDEES.md**. Lots 1 à 10 faits le 10/12 (v0.46.0-0.54.0, T30-T39). Humour de Jack : déjanté, vantard. Restent les lots 11
-  (groupes intelligents), 12 (moments forts : rame de métro, tourelle, plongée, niveau secret) et 13 (musique dynamique, dès les MP3).
+  **docs/IDEES.md**. Lots 1 à 12 faits les 10 et 11/12 (v0.46.0-0.56.0, T30-T41) ; niveau secret « Entrepôt clandestin » (docs/spoilers/secret-1.md). Humour de Jack : déjanté, vantard. Reste le lot 13
+  (musique dynamique, dès les MP3).
   Le niveau 2 (samedi) doit utiliser les nouveautés : échelles, conduits bas, sol toxique + bottes, charges/mines, nouveaux robots + 1 mini-boss,
   par/bonus, bouches d'incendie… (voir CLAUDE.md). Code de triche « jhstuff » pour tester tout l'arsenal. Demander à Chris son temps au niveau 1 pour ajuster `par`.
 - **Sons à demander à Chris** (synthétisés pour l'instant) : chasse d'eau, eau qui coule / jet, verre brisé, canette, bips d'arcade, néon qui grésille.

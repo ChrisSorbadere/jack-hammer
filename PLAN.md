@@ -260,6 +260,15 @@ Test : tests/automap.test.js + tests/t39-carte.spec.js
 - [x] Niveau 1 : l'open space devient une escouade avec un chef ; arènes : à partir du niveau secret et du niveau 2
 Test : tests/squads.test.js + tests/t40-groupes.spec.js
 
+### T41 — Moments forts (lot 12 de docs/IDEES.md)
+- [x] Tourelle pilotable (`fixtures: [{ kind: 'turret', x, z, rot }]`, js/turret.js) : E pour s'y installer, E ou Sauter pour descendre ; mitrailleuse lourde, munitions infinies, mais elle chauffe (barre en %), surchauffe 2,5 s ; visée limitée à ±70°
+- [x] Eau et plongée (légende `water: profondeur`, js/water.js) : on flotte, Descendre plonge, Sauter remonte et fait sortir de l'eau ; 15 s d'air (barre « Air »), puis noyade ; surface translucide, image et brouillard bleu-vert sous l'eau
+- [x] Rame de métro en marche (`trains: [{ id, zone, speed, on }]`, parois `tunnel_rush.jpg` / `tunnel_rush_b.jpg`) : les parois du tunnel défilent, la rame tremble et gronde ; déclencheur `{ train: id, on: false }` pour l'arrêter (pour le niveau 2)
+- [x] Sorties secrètes (`exit: 'id-du-niveau-secret'`) et niveaux secrets (`secret: true, after`) : au bilan « sortie secrète trouvée ! », puis la campagne reprend après le niveau d'origine (returnAfter, sauvegardé)
+- [x] Niveau secret 1 « Entrepôt clandestin » (js/levels/secret-1.js) : bassin avec passage sous l'eau, arène à 3 vagues, tourelle sur une mezzanine (échelle), mini-boss ; sortie secrète cachée dans un secret du niveau 1 (docs/spoilers/secret-1.md)
+- [x] tests/reach.js : `swim: true` (sortir de l'eau par la surface)
+Test : tests/moments.test.js + tests/t41-moments.spec.js
+
 ## Phase 4 — Contenu
 Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
 Pour chaque niveau : 1) plan et solution dans docs/spoilers/niveau-N.md, 2) construction zone par zone, 3) tests, 4) Chris joue et signale les problèmes, 5) ajustements.
@@ -328,3 +337,4 @@ Critères : 8.1, 8.15
 - 10/12 : lot 9 → T38 (v0.53.0). Rayon réducteur et canon cryogénique : pistolets Kenney (blaster kit) recolorés, en attendant de vrais modèles. Le marteau-piqueur perce les murs fissurés : ne pas le donner avant que ce soit sans danger pour la progression d'un niveau.
 - 10/12 : lot 10 (carte automatique) → T39 (v0.54.0). Les 10 lots de docs/IDEES.md sont faits (T30 à T39, v0.46.0 à v0.54.0).
 - 11/12 : Chris confie les lots 11 et 12 d'affilée. Lot 11 → T40 (v0.55.0).
+- 11/12 : lot 12 → T41 (v0.56.0). Lots 1 à 12 faits ; reste le lot 13 (musique dynamique, dès les MP3 de Chris).

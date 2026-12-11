@@ -116,6 +116,14 @@ body.stim #hurt { opacity: .25; background: radial-gradient(ellipse at center, t
 /* T39 : carte automatique (par-dessus la vue, la partie continue) */
 #automap { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - var(--bar-h)); pointer-events: none; }
 #automap[hidden] { display: none; }
+/* T41 : sous l'eau, réserve d'air */
+body.underwater #view { filter: saturate(.7) hue-rotate(-12deg) brightness(.85); }
+body.underwater #hurt { opacity: .3; background: radial-gradient(ellipse at center, transparent 40%, #0a4a6a99 100%); }
+#air { position: absolute; left: 50%; top: 4.2rem; transform: translateX(-50%); width: 14rem; text-align: center; pointer-events: none; }
+#air[hidden] { display: none; }
+#air b { font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: #9fe8ff; }
+#air > i { display: block; height: 8px; margin-top: .2rem; background: #06202acc; border: 1px solid #9fe8ff66; border-radius: 4px; overflow: hidden; }
+#air > i > i { display: block; height: 100%; background: linear-gradient(90deg, #40b0ff, #a0f0ff); }
 /* T35 : barre de vie du mini-boss */
 #boss { position: absolute; top: 1.2rem; left: 50%; transform: translateX(-50%); width: min(34rem, 70vw); text-align: center; pointer-events: none; }
 #boss[hidden] { display: none; }

@@ -38,6 +38,8 @@ export function parseLevel(def, cellSize = 2) {
         door: spec.door ? { ...spec.door } : null,
         secret: !!spec.secret,
         exit: !!spec.exit,
+        secretExit: typeof spec.exit === 'string' ? spec.exit : null,   // T41 : sortie secrète vers ce niveau
+        water: spec.water ?? 0,                                 // T41 : profondeur d'eau au-dessus du sol
         hazard: spec.hazard ?? null,                            // T37 : sol toxique ('toxic') : il faut des bottes étanches
         fake: !!spec.fake,                                      // faux mur : a l'air plein, se traverse                                      // sortie du niveau                                  // zone secrète (compteur)
         breakable: spec.breakable ? { ...spec.breakable } : null,  // mur fissuré : sol/plafond une fois détruit

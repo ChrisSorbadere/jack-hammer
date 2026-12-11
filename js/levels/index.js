@@ -2,11 +2,20 @@
 // La rue d'essai sert aux tests automatiques (?test) ; elle n'est plus dans la campagne depuis le niveau 1.
 import street from './test-street.js';
 import niveau1 from './niveau-1.js';
+import secret1 from './secret-1.js';
 
-export const LEVELS = [street, niveau1];
+export const LEVELS = [street, niveau1, secret1];
 export const CAMPAIGN = ['centre-ville'];
 export const levelById = id => LEVELS.find(l => (l.id ?? l.name) === id) ?? null;
 export function nextLevel(id) {
   const k = CAMPAIGN.indexOf(id);
   return k >= 0 && k + 1 < CAMPAIGN.length ? levelById(CAMPAIGN[k + 1]) : null;
+}
+
+// T41 : niveau suivant, sorties secrètes comprises. Par une sortie secrète, on va au niveau secret ; à la fin d'un niveau
+// secret, la campagne reprend après le niveau d'où l'on venait (returnAfter, sinon def.after).
+export function followUp(def, { secretExit = null, returnAfter = null } = {}) {
+  if (secretExit) return levelById(secretExit);
+  if (def.secret) return nextLevel(returnAfter ?? def.after);
+  return nextLevel(def.id);
 }

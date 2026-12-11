@@ -30,6 +30,7 @@ export function snapshot(g) {
     drops: g.pickups.filter(o => o.dropped && !o.taken).map(o => ({ type: o.type, x: o.x, z: o.z })),   // butin lâché, pas encore ramassé
     stashes: (g.usables ?? []).filter(u => u.searched).map(u => u.x + ',' + u.z),                       // cachettes déjà fouillées
     automap: g.automap?.save(),
+    returnAfter: g.returnAfter ?? null,                                                                   // T41 : après un niveau secret
     arenas: g.arenas?.save(),                                                                            // T40                                                                          // T39
     // T34 : charges et mines posées
     explosives: g.charges ? { charges: g.charges.list.map(c => ({ x: c.x, y: c.y, z: c.z })), mines: g.mines.list.map(m => ({ x: m.x, y: m.y, z: m.z, nx: m.nx, nz: m.nz, len: m.len })) } : undefined,
@@ -75,6 +76,7 @@ export function restore(g, d, hooks = {}) {
   for (const o of d.drops ?? []) hooks.spawnPickup?.(o.type, o.x, o.z);
   for (const u of g.usables ?? []) if ((d.stashes ?? []).includes(u.x + ',' + u.z)) { u.searched = true; hooks.searched?.(u); }
   if (d.automap && g.automap) g.automap.load(d.automap);
+  g.returnAfter = d.returnAfter ?? null;
   if (d.arenas && g.arenas) g.arenas.load(d.arenas);
   if (d.explosives && g.charges) {
     g.charges.list = d.explosives.charges.map(c => ({ ...c, vx: 0, vy: 0, vz: 0, t: Infinity, spin: 0, rest: true }));

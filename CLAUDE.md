@@ -56,6 +56,10 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   Carte (T39) : automatique ; un objet `map` (plan du secteur) par niveau, plutôt en milieu de parcours.
   Groupes (T40) : `enemy: { squad, leader }` (au moins une escouade avec chef par niveau) ; des objets hauts (caisses, comptoirs) près des
   soldats pour qu'ils se mettent à couvert ; une arène à vagues par niveau : `arenas: [{ id, area: [i0, j0, i1, j1], doors, waves, pause }]`.
+  Moments forts (T41) : un par niveau — tourelle `fixtures: [{ kind: 'turret', x, z, rot }]` ; eau `water: profondeur` dans la légende (sortie
+  d'eau par la surface : bord au plus 0,55 m au-dessus ; reach.js `swim: true`) ; rame de métro `trains: [{ id, zone, speed }]` avec des
+  murs `tunnel_rush.jpg` (un côté) et `tunnel_rush_b.jpg` (l'autre), arrêtée par `{ train: id, on: false }` ; sortie secrète `exit: 'id'`
+  vers un niveau `secret: true, after: 'id du niveau d'origine'` (dans LEVELS, pas dans CAMPAIGN), cachée DANS un secret.
   Objet sonore utilisable : `use: { sound: 'musicbox', say }` (boîte à musique : remontage puis un air au hasard).
   Nouvelle ambiance à partir d'un WAV de Chris : `python3 tools/make-loop.py source.wav assets/sfx/amb_<nom>.mp3`, puis l'ajouter à AMBIENCES
   et incrémenter ASSET_CACHE dans sw.js si un fichier existant est remplacé.

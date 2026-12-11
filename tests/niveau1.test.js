@@ -37,7 +37,7 @@ test('niveau 1 : 4 zones à thème, au moins 6 secrets, une sortie', () => {
   assert.deepEqual(Object.keys(def.zones).sort(), ['bureaux', 'parking', 'rue', 'toits']);
   for (const z of Object.keys(def.zones)) assert.ok(zoneCells(z).length > 40, 'zone ' + z);
   assert.ok(world.secrets.length >= 6, 'secrets : ' + world.secrets.length);
-  assert.equal(world.exits.length, 1);
+  assert.equal(world.exits.filter(cells => !cells[0].cell.secretExit).length, 1, 'une sortie (plus la sortie secrète, T41)');
 });
 
 test('niveau 1 : départ, objets, robots, clés et interrupteurs sur des cases libres', () => {

@@ -14,6 +14,8 @@ import { Mines, MINE } from './mines.js';
 import { Inventory, ITEMS, ITEM_ORDER, STIM } from './items.js';
 import { Automap, mapCell } from './automap.js';
 import { Arenas } from './arenas.js';
+import { Turret, TURRET } from './turret.js';
+import { waterAt, Breath, WATER } from './water.js';
 import { applyPickup, PICKUPS } from './pickups.js';
 import { ROBOT_LOOT, STASH_LOOT, FRIDGE_LOOT, rollLoot, isStash } from './loot.js';
 import { faceState, faceSVG, weaponSlots, tally } from './hud.js';
@@ -35,7 +37,7 @@ import { VoicePicker } from './voice.js';
 import { playMusic, musicDuck } from './music.js';
 import { cellAt } from './level.js';
 import { newStats, applyDamage } from './stats.js';
-import { CAMPAIGN, levelById, nextLevel } from './levels/index.js';
+import { CAMPAIGN, levelById, nextLevel, followUp } from './levels/index.js';
 import { summary, formatTime } from './summary.js';
 import { MEDALS, bonusDone, available, earned, record, loadRecords, saveRecords } from './medals.js';
 import { resolveTexture, textureMode } from './textures.js';
@@ -47,7 +49,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.55.0';
+export const VERSION = '0.56.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -518,6 +520,21 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   g.broken = { glass: new Set(), lights: new Set(), fixtures: new Set(), mirrors: new Set() };
   g.automap = new Automap(level);                      // T39 : carte automatique
   g.arenas = new Arenas(def.arenas, level.cell);         // T40 : arènes à vagues
+  // T41 : eau (surfaces translucides), souffle, rames de métro qui défilent, tourelle
+  g.breath = new Breath(); g.mounted = null; g.secretExit = null; g.returnAfter = carry?.returnAfter ?? null;
+  g.trains = (def.trains || []).map(t => ({ ...t, on: t.on !== false }));
+  const wpos = [];
+  for (let j = 0; j < level.height; j++) for (let i = 0; i < level.width; i++) {
+    const c = level.cells[j * level.width + i];
+    if (!(c.water > 0) || c.solid || c.ceil < c.floor + c.water) continue;
+    const x0 = i * level.cell, z0 = j * level.cell, x1 = x0 + level.cell, z1 = z0 + level.cell, y = c.floor + c.water - 0.02;
+    wpos.push(x0, y, z0, x1, y, z1, x1, y, z0, x0, y, z0, x0, y, z1, x1, y, z1);
+  }
+  if (wpos.length) {
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(wpos, 3)); geo.computeVertexNormals();
+    const water = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: 0x2a6a88, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }));
+    water.renderOrder = 2; group.add(water); g.waterMesh = water;
+  }
   g.targets = [];
   lights.userData.list.forEach((l, k) => { const t = lightTarget(l, l.kind, k, l.ceil); if (t) g.targets.push(t); });
   g.fixtures = (def.fixtures || []).map((f, k) => {
@@ -527,8 +544,10 @@ async function loadLevel(def, diff = 'normal', carry = null) {
     const box = addCollider(level, m, 1, false); box.top = box.maxY;     // les tirs visent le cylindre de la cible, pas la boîte
     const t = fixtureTarget(f, k, y), fx0 = { f, mesh: m, target: t, jet: false };
     g.targets.push(t);
-    const use = f.kind === 'fountain' ? { heal: 5, max: 4, sound: 'water', voice: 'drink', empty: 'Plus d\'eau.' } : { hint: 'Fermée. Un bon coup de pied ?' };
+    const use = f.kind === 'fountain' ? { heal: 5, max: 4, sound: 'water', voice: 'drink', empty: 'Plus d\'eau.' }
+      : f.kind === 'turret' ? {} : { hint: 'Fermée. Un bon coup de pied ?' };
     fx0.usable = { x: f.x, z: f.z, obj: m, use, uses: 0, last: -99, on: false };
+    if (f.kind === 'turret') { fx0.turret = new Turret(f); fx0.turret.y = y; fx0.usable.turret = fx0; }   // T41
     g.usables.push(fx0.usable);
     return fx0;
   });
@@ -569,7 +588,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   showViewmodel(vmKey());
   deathT = -1; recoil = 0; kickT = -1; shake = 0; punch = 0; punchYaw = 0; throwT = -1;
   refreshHud();
-  Object.assign(window.__jh, { player, level, world, enemies: g.enemies, weapons, projectiles: g.projectiles, getDecoy: () => G.decoy, automap: g.automap, arenas: g.arenas, grenades: g.grenades, charges: g.charges, mines: g.mines, targets: g.targets, broken: g.broken, mirrors: g.mirrors, stats, pickups: g.pickups, triggers: g.triggers, barrels: g.barrels });
+  Object.assign(window.__jh, { def, player, level, world, enemies: g.enemies, weapons, projectiles: g.projectiles, getDecoy: () => G.decoy, automap: g.automap, arenas: g.arenas, breath: g.breath, getMounted: () => G.mounted, trains: g.trains, grenades: g.grenades, charges: g.charges, mines: g.mines, targets: g.targets, broken: g.broken, mirrors: g.mirrors, stats, pickups: g.pickups, triggers: g.triggers, barrels: g.barrels });
   return g;
 }
 
@@ -598,6 +617,7 @@ const ui = {
   gren: document.querySelector('#st-gren b'),
   map: document.getElementById('automap'),
   inv: document.getElementById('inv'),
+  air: document.getElementById('air'), airBar: document.querySelector('#air i i'),
   boss: document.getElementById('boss'), bossName: document.querySelector('#boss b'), bossBar: document.querySelector('#boss i i'),
   hitmark: document.getElementById('hitmark'),
   jetVal: document.querySelector('#st-jet b'),
@@ -618,6 +638,11 @@ function refreshHud() {
   const inf = WEAPONS[weapons.current].infinite;
   ui.ammo.textContent = inf ? '∞' : weapons.ammo[weapons.current];
   ui.ammoBox.classList.toggle('low', !inf && weapons.ammo[weapons.current] <= 5);
+  if (G?.mounted) {                                     // T41 : tourelle — chaleur du canon
+    ui.weapon.textContent = 'Tourelle';
+    ui.ammo.textContent = Math.round(G.mounted.turret.heat * 100) + ' %';
+    ui.ammoBox.classList.toggle('low', G.mounted.turret.heat > 0.75);
+  }
   ui.gren.textContent = weapons.grenades;
   refreshJet();
   refreshKeys();
@@ -777,6 +802,7 @@ input.onAction = a => {
     if (G.world.lastUsed === 'secret') sound('slide');
   }
   if (a === 'kick') kick();
+  if (a === 'jump' && G?.mounted) { dismount(); return; }   // T41 : Sauter = descendre de la tourelle
   if (a === 'melee') melee();
   if (a === 'map') { mapOpen = !mapOpen; ui.map.hidden = !mapOpen; if (mapOpen) drawMap(); }
   // T37 : ustensiles
@@ -809,6 +835,7 @@ input.onAction = a => {
 
 // Objet du décor utilisé (distributeur, lavabo, écran…)
 function useThing(u) {
+  if (u.turret) { mountTurret(u.turret); return; }
   const r = useProp(u, stats, performance.now() / 1000);
   if (!r) return;
   if (r.doors) {
@@ -901,19 +928,20 @@ function finishLevel() {
   if (state !== 'playing') return;
   if (document.pointerLockElement) document.exitPointerLock();
   sound('secret');
-  const next = nextLevel(G.def.id);
+  const next = followUp(G.def, { secretExit: G.secretExit, returnAfter: G.returnAfter });
   if (!next) { speak('exit'); sound('fireworks'); fillTally(ui.victory.querySelector('.tally')); showMedals(ui.victory.querySelector('.medals')); setState('victory'); return; }
-  ui.summary.querySelector('#summary-title').textContent = G.def.name + ' : terminé';
+  ui.summary.querySelector('#summary-title').textContent = G.def.name + (G.secretExit ? ' : sortie secrète trouvée !' : ' : terminé');
   ui.summary.querySelector('.tagline').textContent = '« ' + (speak('exit')?.text ?? WIN_LINES[0]) + ' »';
   fillTally(ui.summary.querySelector('.tally'));
   showMedals(ui.summary.querySelector('.medals'));
   setState('summary');
 }
 document.getElementById('btn-continue').addEventListener('click', async () => {
-  const next = nextLevel(G.def.id);
+  const next = followUp(G.def, { secretExit: G.secretExit, returnAfter: G.returnAfter });
   if (!next || busy) return;
   const carry = { health: stats.health, armor: stats.armor, owned: [...weapons.owned], ammo: { ...weapons.ammo }, current: weapons.current, grenades: weapons.grenades,
-    jetpack: { owned: player.jetpack.owned, fuel: player.jetpack.fuel }, items: player.items.save() };
+    jetpack: { owned: player.jetpack.owned, fuel: player.jetpack.fuel }, items: player.items.save(),
+    returnAfter: G.secretExit ? G.def.id : G.def.secret ? null : G.returnAfter };   // T41 : d'où l'on vient avant un niveau secret
   busy = true; ui.loading.hidden = false;
   try { await loadLevel(next, G.difficulty, carry); } finally { ui.loading.hidden = true; busy = false; }
   G.fresh = false;
@@ -1368,6 +1396,7 @@ function placeMine(h) {
   refreshHud();
 }
 function fireAction() {
+  if (G.mounted) return;                               // T41 : la tourelle tire à sa place
   if (player.tiny > 0) { if ((G.tinyHintT ?? 0) <= G.time) { G.tinyHintT = G.time + 2; say('Trop petit pour tirer !'); } return; }
   if (weapons.current === 'charge' && weapons.detonator) {
     if (!G.charges.list.length) { weapons.detonator = false; refreshHud(); return; }
@@ -1586,6 +1615,12 @@ function step() {
   const jetWas = player.jetpack.active;
   player.onSlide ??= () => sound('slide');
   player.update(STEP, input, level);
+  if (G.mounted) { turretStep(); if ((G.hudT = (G.hudT ?? 0) - STEP) <= 0) { G.hudT = 0.1; refreshHud(); } }   // T41 : aux commandes de la tourelle
+  // T41 : eau — plouf, réserve d'air, noyade
+  if (player.swimming !== !!G.wasSwimming) { G.wasSwimming = player.swimming; if (player.swimming && player.vy < -2) { sound('water'); fx.sparks({ x: player.x, y: (waterAt(level, player.x, player.z) ?? player.y) + 0.1, z: player.z }, { x: 0, y: 1, z: 0 }, 24, 0xcfeaff, 3); } }
+  const br = G.breath.update(STEP, player.underwater);
+  if (br.gasp) sound('jetOff', { volume: 0.5 });
+  if (br.damage) { G.drownDmg = (G.drownDmg ?? 0) + br.damage; if (G.drownDmg >= 3) { hurt(G.drownDmg); G.drownDmg = 0; if (state !== 'playing') return; } }
   if (player.onLadder && Math.abs(player.vy) > 0.5 && (G.ladderT = (G.ladderT ?? 0) - STEP) <= 0) { G.ladderT = 0.32; sound('step', { volume: 0.8 }); }
   if (jetWas && !player.jetpack.active) { sound('jetOff'); say('Jetpack à sec !'); }
   weapons.update(STEP);
@@ -1667,7 +1702,7 @@ function step() {
     if (ev.type === 'key') { sound('key'); say('Carte ' + (KEY_NAMES[ev.color] || ev.color) + ' ramassée.'); refreshKeys(); }
     if (ev.type === 'door') sound(ev.door.target ? 'door' : 'doorClose');
     if (ev.type === 'lift') sound('door');
-    if (ev.type === 'exit') { finishLevel(); return; }
+    if (ev.type === 'exit') { G.secretExit = ev.secret; finishLevel(); return; }
     if (ev.type === 'teleport') {
       fx.sparks({ x: player.x, y: player.y + 1, z: player.z }, null, 30, 0x60e8ff, 4);
       player.x = ev.to.x; player.z = ev.to.z; player.yaw = ev.to.yaw; player.vy = 0;
@@ -1699,6 +1734,57 @@ function step() {
     if (state !== 'playing') return;
   }
 }
+// --- T41 : moments forts ---
+function mountTurret(F) {
+  if (G.mounted === F) { dismount(); return; }
+  G.mounted = F; F.turret.user = player;
+  const t = F.turret, back = 0.95;
+  player.x = t.x + Math.sin(t.rot) * back; player.z = t.z + Math.cos(t.rot) * back;
+  player.yaw = t.rot; player.pitch = 0; player.vx = player.vz = 0;
+  sound('switch'); say('Tourelle : tir à volonté (E ou Sauter pour descendre).', 3);
+  refreshHud();
+}
+function dismount() {
+  if (!G.mounted) return;
+  G.mounted.turret.user = null; G.mounted = null;
+  sound('switch'); refreshHud();
+}
+function turretStep() {
+  const F = G.mounted, t = F.turret, back = 0.95;
+  player.x = t.x + Math.sin(t.rot) * back; player.z = t.z + Math.cos(t.rot) * back;
+  player.yaw = t.clampYaw(player.yaw);
+  player.pitch = Math.max(-0.5, Math.min(0.45, player.pitch));
+  const firing = input.action('fire');
+  if (firing && t.tryFire()) {
+    const o = { x: t.x - Math.sin(player.yaw) * 0.9, y: t.y + TURRET.eye, z: t.z - Math.cos(player.yaw) * 0.9 };
+    sound('mg', { volume: 0.9 }); shake = Math.max(shake, 0.05); punch = Math.min(0.06, punch + 0.006); fx.muzzle(o);
+    const d = spreadDirs(player.yaw, player.pitch, 1, TURRET.spread)[0];
+    const h = hitscan(G.level, G.enemies.concat(G.barrels), o, d, TURRET.range);
+    if (h?.enemy?.isBarrel) { if (h.enemy.hit(TURRET.damage) === 'kill') blastBarrel(h.enemy, 0.05); }
+    else if (h?.enemy) {
+      const r = shieldBlocks(h.enemy, player, h.point) ? null : h.enemy.hit(TURRET.damage);
+      fx.sparks(h.point, null, 5, 0xffd890, 3);
+      if (r === 'kill') onKill(h.enemy);
+      h.enemy.wake(player); hitMark(false);
+    } else if (h) { if (steadySurface(G.level, h.point, h.normal)) fx.decal(h.point, h.normal); fx.sparks(h.point, h.normal, 3, 0xffc080, 2.5); }
+    if (t.overheated) { sound('jetOff'); say('Surchauffe !', 1.5); }
+  }
+  t.update(STEP, firing);
+}
+// rames de métro qui défilent : les parois « tunnel_rush » glissent, la rame tremble
+function trainFrame(dt) {
+  for (const t of G.trains) {
+    if (!t.on) continue;
+    for (const [name, dir] of Object.entries(t.textures ?? { 'tunnel_rush.jpg': 1, 'tunnel_rush_b.jpg': -1 })) {
+      const tx = texCache.get(name + '1x1');
+      if (tx) tx.offset.x = (tx.offset.x + dir * (t.speed ?? 14) * dt / 2) % 1;
+    }
+    if (zoneAt(G.level, player.x, player.z) === t.zone) {
+      shake = Math.max(shake, 0.025);
+      if ((t.rumbleT = (t.rumbleT ?? 0) - dt) <= 0) { t.rumbleT = 1.1; sound('rumble', { volume: 0.35 }); }
+    }
+  }
+}
 // T40 : apparition par téléportation — colonne d'étincelles, le robot grandit en un éclair
 function warpIn(e) {
   for (let k = 0; k < 4; k++) fx.sparks({ x: e.x, y: e.y + e.height * (k / 3), z: e.z }, null, 12, 0x60e8ff, 3);
@@ -1726,6 +1812,7 @@ function runAction(a) {
   if (a.exit) finishLevel();
   if (a.sound) sound(a.sound);
   if (a.shake) shake = Math.max(shake, a.shake);
+  if (a.train) for (const t of G.trains) if (t.id === a.train) t.on = a.on !== false;   // T41 : la rame démarre ou s'arrête
 }
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -1766,6 +1853,17 @@ function frame(now) {
     if (nv) G.lights.userData.hemi.intensity = Math.max(2.5, G.lights.userData.hemi.intensity * 4);
     document.body.classList.toggle('nv', nv && state === 'playing');
     document.body.classList.toggle('stim', !!player.items?.stim && state === 'playing');
+    // T41 : sous l'eau (brouillard bleu-vert, image teintée), barre d'air ; rames qui défilent ; tête de la tourelle
+    const uw = !!player.underwater && state === 'playing';
+    document.body.classList.toggle('underwater', uw);
+    if (uw && scene.fog) { scene.fog.color.setHex(0x0b3a4a); scene.fog.near = 0.5; scene.fog.far = 16; }
+    ui.air.hidden = !uw && G.breath.ratio >= 1;
+    ui.airBar.style.width = G.breath.ratio * 100 + '%';
+    trainFrame(dt);
+    for (const F of G.fixtures) if (F.turret) {
+      const head = F.mesh.getObjectByName('head');
+      if (head) { const t = F.turret; head.rotation.y = (G.mounted === F ? player.yaw : t.rot) - t.rot; head.children[0] && (head.children[0].rotation.x = G.mounted === F ? player.pitch : 0); }
+    }
     if (G.decoy) G.decoy.mesh.material.opacity = 0.55 + Math.random() * 0.35;
     fx.update(gdt);
     if (state === 'dying' || state === 'deadmenu') {   // les tirs en vol finissent leur course
@@ -1860,7 +1958,7 @@ function frame(now) {
   renderer.clear();
   renderer.render(scene, camera);
   if (state === 'playing') showViewmodel(vmKey());
-  if (viewmodel) viewmodel.visible = !(player?.tiny > 0);
+  if (viewmodel) viewmodel.visible = !(player?.tiny > 0) && !G?.mounted;
   if (viewmodel && state === 'playing') {
     const moving = Math.min(1, Math.hypot(player.vx || 0, player.vz || 0) / 5);
     // recul ; mouvement de pompe (fusil) ; arme qui descend/remonte au changement
@@ -1907,6 +2005,7 @@ function frame(now) {
 window.__jh = { THREE, leg, fx, renderer, scene, camera, get state() { return state; }, assetsReady: false, loadedModels: () => [...loaded] };
 if (TEST_MODE) {
   window.__jh.loadLevel = async def => { await loadLevel(def); play(); };
+  window.__jh.texOffset = name => texCache.get(name + '1x1')?.offset.x ?? null;   // T41
   window.__jh.kill = name => { const e = G.enemies.find(e => e.name === name); if (e && e.hit(1e6) === 'kill') onKill(e); };   // T40
   window.__jh.lightsOn = () => G.lights.userData.pool.filter(l => l.intensity > 0).length;
 }

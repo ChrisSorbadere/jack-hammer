@@ -33,6 +33,7 @@ export function glassAt(decals = [], p, floorAt = () => 0, depth = 0.25) {
 export const FIXTURES = {
   hydrant: { radius: 0.22, height: 0.8, health: 25, label: 'Bouche d\'incendie' },
   fountain: { radius: 0.25, height: 1.1, health: Infinity, label: 'Fontaine à eau' },
+  turret: { radius: 0.45, height: 1.5, health: Infinity, label: 'Tourelle' },          // T41 : pilotable (E)
 };
 // Cible pour les tirs : un cylindre comme les robots (combat.js hitscan)
 export class Target {

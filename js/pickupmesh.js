@@ -80,6 +80,17 @@ export function buildFixture(kind) {
     for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.045, 0.05, 0.12, 10), red, s * 0.15, 0.4, 0, 0, Math.PI / 2);   // sorties latérales
     add(new THREE.CylinderGeometry(0.065, 0.07, 0.1, 10), red, 0, 0.36, 0.15, Math.PI / 2);   // grosse sortie avant
     add(new THREE.CylinderGeometry(0.04, 0.04, 0.03, 5), metal, 0, 0.36, 0.21, Math.PI / 2);
+  } else if (kind === 'turret') {                              // T41 : tourelle sur trépied, tête orientable (« head »)
+    const steel = L(0x4a4f56), dark = L(0x23262a), olive = L(0x4b5a30);
+    for (let k = 0; k < 3; k++) { const a = k * Math.PI * 2 / 3; const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.8, 6), steel); leg.position.set(Math.sin(a) * 0.28, 0.37, Math.cos(a) * 0.28); leg.rotation.set(Math.cos(a) * 0.35, 0, -Math.sin(a) * 0.35); g.add(leg); }
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.3, 10), dark); post.position.y = 0.8; g.add(post);
+    const head = new THREE.Group(); head.name = 'head'; head.position.y = 1.0; g.add(head);
+    const tilt = new THREE.Group(); head.add(tilt);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.26, 0.6), olive); tilt.add(body);
+    for (const x of [-0.07, 0.07]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.9, 10), dark); b.rotation.x = Math.PI / 2; b.position.set(x, 0.02, -0.7); tilt.add(b); }
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.25), olive); box.position.set(0.27, -0.02, 0); tilt.add(box);      // caisse de bandes
+    const shield = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.42, 0.04), steel); shield.position.set(0, 0.08, -0.3); tilt.add(shield);  // bouclier
+    for (const x of [-0.25, 0.25]) { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.25, 8), dark); h.rotation.x = Math.PI / 2; h.position.set(x, -0.05, 0.38); tilt.add(h); }
   } else if (kind === 'fountain') {
     const steel = L(0xb8bcc2), base = L(0x6d7178), dark = L(0x3a3d42);
     const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };

@@ -3,7 +3,7 @@
 Comparaison faite avec Duke Nukem 3D, Halo, Ion Fury, Prodeus, Dusk et Shadow Warrior.
 Version complète (avec sources) dans le document Claude « Jack Hammer — idées tirées des grands FPS » :
 https://claude.ai/artifact/Rxh8t5bpyhA3JP7Tbd53ft
-**Validé le 10/12** : lots 1 et 2 (v0.46.0, T30-T31), puis lot 3 (v0.47.0, T32), puis lot 4 (v0.48.0, T33), puis lot 5 (v0.49.0, T34), puis lot 6 (v0.50.0, T35), puis lot 7 (v0.51.0, T36), puis lot 8 (v0.52.0, T37), puis lot 9 (v0.53.0, T38), puis lot 10 (v0.54.0, T39). Lot 11 fait le 11/12 (v0.55.0, T40). Restent les lots 12 (moments forts) et 13 (musique dynamique). Humour de Jack : déjanté, vantard (façon Duke). Les lots se font un par un, testés, sans spoiler de niveau.
+**Validé le 10/12** : lots 1 et 2 (v0.46.0, T30-T31), puis lot 3 (v0.47.0, T32), puis lot 4 (v0.48.0, T33), puis lot 5 (v0.49.0, T34), puis lot 6 (v0.50.0, T35), puis lot 7 (v0.51.0, T36), puis lot 8 (v0.52.0, T37), puis lot 9 (v0.53.0, T38), puis lot 10 (v0.54.0, T39). Lots 11 et 12 faits le 11/12 (v0.55.0-0.56.0, T40-T41). Reste le lot 13 (musique dynamique), dès les MP3. Humour de Jack : déjanté, vantard (façon Duke). Les lots se font un par un, testés, sans spoiler de niveau.
 
 ## Ce qu'on retient de chaque jeu
 | Jeu | À reprendre pour Jack Hammer |
@@ -34,7 +34,7 @@ sauvegardes, difficulté, déclencheurs.
 | 9. Armes à idées (2) ✅ T38 | Rayon réducteur (gag : renvoyé par un miroir, il rétrécit Jack), canon cryogénique, marteau-piqueur | Moyen à élevé | Niveaux 3-4 |
 | 10. Carte automatique ✅ T39 | Se dessine en explorant ; objet qui révèle toute la carte | Moyen | Avant le niveau 3 |
 | 11. Groupes intelligents ✅ T40 | Chef + sous-fifres qui fuient, couverture, apparitions par téléportation, arènes à vagues | Élevé | Progressif |
-| 12. Moments forts | Rame de métro en marche, tourelle pilotable, eau et plongée, niveau secret | Élevé | Un par niveau |
+| 12. Moments forts ✅ T41 | Rame de métro en marche, tourelle pilotable, eau et plongée, niveau secret | Élevé | Un par niveau |
 | 13. Musique dynamique | Calme en exploration, montée en combat | Faible (dès réception des MP3) | Dès les musiques |
 
 Autres idées notées : tir secondaire par arme, bombes rouleuses à tête chercheuse, chausse-trapes, écrans de surveillance (caméras),

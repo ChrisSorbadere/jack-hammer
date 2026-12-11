@@ -1,4 +1,5 @@
 import { moveCircle, groundAt, ceilAt, HEAD } from './physics.js';
+import { waterAt, WATER } from './water.js';
 
 // accroupi, le passage droit devant est-il trop bas (ouverture de conduit) ?
 function crouchBlocked(lvl, p, sin, cos, f) {
@@ -80,7 +81,7 @@ export class Player {
     const targetEye = tiny ? 0.32 : this.prone ? PLAYER.crawlEye : this.crouch ? PLAYER.crouchEye : PLAYER.eye;
     this.eye = (this.eye ?? PLAYER.eye) + (targetEye - (this.eye ?? PLAYER.eye)) * Math.min(1, dt * 12);
     const len = Math.hypot(f, s) || 1;
-    const speed = (this.prone ? PLAYER.walk * 0.35 : this.crouch ? PLAYER.walk * 0.5 : input.action('run') ? PLAYER.run : PLAYER.walk) * (this.speedMul ?? 1) * (this.tiny > 0 ? 0.7 : 1);   // T37 : stimulant ; T38 : réduit
+    const speed = (this.prone ? PLAYER.walk * 0.35 : this.crouch ? PLAYER.walk * 0.5 : input.action('run') ? PLAYER.run : PLAYER.walk) * (this.speedMul ?? 1) * (this.tiny > 0 ? 0.7 : 1) * (this.swimming ? WATER.slow : 1);   // T37 : stimulant ; T38 : réduit ; T41 : nage
     // Avant = -Z quand yaw = 0 (convention Three.js)
     let dx = ((-sin * f) + (cos * s)) / len * speed * dt;
     let dz = ((-cos * f) - (sin * s)) / len * speed * dt;
@@ -123,11 +124,25 @@ export class Player {
       if (j.fuel <= 0) j.active = false;
       this.y += this.vy * dt;
       if (this.y > ground + JET.maxAltitude) { this.y = ground + JET.maxAltitude; this.vy = Math.min(this.vy, 0); }
+    } else if (this.swimming) {
+      // T41 : nage — Sauter remonte, Descendre plonge ; à la surface, Sauter fait sortir de l'eau
+      const surf = waterAt(lvl, this.x, this.z);
+      if (input.action('jump') && surf != null && this.y > surf - 1.35) this.vy = PLAYER.jump * 0.95;
+      else {
+        const want = input.action('jump') ? WATER.vertical : input.action('descend') ? -WATER.vertical : 0.6;   // sans rien : on remonte doucement
+        this.vy += (want - this.vy) * Math.min(1, dt * 6);
+      }
+      this.y += this.vy * dt;
     } else {
       if (input.action('jump') && this.onGround) { this.vy = PLAYER.jump; this.onGround = false; }
       this.vy -= PLAYER.gravity * dt;
       this.y += this.vy * dt;
     }
+    // T41 : dans l'eau dès que la poitrine est immergée ; sous l'eau quand les yeux le sont
+    const surf = waterAt(lvl, this.x, this.z);
+    this.swimming = surf != null && this.y < surf - 0.9 && !j.active;
+    this.underwater = surf != null && this.y + (this.eye ?? PLAYER.eye) < surf;
+    if (this.swimming && this.vy > 0 && this.y > surf - 1.0 && !input.action('jump')) { this.y = surf - 1.0; this.vy = 0; }   // flotte à la surface
     if (this.y <= ground) { this.y = ground; this.vy = 0; this.onGround = true; }
     else if (this.y > ground + 0.05) this.onGround = false;
     const ceil = ceilAt(lvl, this.x, this.z, PLAYER.radius);

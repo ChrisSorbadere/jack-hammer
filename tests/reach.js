@@ -17,7 +17,7 @@ export function loadForTest(def) {
 
 export const cellIndex = (lvl, x, z) => [Math.floor(x / lvl.cell), Math.floor(z / lvl.cell)];
 
-// opts : { open: Set d'ids de portes, keys: Set de couleurs, lifts: { id: position }, rockets, climb, teleports: Set d'ids actifs, broken: [[i, j]] }
+// opts : { swim: on sort de l'eau à la nage (T41), open: Set d'ids de portes, keys: Set de couleurs, lifts: { id: position }, rockets, climb, teleports: Set d'ids actifs, broken: [[i, j]] }
 export function reachable({ lvl, world }, from, opts = {}) {
   const open = opts.open ?? new Set(), keys = opts.keys ?? new Set(), lifts = opts.lifts ?? {}, climb = opts.climb ?? 0.55;
   const tps = opts.teleports ?? new Set();
@@ -70,9 +70,11 @@ export function reachable({ lvl, world }, from, opts = {}) {
       const [di, dj] = cellIndex(lvl, t.to.x, t.to.z);
       for (const s of spans(di, dj)) queue.push([di, dj, s[0], s[1]]);
     }
+    // T41 : à la nage (opts.swim), on sort de l'eau par la surface (un saut d'environ 0,55 m au-dessus de la surface - 1,1 m)
+    const fEff = opts.swim && here.water > 0 ? Math.max(f, here.floor + here.water - 0.55) : f;
     for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       for (const [nf, nc] of spans(i + di, j + dj)) {
-        if (nf - f > climb) continue;
+        if (nf - fEff > climb) continue;
         if (nc - nf < CRAWL || Math.min(c, nc) - Math.max(f, nf) < CRAWL) continue;
         queue.push([i + di, j + dj, nf, nc]);
       }

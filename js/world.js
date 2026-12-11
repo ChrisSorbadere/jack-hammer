@@ -161,7 +161,10 @@ export class World {
       s.found = true;
       events.push({ type: 'secret', found: this.secrets.filter(x => x.found).length, total: this.secrets.length });
     }
-    if (!this.exited && this.exits.some(cells => this.playerIn(cells, p))) { this.exited = true; events.push({ type: 'exit' }); }
+    if (!this.exited) {
+      const ex = this.exits.find(cells => this.playerIn(cells, p));
+      if (ex) { this.exited = true; events.push({ type: 'exit', secret: ex[0].cell.secretExit ?? null }); }   // T41 : sortie secrète
+    }
     for (const t of this.teleports) {
       const d = Math.hypot(p.x - t.x, p.z - t.z);
       if (d > 1.1) t.armed = true;
