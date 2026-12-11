@@ -4,7 +4,8 @@ Recherche faite sur : Doom Eternal (boucle de ressources), Ultrakill (jauge de s
 battent entre eux, réactions à la douleur), Selaco (IA qui se parle, destruction permanente), Cultic (ambiance, moments calmes,
 cartes immenses et secrètes), Turbo Overkill (améliorations, niveaux secrets, mode sans fin), articles sur le « game feel »
 (arrêt sur image, réactions aux coups) et sur le guidage du joueur (repères, lumière, fil d'Ariane).
-**Rien n'est validé par Chris.** Les lots 1 à 12 de docs/IDEES.md sont faits ; le 13 (musique) attend les MP3.
+Les lots 1 à 12 de docs/IDEES.md sont faits ; le 13 (musique) attend les MP3.
+**Lots 14 à 16 faits le 11/12 (T42 à T44, v0.57.0 à v0.59.0).** Les lots 17 à 25 ne sont pas encore validés par Chris.
 
 Contrainte : l'iMac de Chris (Radeon 512 Mo). Tout ce qui suit est de la logique de jeu, du son ou des effets légers ;
 rien n'ajoute de lumière dynamique en nombre, d'ombre ou de post-traitement lourd (sauf la lampe torche : une seule lumière).

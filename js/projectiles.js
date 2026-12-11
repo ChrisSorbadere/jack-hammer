@@ -11,7 +11,7 @@ const PLAYER_R = 0.4, PLAYER_H = 1.8;
 export class Projectiles {
   constructor() { this.list = []; }
   spawn(o, d, speed, damage, opts = {}) {
-    const p = { x: o.x, y: o.y, z: o.z, vx: d.x * speed, vy: d.y * speed, vz: d.z * speed, damage, life: opts.life ?? 4, kind: opts.kind ?? 'plasma', owner: opts.owner ?? 'enemy' };
+    const p = { x: o.x, y: o.y, z: o.z, vx: d.x * speed, vy: d.y * speed, vz: d.z * speed, damage, life: opts.life ?? 4, kind: opts.kind ?? 'plasma', owner: opts.owner ?? 'enemy', from: opts.from ?? null };   // T44 : from = robot tireur
     this.list.push(p);
     return p;
   }
@@ -41,6 +41,10 @@ export class Projectiles {
         } else if (player && Math.hypot(p.x - player.x, p.z - player.z) < PLAYER_R && p.y >= player.y && p.y <= player.y + PLAYER_H) {
           hits.push({ type: 'player', damage: p.damage, x: p.x, y: p.y, z: p.z, p });
           return false;
+        } else if (p.from) {
+          // T44 : le tir d'un robot touche un autre robot sur sa route (ou une caisse)
+          const e = enemies.find(e => e !== p.from && !e.dead && !e.hidden && Math.hypot(p.x - e.x, p.z - e.z) < e.radius + 0.05 && p.y >= e.y && p.y <= e.y + e.height);
+          if (e) { hits.push({ type: 'enemy', enemy: e, damage: p.damage, x: p.x, y: p.y, z: p.z, p, friendly: true }); return false; }
         }
         const cell = cellAt(lvl, Math.floor(p.x / c), Math.floor(p.z / c));
         if (cell.solid || p.y <= cell.floor || p.y >= cell.ceil || inBox(lvl, p)) {

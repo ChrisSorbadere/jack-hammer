@@ -46,6 +46,8 @@ export const TYPES = {
     projSpeed: 14, damage: 11, spread: 0.03, volley: 5, chargeMin: 4, chargeMax: 16, chargeSpeed: 9, chargeTime: 1.8, chargeCool: 4.5, chargeDamage: 30,
     anims: { walk: 'Walk', run: 'Run', attack: 'Attack', idle: 'Idle' } },
 };
+// T44 : robots qui s'entretuent — un robot touché par un autre (d'un autre modèle) se retourne contre lui quelques secondes
+export const INFIGHT = { time: 6, mult: 1.5 };
 // Explosion d'un kamikaze (faite par le jeu : événement 'explode')
 export const KAMIKAZE_BLAST = { damage: 45, radius: 3.6 };
 
@@ -153,6 +155,17 @@ export class Enemy {
     this.wake(target);
   }
 
+  // T44 : touché par un autre robot — riposte s'il est d'un autre modèle (renvoie vrai si la querelle commence)
+  provoke(attacker) {
+    if (!this.type || this.dead || this.hidden || this.type.kind === 'medic') return false;
+    if (!attacker || attacker === this || attacker.dead || !attacker.type || attacker.type.id === this.type.id) return false;
+    const fresh = this.rival !== attacker;
+    this.rival = attacker; this.rivalT = INFIGHT.time;
+    this.state = this.state === 'idle' ? 'chase' : this.state; this.react = Math.min(this.react, this.type.reaction);
+    this.cover = null; this.path = null;
+    return fresh;
+  }
+
   wake(target) {
     if (!this.type || this.dead || this.hidden) return;
     if (this.state === 'idle') { this.state = 'chase'; this.react = this.type.reaction; }
@@ -218,7 +231,7 @@ export class Enemy {
     for (let k = 0; k < n; k++) {
       const yaw = base + (n > 1 ? (k / (n - 1) - 0.5) * fan : 0) + (Math.random() - 0.5) * T.spread * 2;
       const pt = pitch + (Math.random() - 0.5) * T.spread;
-      ctx.projectiles.spawn(o, { x: Math.sin(yaw) * Math.cos(pt), y: Math.sin(pt), z: Math.cos(yaw) * Math.cos(pt) }, T.projSpeed, T.damage);
+      ctx.projectiles.spawn(o, { x: Math.sin(yaw) * Math.cos(pt), y: Math.sin(pt), z: Math.cos(yaw) * Math.cos(pt) }, T.projSpeed, T.damage, { from: this });
     }
     ctx.onShot?.(this, o);
   }
@@ -248,6 +261,14 @@ export class Enemy {
       this.anim(T.anims.run ?? T.anims.walk);
       this.moveTo({ x: this.x + dx / d * 3, z: this.z + dz / d * 3 }, T.speed * 1.3, dt, ctx, { direct: true });
       return;
+    }
+    // T44 : querelle — le rival remplace Jack comme cible ; ses coups blessent le rival
+    if (this.rival) {
+      if (this.rival.dead || this.rival.hidden || (this.rivalT -= dt) <= 0) { this.rival = null; this.lastSeen = null; }
+      else {
+        const r = this.rival, me = this;
+        ctx = { ...ctx, player: r, hurt: d => ctx.hurtEnemy?.(r, d * INFIGHT.mult, me), push() {} };
+      }
     }
     const { lvl, player } = ctx;
     const eye = { x: this.x, y: this.y + this.height * 0.6, z: this.z };
@@ -418,6 +439,13 @@ export class Enemy {
       this.anim(T.anims.run || T.anims.walk);
       const goal = { x: this.x + this.charge.dx * 5, z: this.z + this.charge.dz * 5 };
       const moved = this.moveTo(goal, T.chargeSpeed, dt, ctx, { direct: true });
+      // T44 : un robot sur le chemin de la charge la prend de plein fouet
+      const bump = (ctx.others || []).find(o => o !== this && o !== player && !o.dead && !o.hidden && !o.fly && !o.isBarrel && Math.hypot(o.x - this.x, o.z - this.z) < this.radius + o.radius + 0.35);
+      if (bump && !this.charge.hit?.includes(bump)) {
+        (this.charge.hit ??= []).push(bump);
+        ctx.hurtEnemy?.(bump, T.chargeDamage * INFIGHT.mult, this);
+        ctx.onEvent?.(this, 'slam');
+      }
       if (dist < this.radius + 1.0 && Math.abs(player.y - this.y) < 1.5) {
         ctx.hurt?.(T.chargeDamage, this);
         ctx.push?.(this.charge.dx, this.charge.dz, 9);

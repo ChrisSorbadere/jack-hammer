@@ -168,3 +168,11 @@ Fichiers MP3 en boucle :
 | exec-2.mp3 | [deadpan] Batteries not included. |
 | exec-3.mp3 | [satisfied, licking lips] Thanks for the snack, tin can. |
 | exec-4.mp3 | [smug] Out of warranty. Out of luck. |
+
+## Robots qui s'entretuent (ajout du 11/12)
+
+| Fichier | À coller dans ElevenLabs |
+|---|---|
+| infight-1.mp3 | [delighted laugh] Ha! Robot civil war! |
+| infight-2.mp3 | [relaxed, leaning back] That's it, scrap each other. I'll wait. |
+| infight-3.mp3 | [mock sympathy] Friendly fire? Not so friendly. |

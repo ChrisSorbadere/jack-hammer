@@ -7,7 +7,7 @@ import { groundAt } from './physics.js';
 import { World, KEY_NAMES } from './world.js';
 import { createWorldMeshes } from './worldmesh.js';
 import { setupControlsScreen } from './controls-ui.js';
-import { Enemy, shieldBlocks, KAMIKAZE_BLAST } from './enemies.js';
+import { Enemy, shieldBlocks, KAMIKAZE_BLAST, INFIGHT } from './enemies.js';
 import { Weapons, WEAPONS, KICK, MELEE, PUNCH, SHAKE, ORDER, DRILL_WALL } from './weapons.js';
 import { Grenades, GRENADE, CHARGE } from './grenades.js';
 import { Mines, MINE } from './mines.js';
@@ -51,7 +51,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.58.0';
+export const VERSION = '0.59.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -1243,6 +1243,20 @@ function dropLoot(e) {
   if (cellAt(G.level, Math.floor(x / G.level.cell), Math.floor(z / G.level.cell)).solid) { x = e.x; z = e.z; }
   spawnPickup(type, x, z);
 }
+// T44 : un robot en blesse un autre (tir, morsure, charge) ; s'il survit, il se retourne contre lui
+function infightHit(v, dmg, a, at = null) {
+  if (v.dead || v.hidden) return;
+  const p = at ?? { x: v.x, y: v.y + v.height * 0.6, z: v.z };
+  if (v.isBarrel) { fx.sparks(p, null, 6, 0x60e8ff, 2.5); if (v.hit(dmg) === 'kill') blastBarrel(v, 0.05); return; }
+  if (a && shieldBlocks(v, a, at)) { fx.sparks(p, null, 8, 0x8fd0ff, 3); sound('plasmaHit', { volume: hearing(v) * 0.6 }); return; }
+  fx.sparks(p, null, 10, 0x60e8ff, 2.5); fx.sparks(p, null, 5, 0xffd890, 3);
+  sound('robotHit', { volume: hearing(v) });
+  if (v.hit(dmg) === 'kill') { onKill(v, { by: 'infight' }); return; }
+  if (v.provoke(a)) {
+    G.infights = (G.infights ?? 0) + 1;
+    if (Math.hypot(v.x - player.x, v.z - player.z) < 25) speak('infight');
+  }
+}
 // T35 : kamikaze — il explose (mèche ou détruit), blessant tout ce qui l'entoure
 function kamikazeBoom(e) {
   if (!e.dead) { e.hit(1e6); onKill(e, { by: 'self' }); }
@@ -1659,6 +1673,7 @@ function step() {
     lvl: level, player, me: player, projectiles, others: enemies,
     onShot: e => sound({ flyer: 'droneShot', brute: 'bruteShot' }[e.type.kind] || 'enemyShot', { volume: hearing(e) }),
     hurt: d => { if (!G.decoy) hurt(d); },            // T37 : un coup porté au leurre ne blesse pas Jack
+    hurtEnemy: (v, d, a) => infightHit(v, d, a),      // T44 : un robot en blesse un autre
     push: (dx, dz, f) => { if (!G.decoy) player.push(dx, dz, f); },
     onEvent: (e, name) => {
       if (name === 'explode') { kamikazeBoom(e); return; }
@@ -1737,6 +1752,7 @@ function step() {
   for (const h of projectiles.update(STEP, level, player, G.barrels.length ? enemies.concat(G.barrels) : enemies, mirrorPlanes)) {
     if (h.p.kind === 'rocket') { explode(h); if (state !== 'playing') return; continue; }
     if (h.p.kind === 'shrink') { shrinkHit(h); continue; }
+    if (h.friendly) { infightHit(h.enemy, h.damage * INFIGHT.mult, h.p.from, h); if (state !== 'playing') return; continue; }   // T44
     fx.sparks(h, null, 10, 0x60e8ff, 2.5);
     if (h.type === 'player') hurt(h.damage); else sound('plasmaHit');
     if (state !== 'playing') return;

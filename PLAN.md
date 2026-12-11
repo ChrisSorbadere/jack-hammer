@@ -282,6 +282,12 @@ Test : tests/feeding.test.js + tests/t42-execution.spec.js
 - [x] Bilan : rang S à D (robots 35 %, secrets 15 %, temps / par 20 %, style par robot 30 %), meilleur rang gardé par niveau (localStorage jh-ranks) ; points de style sauvegardés avec la partie
 Test : tests/style.test.js + tests/t43-style.spec.js
 
+### T44 — Robots qui s'entretuent (lot 16 de docs/IDEES-2.md)
+- [x] Les tirs des robots touchent les autres robots sur leur route (et les caisses explosives) ; la charge d'une brute renverse le robot sur son chemin ; dégâts entre robots ×1,5
+- [x] Le robot touché se retourne contre le tireur 6 s s'il est d'un autre modèle (soldat contre brute, drone contre soldat…) ; il vise, mord ou charge son rival, puis revient à Jack ; le bouclier arrête aussi les tirs amis ; les réparateurs ne se battent pas
+- [x] Robot détruit par un autre : « Tir ami ! » à la jauge de style ; 3 répliques
+Test : tests/infight.test.js + tests/t44-entretuent.spec.js
+
 ## Phase 4 — Contenu
 Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
 Pour chaque niveau : 1) plan et solution dans docs/spoilers/niveau-N.md, 2) construction zone par zone, 3) tests, 4) Chris joue et signale les problèmes, 5) ajustements.
@@ -353,3 +359,4 @@ Critères : 8.1, 8.15
 - 11/12 : lot 12 → T41 (v0.56.0). Lots 1 à 12 faits ; reste le lot 13 (musique dynamique, dès les MP3 de Chris).
 - 11/12 : Chris confie les lots 14 à 16 (docs/IDEES-2.md) d'affilée. Lot 14 → T42 (v0.57.0). Le halo d'un robot sonné est un sprite additif : la teinte seule ne se voyait pas sur les modèles à texture d'émission.
 - 11/12 : lot 15 → T43 (v0.58.0). Mots du style en français (interface) ; une simple destruction affiche « Robot détruit ».
+- 11/12 : lot 16 → T44 (v0.59.0). Comme dans Doom, deux robots du même modèle ne se querellent pas (ils encaissent quand même). Lots 14 à 16 faits.
