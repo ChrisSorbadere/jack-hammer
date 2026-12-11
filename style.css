@@ -209,3 +209,11 @@ body.dying .crosshair { display: none; }
 .rank div { display: grid; gap: .15rem; text-align: left; }
 .rank small { color: #a8a294; }
 .rank .new { color: #ffd060; font-weight: 800; font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; }
+
+/* T48 : améliorations d'armes débloquées en fin de niveau */
+.ups { list-style: none; margin: -.6rem auto 1.3rem; padding: .6rem 1rem; max-width: 34rem; display: grid; gap: .3rem; text-align: left;
+  border: 1px solid #ffb43c55; border-radius: 8px; background: #ffb43c12; }
+.ups[hidden] { display: none; }
+.ups li::before { content: '▲ '; color: #ffb43c; }
+.ups .head { font-weight: 800; color: #ffd060; text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; }
+.ups .head::before { content: ''; }

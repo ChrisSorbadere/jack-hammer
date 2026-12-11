@@ -20,6 +20,7 @@ import { applyPickup, PICKUPS } from './pickups.js';
 import { ROBOT_LOOT, STASH_LOOT, FRIDGE_LOOT, rollLoot, isStash } from './loot.js';
 import { canExecute, executionHeal, killBonus } from './feeding.js';
 import { StyleMeter, GAUGE, levelRank, recordRank, loadRanks, saveRanks } from './style.js';
+import { award, ALT, steer } from './upgrades.js';
 import { faceState, faceSVG, weaponSlots, tally } from './hud.js';
 import { buildDecals } from './decals.js';
 import { Triggers } from './triggers.js';
@@ -52,7 +53,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.62.0';
+export const VERSION = '0.63.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -593,6 +594,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
     stats.health = carry.health; stats.armor = carry.armor;
     weapons.owned = new Set([...carry.owned, 'pistol']); Object.assign(weapons.ammo, carry.ammo); weapons.current = carry.current;
     if (Number.isFinite(carry.grenades)) weapons.grenades = carry.grenades;
+    weapons.upgrades = new Set(carry.upgrades ?? []);          // T48
     player.jetpack = { owned: carry.jetpack.owned, active: false, fuel: carry.jetpack.fuel };
     player.items.load(carry.items);
   }
@@ -648,7 +650,7 @@ function refreshHud() {
   ui.healthBox.classList.toggle('low', stats.health <= 25);
   ui.armor.textContent = Math.ceil(stats.armor);
   ui.armorBox.classList.toggle('none', stats.armor <= 0);
-  ui.weapon.textContent = vmKey() === 'detonator' ? 'Détonateur' : WEAPONS[weapons.current].name;
+  ui.weapon.textContent = vmKey() === 'detonator' ? 'Détonateur' : WEAPONS[weapons.current].name + (weapons.alt ? ' +R' : '');   // T48 : tir secondaire disponible
   const inf = WEAPONS[weapons.current].infinite;
   ui.ammo.textContent = inf ? '∞' : weapons.ammo[weapons.current];
   ui.ammoBox.classList.toggle('low', !inf && weapons.ammo[weapons.current] <= 5);
@@ -860,6 +862,7 @@ input.onAction = a => {
     else { sound(r === 'on' ? 'jetOn' : 'jetOff'); if (r === 'on') speak('jetpack'); }
     refreshJet();
   }
+  if (a === 'altfire') altFire();                     // T48
   if (a === 'fire' && weapons.empty) {
     sound('empty'); say(weapons.current === 'rocket' ? 'Plus de roquettes !' : 'Plus de munitions !');
     if (weapons.fallback()) { sound('switch'); refreshHud(); }        // T31 : on reprend une arme chargée (au pire le pistolet)
@@ -1002,23 +1005,30 @@ function showRank(el) {
     + `<small>${rec.before ? 'Meilleur rang : ' + rec.all[G.def.id ?? G.def.name] : 'Premier passage'}</small>` + (rec.fresh && rec.before ? '<span class="new">Nouveau record</span>' : '') + '</div>';
   return rank.letter;
 }
+// T48 : améliorations d'armes débloquées selon le rang (automatique, décision de Chris)
+function showUpgrades(screen, letter) {
+  const el = screen.querySelector('.ups'), ups = award(weapons.upgrades, letter);
+  G.lastUpgrades = ups.map(u => u.id);
+  el.hidden = !ups.length;
+  el.innerHTML = ups.length ? `<li class="head">Rang ${letter} : ${ups.length > 1 ? ups.length + ' améliorations' : 'une amélioration'}</li>` + ups.map(u => `<li>${u.label}</li>`).join('') : '';
+}
 function finishLevel() {
   if (state !== 'playing') return;
   if (document.pointerLockElement) document.exitPointerLock();
   sound('secret');
   const next = followUp(G.def, { secretExit: G.secretExit, returnAfter: G.returnAfter });
-  if (!next) { speak('exit'); sound('fireworks'); fillTally(ui.victory.querySelector('.tally')); showMedals(ui.victory.querySelector('.medals')); showRank(ui.victory.querySelector('.rank')); setState('victory'); return; }
+  if (!next) { speak('exit'); sound('fireworks'); fillTally(ui.victory.querySelector('.tally')); showMedals(ui.victory.querySelector('.medals')); showUpgrades(ui.victory, showRank(ui.victory.querySelector('.rank'))); setState('victory'); return; }
   ui.summary.querySelector('#summary-title').textContent = G.def.name + (G.secretExit ? ' : sortie secrète trouvée !' : ' : terminé');
   ui.summary.querySelector('.tagline').textContent = '« ' + (speak('exit')?.text ?? WIN_LINES[0]) + ' »';
   fillTally(ui.summary.querySelector('.tally'));
   showMedals(ui.summary.querySelector('.medals'));
-  showRank(ui.summary.querySelector('.rank'));
+  showUpgrades(ui.summary, showRank(ui.summary.querySelector('.rank')));
   setState('summary');
 }
 document.getElementById('btn-continue').addEventListener('click', async () => {
   const next = followUp(G.def, { secretExit: G.secretExit, returnAfter: G.returnAfter });
   if (!next || busy) return;
-  const carry = { health: stats.health, armor: stats.armor, owned: [...weapons.owned], ammo: { ...weapons.ammo }, current: weapons.current, grenades: weapons.grenades,
+  const carry = { health: stats.health, armor: stats.armor, owned: [...weapons.owned], ammo: { ...weapons.ammo }, current: weapons.current, grenades: weapons.grenades, upgrades: [...weapons.upgrades],
     jetpack: { owned: player.jetpack.owned, fuel: player.jetpack.fuel }, items: player.items.save(),
     returnAfter: G.secretExit ? G.def.id : G.def.secret ? null : G.returnAfter };   // T41 : d'où l'on vient avant un niveau secret
   busy = true; ui.loading.hidden = false;
@@ -1111,14 +1121,15 @@ document.getElementById('btn-dead-last').addEventListener('click', () => { unloc
 // --- Combat ---
 let recoil = 0, kickT = -1, shake = 0, flashFrames = 0, punch = 0, punchYaw = 0, throwT = -1, autoSwitch = -1;
 const eye = () => ({ x: player.x, y: player.y + (player.eye ?? PLAYER.eye), z: player.z });
-function shoot() {
-  const id = weapons.current, spec = WEAPONS[id], o = eye();
+// over : réglages du tir secondaire (T48 : double canon) ; kick : force du recul
+function shoot(over = null, kick = 1) {
+  const id = weapons.current, spec = over ? { ...weapons.specOf(id), ...over } : weapons.specOf(id), o = eye();
   if (spec.kind === 'charge') { throwCharge(); return; }
   if (spec.kind === 'shrink' || spec.kind === 'cryo' || spec.kind === 'drill') { fireSpecial(id, spec, o); return; }
   sound({ shotgun: 'shotgun', machinegun: 'mg', rocket: 'rocket', pistol: 'pistol' }[id]);
   // T30 : recul de l'arme et de la vue (qui redescend seule), tremblement propre à chaque arme
-  recoil = VMS[id].recoil; shake = Math.max(shake, SHAKE[id]); flashFrames = 2;
-  punch = Math.min(0.12, punch + PUNCH[id]); punchYaw += (Math.random() - 0.5) * PUNCH[id] * 0.6;
+  recoil = VMS[id].recoil * kick; shake = Math.max(shake, SHAKE[id] * kick); flashFrames = 2;
+  punch = Math.min(0.12 * kick, punch + PUNCH[id] * kick); punchYaw += (Math.random() - 0.5) * PUNCH[id] * 0.6;
   if (weapons.empty) { autoSwitch = spec.cooldown; robotTalk('empty', speaker(G.enemies, player)); }        // chargeur vide : on passe à une arme chargée ; T46 : un robot le remarque
   const md = aimDir(player.yaw, player.pitch);
   fx.muzzle({ x: o.x + md.x * 0.8, y: o.y + md.y * 0.8 - 0.1, z: o.z + md.z * 0.8 });
@@ -1508,6 +1519,65 @@ function placeMine(h) {
   if (weapons.empty) autoSwitch = 0.5;
   refreshHud();
 }
+// T48 : tir secondaire (touche R) des armes améliorées
+function altFire() {
+  if (G.mounted || player.tiny > 0 || state !== 'playing') return;
+  const a = weapons.alt;
+  if (!a) {
+    if ((G.altHintT ?? 0) <= G.time) { G.altHintT = G.time + 2; say(weapons.upgrades.size ? 'Pas de tir secondaire pour cette arme.' : 'Tir secondaire : il se débloque en fin de niveau, selon le rang.'); }
+    return;
+  }
+  const got = weapons.tryAlt();
+  if (!got) {
+    if (weapons.cool <= 0 && weapons.switchT <= 0 && (weapons.ammo[weapons.current] ?? 0) < ALT[a].ammo) { sound('empty'); say('Pas assez de munitions pour le tir secondaire.'); }
+    return;
+  }
+  if (got === 'double') { shoot({ pellets: ALT.double.pellets, spread: ALT.double.spread }, 1.7); sound('shotgun', { delay: 0.03 }); }
+  else if (got === 'pierce') pierceBurst();
+  else if (got === 'guided') guidedRocket();
+  G.altUsed = (G.altUsed ?? 0) + 1;
+  refreshHud();
+}
+// Rafale perforante : trois balles qui traversent jusqu'à trois robots chacune
+function pierceBurst() {
+  const A = ALT.pierce, o = eye(), md = aimDir(player.yaw, player.pitch);
+  for (let k = 0; k < A.shots; k++) sound('mg', { delay: k * 0.07 });
+  recoil = VMS.machinegun.recoil * 2.5; shake = Math.max(shake, 0.1); flashFrames = 3; punch = Math.min(0.12, punch + 0.035);
+  fx.muzzle({ x: o.x + md.x * 0.8, y: o.y + md.y * 0.8 - 0.1, z: o.z + md.z * 0.8 });
+  for (const e of G.enemies) if (Math.hypot(e.x - player.x, e.z - player.z) < 25) e.wake(player);
+  let touched = 0, head = false;
+  for (const d of spreadDirs(player.yaw, player.pitch, A.shots, 0.012)) {
+    const skip = new Set();
+    for (let left = A.through; left > 0; left--) {
+      const h = hitscan(G.level, G.enemies.filter(e => !skip.has(e)), o, d, 60);
+      if (!h) break;
+      if (!h.enemy) {
+        if (!shatterAt(h.point, h.normal) && steadySurface(G.level, h.point, h.normal)) fx.decal(h.point, h.normal);
+        fx.sparks(h.point, h.normal, 4, 0xffc080, 3);
+        break;
+      }
+      const e = h.enemy; skip.add(e);
+      if (shieldBlocks(e, player, h.point)) { fx.sparks(h.point, null, 6, 0x8fd0ff, 3); break; }
+      const inHead = isHeadshot(e, h.point);
+      const r = e.hit(A.damage * (inHead ? HEADSHOT : 1));
+      fx.sparks(h.point, null, 10, 0xffd890, 4); fx.sparks(h.point, d, 6, 0xffe0a0, 5);   // la balle ressort de l'autre côté
+      if (r === 'kill') onKill(e, { by: 'machinegun', head: inHead }); else e.knock(d.x, d.z, 1.5);
+      touched++; head ||= inHead;
+    }
+  }
+  if (touched) { sound('robotHit'); hitMark(head); }
+  if (head) sound('headshot');
+}
+// Roquette téléguidée : plus lente, elle suit le point visé (voir step)
+function guidedRocket() {
+  const o = eye(), md = aimDir(player.yaw, player.pitch), spec = weapons.specOf('rocket');
+  sound('rocket'); sound('beep', { delay: 0.1, volume: 0.4 });
+  recoil = VMS.rocket.recoil; shake = Math.max(shake, SHAKE.rocket); flashFrames = 2; punch = Math.min(0.12, punch + PUNCH.rocket);
+  for (const e of G.enemies) if (Math.hypot(e.x - player.x, e.z - player.z) < 25) e.wake(player);
+  const r = { x: o.x + md.x * 0.5 + Math.cos(player.yaw) * 0.15, y: o.y - 0.15 + md.y * 0.5, z: o.z + md.z * 0.5 - Math.sin(player.yaw) * 0.15 };
+  const p = G.projectiles.spawn(r, md, ALT.guided.speed, spec.damage, { owner: 'player', kind: 'rocket', life: 7 });
+  p.guided = true;
+}
 function fireAction() {
   if (G.mounted) return;                               // T41 : la tourelle tire à sa place
   if (player.tiny > 0) { if ((G.tinyHintT ?? 0) <= G.time) { G.tinyHintT = G.time + 2; say('Trop petit pour tirer !'); } return; }
@@ -1746,7 +1816,7 @@ addEventListener('keydown', e => {
   cheatBuf = (cheatBuf + e.key.toLowerCase()).slice(-12);
   if (!cheatBuf.endsWith('jhstuff')) return;
   cheatBuf = '';
-  for (const id of ORDER) weapons.give(id, WEAPONS[id].maxAmmo);
+  for (const id of ORDER) weapons.give(id, weapons.specOf(id).maxAmmo);
   weapons.grenades = 8;
   for (const id of ITEM_ORDER) for (let k = 0; k < 3; k++) player.items.give(id);
   player.jetpack.owned = true; player.jetpack.fuel = 100;
@@ -1820,6 +1890,12 @@ function step() {
   if (jetWas && !player.jetpack.active) { sound('jetOff'); say('Jetpack à sec !'); }
   weapons.update(STEP);
   if (input.action('fire')) fireAction();
+  // T48 : roquettes téléguidées — elles suivent le point visé
+  if (projectiles.list.some(p => p.guided)) {
+    const o = eye(), d = aimDir(player.yaw, player.pitch), w = raycastLevel(level, o, d, 90);
+    const aim = w?.point ?? { x: o.x + d.x * 90, y: o.y + d.y * 90, z: o.z + d.z * 90 };
+    for (const p of projectiles.list) if (p.guided) { const v = steer({ x: p.vx, y: p.vy, z: p.vz }, p, aim, ALT.guided.turn, STEP); p.vx = v.x; p.vy = v.y; p.vz = v.z; }
+  }
   if (meleePending >= 0 && (meleePending -= STEP) < 0) strike(MELEE.damage * (G.meleeMul ?? 1), MELEE.range, 1.2, false, 'melee');
   if (autoSwitch >= 0 && (autoSwitch -= STEP) < 0 && weapons.empty && weapons.fallback()) { sound('switch'); refreshHud(); }
   // grenades : rebonds, puis explosion (mèche ou contact d'un robot)
@@ -2176,7 +2252,7 @@ function frame(now) {
   if (viewmodel && state === 'playing') {
     const moving = Math.min(1, Math.hypot(player.vx || 0, player.vz || 0) / 5);
     // recul ; mouvement de pompe (fusil) ; arme qui descend/remonte au changement
-    const sinceShot = WEAPONS[weapons.current].cooldown - weapons.cool;
+    const sinceShot = weapons.spec.cooldown - weapons.cool;
     recoil = Math.max(0, recoil - dt * (vmId === 'machinegun' ? 12 : 5));
     const pump = vmId === 'shotgun' && weapons.cool > 0 && sinceShot > 0.3 && sinceShot < 0.75 ? Math.sin((sinceShot - 0.3) / 0.45 * Math.PI) : 0;
     let lower = weapons.switchT > 0 ? Math.sin(weapons.switchT / 0.3 * Math.PI) * 0.35 : 0;

@@ -307,6 +307,12 @@ Test : tests/chatter.test.js + tests/t46-paroles.spec.js
 - [x] Tout reste cassé jusqu'à la fin du niveau, sauvegarde comprise (G.broken.props, indice = rang dans def.props) ; les boîtes de collision ne bougent pas (un marchepied reste un marchepied)
 Test : tests/decor-partout.test.js + tests/t47-decor.spec.js
 
+### T48 — Améliorations d'armes (lot 20 de docs/IDEES-2.md)
+- [x] Décision de Chris : automatiques. En fin de niveau, le rang débloque 3 (S), 2 (A), 1 (B ou C) ou 0 (D) améliorations, dans un ordre fixe (js/upgrades.js), affichées au bilan ; elles suivent Jack d'un niveau à l'autre et dans les sauvegardes
+- [x] Ordre : double canon du fusil, pistolet plus rapide et plus fort, rafale perforante, réserve du fusil 75 et pompe plus vive, roquette téléguidée, mitrailleuse 350 balles, 30 roquettes, canon cryogénique plus puissant, 2 grenades de plus
+- [x] Tir secondaire (nouvelle touche R, configurable) : double canon (2 cartouches, 16 plombs), rafale perforante (3 balles qui traversent jusqu'à 3 robots), roquette téléguidée (plus lente, elle suit le point visé) ; « +R » à côté du nom de l'arme quand il existe
+Test : tests/upgrades.test.js + tests/t48-ameliorations.spec.js
+
 ## Phase 4 — Contenu
 Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
 Pour chaque niveau : 1) plan et solution dans docs/spoilers/niveau-N.md, 2) construction zone par zone, 3) tests, 4) Chris joue et signale les problèmes, 5) ajustements.
@@ -383,3 +389,4 @@ Critères : 8.1, 8.15
 - 11/12 : lot 18 → T46 (v0.61.0). Les cris des robots sont en français (interface) ; la voix dépend des voix installées (sous Linux Mint : speech-dispatcher / espeak, déjà très robotique).
 - 11/12 : T7 et T12h ont échoué une fois dans la suite complète (délai dépassé, réplique de départ encore affichée) et passent seuls 3 fois sur 3 : aléa de charge, à surveiller.
 - 11/12 : lot 19 → T47 (v0.62.0). Pas de bouteilles : aucun modèle de bouteille dans les kits ; les fruits et les livres les remplacent.
+- 11/12 : lot 20 → T48 (v0.63.0). Pas d'établi ni de ferraille (décision de Chris : automatique selon le rang). Lots 17 à 20 faits.

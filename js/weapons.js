@@ -1,4 +1,5 @@
 // Armes du joueur : possession, cadence, munitions. Les effets sont appliqués par le jeu.
+import { specWith, altOf, extraGrenades, ALT } from './upgrades.js';
 export const WEAPONS = {
   shotgun: { name: 'Fusil à pompe', slot: 1, kind: 'hitscan', pellets: 8, spread: 0.075, damage: 9, range: 45, cooldown: 0.9, startAmmo: 24, maxAmmo: 50 },
   machinegun: { name: 'Mitrailleuse', slot: 2, kind: 'hitscan', pellets: 1, spread: 0.028, damage: 7, range: 60, cooldown: 0.09, startAmmo: 0, maxAmmo: 250 },
@@ -39,8 +40,13 @@ export class Weapons {
     this.meleeT = 0;        // > 0 : coup de crosse en cours (pas de tir)
     this.throwCool = 0;
     this.switchT = 0;       // > 0 : arme en train d'être changée (pas de tir)
+    this.upgrades = new Set();   // T48 : améliorations débloquées (upgrades.js)
   }
-  get spec() { return WEAPONS[this.current]; }
+  // T48 : réglages de l'arme, améliorations comprises
+  specOf(id) { return specWith(WEAPONS[id], id, this.upgrades); }
+  get spec() { return this.specOf(this.current); }
+  get maxGrenades() { return MAX_GRENADES + extraGrenades(this.upgrades); }
+  get alt() { return altOf(this.current, this.upgrades); }
   get empty() { return !(this.current === 'charge' && this.detonator) && !this.hasAmmo(this.current); }
   hasAmmo(id) { return !!WEAPONS[id].infinite || (this.ammo[id] ?? 0) > 0; }
   update(dt) {
@@ -60,7 +66,7 @@ export class Weapons {
   addAmmo(id, n) {
     if (WEAPONS[id].infinite) return 0;
     const before = this.ammo[id];
-    this.ammo[id] = Math.min(WEAPONS[id].maxAmmo, this.ammo[id] + n);
+    this.ammo[id] = Math.min(this.specOf(id).maxAmmo, this.ammo[id] + n);
     return this.ammo[id] - before;
   }
   select(id) {
@@ -99,6 +105,16 @@ export class Weapons {
     this.cool = this.spec.cooldown;
     return true;
   }
+  // T48 : tir secondaire (arme améliorée) — renvoie son nom ('double', 'pierce', 'guided') quand il part, sinon null
+  tryAlt() {
+    const a = this.alt;
+    if (!a || this.cool > 0 || this.switchT > 0 || this.meleeT > 0) return null;
+    const A = ALT[a];
+    if ((this.ammo[this.current] ?? 0) < A.ammo) return null;
+    this.ammo[this.current] -= A.ammo;
+    this.cool = A.cooldown;
+    return a;
+  }
   tryMelee() {
     if (this.meleeCool > 0 || this.switchT > 0) return false;
     this.meleeCool = MELEE.cooldown; this.meleeT = MELEE.time;
@@ -107,7 +123,7 @@ export class Weapons {
   }
   addGrenades(n) {
     const before = this.grenades;
-    this.grenades = Math.min(MAX_GRENADES, this.grenades + n);
+    this.grenades = Math.min(this.maxGrenades, this.grenades + n);
     return this.grenades - before;
   }
   tryThrow(cooldown = 0.8) {

@@ -11,6 +11,7 @@ export const ACTIONS = [
   { id: 'jump', label: 'Sauter', keys: ['Space', null] },
   { id: 'use', label: 'Utiliser (porte, interrupteur, ascenseur)', keys: ['KeyE', null] },
   { id: 'fire', label: 'Tirer', keys: ['Mouse0', 'ControlLeft'] },
+  { id: 'altfire', label: 'Tir secondaire (arme améliorée)', keys: ['KeyR', null] },
   { id: 'kick', label: 'Coup de pied', keys: ['KeyF', 'Mouse2'] },
   { id: 'melee', label: 'Coup de crosse', keys: ['KeyV', null] },
   { id: 'grenade', label: 'Lancer une grenade', keys: ['KeyG', 'Mouse1'] },

@@ -60,6 +60,8 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   d'eau par la surface : bord au plus 0,55 m au-dessus ; reach.js `swim: true`) ; rame de métro `trains: [{ id, zone, speed }]` avec des
   murs `tunnel_rush.jpg` (un côté) et `tunnel_rush_b.jpg` (l'autre), arrêtée par `{ train: id, on: false }` ; sortie secrète `exit: 'id'`
   vers un niveau `secret: true, after: 'id du niveau d'origine'` (dans LEVELS, pas dans CAMPAIGN), cachée DANS un secret.
+  Combat (T42-T48) : robots sonnés et exécutions, jauge de style et rang S-D, robots qui s'entretuent et qui parlent, décor cassable
+  automatique (écrans, plantes, chaises, cartons…), améliorations d'armes selon le rang (tir secondaire, touche R) : rien à déclarer dans un niveau.
   Objet sonore utilisable : `use: { sound: 'musicbox', say }` (boîte à musique : remontage puis un air au hasard).
   Nouvelle ambiance à partir d'un WAV de Chris : `python3 tools/make-loop.py source.wav assets/sfx/amb_<nom>.mp3`, puis l'ajouter à AMBIENCES
   et incrémenter ASSET_CACHE dans sw.js si un fichier existant est remplacé.

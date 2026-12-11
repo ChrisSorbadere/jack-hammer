@@ -77,7 +77,7 @@ export function applyPickup(type, stats, weapons, player = null) {
   if (p.weaponPickup) {
     const isNew = weapons.give(p.weaponPickup, p.ammo);
     if (isNew) weapons.select(p.weaponPickup);
-    else if (weapons.ammo[p.weaponPickup] >= WEAPONS[p.weaponPickup].maxAmmo) return { taken: false };
+    else if (weapons.ammo[p.weaponPickup] >= (weapons.specOf?.(p.weaponPickup) ?? WEAPONS[p.weaponPickup]).maxAmmo) return { taken: false };
     return { taken: true, message: isNew ? `${p.label} !` : `${p.label} : munitions`, newWeapon: isNew };
   }
   return { taken: false };
