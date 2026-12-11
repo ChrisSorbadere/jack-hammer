@@ -335,7 +335,7 @@ export class Enemy {
       const facing = (Math.sin(fy) * dx + Math.cos(fy) * dz) / (dist || 1);
       if ((this.state !== 'idle' || facing > T.fov) && lineOfSight(lvl, eye, target)) sees = true;
     }
-    if (sees) this.wake(player);
+    if (sees) { if (this.state === 'idle' && !this.rival) ctx.onEvent?.(this, 'spot'); this.wake(player); }   // T46 : « Cible repérée »
     this.cool = Math.max(0, this.cool - dt);
     this.chargeCool = Math.max(0, this.chargeCool - dt);
     if (this.fly) this.hover(dt, lvl);
@@ -350,7 +350,7 @@ export class Enemy {
   search(dt, ctx, speed) {
     const goal = this.lastSeen;
     if (!goal) { this.state = 'idle'; return; }
-    if (Math.hypot(goal.x - this.x, goal.z - this.z) < 1) { this.lastSeen = null; this.state = 'idle'; return; }
+    if (Math.hypot(goal.x - this.x, goal.z - this.z) < 1) { this.lastSeen = null; this.state = 'idle'; if (!this.rival) ctx.onEvent?.(this, 'lost'); return; }
     this.anim(this.type.anims.walk);
     this.moveTo(goal, speed, dt, ctx);
   }
@@ -369,7 +369,7 @@ export class Enemy {
       this.cover = null; this.coverCool = 7;
     } else if (sees && this.coverCool === 0 && this.health < this.maxHealth * 0.6 && this.health > 0 && this.lastHealth > this.health) {
       const c = findCover(ctx.lvl, this, player);
-      if (c) { this.cover = { ...c, t: 2.6 }; this.lastHealth = this.health; return; }
+      if (c) { this.cover = { ...c, t: 2.6 }; this.lastHealth = this.health; ctx.onEvent?.(this, 'cover'); return; }
       this.coverCool = 3;
     }
     this.lastHealth = this.health;

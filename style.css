@@ -176,6 +176,12 @@ body.dying .crosshair { display: none; }
 #subtitle { position: absolute; left: 50%; bottom: calc(var(--bar-h) + 14vh); transform: translateX(-50%); margin: 0; max-width: 70vw; text-align: center;
   font-style: italic; font-size: 1.15rem; color: #ffe2a8; text-shadow: 0 2px 4px #000; opacity: 0; transition: opacity .25s ease-out; text-wrap: balance; }
 #subtitle.show { opacity: 1; }
+/* T46 : ce que disent les robots (au-dessus des répliques de Jack) */
+#robotsub { position: absolute; left: 50%; bottom: calc(var(--bar-h) + 14vh + 2.4rem); transform: translateX(-50%); margin: 0; max-width: 70vw; text-align: center;
+  font: 700 .95rem/1.2 ui-monospace, 'DejaVu Sans Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: #7fe8ff;
+  text-shadow: 0 0 6px #00b8ff88, 0 2px 3px #000; opacity: 0; transition: opacity .2s ease-out; }
+#robotsub::before { content: '◢ '; color: #ff5040; }
+#robotsub.show { opacity: 1; }
 
 /* Téléportation : éclair cyan */
 #tpflash { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(160, 240, 255, .85), rgba(40, 160, 220, .4)); opacity: 0; pointer-events: none; }

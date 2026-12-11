@@ -295,6 +295,12 @@ Test : tests/infight.test.js + tests/t44-entretuent.spec.js
 - [x] Touché aux pattes sous 50 % de vie : il perd une patte (éclats, débris), penche, boite et avance à 40 % ; une brute estropiée ne charge plus ; jamais les chefs ni les drones
 Test : tests/lisible.test.js + tests/t45-lisible.spec.js
 
+### T46 — Robots qui parlent (lot 18 de docs/IDEES-2.md)
+- [x] Cris de combat sous-titrés en bleu au-dessus des répliques de Jack (js/chatter.js) : repérage, grenade ou charge lancée, chef abattu (repli), Jack à sec, plusieurs robots sur lui (« Il est seul ! »), mise à couvert, cible perdue, tir ami, systèmes critiques (robot sonné), réparation
+- [x] Un seul robot parle à la fois (2,2 s de silence entre deux phrases, délai propre à chaque sorte, jamais deux fois la même phrase) ; les mini-araignées et les kamikazes se taisent ; rien au-delà de 26 m
+- [x] Voix : synthèse vocale du navigateur en français, très grave et rapide (robotique), précédée d'un déclic radio ; sans voix française, un babil électronique
+Test : tests/chatter.test.js + tests/t46-paroles.spec.js
+
 ## Phase 4 — Contenu
 Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
 Pour chaque niveau : 1) plan et solution dans docs/spoilers/niveau-N.md, 2) construction zone par zone, 3) tests, 4) Chris joue et signale les problèmes, 5) ajustements.
@@ -368,3 +374,5 @@ Critères : 8.1, 8.15
 - 11/12 : lot 15 → T43 (v0.58.0). Mots du style en français (interface) ; une simple destruction affiche « Robot détruit ».
 - 11/12 : lot 16 → T44 (v0.59.0). Comme dans Doom, deux robots du même modèle ne se querellent pas (ils encaissent quand même). Lots 14 à 16 faits.
 - 11/12 : Chris confie les lots 17 à 20 ; améliorations d'armes (lot 20) automatiques. Lot 17 → T45 (v0.60.0). La patte arrachée n'est pas un vrai démembrement (les modèles n'ont pas de pattes séparables) : le robot penche et boite, et des débris volent.
+- 11/12 : lot 18 → T46 (v0.61.0). Les cris des robots sont en français (interface) ; la voix dépend des voix installées (sous Linux Mint : speech-dispatcher / espeak, déjà très robotique).
+- 11/12 : T7 et T12h ont échoué une fois dans la suite complète (délai dépassé, réplique de départ encore affichée) et passent seuls 3 fois sur 3 : aléa de charge, à surveiller.

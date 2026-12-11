@@ -34,7 +34,8 @@ import { lineOfSight } from './ai.js';
 import { hitscan, spreadDirs, aimDir, explosionDamage, isHeadshot, HEADSHOT, steadySurface, raycastLevel } from './combat.js';
 import { createFx } from './fx.js';
 import { Projectiles } from './projectiles.js';
-import { play as sound, unlockAudio, jetLoop, ambience, playVoice } from './sfx.js';
+import { play as sound, unlockAudio, jetLoop, ambience, playVoice, sfx } from './sfx.js';
+import { Chatter, CHATTER, speaker } from './chatter.js';
 import { VoicePicker } from './voice.js';
 import { playMusic, musicDuck } from './music.js';
 import { cellAt } from './level.js';
@@ -51,7 +52,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.60.0';
+export const VERSION = '0.61.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -590,7 +591,8 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   showViewmodel(vmKey());
   deathT = -1; recoil = 0; kickT = -1; shake = 0; punch = 0; punchYaw = 0; throwT = -1;
   refreshHud();
-  Object.assign(window.__jh, { def, player, level, world, enemies: g.enemies, weapons, projectiles: g.projectiles, getDecoy: () => G.decoy, automap: g.automap, arenas: g.arenas, breath: g.breath, getMounted: () => G.mounted, style: g.style, trains: g.trains, grenades: g.grenades, charges: g.charges, mines: g.mines, targets: g.targets, broken: g.broken, mirrors: g.mirrors, stats, pickups: g.pickups, triggers: g.triggers, barrels: g.barrels });
+  chatter.reset(); robotSubEl.classList.remove('show'); robotSubT = 0;      // T46 : les robots du niveau précédent se taisent
+  Object.assign(window.__jh, { def, player, level, world, enemies: g.enemies, weapons, projectiles: g.projectiles, getDecoy: () => G.decoy, automap: g.automap, arenas: g.arenas, breath: g.breath, getMounted: () => G.mounted, style: g.style, chatter, getChat: () => G.lastChat, trains: g.trains, grenades: g.grenades, charges: g.charges, mines: g.mines, targets: g.targets, broken: g.broken, mirrors: g.mirrors, stats, pickups: g.pickups, triggers: g.triggers, barrels: g.barrels });
   return g;
 }
 
@@ -692,6 +694,32 @@ let msgTimer = 0;
 const voice = new VoicePicker();
 let subT = 0;
 const subEl = document.getElementById('subtitle');
+// T46 : les robots parlent — sous-titre bleu, voix de synthèse du navigateur (française si possible), sinon babil électronique
+const robotSubEl = document.getElementById('robotsub');
+let robotSubT = 0, frVoice;
+const chatter = new Chatter();
+function robotVoiceFr() {
+  if (frVoice !== undefined || typeof speechSynthesis === 'undefined') return frVoice ?? null;
+  const v = speechSynthesis.getVoices();
+  if (!v.length) return null;
+  return (frVoice = v.find(x => /^fr/i.test(x.lang)) ?? null);
+}
+function robotTalk(kind, e) {
+  if (!e || state !== 'playing') return false;
+  const text = chatter.say(kind, e, Math.hypot(e.x - player.x, e.z - player.z));
+  if (!text) return false;
+  const vol = hearing(e);
+  sound('chirp', { volume: vol });
+  const v = TEST_MODE ? null : robotVoiceFr();
+  if (v) {
+    const u = new SpeechSynthesisUtterance(text);
+    u.voice = v; u.lang = v.lang; u.pitch = 0.1; u.rate = 1.15; u.volume = Math.min(1, vol * sfx.voice);
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } else sound('babble', { volume: vol });
+  robotSubEl.textContent = text; robotSubEl.classList.add('show'); robotSubT = 2.4;
+  G.lastChat = { kind, text, by: e.name };
+  return true;
+}
 function speak(event) {
   const line = voice.pick(event, performance.now() / 1000);
   if (!line) return null;
@@ -1082,7 +1110,7 @@ function shoot() {
   // T30 : recul de l'arme et de la vue (qui redescend seule), tremblement propre à chaque arme
   recoil = VMS[id].recoil; shake = Math.max(shake, SHAKE[id]); flashFrames = 2;
   punch = Math.min(0.12, punch + PUNCH[id]); punchYaw += (Math.random() - 0.5) * PUNCH[id] * 0.6;
-  if (weapons.empty) autoSwitch = spec.cooldown;        // chargeur vide : on passe à une arme chargée
+  if (weapons.empty) { autoSwitch = spec.cooldown; robotTalk('empty', speaker(G.enemies, player)); }        // chargeur vide : on passe à une arme chargée ; T46 : un robot le remarque
   const md = aimDir(player.yaw, player.pitch);
   fx.muzzle({ x: o.x + md.x * 0.8, y: o.y + md.y * 0.8 - 0.1, z: o.z + md.z * 0.8 });
   for (const e of G.enemies) if (Math.hypot(e.x - player.x, e.z - player.z) < 25) e.wake(player);
@@ -1259,6 +1287,7 @@ function infightHit(v, dmg, a, at = null) {
   if (v.hit(dmg) === 'kill') { onKill(v, { by: 'infight' }); return; }
   if (v.provoke(a)) {
     G.infights = (G.infights ?? 0) + 1;
+    robotTalk('traitor', v);
     if (Math.hypot(v.x - player.x, v.z - player.z) < 25) speak('infight');
   }
 }
@@ -1278,7 +1307,7 @@ function onKill(e, how = {}) {
   if (e.leader && e.squad) {                           // T40 : le chef tombe, la troupe panique
     let any = false;
     for (const o of G.enemies) if (o !== e && o.squad === e.squad && !o.dead && !o.hidden) { o.panic = 5; o.cover = null; any = true; }
-    if (any) speak('leaderDown');
+    if (any) { speak('leaderDown'); robotTalk('retreat', speaker(G.enemies.filter(o => o.squad === e.squad), player, e)); }
   }
   if (e.crown) e.crown.visible = false;
   if (e.shattered) { fx.burst({ x: e.x, y: e.y + e.height * 0.5, z: e.z }, 16, [0xdff4ff, 0xa8d8f0, 0x8d939b], 0.14, 5); sound('glass'); e.gib = true; e.obj.visible = false; removeBox(G.level, e.box); }
@@ -1447,6 +1476,7 @@ function throwCharge() {
   throwT = 0; sound('swing');
   const o = eye(), d = aimDir(player.yaw, player.pitch);
   const start = { x: o.x + d.x * 0.4, y: o.y - 0.2, z: o.z + d.z * 0.4 };
+  robotTalk('grenade', speaker(G.enemies, player, null, 18));                  // T46
   G.charges.throw(cellAt(G.level, Math.floor(start.x / G.level.cell), Math.floor(start.z / G.level.cell)).solid ? { ...o } : start, d, { x: player.vx || 0, z: player.vz || 0 }, CHARGE);
   refreshHud();
 }
@@ -1643,6 +1673,7 @@ function throwGrenade() {
   // pas de départ dans un mur : la grenade naît devant les yeux
   const from = cellAt(G.level, Math.floor(start.x / G.level.cell), Math.floor(start.z / G.level.cell)).solid ? { ...o } : start;
   G.grenades.throw(from, d, { x: player.vx || 0, z: player.vz || 0 });
+  robotTalk('grenade', speaker(G.enemies, player, null, 18));                  // T46
   for (const e of G.enemies) if (Math.hypot(e.x - player.x, e.z - player.z) < 12) e.wake(player);
   refreshHud();
 }
@@ -1697,6 +1728,8 @@ function step() {
     push: (dx, dz, f) => { if (!G.decoy) player.push(dx, dz, f); },
     onEvent: (e, name) => {
       if (name === 'explode') { kamikazeBoom(e); return; }
+      if (name === 'spot' || name === 'lost' || name === 'cover') { robotTalk(name, e); return; }   // T46
+      if (name === 'heal') robotTalk('heal', e);
       if (name === 'windup') { sound('windup', { volume: hearing(e) * (e.type.kind === 'brute' ? 1 : 0.8) }); return; }   // T45
       sound(ENEMY_SOUNDS[name], { volume: hearing(e) });
       if (name === 'slam' || name === 'crash') shake = Math.max(shake, 0.25);
@@ -1761,6 +1794,7 @@ function step() {
       e.justStaggered = false;
       fx.sparks({ x: e.x, y: e.y + e.height * 0.7, z: e.z }, null, 14, 0xffb040, 3);
       sound('zap', { volume: hearing(e) * 0.6 });
+      robotTalk('critical', e);
       if (!G.execTip) { G.execTip = true; say('Robot sonné : coup de pied ou crosse pour l\'exécuter !', 3); }
     }
     if (asleep(e, player)) continue;           // robot lointain au repos : endormi
@@ -1792,6 +1826,13 @@ function step() {
   }
   G.time += STEP;
   G.style.update(STEP);
+  chatter.update(STEP);
+  // T46 : plusieurs robots sur Jack en même temps — « Il est seul ! »
+  if ((G.aloneT = (G.aloneT ?? 0) - STEP) <= 0) {
+    G.aloneT = 1;
+    const on = G.enemies.filter(e => !e.dead && !e.hidden && e.state !== 'idle' && !e.rival && ['shooter', 'brute', 'flyer'].includes(e.type?.kind) && Math.hypot(e.x - player.x, e.z - player.z) < 22);
+    if (on.length >= 3) robotTalk('alone', speaker(on, player));
+  }
   if ((G.styleT = (G.styleT ?? 0) - STEP) <= 0) { G.styleT = 0.1; refreshStyle(); }
   // T40 : arènes à vagues ; une escouade se prévient (un membre en alerte réveille les autres)
   for (const ev of G.arenas.update(STEP, player, G.enemies)) { arenaEvent(ev); if (state !== 'playing') return; }
@@ -1937,6 +1978,7 @@ function frame(now) {
     while (acc >= STEP && state === 'playing') { step(); acc -= STEP; }
     if (msgTimer > 0 && (msgTimer -= dt) <= 0) ui.msg.classList.remove('show');
     if (subT > 0 && (subT -= dt) <= 0) subEl.classList.remove('show');
+    if (robotSubT > 0 && (robotSubT -= dt) <= 0) robotSubEl.classList.remove('show');
     // jetpack : flammes sous les pieds, souffle, jauge
     if (player.jetpack.active) {
       fx.sparks({ x: player.x - Math.sin(player.yaw) * -0.25, y: player.y + 0.6, z: player.z - Math.cos(player.yaw) * -0.25 }, { x: 0, y: -1.5, z: 0 }, 2, 0xffa030, 2.5);

@@ -137,6 +137,9 @@ function synth(name, t) {
     case 'drill': for (let k = 0; k < 4; k++) { tone(t + k * 0.04, 0.035, 90, 70, 0.5, 'square'); noise(t + k * 0.04, 0.03, 1800, 0.35); } break;
     case 'beep': for (let k = 0; k < 5; k++) tone(t + k * 0.13, 0.06, 1800, 1800, 0.25, 'square'); break;   // mèche du kamikaze
     case 'windup': tone(t, 0.32, 420, 1500, 0.13, 'sine'); tone(t, 0.32, 425, 1510, 0.06, 'square'); break;   // T45 : un robot va tirer
+    // T46 : voix des robots — déclic radio, puis babil électronique (si pas de synthèse vocale)
+    case 'chirp': noise(t, 0.05, 2500, 0.25, 'bandpass'); tone(t + 0.02, 0.05, 1900, 1400, 0.1, 'square'); break;
+    case 'babble': { let u = t + 0.06; for (let k = 0; k < 9; k++) { const f = 260 + Math.random() * 520, d = 0.05 + Math.random() * 0.07; tone(u, d, f, f * (0.75 + Math.random() * 0.6), 0.14, k % 2 ? 'square' : 'sawtooth'); u += d + 0.015; } break; }
     case 'heal': tone(t, 0.5, 500, 900, 0.12, 'sine'); tone(t + 0.1, 0.4, 750, 1200, 0.08, 'triangle'); break;
     case 'zap': tone(t, 0.25, 1800, 120, 0.25, 'sawtooth'); noise(t, 0.2, 4000, 0.2, 'bandpass'); break;
     case 'rocket': noise(t, 0.6, 900, 0.5); break;
