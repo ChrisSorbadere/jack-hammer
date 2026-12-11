@@ -301,6 +301,12 @@ Test : tests/lisible.test.js + tests/t45-lisible.spec.js
 - [x] Voix : synthèse vocale du navigateur en français, très grave et rapide (robotique), précédée d'un déclic radio ; sans voix française, un babil électronique
 Test : tests/chatter.test.js + tests/t46-paroles.spec.js
 
+### T47 — Décor cassable partout (lot 19 de docs/IDEES-2.md)
+- [x] Écrans (ordinateur, portable, télé, enceinte), plantes, chaises et tabourets, cartons, étals de fruits, livres, lampes sur pied : cibles cassables détectées d'après le modèle (js/breakables.js propBreak), aucun réglage dans les niveaux
+- [x] Coups, tirs, explosions : éclats à la couleur de la matière ; cassé : écran grillé (noirci), chaise / plante / lampe renversée, carton éventré (son butin tombe s'il n'était pas fouillé), fruits écrasés, livres envolés
+- [x] Tout reste cassé jusqu'à la fin du niveau, sauvegarde comprise (G.broken.props, indice = rang dans def.props) ; les boîtes de collision ne bougent pas (un marchepied reste un marchepied)
+Test : tests/decor-partout.test.js + tests/t47-decor.spec.js
+
 ## Phase 4 — Contenu
 Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
 Pour chaque niveau : 1) plan et solution dans docs/spoilers/niveau-N.md, 2) construction zone par zone, 3) tests, 4) Chris joue et signale les problèmes, 5) ajustements.
@@ -376,3 +382,4 @@ Critères : 8.1, 8.15
 - 11/12 : Chris confie les lots 17 à 20 ; améliorations d'armes (lot 20) automatiques. Lot 17 → T45 (v0.60.0). La patte arrachée n'est pas un vrai démembrement (les modèles n'ont pas de pattes séparables) : le robot penche et boite, et des débris volent.
 - 11/12 : lot 18 → T46 (v0.61.0). Les cris des robots sont en français (interface) ; la voix dépend des voix installées (sous Linux Mint : speech-dispatcher / espeak, déjà très robotique).
 - 11/12 : T7 et T12h ont échoué une fois dans la suite complète (délai dépassé, réplique de départ encore affichée) et passent seuls 3 fois sur 3 : aléa de charge, à surveiller.
+- 11/12 : lot 19 → T47 (v0.62.0). Pas de bouteilles : aucun modèle de bouteille dans les kits ; les fruits et les livres les remplacent.

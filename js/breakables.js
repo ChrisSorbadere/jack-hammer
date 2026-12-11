@@ -67,3 +67,35 @@ export function inBlast(targets, p, radius) {
   return targets.filter(t => !t.dead && Number.isFinite(t.health)
     && Math.hypot(t.x - p.x, t.z - p.z) - t.radius < radius && p.y > t.y - radius && p.y < t.y + t.height + radius);
 }
+
+// T47 — Décor cassable partout (lot 19 de docs/IDEES-2.md) : écrans, plantes, chaises, cartons, fruits, livres, lampes.
+//   Un tir ou un coup suffit (ou quelques-uns) : éclats, et l'objet reste abîmé jusqu'à la fin du niveau (sauvegardé).
+//   Les boîtes de collision ne changent pas (un objet qui sert de marchepied le reste).
+export const PROP_BREAK = [
+  [/computerScreen|laptop|televisionModern/, { kind: 'screen', health: 10 }],
+  [/speaker/, { kind: 'screen', health: 14 }],
+  [/pottedPlant|plantSmall/, { kind: 'plant', health: 8 }],
+  [/chairDesk|chairRounded|chair\.|stoolBar/, { kind: 'chair', health: 22 }],
+  [/cardboardBox/, { kind: 'box', health: 12 }],
+  [/display-fruit/, { kind: 'fruit', health: 15 }],
+  [/books/, { kind: 'books', health: 6 }],
+  [/lampRoundFloor/, { kind: 'lamp', health: 10 }],
+];
+export function propBreak(path = '') {
+  const file = path.split('/').pop();
+  for (const [re, spec] of PROP_BREAK) if (re.test(file)) return spec;
+  return null;
+}
+// Cible d'un objet cassable, d'après sa boîte (b : { minX, maxX, minY, maxY, minZ, maxZ })
+// (le cercle entoure la boîte : le tir touche l'objet avant sa boîte de collision)
+export function propTarget(spec, b, idx) {
+  const t = new Target({ kind: 'prop', x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2, y: b.minY,
+    radius: Math.max(0.15, Math.min(0.75, Math.hypot(b.maxX - b.minX, b.maxZ - b.minZ) / 2)), height: Math.max(0.15, b.maxY - b.minY), health: spec.health, idx });
+  t.prop = spec.kind;
+  return t;
+}
+// Couleurs des éclats selon la matière
+export const PROP_CHIPS = {
+  screen: [0x1a1d22, 0x9ab6c8, 0xdfeef5], plant: [0x3f7a2e, 0x5a9a3a, 0x6b4a2e], chair: [0x6b4a2e, 0x8a8a8a, 0x3a3a3a],
+  box: [0xb08a5a, 0x8a6a40, 0xd8c8a0], fruit: [0xd8302a, 0xf0a020, 0xf0d040, 0x6ab030], books: [0xf2efe6, 0xb03028, 0x2a4a8a], lamp: [0xf0ead8, 0x8a8a8a],
+};

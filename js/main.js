@@ -27,7 +27,7 @@ import { Barrel, BARREL_BLAST } from './barrels.js';
 import { LightPool, asleep, Culler, bulbKind } from './sectors.js';
 import { buildMirrors } from './mirrors.js';
 import { findUsable, useProp, defaultUse } from './usables.js';
-import { glassKind, glassAt, fixtureTarget, lightTarget, inBlast, FIXTURES } from './breakables.js';
+import { glassKind, glassAt, fixtureTarget, lightTarget, inBlast, FIXTURES, propBreak, propTarget, PROP_CHIPS } from './breakables.js';
 import { themeFor, zoneAt, blend } from './zones.js';
 import { pickupMesh, buildGrenade, buildFixture, buildCharge, buildDetonator, buildMine } from './pickupmesh.js';
 import { lineOfSight } from './ai.js';
@@ -52,7 +52,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.61.0';
+export const VERSION = '0.62.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -480,7 +480,8 @@ async function loadLevel(def, diff = 'normal', carry = null) {
     cullable(mesh, 0.4, 0.8);
     g.pickups.push({ type, x, z, y, mesh, taken: false, phase: Math.random() * 6 });
   }));
-  await Promise.all((def.props || []).map(async ([name, path, h, x, z, rot, shrink, opt = {}]) => {
+  const breakables = [];                                // T47 : objets cassables (indice = rang dans def.props, stable pour les sauvegardes)
+  await Promise.all((def.props || []).map(async ([name, path, h, x, z, rot, shrink, opt = {}], idx) => {
     if (opt.enemy && !keepEnemy(opt.enemy, D.id)) return;     // robot réservé aux difficultés plus élevées
     const m = await loadModel(path, h, opt);
     m.position.set(x, groundAt(level, x, z, 0.01) + (opt.fly || 0), z); m.rotation.y = rot; m.name = name;
@@ -496,6 +497,12 @@ async function loadLevel(def, diff = 'normal', carry = null) {
       on: false, searched: false, path, h, rot, opt, t: 0, doorNodes: doors.map(o => ({ o, angle: hingeSide(o) * 1.75 })) });
     else if (opt.use || (!opt.enemy && defaultUse(path))) g.usables.push({ x, z, obj: m, use: { ...defaultUse(path), ...opt.use }, uses: 0, last: -99, on: false });
     else if (!opt.enemy && isStash(path)) g.usables.push({ x, z, obj: m, use: { stash: true }, uses: 0, last: -99, searched: false, path, h, rot, opt });
+    const pb = !opt.enemy && !doors.length && propBreak(path);
+    if (pb) {
+      const bb = new THREE.Box3().setFromObject(m);
+      breakables.push({ idx, m, spec: pb, usable: isStash(path) ? g.usables[g.usables.length - 1] : null,
+        target: propTarget(pb, { minX: bb.min.x, maxX: bb.max.x, minY: bb.min.y, maxY: bb.max.y, minZ: bb.min.z, maxZ: bb.max.z }, idx) });
+    }
     if (opt.enemy) {
       const size = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
       g.enemies.push(new Enemy({ name, obj: m, clips: m.userData.clips, idle: opt.anim, health: enemyHealth(opt.enemy.health, D.id),
@@ -520,7 +527,8 @@ async function loadLevel(def, diff = 'normal', carry = null) {
     }
   }));
   // T32 : décor vivant — lumières à casser, bouches d'incendie et fontaines, miroirs où l'on s'admire
-  g.broken = { glass: new Set(), lights: new Set(), fixtures: new Set(), mirrors: new Set() };
+  g.broken = { glass: new Set(), lights: new Set(), fixtures: new Set(), mirrors: new Set(), props: new Set() };
+  g.breakables = new Map(breakables.map(b => [b.idx, b]));
   g.automap = new Automap(level);                      // T39 : carte automatique
   g.arenas = new Arenas(def.arenas, level.cell);         // T40 : arènes à vagues
   // T41 : eau (surfaces translucides), souffle, rames de métro qui défilent, tourelle
@@ -540,6 +548,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   }
   g.targets = [];
   lights.userData.list.forEach((l, k) => { const t = lightTarget(l, l.kind, k, l.ceil); if (t) g.targets.push(t); });
+  for (const b of breakables) g.targets.push(b.target);
   g.fixtures = (def.fixtures || []).map((f, k) => {
     const y = groundAt(level, f.x, f.z, 0.01), m = buildFixture(f.kind);
     m.position.set(f.x, y, f.z); m.rotation.y = f.rot ?? 0; m.updateMatrixWorld(true);
@@ -1520,8 +1529,54 @@ function fireAction() {
 // --- T32 : décor vivant ---
 // Objet du décor touché (lampe, bouche d'incendie, fontaine)
 function hitTarget(t, damage, p) {
-  if (t.hit(damage) === 'break') breakThing(t.kind === 'light' ? 'lights' : 'fixtures', t.idx);
+  if (t.kind === 'prop') G.propHit = p;                 // T47 : d'où vient le coup (sens de la chute)
+  if (t.hit(damage) === 'break') breakThing(t.kind === 'light' ? 'lights' : t.kind === 'prop' ? 'props' : 'fixtures', t.idx);
+  else if (t.kind === 'prop') fx.burst(p, 2, PROP_CHIPS[t.prop], 0.04, 2.5);
   else fx.sparks(p, null, 4, 0xffd890, 2.5);
+}
+// T47 : l'objet bascule (chaise, plante, lampe) loin de dir, et se repose au sol
+function topple(m, dir) {
+  const d = Math.hypot(dir.x, dir.z) || 1;
+  const axis = new THREE.Vector3(dir.z / d, 0, -dir.x / d);
+  m.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(axis, 1.45));
+  m.position.x += dir.x / d * 0.25; m.position.z += dir.z / d * 0.25;
+  m.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(m);
+  m.position.y += groundAt(G.level, m.position.x, m.position.z, 0.05) - b.min.y;
+  m.updateMatrixWorld(true);
+}
+// T47 : un écran grillé (matériaux copiés : les autres exemplaires du modèle restent intacts)
+function scorch(m, k = 0.22) {
+  m.traverse(o => {
+    if (!o.isMesh) return;
+    o.material = Array.isArray(o.material) ? o.material.map(x => x.clone()) : o.material.clone();
+    for (const mt of [].concat(o.material)) { mt.color?.multiplyScalar(k); mt.emissive?.setHex(0); }
+  });
+}
+function breakProp(k, quiet) {
+  const b = G.breakables?.get(k);
+  if (!b) return;
+  b.target.dead = true;
+  const m = b.usable?.obj ?? b.m, t = b.target, c = { x: t.x, y: t.y + t.height * 0.6, z: t.z };
+  const from = !quiet && G.propHit ? G.propHit : player, dir = quiet ? { x: 1, z: 0 } : { x: t.x - from.x, z: t.z - from.z };
+  const kind = b.spec.kind;
+  if (kind === 'screen') scorch(m);
+  else if (kind === 'chair' || kind === 'plant' || kind === 'lamp') topple(m, dir);
+  else if (kind === 'box') { m.scale.y *= 0.88; m.rotation.z += 0.08; m.updateMatrixWorld(true); }
+  else if (kind === 'fruit') { m.scale.y *= 0.8; scorch(m, 0.6); }
+  else if (kind === 'books') m.visible = false;
+  // un carton pas encore fouillé laisse tomber ce qu'il cachait
+  if (b.usable && !b.usable.searched && !quiet) {
+    b.usable.searched = true; b.usable.use = { hint: 'Déjà éventré.' };
+    const type = rollLoot(STASH_LOOT, lootCtx());
+    if (type) spawnPickup(type, ...lootSpot(b.usable));
+  } else if (b.usable && quiet) b.usable.use = { hint: 'Déjà éventré.' };
+  if (quiet) return;
+  fx.burst(c, kind === 'fruit' || kind === 'books' ? 14 : 9, PROP_CHIPS[kind], kind === 'books' ? 0.07 : 0.06, 4);
+  if (kind === 'screen') { fx.sparks(c, null, 24, 0x9fe8ff, 4); sound('glass', { volume: 0.7 }); sound('zap', { delay: 0.05, volume: 0.6 }); }
+  else if (kind === 'chair' || kind === 'lamp') sound('crash', { volume: 0.5 });
+  else if (kind === 'fruit') sound('bite', { volume: 0.6 });
+  else sound('kickHit', { volume: 0.5 });
 }
 // Casse un élément du décor (k : son indice) ; quiet : rejoué au chargement d'une sauvegarde, sans effet ni son
 function breakThing(kind, k, quiet = false) {
@@ -1551,6 +1606,8 @@ function breakThing(kind, k, quiet = false) {
       fx.burst({ x: F.f.x, y: F.target.y + 0.7, z: F.f.z }, 6, [0xb5251c, 0x9a9a92], 0.07, 5);
       sound('kickHit'); sound('water', { delay: 0.1 });
     }
+  } else if (kind === 'props') {                       // T47 : écran, plante, chaise, carton…
+    breakProp(k, quiet);
   } else if (kind === 'mirrors') {
     if (!G.mirrors.shatter(k)) return;
     const u = G.usables.find(u => u.mirror === k);
