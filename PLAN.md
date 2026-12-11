@@ -269,6 +269,13 @@ Test : tests/squads.test.js + tests/t40-groupes.spec.js
 - [x] tests/reach.js : `swim: true` (sortir de l'eau par la surface)
 Test : tests/moments.test.js + tests/t41-moments.spec.js
 
+### T42 — Combat qui se nourrit de lui-même (lot 14 de docs/IDEES-2.md)
+- [x] Robot sous 20 % de vie (soldat, bouclier, brute, mini-araignée ; pas les chefs ni les drones) : il chancelle 3,5 s, luit (halo orangé) et n'attaque plus ; une seule fois par robot (js/feeding.js)
+- [x] Coup de pied ou de crosse sur un robot sonné = exécution : il vole en éclats et rend de la santé (10 / 20 / 35 selon le gabarit) ; 4 répliques
+- [x] Tué au marteau-piqueur : 2 munitions utiles jaillissent ; gelé puis brisé : 3 éclats d'armure (+10, nouvel objet `shard`)
+- [x] Astuce affichée la première fois qu'un robot est sonné dans le niveau
+Test : tests/feeding.test.js + tests/t42-execution.spec.js
+
 ## Phase 4 — Contenu
 Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
 Pour chaque niveau : 1) plan et solution dans docs/spoilers/niveau-N.md, 2) construction zone par zone, 3) tests, 4) Chris joue et signale les problèmes, 5) ajustements.
@@ -338,3 +345,4 @@ Critères : 8.1, 8.15
 - 10/12 : lot 10 (carte automatique) → T39 (v0.54.0). Les 10 lots de docs/IDEES.md sont faits (T30 à T39, v0.46.0 à v0.54.0).
 - 11/12 : Chris confie les lots 11 et 12 d'affilée. Lot 11 → T40 (v0.55.0).
 - 11/12 : lot 12 → T41 (v0.56.0). Lots 1 à 12 faits ; reste le lot 13 (musique dynamique, dès les MP3 de Chris).
+- 11/12 : Chris confie les lots 14 à 16 (docs/IDEES-2.md) d'affilée. Lot 14 → T42 (v0.57.0). Le halo d'un robot sonné est un sprite additif : la teinte seule ne se voyait pas sur les modèles à texture d'émission.

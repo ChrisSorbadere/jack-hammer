@@ -159,3 +159,12 @@ Fichiers MP3 en boucle :
 | leader-2.mp3 | [smug] Who's in charge now? Me. |
 | arena-1.mp3 | [cocky, then mock disappointment] Next! Oh. That was everyone. |
 | arena-2.mp3 | [taunting] Is that all you got? |
+
+## Exécutions (ajout du 11/12)
+
+| Fichier | À coller dans ElevenLabs |
+|---|---|
+| exec-1.mp3 | [menacing whisper, then a grin] Hold still. This won't hurt. Much. |
+| exec-2.mp3 | [deadpan] Batteries not included. |
+| exec-3.mp3 | [satisfied, licking lips] Thanks for the snack, tin can. |
+| exec-4.mp3 | [smug] Out of warranty. Out of luck. |

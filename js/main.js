@@ -18,6 +18,7 @@ import { Turret, TURRET } from './turret.js';
 import { waterAt, Breath, WATER } from './water.js';
 import { applyPickup, PICKUPS } from './pickups.js';
 import { ROBOT_LOOT, STASH_LOOT, FRIDGE_LOOT, rollLoot, isStash } from './loot.js';
+import { canExecute, executionHeal, killBonus } from './feeding.js';
 import { faceState, faceSVG, weaponSlots, tally } from './hud.js';
 import { buildDecals } from './decals.js';
 import { Triggers } from './triggers.js';
@@ -49,7 +50,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.56.0';
+export const VERSION = '0.57.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -1073,7 +1074,7 @@ function shoot() {
       fx.sparks(h.point, null, inHead ? 12 : 6, 0xffd890, inHead ? 5 : 3.5);
       fx.sparks(h.point, null, 2, 0x8fd0ff, 3);
       if (inHead && spec.pellets === 1 || inHead && Math.random() < 0.3) fx.burst(h.point, 2, [0x8d939b, 0x3a3d42], 0.05, 3);
-      if (r === 'kill') onKill(h.enemy);
+      if (r === 'kill') onKill(h.enemy, { by: id, head: inHead });
       touched++; head ||= inHead;
     } else {
       // T32 : vitre ou néon fêlé, miroir brisé ; sinon un impact
@@ -1094,6 +1095,8 @@ function blastBarrel(b, delay = BARREL_BLAST.chain) {
   if (G.blasts.some(x => x.b === b)) return;
   G.blasts.push({ b, t: delay });
 }
+// T43 : quelle arme a causé l'explosion (style)
+const blastBy = spec => spec === WEAPONS.rocket ? 'rocket' : spec === GRENADE ? 'grenade' : spec === CHARGE ? 'charge' : spec === MINE ? 'mine' : spec === KAMIKAZE_BLAST ? 'kamikaze' : 'blast';
 function explode(p, spec = WEAPONS.rocket, selfFactor = 0.5, breakWalls = true) {
   sound('explosion');
   if (G.world.shootSwitch(p, 1.5)) sound('switch');
@@ -1115,7 +1118,7 @@ function explode(p, spec = WEAPONS.rocket, selfFactor = 0.5, breakWalls = true) 
     const d = Math.max(0, Math.hypot(c.x - p.x, c.y - p.y, c.z - p.z) - e.radius);
     const dmg = explosionDamage(d, spec.radius, spec.damage);
     if (dmg > 0 && lineOfSight(G.level, p, c)) {
-      if (e.hit(dmg) === 'kill') onKill(e);
+      if (e.hit(dmg) === 'kill') onKill(e, { by: G.inBarrel ? 'barrel' : blastBy(spec) });
       e.wake(player);
     }
   }
@@ -1201,9 +1204,10 @@ function dropLoot(e) {
 }
 // T35 : kamikaze — il explose (mèche ou détruit), blessant tout ce qui l'entoure
 function kamikazeBoom(e) {
-  if (!e.dead) { e.hit(1e6); onKill(e); }
+  if (!e.dead) { e.hit(1e6); onKill(e, { by: 'self' }); }
 }
-function onKill(e) {
+// how = { by : arme ou façon de tuer, head : tir dans la tête }
+function onKill(e, how = {}) {
   G.kills++;
   if (e.leader && e.squad) {                           // T40 : le chef tombe, la troupe panique
     let any = false;
@@ -1221,7 +1225,11 @@ function onKill(e) {
   }
   refreshTally();
   dropLoot(e);
-  speak(G.inBarrel ? 'blast' : e.type?.kind === 'brute' ? 'big' : 'kill');
+  // T42 : marteau-piqueur → munitions ; gelé puis brisé → éclats d'armure
+  const bonus = killBonus(e.shattered ? 'shatter' : how.by, spec => rollLoot(spec, lootCtx()));
+  bonus.forEach((t, k) => { const a = k * 2.4 + Math.random(); spawnPickup(t, e.x + Math.sin(a) * 0.7, e.z + Math.cos(a) * 0.7); });
+  if (bonus.length) fx.sparks({ x: e.x, y: e.y + 0.8, z: e.z }, null, 18, e.shattered ? 0x8fc8ff : 0xffd060, 4);
+  if (how.by !== 'execution') speak(G.inBarrel ? 'blast' : e.type?.kind === 'brute' ? 'big' : 'kill');
   sound('robotDeath', { volume: hearing(e) });
   fx.sparks({ x: e.x, y: e.y + e.height * 0.5, z: e.z }, null, 40, 0xffa040, 5);
   // T30 : flaque d'huile sous l'épave (pas sous un drone en l'air)
@@ -1296,7 +1304,7 @@ function fireSpecial(id, spec, o) {
   } else {                                                     // marteau-piqueur
     shake = Math.max(shake, SHAKE[id]); recoil = 0.25;
     if ((G.drillS = (G.drillS ?? 0) - spec.cooldown) <= 0) { G.drillS = 0.16; sound('drill'); }
-    const hitRobot = strike(spec.damage * (player.items.stim ? STIM.melee : 1), spec.range, 1.1, true);
+    const hitRobot = strike(spec.damage * (player.items.stim ? STIM.melee : 1), spec.range, 1.1, true, 'drill');
     if (hitRobot) return;
     const h = hitscan(G.level, [], o, md, spec.range + 0.3);
     if (!h) return;
@@ -1486,7 +1494,23 @@ function shatterAt(p, n) {
 }
 
 // Coups au corps à corps : robots devant Jack (cône), sinon le décor. Renvoie vrai si quelque chose est touché.
-function strike(damage, range, y0, robotsOnly = false) {
+// T42 : exécution d'un robot sonné — il vole en morceaux et la santé jaillit
+function execute(e) {
+  e.hit(1e6);
+  const before = stats.health;
+  stats.health = Math.min(stats.maxHealth, stats.health + executionHeal(e));
+  onKill(e, { by: 'execution' });
+  const c = { x: e.x, y: e.y + e.height * 0.6, z: e.z };
+  fx.sparks(c, null, 40, 0x60ff70, 5); fx.sparks(c, null, 24, 0xffa040, 4);
+  fx.burst(c, 10, [0x8d939b, 0x3a3d42, 0xd0d4da], 0.12, 5);
+  sound('kickHit'); sound('heal', { delay: 0.08 }); sound('crash', { volume: 0.5 });
+  shake = Math.max(shake, 0.3);
+  speak('execution');
+  say(`Exécution ! +${Math.round(stats.health - before)} santé`, 1.6);
+  refreshHud();
+}
+// cause : 'kick', 'melee', 'drill' (T42 : un robot sonné s'exécute au pied ou à la crosse)
+function strike(damage, range, y0, robotsOnly = false, cause = 'kick') {
   const o = eye(), f = aimDir(player.yaw, 0);
   let hitSomething = false;
   for (const e of G.enemies) {
@@ -1494,10 +1518,11 @@ function strike(damage, range, y0, robotsOnly = false) {
     const dx = e.x - o.x, dz = e.z - o.z, dist = Math.hypot(dx, dz) - e.radius;
     if (dist > range || (dx * f.x + dz * f.z) / Math.hypot(dx, dz) < 0.6) continue;
     if (e.y > player.y + 1.2 || e.y + e.height < player.y + 0.2) continue;
+    if (canExecute(e, cause)) { execute(e); hitSomething = true; continue; }     // T42 : robot sonné → exécution
     const r = e.hit(damage);
     e.wake(player);
     fx.sparks({ x: e.x - f.x * e.radius, y: Math.min(e.y + e.height * 0.8, player.y + y0), z: e.z - f.z * e.radius }, null, 8, 0xffffff, 2.5);
-    if (r === 'kill') onKill(e);
+    if (r === 'kill') onKill(e, { by: cause });
     hitSomething = true;
   }
   if (robotsOnly) { if (hitSomething) shake = Math.max(shake, 0.05); return hitSomething; }
@@ -1625,7 +1650,7 @@ function step() {
   if (jetWas && !player.jetpack.active) { sound('jetOff'); say('Jetpack à sec !'); }
   weapons.update(STEP);
   if (input.action('fire')) fireAction();
-  if (meleePending >= 0 && (meleePending -= STEP) < 0) strike(MELEE.damage * (G.meleeMul ?? 1), MELEE.range, 1.2);
+  if (meleePending >= 0 && (meleePending -= STEP) < 0) strike(MELEE.damage * (G.meleeMul ?? 1), MELEE.range, 1.2, false, 'melee');
   if (autoSwitch >= 0 && (autoSwitch -= STEP) < 0 && weapons.empty && weapons.fallback()) { sound('switch'); refreshHud(); }
   // grenades : rebonds, puis explosion (mèche ou contact d'un robot)
   const gr = G.grenades.update(STEP, level, G.barrels.length ? enemies.concat(G.barrels) : enemies);
@@ -1648,10 +1673,16 @@ function step() {
     if (small && !e.boxOut) { removeBox(level, e.box); e.boxOut = true; }
     else if (!small && e.boxOut) { level.boxes.push(e.box); e.boxOut = false; }
     if (small && Math.hypot(e.x - player.x, e.z - player.z) < e.radius + 0.4 && Math.abs(player.y - e.y) < 0.6) {
-      e.hit(1); onKill(e); sound('kickHit'); speak('squish'); fx.sparks({ x: e.x, y: e.y + 0.1, z: e.z }, null, 20, 0xffa040, 3);
+      e.hit(1); onKill(e, { by: 'crush' }); sound('kickHit'); speak('squish'); fx.sparks({ x: e.x, y: e.y + 0.1, z: e.z }, null, 20, 0xffa040, 3);
     }
   }
   for (const e of enemies) {
+    if (e.justStaggered) {                     // T42 : robot sonné — signal, et l'astuce la première fois
+      e.justStaggered = false;
+      fx.sparks({ x: e.x, y: e.y + e.height * 0.7, z: e.z }, null, 14, 0xffb040, 3);
+      sound('zap', { volume: hearing(e) * 0.6 });
+      if (!G.execTip) { G.execTip = true; say('Robot sonné : coup de pied ou crosse pour l\'exécuter !', 3); }
+    }
     if (asleep(e, player)) continue;           // robot lointain au repos : endormi
     const was = e.state;
     e.think(STEP, thinkCtx);
@@ -1764,7 +1795,7 @@ function turretStep() {
     else if (h?.enemy) {
       const r = shieldBlocks(h.enemy, player, h.point) ? null : h.enemy.hit(TURRET.damage);
       fx.sparks(h.point, null, 5, 0xffd890, 3);
-      if (r === 'kill') onKill(h.enemy);
+      if (r === 'kill') onKill(h.enemy, { by: 'turret' });
       h.enemy.wake(player); hitMark(false);
     } else if (h) { if (steadySurface(G.level, h.point, h.normal)) fx.decal(h.point, h.normal); fx.sparks(h.point, h.normal, 3, 0xffc080, 2.5); }
     if (t.overheated) { sound('jetOff'); say('Surchauffe !', 1.5); }
@@ -2006,7 +2037,7 @@ window.__jh = { THREE, leg, fx, renderer, scene, camera, get state() { return st
 if (TEST_MODE) {
   window.__jh.loadLevel = async def => { await loadLevel(def); play(); };
   window.__jh.texOffset = name => texCache.get(name + '1x1')?.offset.x ?? null;   // T41
-  window.__jh.kill = name => { const e = G.enemies.find(e => e.name === name); if (e && e.hit(1e6) === 'kill') onKill(e); };   // T40
+  window.__jh.kill = name => { const e = G.enemies.find(e => e.name === name); if (e && e.hit(1e6) === 'kill') onKill(e, { by: 'test' }); };   // T40
   window.__jh.lightsOn = () => G.lights.userData.pool.filter(l => l.intensity > 0).length;
 }
 

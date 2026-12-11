@@ -95,6 +95,13 @@ export const LINES = {
   // T40
   leaderDown: [{ id: 'leader-1', text: 'Your boss is scrap. Run, tin cans!' }, { id: 'leader-2', text: 'Who\'s in charge now? Me.' }],
   arenaClear: [{ id: 'arena-1', text: 'Next! Oh. That was everyone.' }, { id: 'arena-2', text: 'Is that all you got?' }],
+  // T42 : exécution d'un robot sonné
+  execution: [
+    { id: 'exec-1', text: 'Hold still. This won\'t hurt. Much.' },
+    { id: 'exec-2', text: 'Batteries not included.' },
+    { id: 'exec-3', text: 'Thanks for the snack, tin can.' },
+    { id: 'exec-4', text: 'Out of warranty. Out of luck.' },
+  ],
   // T38
   shrinkHit: [{ id: 'shrink-1', text: 'Honey, I shrunk the robot!' }, { id: 'shrink-2', text: 'Who\'s the little guy now?' }],
   squish: [{ id: 'squish-1', text: 'Squish!' }, { id: 'squish-2', text: 'Watch your step. Oh wait, I didn\'t.' }],
@@ -114,7 +121,7 @@ const RULES = {
   // objets utilisés avec E : la réplique passe toujours ; casse : de temps en temps
   toilet: { chance: 1, always: true }, drink: { chance: 0.7, always: true }, soda: { chance: 0.8, always: true },
   arcade: { chance: 1, always: true }, washer: { chance: 1, always: true }, tv: { chance: 0.8, always: true },
-  leaderDown: { chance: 1, always: true }, arenaClear: { chance: 1, always: true },
+  leaderDown: { chance: 1, always: true }, execution: { chance: 0.7, always: true }, arenaClear: { chance: 1, always: true },
   shrinkHit: { chance: 0.6 }, squish: { chance: 1, always: true }, shrunk: { chance: 1, always: true }, freeze: { chance: 0.5 },
   mirror: { chance: 1, always: true }, hydrant: { chance: 1, always: true }, glass: { chance: 0.35 }, lights: { chance: 0.35 },
 };

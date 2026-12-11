@@ -5,6 +5,7 @@ export const PICKUPS = {
   health: { label: 'Trousse', amount: 15 },
   medkit: { label: 'Grande trousse de soins', amount: 40 },
   armor: { label: 'Gilet pare-balles', amount: 50 },
+  shard: { label: 'Éclat d\'armure', amount: 10 },                          // T42 : robot gelé puis brisé
   shells: { label: 'Cartouches', amount: 8, weapon: 'shotgun' },
   bullets: { label: 'Chargeur de mitrailleuse', amount: 50, weapon: 'machinegun' },
   rockets: { label: 'Roquettes', amount: 4, weapon: 'rocket' },
@@ -51,9 +52,10 @@ export function applyPickup(type, stats, weapons, player = null) {
     stats.health = Math.min(stats.maxHealth, stats.health + p.amount);
     return { taken: true, message: `${p.label} : +${Math.round(stats.health - before)} santé` };
   }
-  if (type === 'armor') {
+  if (type === 'armor' || type === 'shard') {
     if (stats.armor >= 100) return { taken: false };
     stats.armor = Math.min(100, stats.armor + p.amount);
+    if (type === 'shard') return { taken: true, message: `${p.label} : armure ${stats.armor}` };
     return { taken: true, message: `${p.label} : armure ${stats.armor}` };
   }
   if (type === 'map') return { taken: true, message: 'Plan du secteur : la carte est complète (Tab).', map: true };

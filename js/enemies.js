@@ -2,6 +2,21 @@ import * as THREE from 'three';
 import { cellAt } from './level.js';
 import { lineOfSight, findPath, steerToward } from './ai.js';
 import { groundAt } from './physics.js';
+import { checkStagger } from './feeding.js';
+
+const STAG_TINT = new THREE.Color();
+// T42 : halo orangé autour d'un robot sonné (une texture partagée, chaque robot a son matériau pour l'opacité)
+let haloTex = null;
+function haloMaterial() {
+  if (!haloTex && typeof document !== 'undefined') {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+    const g = cv.getContext('2d'), r = g.createRadialGradient(32, 32, 2, 32, 32, 32);
+    r.addColorStop(0, 'rgba(255,190,80,0.9)'); r.addColorStop(0.45, 'rgba(255,120,20,0.35)'); r.addColorStop(1, 'rgba(255,90,0,0)');
+    g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+    haloTex = new THREE.CanvasTexture(cv);
+  }
+  return new THREE.SpriteMaterial({ map: haloTex, color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+}
 
 // Comportements par type.
 //   shooter : se tient à distance et tire (soldat)
@@ -98,6 +113,7 @@ export class Enemy {
     this.flash = 0.12;
     if (this.health <= 0) { this.die(); return 'kill'; }
     if (this.hitAction && !this.charge) this.hitAction.reset().play();
+    if (checkStagger(this)) this.justStaggered = true;          // T42 : il chancelle (à exécuter)
     return 'hit';
   }
 
@@ -215,6 +231,8 @@ export class Enemy {
     // T38 : gelé (immobile) ; le froid retombe peu à peu
     if (this.frozen > 0) { this.frozen = Math.max(0, this.frozen - dt); return; }
     if (this.frost > 0) this.frost = Math.max(0, this.frost - dt * 0.25);
+    // T42 : sonné — il chancelle sur place sans attaquer
+    if (this.stagger > 0) { this.stagger = Math.max(0, this.stagger - dt); this.anim(T.anims.idle); return; }
     // T38 : réduit — il fuit, sans attaquer, puis reprend sa taille
     if (this.tiny > 0) {
       this.tiny = Math.max(0, this.tiny - dt);
@@ -467,6 +485,27 @@ export class Enemy {
       this.flash -= dt;
       const on = this.flash > 0;
       this.mats.forEach((m, k) => { m.color.copy(this.baseColors[k]); if (on) m.color.multiply(new THREE.Color(1.6, 0.4, 0.4)); });
+    }
+    // T42 : sonné — il luit (pulsation orangée) et vacille
+    const stag = this.stagger > 0 && !this.dead;
+    if (stag || this.stagShown) {
+      this.stagT = (this.stagT ?? 0) + dt;
+      if (stag && !(this.flash > 0)) {
+        const k = 0.5 + 0.5 * Math.sin(this.stagT * 11);
+        STAG_TINT.setRGB(1.3 + 0.6 * k, 0.9 + 0.3 * k, 0.3);
+        if (!this.halo) { this.halo = new THREE.Sprite(haloMaterial()); this.halo.renderOrder = 5; this.obj.add(this.halo); }
+        const s = this.obj.scale.x || 1;
+        this.halo.visible = true; this.halo.position.set(0, this.height * 0.55 / s, 0);
+        this.halo.scale.setScalar(this.height * (1.5 + 0.3 * k) / s); this.halo.material.opacity = 0.35 + 0.4 * k;
+        this.baseEmissive ??= this.mats.map(m => m.emissive?.clone());
+        this.mats.forEach((m, j) => { m.color.copy(this.baseColors[j]).multiply(STAG_TINT); m.emissive?.setRGB(0.35 + 0.45 * k, 0.12 + 0.18 * k, 0.0); });
+        this.obj.rotation.z = Math.sin(this.stagT * 7) * 0.07;
+      } else if (!stag) {
+        this.mats.forEach((m, j) => { m.color.copy(this.baseColors[j]); if (this.baseEmissive?.[j]) m.emissive.copy(this.baseEmissive[j]).multiplyScalar(this.dead ? 0.15 : 1); });
+        this.obj.rotation.z = 0;
+        if (this.halo) this.halo.visible = false;
+      }
+      this.stagShown = stag;
     }
     if (this.dead && !this.fly && !this.gib && this.deadT < 3) {
       // l'animation de mort ignore le relief : on recale le corps pour que rien ne passe sous le sol

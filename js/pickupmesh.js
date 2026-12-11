@@ -161,6 +161,9 @@ export async function pickupMesh(type) {
     const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.12, 8), new THREE.MeshLambertMaterial({ color: 0x333333 }));
     spout.position.set(0.09, 0.47, 0); spout.rotation.z = -0.5;
     g.add(can, spout);
+  } else if (type === 'shard') {                               // T42 : éclat d'armure bleu, translucide
+    const mat = new THREE.MeshLambertMaterial({ color: 0x8fc8ff, emissive: 0x2a5aa0, transparent: true, opacity: 0.85 });
+    part(g, new THREE.OctahedronGeometry(0.12), mat, 0, 0.2, 0).scale.y = 1.5;
   } else if (type === 'armor') {
     const mat = new THREE.MeshLambertMaterial({ color: 0x2c5ba8, emissive: 0x0a1a40 });
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.55, 0.18), mat); body.position.y = 0.3;
