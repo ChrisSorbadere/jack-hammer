@@ -7,6 +7,10 @@ import { checkStagger } from './feeding.js';
 const STAG_TINT = new THREE.Color();
 // T42 : halo orangé autour d'un robot sonné (une texture partagée, chaque robot a son matériau pour l'opacité)
 let haloTex = null;
+// T45 : lueur de l'œil avant un tir (même texture que le halo, teinte rouge)
+function eyeMaterial() {
+  const m = haloMaterial(); m.color.set(0xff3a28); return m;
+}
 function haloMaterial() {
   if (!haloTex && typeof document !== 'undefined') {
     const cv = document.createElement('canvas'); cv.width = cv.height = 64;
@@ -48,6 +52,10 @@ export const TYPES = {
 };
 // T44 : robots qui s'entretuent — un robot touché par un autre (d'un autre modèle) se retourne contre lui quelques secondes
 export const INFIGHT = { time: 6, mult: 1.5 };
+// T45 : combat lisible — annonce avant chaque tir (l'œil s'allume, un bip monte), sursaut sous les coups, robot estropié
+export const WINDUP = { shooter: 0.4, flyer: 0.3, brute: 0.55 };
+export const FLINCH = { min: 8, minBig: 30, time: 0.3, timeBig: 0.2, cool: 0.7, coolBig: 1.6 };
+export const CRIPPLE = { legs: 0.3, health: 0.5, speed: 0.4, lean: 0.22 };
 // Explosion d'un kamikaze (faite par le jeu : événement 'explode')
 export const KAMIKAZE_BLAST = { damage: 45, radius: 3.6 };
 
@@ -116,6 +124,7 @@ export class Enemy {
     if (this.health <= 0) { this.die(); return 'kill'; }
     if (this.hitAction && !this.charge) this.hitAction.reset().play();
     if (checkStagger(this)) this.justStaggered = true;          // T42 : il chancelle (à exécuter)
+    else this.flinchFrom(damage);                                // T45 : sursaut
     return 'hit';
   }
 
@@ -153,6 +162,41 @@ export class Enemy {
     this.obj.visible = true;
     if (this.box && !lvl.boxes.includes(this.box)) lvl.boxes.push(this.box);
     this.wake(target);
+  }
+
+  // T45 : sursaut — un coup assez fort interrompt son action (les brutes ne bronchent que pour les gros coups)
+  flinchFrom(damage) {
+    const T = this.type;
+    if (!T || this.dead || T.kind === 'medic') return false;
+    const big = T.kind === 'brute';
+    if (damage < (big ? FLINCH.minBig : FLINCH.min) || this.flinchCool > 0 || this.charge) return false;
+    this.flinch = big ? FLINCH.timeBig : FLINCH.time; this.flinchCool = big ? FLINCH.coolBig : FLINCH.cool;
+    this.aimT = null;
+    return true;
+  }
+  // T45 : recul (dx, dz : direction du coup ; force en m/s, moindre pour les gros)
+  knock(dx, dz, force) {
+    if (!this.type || this.dead || this.fly) return;
+    const d = Math.hypot(dx, dz) || 1, f = force / Math.max(1, this.radius * 1.6);
+    this.kb = { x: (this.kb?.x ?? 0) + dx / d * f, z: (this.kb?.z ?? 0) + dz / d * f };
+  }
+  // T45 : touché aux pattes alors qu'il est mal en point — il perd une patte et se traîne (renvoie vrai si c'est arrivé)
+  cripple(pointY) {
+    const T = this.type;
+    if (!T || this.dead || this.crippled || T.boss || this.fly || !['shooter', 'brute'].includes(T.kind)) return false;
+    if (pointY > this.y + this.height * CRIPPLE.legs || this.health > this.maxHealth * CRIPPLE.health) return false;
+    this.crippled = true; this.lean = CRIPPLE.lean * (Math.random() < 0.5 ? -1 : 1);
+    this.type = { ...T, speed: T.speed * CRIPPLE.speed, chargeMax: 0 };
+    this.cover = null; this.charge = null;
+    return true;
+  }
+  // T45 : annonce avant le tir — renvoie vrai quand le tir peut partir
+  aimReady(dt, ctx) {
+    this.aimLast = this.t;
+    if (this.aimT == null) { this.aimT = this.type.windup ?? WINDUP[this.type.kind] ?? 0.4; ctx.onEvent?.(this, 'windup'); return false; }
+    if ((this.aimT -= dt) > 0) return false;
+    this.aimT = null;
+    return true;
   }
 
   // T44 : touché par un autre robot — riposte s'il est d'un autre modèle (renvoie vrai si la querelle commence)
@@ -244,6 +288,17 @@ export class Enemy {
     // T38 : gelé (immobile) ; le froid retombe peu à peu
     if (this.frozen > 0) { this.frozen = Math.max(0, this.frozen - dt); return; }
     if (this.frost > 0) this.frost = Math.max(0, this.frost - dt * 0.25);
+    // T45 : annonce interrompue (cible perdue, coup encaissé…) : l'œil s'éteint
+    if (this.aimT != null && this.t - this.aimLast > 0.15) this.aimT = null;
+    // T45 : recul sous un coup, puis bref sursaut sans agir
+    if (this.kb) {
+      const sp = Math.hypot(this.kb.x, this.kb.z);
+      if (sp > 0.2 && !this.fly) this.moveTo({ x: this.x + this.kb.x, z: this.z + this.kb.z }, sp, dt, ctx, { direct: true, faceGoal: false });
+      this.kb.x *= Math.exp(-9 * dt); this.kb.z *= Math.exp(-9 * dt);
+      if (sp < 0.2) this.kb = null;
+    }
+    if (this.flinch > 0) { this.flinch -= dt; this.flinchCool = Math.max(0, (this.flinchCool ?? 0) - dt); return; }
+    this.flinchCool = Math.max(0, (this.flinchCool ?? 0) - dt);
     // T42 : sonné — il chancelle sur place sans attaquer
     if (this.stagger > 0) { this.stagger = Math.max(0, this.stagger - dt); this.anim(T.anims.idle); return; }
     // T38 : réduit — il fuit, sans attaquer, puis reprend sa taille
@@ -321,6 +376,7 @@ export class Enemy {
     if (sees && dist < T.attackRange) {
       const off = this.face(player.x, player.z, dt);
       if (this.react === 0 && this.cool === 0 && off < 0.25) {
+        if (!this.aimReady(dt, ctx)) return;
         this.cool = T.fireRate * (0.85 + Math.random() * 0.3);
         this.anim(T.anims.attack);
         this.shoot(ctx, target);
@@ -354,7 +410,7 @@ export class Enemy {
       const moved = this.moveTo(goal, T.speed, dt, ctx, { direct: true, faceGoal: false });
       if (moved < T.speed * dt * 0.2) this.orbit = -this.orbit;     // bloqué : change de sens
       const off = this.face(player.x, player.z, dt, 8);
-      if (dist < T.attackRange && this.react === 0 && this.cool === 0 && off < 0.3) {
+      if (dist < T.attackRange && this.react === 0 && this.cool === 0 && off < 0.3 && this.aimReady(dt, ctx)) {
         this.cool = T.fireRate * (0.8 + Math.random() * 0.4);
         this.shoot(ctx, target);
       }
@@ -465,6 +521,7 @@ export class Enemy {
         return;
       }
       if (dist < T.attackRange && this.react === 0 && this.cool === 0 && off < 0.3) {
+        if (!this.aimReady(dt, ctx)) return;
         this.cool = T.fireRate;
         this.anim(T.anims.attack);
         this.shoot(ctx, target, T.volley, 0.35);
@@ -481,6 +538,7 @@ export class Enemy {
 
   die() {
     this.dead = true;
+    this.aimT = null; if (this.eye) this.eye.visible = false;
     this.deadT = 0;
     this.charge = null;
     // les petits robots (mini-araignées, drone) volent en éclats ; les gros s'effondrent
@@ -527,13 +585,31 @@ export class Enemy {
         this.halo.scale.setScalar(this.height * (1.5 + 0.3 * k) / s); this.halo.material.opacity = 0.35 + 0.4 * k;
         this.baseEmissive ??= this.mats.map(m => m.emissive?.clone());
         this.mats.forEach((m, j) => { m.color.copy(this.baseColors[j]).multiply(STAG_TINT); m.emissive?.setRGB(0.35 + 0.45 * k, 0.12 + 0.18 * k, 0.0); });
-        this.obj.rotation.z = Math.sin(this.stagT * 7) * 0.07;
+        this.obj.rotation.z = (this.lean ?? 0) + Math.sin(this.stagT * 7) * 0.07;
       } else if (!stag) {
         this.mats.forEach((m, j) => { m.color.copy(this.baseColors[j]); if (this.baseEmissive?.[j]) m.emissive.copy(this.baseEmissive[j]).multiplyScalar(this.dead ? 0.15 : 1); });
-        this.obj.rotation.z = 0;
+        this.obj.rotation.z = this.lean ?? 0;
         if (this.halo) this.halo.visible = false;
       }
       this.stagShown = stag;
+    }
+    // T45 : l'œil s'allume pendant l'annonce du tir
+    const aiming = this.aimT != null && !this.dead && !this.frozen;
+    if (aiming || this.eye?.visible) {
+      if (!this.eye) { this.eye = new THREE.Sprite(eyeMaterial()); this.eye.renderOrder = 6; }
+      if (this.eye.parent !== this.obj.parent && this.obj.parent) this.obj.parent.add(this.eye);
+      this.eye.visible = aiming;
+      if (aiming) {
+        const w = this.type.windup ?? WINDUP[this.type.kind] ?? 0.4, k = 1 - Math.max(0, this.aimT) / w, f = this.heading;
+        this.eye.position.set(this.x + Math.sin(f) * this.radius * 0.95, this.y + this.height * 0.62, this.z + Math.cos(f) * this.radius * 0.95);
+        this.eye.scale.setScalar((0.35 + 0.6 * k) * Math.max(0.7, this.height / 1.5));
+        this.eye.material.opacity = 0.4 + 0.6 * k;
+      }
+    }
+    // T45 : robot estropié — il penche et boite en avançant
+    if (this.crippled && !this.dead && !(this.stagger > 0)) {
+      this.limpT = (this.limpT ?? 0) + dt;
+      this.obj.rotation.z = this.lean + Math.sin(this.limpT * 6) * 0.05;
     }
     if (this.dead && !this.fly && !this.gib && this.deadT < 3) {
       // l'animation de mort ignore le relief : on recale le corps pour que rien ne passe sous le sol

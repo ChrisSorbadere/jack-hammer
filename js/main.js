@@ -51,7 +51,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.59.0';
+export const VERSION = '0.60.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -1094,6 +1094,7 @@ function shoot() {
     return;
   }
   let touched = 0, wallHit = false, head = false;
+  const dealt = new Map();                                // T45 : dégâts par robot (recul après la salve)
   const targets = G.enemies.concat(G.barrels, G.targets);
   for (const d of spreadDirs(player.yaw, player.pitch, spec.pellets, spec.spread)) {
     const h = hitscan(G.level, targets, o, d, spec.range);
@@ -1116,6 +1117,8 @@ function shoot() {
       fx.sparks(h.point, null, 2, 0x8fd0ff, 3);
       if (inHead && spec.pellets === 1 || inHead && Math.random() < 0.3) fx.burst(h.point, 2, [0x8d939b, 0x3a3d42], 0.05, 3);
       if (r === 'kill') onKill(h.enemy, { by: id, head: inHead });
+      else if (h.enemy.cripple(h.point.y)) crippled(h.enemy, h.point);       // T45 : une patte arrachée
+      dealt.set(h.enemy, (dealt.get(h.enemy) ?? 0) + spec.damage);
       touched++; head ||= inHead;
     } else {
       // T32 : vitre ou néon fêlé, miroir brisé ; sinon un impact
@@ -1127,6 +1130,7 @@ function shoot() {
     }
   }
   if (touched) { sound('robotHit'); hitMark(head); }
+  for (const [e, d] of dealt) if (!e.dead) e.knock(md.x, md.z, Math.min(6, d * 0.06));
   if (head) sound('headshot');
   if (wallHit) sound('wall', { delay: 0.05 });
   refreshHud();
@@ -1160,6 +1164,7 @@ function explode(p, spec = WEAPONS.rocket, selfFactor = 0.5, breakWalls = true) 
     const dmg = explosionDamage(d, spec.radius, spec.damage);
     if (dmg > 0 && lineOfSight(G.level, p, c)) {
       if (e.hit(dmg) === 'kill') onKill(e, { by: G.inBarrel ? 'barrel' : blastBy(spec) });
+      else e.knock(e.x - p.x, e.z - p.z, Math.min(9, dmg * 0.12));      // T45 : soufflé
       e.wake(player);
     }
   }
@@ -1264,6 +1269,9 @@ function kamikazeBoom(e) {
 // how = { by : arme ou façon de tuer, head : tir dans la tête }
 function onKill(e, how = {}) {
   G.kills++;
+  // T45 : arrêt sur image sur les gros coups
+  const heavy = how.by === 'execution' || e.type?.kind === 'brute' || e.type?.boss;
+  if (heavy || how.head || HEAVY_BY.has(how.by)) hitStop = Math.max(hitStop, heavy ? HITSTOP.big : HITSTOP.small);
   // T43 : points de style selon la manière
   const st = G.style.kill({ by: how.by, head: how.head, shatter: e.shattered, boss: !!e.type?.boss, air: !player.onGround && !player.swimming && !player.onLadder && player.y > groundAt(G.level, player.x, player.z, 0.3) + 0.3 });
   styleWords(st);
@@ -1552,6 +1560,17 @@ function shatterAt(p, n) {
 }
 
 // Coups au corps à corps : robots devant Jack (cône), sinon le décor. Renvoie vrai si quelque chose est touché.
+// T45 : arrêt sur image (s) et façons de tuer qui y ont droit
+const HITSTOP = { small: 0.04, big: 0.07 };
+const HEAVY_BY = new Set(['shotgun', 'rocket', 'grenade', 'charge', 'mine', 'barrel', 'kick']);
+let hitStop = 0;
+// T45 : une patte arrachée — éclats, débris, et il se traîne
+function crippled(e, at) {
+  fx.sparks(at, null, 22, 0xffd890, 5);
+  fx.burst({ x: at.x, y: Math.max(at.y, e.y + 0.3), z: at.z }, 6, [0x8d939b, 0x3a3d42, 0x5a5f66], 0.16, 4.5);
+  sound('crash', { volume: 0.45 * hearing(e) });
+  hitStop = Math.max(hitStop, 0.03);
+}
 // T42 : exécution d'un robot sonné — il vole en morceaux et la santé jaillit
 function execute(e) {
   e.hit(1e6);
@@ -1581,6 +1600,7 @@ function strike(damage, range, y0, robotsOnly = false, cause = 'kick') {
     e.wake(player);
     fx.sparks({ x: e.x - f.x * e.radius, y: Math.min(e.y + e.height * 0.8, player.y + y0), z: e.z - f.z * e.radius }, null, 8, 0xffffff, 2.5);
     if (r === 'kill') onKill(e, { by: cause });
+    else if (cause !== 'drill') e.knock(f.x, f.z, 5);                   // T45 : le coup de pied repousse
     hitSomething = true;
   }
   if (robotsOnly) { if (hitSomething) shake = Math.max(shake, 0.05); return hitSomething; }
@@ -1677,6 +1697,7 @@ function step() {
     push: (dx, dz, f) => { if (!G.decoy) player.push(dx, dz, f); },
     onEvent: (e, name) => {
       if (name === 'explode') { kamikazeBoom(e); return; }
+      if (name === 'windup') { sound('windup', { volume: hearing(e) * (e.type.kind === 'brute' ? 1 : 0.8) }); return; }   // T45
       sound(ENEMY_SOUNDS[name], { volume: hearing(e) });
       if (name === 'slam' || name === 'crash') shake = Math.max(shake, 0.25);
     },
@@ -1911,7 +1932,8 @@ function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   const live = state === 'playing' || state === 'dying' || state === 'deadmenu';
   if (state === 'playing') {
-    acc += dt;
+    if (hitStop > 0) hitStop -= dt;                 // T45 : arrêt sur image — le monde se fige un instant
+    else acc += dt;
     while (acc >= STEP && state === 'playing') { step(); acc -= STEP; }
     if (msgTimer > 0 && (msgTimer -= dt) <= 0) ui.msg.classList.remove('show');
     if (subT > 0 && (subT -= dt) <= 0) subEl.classList.remove('show');

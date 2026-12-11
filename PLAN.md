@@ -288,6 +288,13 @@ Test : tests/style.test.js + tests/t43-style.spec.js
 - [x] Robot détruit par un autre : « Tir ami ! » à la jauge de style ; 3 répliques
 Test : tests/infight.test.js + tests/t44-entretuent.spec.js
 
+### T45 — Combat lisible et charnu (lot 17 de docs/IDEES-2.md)
+- [x] Annonce avant chaque tir : l'œil du robot s'allume en rouge et un bip monte (0,4 s soldat et bouclier, 0,3 s drone, 0,55 s brute) ; un coup encaissé interrompt l'annonce
+- [x] Réaction à la douleur : sursaut (le robot cesse d'agir 0,3 s ; les brutes seulement sous un gros coup ; temps de récupération contre la mitrailleuse) et recul dans le sens du coup (tir, coup de pied, explosion)
+- [x] Arrêt sur image de 40 ms sur les gros coups (fusil, explosifs, coup de pied, tête), 70 ms pour une exécution, une brute ou un chef
+- [x] Touché aux pattes sous 50 % de vie : il perd une patte (éclats, débris), penche, boite et avance à 40 % ; une brute estropiée ne charge plus ; jamais les chefs ni les drones
+Test : tests/lisible.test.js + tests/t45-lisible.spec.js
+
 ## Phase 4 — Contenu
 Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
 Pour chaque niveau : 1) plan et solution dans docs/spoilers/niveau-N.md, 2) construction zone par zone, 3) tests, 4) Chris joue et signale les problèmes, 5) ajustements.
@@ -360,3 +367,4 @@ Critères : 8.1, 8.15
 - 11/12 : Chris confie les lots 14 à 16 (docs/IDEES-2.md) d'affilée. Lot 14 → T42 (v0.57.0). Le halo d'un robot sonné est un sprite additif : la teinte seule ne se voyait pas sur les modèles à texture d'émission.
 - 11/12 : lot 15 → T43 (v0.58.0). Mots du style en français (interface) ; une simple destruction affiche « Robot détruit ».
 - 11/12 : lot 16 → T44 (v0.59.0). Comme dans Doom, deux robots du même modèle ne se querellent pas (ils encaissent quand même). Lots 14 à 16 faits.
+- 11/12 : Chris confie les lots 17 à 20 ; améliorations d'armes (lot 20) automatiques. Lot 17 → T45 (v0.60.0). La patte arrachée n'est pas un vrai démembrement (les modèles n'ont pas de pattes séparables) : le robot penche et boite, et des débris volent.
