@@ -19,6 +19,7 @@ import { waterAt, Breath, WATER } from './water.js';
 import { applyPickup, PICKUPS } from './pickups.js';
 import { ROBOT_LOOT, STASH_LOOT, FRIDGE_LOOT, rollLoot, isStash } from './loot.js';
 import { canExecute, executionHeal, killBonus } from './feeding.js';
+import { StyleMeter, GAUGE, levelRank, recordRank, loadRanks, saveRanks } from './style.js';
 import { faceState, faceSVG, weaponSlots, tally } from './hud.js';
 import { buildDecals } from './decals.js';
 import { Triggers } from './triggers.js';
@@ -50,7 +51,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.57.0';
+export const VERSION = '0.58.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -443,7 +444,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   fx.clear();                        // impacts et taches du niveau précédent
   mapOpen = false; ui.map && (ui.map.hidden = true);
   const g = { def, level, world, worldMeshes, enemies: [], projectiles: new Projectiles(), grenades: new Grenades(), charges: new Grenades({ contact: false }), mines: new Mines(), delayed: [], mixers: [], group, levelMesh, pickups: [],
-    triggers: new Triggers(def.triggers, level.cell), barrels: [], blasts: [], lights, lightT: 0, time: 0, kills: 0, difficulty: D.id, usables: [],
+    triggers: new Triggers(def.triggers, level.cell), barrels: [], blasts: [], lights, lightT: 0, time: 0, kills: 0, difficulty: D.id, usables: [], style: new StyleMeter(),
     culler: new Culler() };
   // masquage par les murs : chaque objet est rangé dans un support qu'on cache quand l'œil ne le voit pas
   const cullable = (m, r, h) => {
@@ -589,7 +590,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   showViewmodel(vmKey());
   deathT = -1; recoil = 0; kickT = -1; shake = 0; punch = 0; punchYaw = 0; throwT = -1;
   refreshHud();
-  Object.assign(window.__jh, { def, player, level, world, enemies: g.enemies, weapons, projectiles: g.projectiles, getDecoy: () => G.decoy, automap: g.automap, arenas: g.arenas, breath: g.breath, getMounted: () => G.mounted, trains: g.trains, grenades: g.grenades, charges: g.charges, mines: g.mines, targets: g.targets, broken: g.broken, mirrors: g.mirrors, stats, pickups: g.pickups, triggers: g.triggers, barrels: g.barrels });
+  Object.assign(window.__jh, { def, player, level, world, enemies: g.enemies, weapons, projectiles: g.projectiles, getDecoy: () => G.decoy, automap: g.automap, arenas: g.arenas, breath: g.breath, getMounted: () => G.mounted, style: g.style, trains: g.trains, grenades: g.grenades, charges: g.charges, mines: g.mines, targets: g.targets, broken: g.broken, mirrors: g.mirrors, stats, pickups: g.pickups, triggers: g.triggers, barrels: g.barrels });
   return g;
 }
 
@@ -619,6 +620,7 @@ const ui = {
   map: document.getElementById('automap'),
   inv: document.getElementById('inv'),
   air: document.getElementById('air'), airBar: document.querySelector('#air i i'),
+  style: document.getElementById('style'), styleLetter: document.querySelector('#style .rk b'), styleName: document.querySelector('#style .rk span'), styleBar: document.querySelector('#style > i > i'), styleWords: document.querySelector('#style ol'),
   boss: document.getElementById('boss'), bossName: document.querySelector('#boss b'), bossBar: document.querySelector('#boss i i'),
   hitmark: document.getElementById('hitmark'),
   jetVal: document.querySelector('#st-jet b'),
@@ -717,6 +719,7 @@ function hurt(damage) {
   const before = stats.health;
   const r = applyDamage(stats, damage * difficulty(G.difficulty).damage);
   if (!r.dead && before >= 25 && stats.health < 25) speak('lowHealth');
+  G.style.hurt(damage);                                  // T43 : la jauge de style baisse
   sound('hurt');
   ui.hurt.classList.remove('flash'); void ui.hurt.offsetWidth; ui.hurt.classList.add('flash');
   shake = Math.max(shake, 0.1);
@@ -925,16 +928,54 @@ function refreshGoal() {
   el.textContent = 'Objectif facultatif : ' + b.text + (G.bonusDone ? ' — accompli !' : '');
   el.classList.toggle('done', !!G.bonusDone);
 }
+// T43 : jauge de style à l'écran
+const RANK_COLORS = { D: '#9aa0a8', C: '#6fc0ff', B: '#7ee07a', A: '#ffb43c', S: '#ff5a3c' };
+function styleWords(st) {
+  const li = document.createElement('li');
+  li.innerHTML = (st.words.length ? st.words.join(' ') : 'Robot détruit') + `<small>+${st.points}</small>`;
+  ui.styleWords.prepend(li);
+  while (ui.styleWords.children.length > 4) ui.styleWords.lastChild.remove();
+  setTimeout(() => li.remove(), 1700);
+  refreshStyle(true);
+}
+let styleShown = -1;
+function refreshStyle(force = false) {
+  const s = G.style, show = s.gauge > 0 || ui.styleWords.children.length > 0;
+  ui.style.hidden = !show;
+  if (!show) { styleShown = -1; return; }
+  const k = s.level;
+  if (k !== styleShown || force) {
+    const g = GAUGE[k];
+    ui.styleLetter.textContent = g.letter; ui.styleName.textContent = g.name;
+    ui.style.style.setProperty('--sc', RANK_COLORS[g.letter]);
+    if (k > styleShown && styleShown >= 0) { ui.style.classList.remove('up'); void ui.style.offsetWidth; ui.style.classList.add('up'); }
+    styleShown = k;
+  }
+  ui.styleBar.style.width = Math.round(s.fill * 100) + '%';
+}
+// T43 : rang de fin de niveau, record gardé
+function showRank(el) {
+  const r = { ...result(), style: G.style.total }, rank = levelRank(r);
+  const rec = recordRank(loadRanks(), G.def.id ?? G.def.name, rank.letter);
+  saveRanks(rec.all);
+  el.className = 'rank' + (rec.fresh ? ' fresh' : '');
+  el.dataset.rank = rank.letter;
+  el.style.setProperty('--sc', RANK_COLORS[rank.letter]);
+  el.innerHTML = `<b>${rank.letter}</b><div><span>Rang — style : ${G.style.total.toLocaleString('fr-FR')} points</span>`
+    + `<small>${rec.before ? 'Meilleur rang : ' + rec.all[G.def.id ?? G.def.name] : 'Premier passage'}</small>` + (rec.fresh && rec.before ? '<span class="new">Nouveau record</span>' : '') + '</div>';
+  return rank.letter;
+}
 function finishLevel() {
   if (state !== 'playing') return;
   if (document.pointerLockElement) document.exitPointerLock();
   sound('secret');
   const next = followUp(G.def, { secretExit: G.secretExit, returnAfter: G.returnAfter });
-  if (!next) { speak('exit'); sound('fireworks'); fillTally(ui.victory.querySelector('.tally')); showMedals(ui.victory.querySelector('.medals')); setState('victory'); return; }
+  if (!next) { speak('exit'); sound('fireworks'); fillTally(ui.victory.querySelector('.tally')); showMedals(ui.victory.querySelector('.medals')); showRank(ui.victory.querySelector('.rank')); setState('victory'); return; }
   ui.summary.querySelector('#summary-title').textContent = G.def.name + (G.secretExit ? ' : sortie secrète trouvée !' : ' : terminé');
   ui.summary.querySelector('.tagline').textContent = '« ' + (speak('exit')?.text ?? WIN_LINES[0]) + ' »';
   fillTally(ui.summary.querySelector('.tally'));
   showMedals(ui.summary.querySelector('.medals'));
+  showRank(ui.summary.querySelector('.rank'));
   setState('summary');
 }
 document.getElementById('btn-continue').addEventListener('click', async () => {
@@ -1209,6 +1250,9 @@ function kamikazeBoom(e) {
 // how = { by : arme ou façon de tuer, head : tir dans la tête }
 function onKill(e, how = {}) {
   G.kills++;
+  // T43 : points de style selon la manière
+  const st = G.style.kill({ by: how.by, head: how.head, shatter: e.shattered, boss: !!e.type?.boss, air: !player.onGround && !player.swimming && !player.onLadder && player.y > groundAt(G.level, player.x, player.z, 0.3) + 0.3 });
+  styleWords(st);
   if (e.leader && e.squad) {                           // T40 : le chef tombe, la troupe panique
     let any = false;
     for (const o of G.enemies) if (o !== e && o.squad === e.squad && !o.dead && !o.hidden) { o.panic = 5; o.cover = null; any = true; }
@@ -1710,6 +1754,8 @@ function step() {
     refreshHud();
   }
   G.time += STEP;
+  G.style.update(STEP);
+  if ((G.styleT = (G.styleT ?? 0) - STEP) <= 0) { G.styleT = 0.1; refreshStyle(); }
   // T40 : arènes à vagues ; une escouade se prévient (un membre en alerte réveille les autres)
   for (const ev of G.arenas.update(STEP, player, G.enemies)) { arenaEvent(ev); if (state !== 'playing') return; }
   if ((G.squadT = (G.squadT ?? 0) - STEP) <= 0) {

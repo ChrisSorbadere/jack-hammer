@@ -276,6 +276,12 @@ Test : tests/moments.test.js + tests/t41-moments.spec.js
 - [x] Astuce affichée la première fois qu'un robot est sonné dans le niveau
 Test : tests/feeding.test.js + tests/t42-execution.spec.js
 
+### T43 — Jauge de style et rang (lot 15 de docs/IDEES-2.md)
+- [x] Points de style par robot (js/style.js) : tête, exécution, en plein vol, caisse, écrasé, brise-glace, marteau-piqueur, piège (mine, charge), tir ami, chef ; enchaînements (doublé, triplé, carnage) et variété des armes ; la même arme trois fois de suite rapporte moins
+- [x] Jauge à l'écran (à droite) : lettre D à S (Dégourdi, Costaud, Brutal, Atomique, Sensationnel), barre, mots qui défilent avec les points ; elle retombe avec le temps et quand Jack encaisse
+- [x] Bilan : rang S à D (robots 35 %, secrets 15 %, temps / par 20 %, style par robot 30 %), meilleur rang gardé par niveau (localStorage jh-ranks) ; points de style sauvegardés avec la partie
+Test : tests/style.test.js + tests/t43-style.spec.js
+
 ## Phase 4 — Contenu
 Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
 Pour chaque niveau : 1) plan et solution dans docs/spoilers/niveau-N.md, 2) construction zone par zone, 3) tests, 4) Chris joue et signale les problèmes, 5) ajustements.
@@ -346,3 +352,4 @@ Critères : 8.1, 8.15
 - 11/12 : Chris confie les lots 11 et 12 d'affilée. Lot 11 → T40 (v0.55.0).
 - 11/12 : lot 12 → T41 (v0.56.0). Lots 1 à 12 faits ; reste le lot 13 (musique dynamique, dès les MP3 de Chris).
 - 11/12 : Chris confie les lots 14 à 16 (docs/IDEES-2.md) d'affilée. Lot 14 → T42 (v0.57.0). Le halo d'un robot sonné est un sprite additif : la teinte seule ne se voyait pas sur les modèles à texture d'émission.
+- 11/12 : lot 15 → T43 (v0.58.0). Mots du style en français (interface) ; une simple destruction affiche « Robot détruit ».

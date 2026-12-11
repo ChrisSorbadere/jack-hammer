@@ -181,3 +181,25 @@ body.dying .crosshair { display: none; }
 #tpflash { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(160, 240, 255, .85), rgba(40, 160, 220, .4)); opacity: 0; pointer-events: none; }
 #tpflash.flash { animation: tpflash 500ms ease-out; }
 @keyframes tpflash { from { opacity: 1; } to { opacity: 0; } }
+
+/* T43 : jauge de style (à droite, à mi-hauteur) et rang du bilan */
+#style { position: absolute; right: 1rem; top: 32%; width: 11rem; text-align: right; pointer-events: none; text-shadow: 0 2px 3px #000; }
+#style[hidden] { display: none; }
+#style .rk { display: flex; justify-content: flex-end; align-items: baseline; gap: .45rem; }
+#style .rk b { font: 900 2.6rem/1 Impact, 'Arial Black', system-ui, sans-serif; color: var(--sc, #c9c3b6); font-style: italic; }
+#style .rk span { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: #e8e0d0; }
+#style > i { display: block; height: 5px; margin: .2rem 0 .35rem auto; width: 100%; background: #0008; border-radius: 3px; overflow: hidden; }
+#style > i > i { display: block; height: 100%; width: 0; margin-left: auto; background: var(--sc, #c9c3b6); transition: width .12s; }
+#style ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; }
+#style li { font-weight: 800; font-size: .95rem; color: #ffe0a0; animation: styleword 1.6s ease-out forwards; }
+#style li small { color: #c9c3b6; font-weight: 600; margin-left: .3rem; }
+#style.up .rk b { animation: stylepop 320ms ease-out; }
+@keyframes styleword { 0% { opacity: 0; transform: translateX(1.2rem); } 12% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes stylepop { 0% { transform: scale(1.6); } 100% { transform: none; } }
+.rank { display: flex; align-items: center; justify-content: center; gap: 1rem; margin: -.6rem 0 1.4rem; }
+.rank:empty { display: none; }
+.rank > b { font: 900 4.2rem/1 Impact, 'Arial Black', system-ui, sans-serif; font-style: italic; color: var(--sc, #c9c3b6); text-shadow: 0 3px 0 #0009; }
+.rank.fresh > b { animation: medal 900ms ease-out; }
+.rank div { display: grid; gap: .15rem; text-align: left; }
+.rank small { color: #a8a294; }
+.rank .new { color: #ffd060; font-weight: 800; font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; }
