@@ -1,4 +1,4 @@
-# Passation — Jack Hammer (état au 12/12/2026, v0.66.0)
+# Passation — Jack Hammer (état au 12/12/2026 matin, v0.66.0)
 
 Document pour reprendre le travail dans une **nouvelle conversation**, sans relire tout l'historique.
 À lire après CLAUDE.md (règles) ; le détail est dans PLAN.md (tâches et « Écarts »), PIEGES.md (erreurs à ne pas refaire)
@@ -8,7 +8,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 - FPS 3D dans le navigateur inspiré de Duke Nukem 3D, pour Chris (usage personnel). Three.js, sans outil de build, PWA.
 - Dépôt GitHub `ChrisSorbadere/jack-hammer`, publié sur https://chrissorbadere.github.io/jack-hammer/ (push sur main = déploiement).
 - Héros : Jack Hammer, mercenaire (crâne rasé, barbe, lunettes noires, gilet kaki). Ennemis : invasion de robots.
-- Campagne prévue : 4 niveaux + boss (T16 → T20). **Niveau 1 « Centre-ville envahi » fait** (rue, parking, bureaux, toits), plus un niveau secret (« Entrepôt clandestin », par une sortie secrète du niveau 1).
+- Campagne prévue : 4 niveaux + boss (T16 → T20). **Niveau 1 « Centre-ville envahi » fait** (niveau 2 en cours par la tâche du samedi) (rue, parking, bureaux, toits), plus un niveau secret (« Entrepôt clandestin », par une sortie secrète du niveau 1).
 
 ## 2. Comment travailler (rappel des points qui coûtent cher)
 - Tout en français ; répliques du héros en anglais. Test d'abord, zéro régression, commits « Txx — … ».
@@ -58,61 +58,68 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 | Décor cassable (T47) | breakables.js propBreak/propTarget, main.js breakProp | écrans, plantes, chaises, cartons, fruits, livres, lampes : rien à déclarer dans les niveaux ; G.broken.props |
 | Améliorations d'armes (T48) | js/upgrades.js, weapons.js specOf/tryAlt, main.js altFire/showUpgrades | selon le rang en fin de niveau ; tir secondaire touche R ; carry.upgrades |
 | Ambiance (T49) | js/mood.js, sfx.js reverb(), main.js lampsFrame/torchFrame/powerChanged | lampe torche L ; `power` dans les déclencheurs ; zones `eerie`, `reverb` |
+| Décor de Chris (T50, T51) | assets/decor, niveau-1.js (WIN_ASPECT, SHOP, POSTER_ASPECT, INNER) | façades 2e série ; intérieurs `mag_*` |
 | Sons de Chris | js/sfx.js | amb_toits, feux d'artifice (victoire), boîte à musique (`use: { sound: 'musicbox' }`) |
 
 ## 4. Outils de préparation des images et des sons (tools/)
-- `cut-green.py planche cols rows nom[:g,h,d,b] …` : planche d'éléments sur **fond vert** → WebP transparent, liseré retiré, rognage optionnel ;
-  ne garde que le plus gros élément de chaque case (un voisin qui déborde ne laisse plus de lamelle). Gemini produit aussi de bonnes planches.
-- `cut-posters.py [--dark] [--rect] planche cols rows noms…` : planche d'affiches sur fond blanc (ou noir avec --dark) → WebP transparent ;
-  --rect : enseigne rectangulaire gardée opaque (lettrage sombre qui touche le fond).
-- `cut-green.py --outer …` : ne retire que le vert relié au bord (un néon vert dans l'image reste).
-- Images de Chris du 12/12 (2e série de façades, enseignes photo, affiches, fenêtres) : voir T50 dans PLAN.md ; le niveau 1 en utilise une partie.
-- Intérieurs de commerces et de bars (Gemini, 12/12) : images `mag_*` (T51) ; `cut-green.py --all` garde tous les morceaux d'une case.
-- Voix de Jack : Chris a fait un essai ElevenLabs Voice Design (12/12) ; mesuré : très grave (≈ 84 Hz), débit posé, prise propre.
-  S'il la garde, toutes les répliques (docs/repliques.md) seront générées avec cette voix enregistrée « Jack Hammer ».
+- `cut-green.py [--outer] [--all] planche cols rows nom[:g,h,d,b] …` : planche d'éléments sur **fond vert** → WebP transparent (assets/decor),
+  liseré retiré, rognage optionnel ; garde le plus gros élément de chaque case. `--outer` : ne retire que le vert relié au bord
+  (croix de pharmacie verte conservée) ; `--all` : garde tous les morceaux d'une case (deux étagères séparées).
+- `cut-posters.py [--dark] [--rect] planche cols rows noms…` : affiches sur fond blanc (ou noir avec --dark) → WebP transparent ;
+  `--rect` : enseigne rectangulaire gardée opaque (lettrage sombre qui touche le fond).
 - `make-jack.py face profil dos fiche` : détourage des vues de Jack pour le reflet.
 - `make-loop.py source.wav sortie.mp3 --start s --length 60 [--lowpass Hz]` : boucle d'ambiance sans couture.
 - `glb2json.mjs`, `prep-gltf.mjs` : modèles .glb → glTF .json (la page ne sert pas les .glb).
+- Images reçues de Chris le 12/12, déjà découpées (voir T50 et T51 dans PLAN.md) :
+  - façades : devantures `shop_*2`, vitrines `vitrine_*2`, graffitis `graf_*2`, enseignes photo `ens_metro2`, `ens_cafe2`, `ens_superette2`,
+    affiches `aff_*2` / `aff_*3`, fenêtres abîmées (`w_cracked`, `w_burnt`, `w_curtain`, `w_*2`), baies de bureaux `w3_*`, fenêtres en brique `w4_*` ;
+  - intérieurs de commerces et de bars `mag_*` + `miroir_bar` (laverie, électronique, boulangerie, supérette, café, pharmacie, bar,
+    versions saccagées `mag_*_pille`, `mag_mur_impacts`) ; proportions dans INNER (niveau-1.js) pour deco().
+  - Le niveau 1 en utilise une partie (façades, supérette, café, cuisine) ; **le reste est pour les niveaux suivants**.
 
 ## 5. Ce qu'on attend de Chris
+- **Voix de Jack** : essai ElevenLabs Voice Design envoyé le 12/12 (description et texte d'essai donnés dans la conversation).
+  Mesuré : très grave (≈ 84 Hz, jusqu'à 67 Hz), peu de variation de hauteur (flegme), débit posé avec des pauses avant les chutes,
+  prise propre, −20 LUFS. **À confirmer par Chris à l'écoute** : rire « [chuckles] » joué (et non lu), accent américain, ironie.
+  S'il la garde : voix enregistrée « Jack Hammer », réglages figés, puis toutes les répliques de docs/repliques.md générées avec elle.
 - **Ambiances** (case ouverte dans PLAN.md, rappel à chaque réponse) : bureaux, parking, tunnels, égouts, centrale, hangars,
   salle de contrôle, vaisseau, arène (les toits sont faits). Sources conseillées : Sonniss GDC, Freesound (CC0), BBC (usage perso).
-- **Répliques MP3** (ElevenLabs, textes dans docs/repliques.md) et **musiques** MP3 (T15, moteur prêt).
+- **Répliques MP3** (textes dans docs/repliques.md, dont exécutions et robots qui s'entretuent ajoutés le 11/12) et **musiques** MP3 (T15, moteur prêt).
+- **Sons** (synthétisés pour l'instant) : chasse d'eau, eau qui coule / jet, verre brisé, canette, bips d'arcade, néon qui grésille.
+- **Son temps au niveau 1** pour ajuster `par` ; ce qu'affiche `chrome://gpu` sur l'iMac (performance).
 - **Voitures, piste 2** : vrais modèles 3D (image ChatGPT de 3/4 sur fond blanc → Hunyuan3D-2mv ou TRELLIS sur huggingface.co/spaces
   → .glb) ; à alléger (gltfpack) et brancher. Proposer d'essayer d'abord une seule voiture.
 - **Jack en 3D animé** (facultatif) : même chaîne + Mixamo (squelette et animations) ; remplacerait les 4 vues photo du reflet.
-- Chris produit volontiers des images avec ChatGPT (crédits limités par jour) : demander des **planches en grille, vues de face,
-  sur fond vert pur #00FF00**. Il a écarté les balcons. Affiches non utilisées au niveau 1 : réutilisables plus tard.
+- Images : Chris les produit avec ChatGPT ou **Gemini** (crédits limités par jour). Lui donner des prompts de **planches 3 × 2, vues
+  parfaitement de face, fond vert pur #00FF00, aucun objet vert vif, pas de personnes, textes en français** (modèles de prompts
+  dans la conversation du 12/12 : bar, café, supérette, pharmacie, boulangerie, laverie-électronique, versions saccagées). Il a écarté les balcons.
 
 ## 6. La suite
-- **Tâche planifiée « Jack Hammer — niveau de la semaine »** (samedi 08:54, Europe/Madrid) : prochaine séance le **12/12 → niveau 2,
+- **Tâche planifiée « Jack Hammer — niveau de la semaine »** (samedi 08:54, Europe/Madrid) : séance du **12/12 → niveau 2,
   T17 « Métro et souterrains »** (station, tunnels, égouts, centrale). Elle suit son propre prompt (lecture de CLAUDE.md, PLAN, etc.).
-  Penser à y réutiliser : décalques (affiches, enseignes, devantures), décoration intérieure (inner, dont hublot, guichet, verrière, radiateur
-  encore inutilisés), lamp(), sièges bien orientés, cachettes, meubles à portes.
+  **Avant de travailler, vérifier dans `git log` si elle a déjà livré le niveau 2** (et ne pas toucher à un niveau en cours).
+  Le niveau 2 doit utiliser : échelles, conduits bas, sol toxique + bottes, charges/mines, nouveaux robots + 1 mini-boss, par/bonus,
+  pannes de courant et lampe torche, zones `eerie` et `reverb: 'tunnel'`, enseigne `ens_metro2`, intérieurs `mag_*` (voir CLAUDE.md).
+- **Séance des 11 et 12/12 (v0.57.0 → v0.66.0)** :
+  - lots 14 à 21 de docs/IDEES-2.md faits (T42-T49) : exécutions, jauge de style et rang S-D, robots qui s'entretuent, combat lisible
+    (œil rouge avant le tir, sursaut, arrêt sur image, robot estropié), robots qui parlent, décor cassable, améliorations d'armes
+    (**décision de Chris : automatiques selon le rang**, S 3 / A 2 / B-C 1 / D 0 ; tir secondaire touche R), ambiance (lampe torche L,
+    grésillements, pannes, salles inquiétantes, écho) ;
+  - T50 et T51 : images de décor de Chris (façades, puis intérieurs de commerces et de bars) ;
+  - bug corrigé (voir PIEGES) : robot rendu passif pendant son annonce de tir → image figée ; T7, T10, T12h ne sont plus aléatoires.
+- **Restent dans docs/IDEES-2.md** (rien de validé) : 22 repères pour ne pas se perdre, 23 notes et histoire dans le décor, 24 mode survie,
+  25 fluidité sur l'iMac (résolution auto, réglages graphiques, KTX2). Et le lot 13 de docs/IDEES.md (musique dynamique, dès les MP3).
 - Pistes ouvertes : voitures piste 2, modèle 3D de Jack, ambiances, musiques et répliques.
-- **Idées tirées des grands FPS** (Duke Nukem 3D, Halo, Ion Fury, Prodeus, Dusk, Shadow Warrior) : 13 lots proposés dans
-  **docs/IDEES.md**. Lots 1 à 12 faits les 10 et 11/12 (v0.46.0-0.56.0, T30-T41) ; niveau secret « Entrepôt clandestin » (docs/spoilers/secret-1.md). Humour de Jack : déjanté, vantard. Reste le lot 13
-  (musique dynamique, dès les MP3).
-- **Idées, 2ᵉ série (11/12, rien de validé)** : comparaison avec Doom Eternal, Ultrakill, Doom, Selaco, Cultic, Turbo Overkill →
-  12 lots (14 à 25) dans **docs/IDEES-2.md**. **Lots 14 à 20 faits (T42-T48, v0.57.0-0.63.0)** : exécutions, jauge de style et rang S-D, robots qui
-  s'entretuent, combat lisible, robots qui parlent, décor cassable, améliorations d'armes (automatiques selon le rang), ambiance (lot 21, T49, v0.64.0). Restent :
-  repères, notes à lire, mode survie, fluidité (résolution auto, KTX2). Tous légers pour l'iMac.
-  Le niveau 2 (samedi) doit utiliser les nouveautés : échelles, conduits bas, sol toxique + bottes, charges/mines, nouveaux robots + 1 mini-boss,
-  par/bonus, bouches d'incendie… (voir CLAUDE.md). Code de triche « jhstuff » pour tester tout l'arsenal. Demander à Chris son temps au niveau 1 pour ajuster `par`.
-- **Sons à demander à Chris** (synthétisés pour l'instant) : chasse d'eau, eau qui coule / jet, verre brisé, canette, bips d'arcade, néon qui grésille.
 - **Performance (discussion du 06-07/12, rien de codé)** : la mémoire de la carte (512 Mo) est la vraie limite.
   1. D'abord demander à Chris ce qu'affiche `chrome://gpu` (WebGL doit être « Hardware accelerated ») et
      `glxinfo -B | grep -E "Device|OpenGL version"` (paquet mesa-utils) ; lui conseiller le plein écran (F11) et les mises à jour Mint.
-  2. Puis, côté jeu : textures compressées KTX2/Basis (≈ ÷4 à ÷6 en mémoire ; décodeur three.js ≈ 0,5 Mo ; outil de conversion
-     à trouver et tester dans l'environnement — vérifier la doc three.js via Context7), résolution automatique sous 60 i/s,
-     budget par niveau vérifié par les tests (mémoire des textures, appels de dessin, lumières).
+  2. Puis, côté jeu (lot 25) : textures compressées KTX2/Basis (≈ ÷4 à ÷6 en mémoire ; décodeur three.js ≈ 0,5 Mo ; outil de conversion
+     à trouver et tester — vérifier la doc three.js via Context7), résolution automatique sous 60 i/s,
+     budget par niveau vérifié par les tests (mémoire des textures, appels de dessin, lumières). Les images de décor ajoutées
+     le 12/12 (≈ 85 de plus) pèsent en mémoire graphique : à mesurer au niveau 1 sur l'iMac.
   3. Découper un niveau en secteurs chargés à la demande : écarté pour l'instant (gain faible, modèles partagés entre zones).
-  - Mesure du 06/12 : 36 images de décoration = 0,9 Mo à télécharger, ≈ 52 Mo en mémoire graphique ; appels de dessin
-    inchangés grâce au masquage (335 au départ du niveau 1).
-- **Matériel (07/12)** : Chris envisage un mini-PC (Radeon 780M) + écran 24". Configurations comparées : Minisforum UM870 Slim
-  32/1 To ≈ 749 € (Amazon.es) ; GMKtec K8 Plus ≈ 919 € complet ou 389,99 € sans mémoire ni disque ; Beelink SER8 ≈ 969 € ;
-  écrans Viewsonic VA2432-MHD-3 ≈ 93 € ou Lenovo L24-4C 144 Hz ≈ 120 € (PcComponentes). Rien d'acheté. Si l'achat se fait,
-  l'iMac reste la machine « petite config » pour tester, et l'aider à installer Linux Mint sur le mini-PC.
+- **Matériel (07/12)** : Chris envisage un mini-PC (Radeon 780M) + écran 24" ; rien d'acheté. Si l'achat se fait, l'iMac reste
+  la machine « petite config » pour tester, et l'aider à installer Linux Mint sur le mini-PC.
 
 ## 7. Façon de travailler avec Chris
 - Il préfère **prendre le temps et bien faire** ; aime le **réalisme photo** ; joue et signale des défauts précis (très utile).
@@ -122,5 +129,5 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 
 ## 8. Message de démarrage pour la nouvelle conversation (à coller)
 > Je reprends le projet Jack Hammer (dépôt ChrisSorbadere/jack-hammer). Ajoute le dépôt à la session, clone-le, lis CLAUDE.md puis
-> docs/PASSATION.md, docs/IDEES-2.md, PLAN.md et PIEGES.md, lance `npm ci` et `npm test`, puis dis-moi en quelques lignes où on en est et ce qui
-> attend de ma part. Ensuite : [ta demande].
+> docs/PASSATION.md, docs/IDEES-2.md, PLAN.md et PIEGES.md, lance `npm ci` et `npm test`, regarde dans `git log` ce que la tâche du samedi
+> a livré, puis dis-moi en quelques lignes où on en est et ce qui attend de ma part. Ensuite : [ta demande].
