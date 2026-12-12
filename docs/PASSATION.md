@@ -49,7 +49,8 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 | Ustensiles (T37) | js/items.js (Inventory), main.js useItem | N, H, X, [ ] Entrée ; player.items ; G.decoy ; hazard: 'toxic' |
 | Mouvement (T36) | js/player.js (slide, prone, ladderAt) | C en courant = glissade ; conduits dès 0,65 m ; def.ladders |
 | Nouveaux robots (T35) | js/enemies.js (kamikaze, shield, medic, boss1) | variantes teintées des 3 modèles ; barre du mini-boss #boss |
-| Charges et mines (T34) | js/grenades.js (CHARGE), js/mines.js | touches 5 et 6 ; détonateur = weapons.detonator ; pas de mur fissuré |
+| Charges et mines (T34) | js/grenades.js (CHARGE), js/mines.js | touches 5 et 6 ; détonateur = weapons.detonator ; pas de mur fissuré ; mine au sol (T57) |
+| Grenades en main (T57) | weapons.js (grenade, throwPower), main.js fireAction/grenHold | touche 0 ; clic maintenu = plus loin ; G reste |
 | Médailles (T33) | js/medals.js | def.par, def.bonus ; records dans localStorage jh-medals |
 | Décor vivant (T32) | js/breakables.js, usables.js defaultUse | def.fixtures (hydrant, fountain) ; lumières, vitres, néons, miroirs qui cassent (G.broken, sauvegardé) |
 | Exécutions (T42) | js/feeding.js, enemies.js (stagger, halo), main.js execute() | robot à 20 % sonné → pied/crosse = santé ; piqueur → munitions ; brisé → éclats `shard` |

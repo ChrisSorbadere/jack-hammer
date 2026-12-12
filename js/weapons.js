@@ -12,6 +12,8 @@ export const WEAPONS = {
   shrinker: { name: 'Rayon réducteur', slot: 7, kind: 'shrink', speed: 24, cooldown: 0.75, startAmmo: 0, maxAmmo: 30 },
   cryo: { name: 'Canon cryogénique', slot: 8, kind: 'cryo', range: 12, spread: 0.03, frost: 0.085, cooldown: 0.07, startAmmo: 0, maxAmmo: 200 },
   drill: { name: 'Marteau-piqueur', slot: 9, kind: 'drill', range: 1.7, damage: 9, cooldown: 0.08, startAmmo: 0, maxAmmo: 0, infinite: true },
+  // T57 : grenades en arme (touche 0) : munitions = grenades ; clic maintenu = lancer plus loin
+  grenade: { name: 'Grenades', slot: 0, kind: 'grenade', cooldown: 0.8, startAmmo: 0, maxAmmo: 0 },
   pistol: { name: 'Pistolet', slot: 4, kind: 'hitscan', pellets: 1, spread: 0.01, damage: 11, range: 60, cooldown: 0.3, startAmmo: 0, maxAmmo: 0, infinite: true },
 };
 export const ORDER = ['shotgun', 'machinegun', 'rocket', 'pistol', 'charge', 'mine', 'shrinker', 'cryo', 'drill'];
@@ -19,11 +21,13 @@ export const KICK = { damage: 30, range: 1.7, cooldown: 0.55, knockback: 3 };
 // T31 : coup de crosse avec l'arme en main (sans en changer)
 export const MELEE = { damage: 40, range: 1.6, cooldown: 0.6, time: 0.35 };
 export const MAX_GRENADES = 8;
+// T57 : force du lancer selon la durée d'appui (s) : bref = près, 1 s = loin
+export const throwPower = hold => 0.6 + 0.75 * Math.min(1, Math.max(0, hold));
 // T38 : temps de forage pour percer un mur fissuré au marteau-piqueur (secondes cumulées)
 export const DRILL_WALL = 2.5;
 // T30 : recul de la vue (radians, la vue redescend toute seule) et tremblement par arme
-export const PUNCH = { shotgun: 0.045, machinegun: 0.012, rocket: 0.06, pistol: 0.02, charge: 0.01, mine: 0.01, shrinker: 0.03, cryo: 0.004, drill: 0.006 };
-export const SHAKE = { shotgun: 0.12, machinegun: 0.04, rocket: 0.16, pistol: 0.03, charge: 0.02, mine: 0.02, shrinker: 0.04, cryo: 0.01, drill: 0.05 };
+export const PUNCH = { grenade: 0.01, shotgun: 0.045, machinegun: 0.012, rocket: 0.06, pistol: 0.02, charge: 0.01, mine: 0.01, shrinker: 0.03, cryo: 0.004, drill: 0.006 };
+export const SHAKE = { grenade: 0.02, shotgun: 0.12, machinegun: 0.04, rocket: 0.16, pistol: 0.03, charge: 0.02, mine: 0.02, shrinker: 0.04, cryo: 0.01, drill: 0.05 };
 // arme reprise d'office quand celle en main est vide (jamais le lance-roquettes)
 const FALLBACK = ['machinegun', 'shotgun', 'pistol'];
 
@@ -33,6 +37,8 @@ export class Weapons {
     this.owned = new Set(['shotgun', 'pistol']);
     this.ammo = Object.fromEntries(ORDER.map(id => [id, WEAPONS[id].startAmmo]));
     this.grenades = 2;
+    // T57 : munitions de l'arme « grenade » = le compteur de grenades (non énumérable : sauvegardé à part, comme avant)
+    Object.defineProperty(this.ammo, 'grenade', { get: () => this.grenades, set: v => { this.grenades = v; }, enumerable: false });
     this.detonator = false;   // T34 : charges posées, le détonateur en main (tirer = tout faire sauter)
     this.cool = 0;
     this.kickCool = 0;
@@ -70,7 +76,7 @@ export class Weapons {
     return this.ammo[id] - before;
   }
   select(id) {
-    if (!this.owned.has(id)) return false;
+    if (id === 'grenade' ? this.grenades <= 0 : !this.owned.has(id)) return false;
     // charges : appuyer de nouveau sur 5 reprend une charge en main pour en poser d'autres (le détonateur attend)
     if (id === 'charge' && this.current === 'charge' && this.detonator && this.ammo.charge > 0) { this.detonator = false; this.switchT = 0.3; return true; }
     if (id !== this.current) { this.current = id; this.switchT = 0.3; this.cool = Math.max(this.cool, 0.3); }

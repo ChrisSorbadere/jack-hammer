@@ -84,6 +84,8 @@ nav.row { flex-direction: row; flex-wrap: wrap; justify-content: center; }
 #arms li.owned { color: #e9e3d6; }
 #arms li.current { background: #f2a33a; color: #1a1206; font-weight: 800; }
 #arms li b { text-align: right; }
+#st-gren.current { background: #f2a33a; color: #1a1206; }   /* T57 : grenades en main (touche 0) */
+#st-gren.current .lab, #st-gren.current b { color: #1a1206; }
 #bar #st-arms { flex: 0 0 25rem; min-width: 0; }
 /* cartes et jetpack */
 #keys { display: flex; gap: .35rem; margin-bottom: .25rem; }

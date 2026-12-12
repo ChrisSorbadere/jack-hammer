@@ -8,7 +8,7 @@ import { World, KEY_NAMES } from './world.js';
 import { createWorldMeshes } from './worldmesh.js';
 import { setupControlsScreen } from './controls-ui.js';
 import { Enemy, shieldBlocks, KAMIKAZE_BLAST, INFIGHT } from './enemies.js';
-import { Weapons, WEAPONS, KICK, MELEE, PUNCH, SHAKE, ORDER, DRILL_WALL } from './weapons.js';
+import { Weapons, WEAPONS, KICK, MELEE, PUNCH, SHAKE, ORDER, DRILL_WALL, throwPower } from './weapons.js';
 import { Grenades, GRENADE, CHARGE } from './grenades.js';
 import { Mines, MINE } from './mines.js';
 import { Inventory, ITEMS, ITEM_ORDER, STIM } from './items.js';
@@ -55,7 +55,7 @@ import { Input } from './input.js';
 import { Minimap } from './minimap.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.72.0';
+export const VERSION = '0.73.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -299,6 +299,7 @@ const VMS = {
   cryo: { path: 'assets/blaster/blaster-k.json', h: 0.17, tint: 0x9fd8ff, rotY: Math.PI, rest: [0.25, -0.26, -0.45], muzzle: [0, 0.04, -0.45], recoil: 0.1 },
   drill: { build: buildDrill, rest: [0.2, -0.3, -0.5], muzzle: [0, -0.3, -0.25], recoil: 0.1 },
   pistol: { build: buildPistol, rest: [0.16, -0.16, -0.38], muzzle: [-0.022, 0.02, -0.19], recoil: 0.6 },
+  grenade: { build: () => tilt(buildGrenade(1.5), 0.25, -0.4), rest: [0.17, -0.2, -0.36], muzzle: [0, 0, -0.05], recoil: 0.4 },   // T57
 };
 // T36 : échelle de bas (y0) en haut (top), dépassant d'un mètre au-dessus de la plateforme
 const ladderMat = new THREE.MeshLambertMaterial({ color: 0x8a8f96 });
@@ -699,6 +700,7 @@ function refreshHud() {
     ui.ammoBox.classList.toggle('low', G.mounted.turret.heat > 0.75);
   }
   ui.gren.textContent = weapons.grenades;
+  ui.gren.parentElement.classList.toggle('current', weapons.current === 'grenade');   // T57
   refreshJet();
   refreshKeys();
   refreshFace();
@@ -904,12 +906,12 @@ input.onAction = a => {
   if (a === 'altfire') altFire();                     // T48
   if (a === 'flashlight' && state === 'playing') { torchOn = !torchOn; sound('torch'); }   // T49
   if (a === 'fire' && weapons.empty) {
-    sound('empty'); say(weapons.current === 'rocket' ? 'Plus de roquettes !' : 'Plus de munitions !');
+    sound('empty'); say(weapons.current === 'rocket' ? 'Plus de roquettes !' : weapons.current === 'grenade' ? 'Plus de grenades !' : 'Plus de munitions !');
     if (weapons.fallback()) { sound('switch'); refreshHud(); }        // T31 : on reprend une arme chargée (au pire le pistolet)
   }
-  const slot = { weapon1: 'shotgun', weapon2: 'machinegun', weapon3: 'rocket', weapon4: 'pistol', weapon5: 'charge', weapon6: 'mine', weapon7: 'shrinker', weapon8: 'cryo', weapon9: 'drill' }[a];
+  const slot = { weapon1: 'shotgun', weapon2: 'machinegun', weapon3: 'rocket', weapon4: 'pistol', weapon5: 'charge', weapon6: 'mine', weapon7: 'shrinker', weapon8: 'cryo', weapon9: 'drill', weapon0: 'grenade' }[a];
   if (slot) {
-    if (weapons.select(slot)) { sound('switch'); refreshHud(); } else say('Tu n\'as pas encore cette arme.');
+    if (weapons.select(slot)) { sound('switch'); refreshHud(); } else say(slot === 'grenade' ? 'Plus de grenades !' : 'Tu n\'as pas encore cette arme.');
   }
   if (a === 'nextWeapon' || a === 'prevWeapon') {
     const before = weapons.current;
@@ -1560,11 +1562,13 @@ function detonate() {
   if (weapons.empty) autoSwitch = 0.6;
   refreshHud();
 }
-// Mine laser : seulement sur un mur (ou un gros objet) tout proche, droit devant
+// Mine laser : sur un mur (ou un gros objet) tout proche, droit devant ; T57 : ou par terre (mine de proximité)
 function mineSpot() {
   const o = eye(), d = aimDir(player.yaw, player.pitch);
-  const h = raycastLevel(G.level, o, d, MINE.reach);
-  if (!h || Math.abs(h.normal.y) > 0.5 || !steadySurface(G.level, h.point, h.normal)) return null;
+  const h = raycastLevel(G.level, o, d, MINE.floorReach);
+  if (!h) return null;
+  if (h.normal.y > 0.5) return h;                                  // sol
+  if (Math.abs(h.normal.y) > 0.5 || h.dist > MINE.reach || !steadySurface(G.level, h.point, h.normal)) return null;
   return h;
 }
 function placeMine(h) {
@@ -1640,10 +1644,15 @@ function fireAction() {
     if (weapons.tryDetonate()) detonate();
     return;
   }
+  if (weapons.current === 'grenade') {                 // T57 : on dose le lancer, il part au relâchement
+    if (weapons.switchT > 0 || weapons.throwCool > 0 || weapons.grenades <= 0) return;
+    G.grenHold = (G.grenHold ?? 0) + STEP;
+    return;
+  }
   if (weapons.current === 'mine') {
     if (weapons.cool > 0 || weapons.switchT > 0 || weapons.empty) return;
     const h = mineSpot();
-    if (!h) { if ((G.mineHintT ?? 0) <= G.time) { G.mineHintT = G.time + 1.5; say('Une mine se pose sur un mur, tout près.'); } return; }
+    if (!h) { if ((G.mineHintT ?? 0) <= G.time) { G.mineHintT = G.time + 1.5; say('Une mine se pose sur un mur ou par terre, tout près.'); } return; }
     if (weapons.tryFire()) placeMine(h);
     return;
   }
@@ -1844,7 +1853,7 @@ function melee() {
   G.meleeMul = player.items.stim ? STIM.melee : 1;
 }
 // T31 : grenade lancée de la main gauche, sans lâcher l'arme
-function throwGrenade() {
+function throwGrenade(power = 1) {
   if (weapons.grenades <= 0 && weapons.throwCool <= 0) { say('Plus de grenades !'); sound('empty'); return; }
   if (!weapons.tryThrow(GRENADE.cooldown)) return;
   throwT = 0;
@@ -1853,7 +1862,8 @@ function throwGrenade() {
   const start = { x: o.x + d.x * 0.4 - Math.cos(player.yaw) * 0.2, y: o.y - 0.15, z: o.z + d.z * 0.4 + Math.sin(player.yaw) * 0.2 };
   // pas de départ dans un mur : la grenade naît devant les yeux
   const from = cellAt(G.level, Math.floor(start.x / G.level.cell), Math.floor(start.z / G.level.cell)).solid ? { ...o } : start;
-  G.grenades.throw(from, d, { x: player.vx || 0, z: player.vz || 0 });
+  G.grenades.throw(from, d, { x: player.vx || 0, z: player.vz || 0 }, power === 1 ? GRENADE : { ...GRENADE, speed: GRENADE.speed * power, lift: GRENADE.lift * Math.sqrt(power) });
+  if (weapons.current === 'grenade') { recoil = VMS.grenade.recoil; if (weapons.grenades <= 0) autoSwitch = 0.5; }   // T57 : plus rien en main
   robotTalk('grenade', speaker(G.enemies, player, null, 18));                  // T46
   for (const e of G.enemies) if (Math.hypot(e.x - player.x, e.z - player.z) < 12) e.wake(player);
   refreshHud();
@@ -1944,6 +1954,7 @@ function step() {
   if (jetWas && !player.jetpack.active) { sound('jetOff'); say('Jetpack à sec !'); }
   weapons.update(STEP);
   if (input.action('fire')) fireAction();
+  else if (G.grenHold != null) { const h = G.grenHold; G.grenHold = null; if (weapons.current === 'grenade') throwGrenade(throwPower(h)); }   // T57
   // T48 : roquettes téléguidées — elles suivent le point visé
   if (projectiles.list.some(p => p.guided)) {
     const o = eye(), d = aimDir(player.yaw, player.pitch), w = raycastLevel(level, o, d, 90);
@@ -1962,7 +1973,7 @@ function step() {
   for (const x of G.delayed.filter(x => x.t <= 0)) { G.delayed.splice(G.delayed.indexOf(x), 1); explode(x.p, x.spec, x.self ?? 0.5, false); if (state !== 'playing') return; }
   if (G.mines.list.length) {
     const bodies = enemies.filter(e => !e.dead && !e.hidden);
-    bodies.push({ x: player.x, z: player.z, y: player.y, radius: 0.35, height: 1.8 });
+    bodies.push({ x: player.x, z: player.z, y: player.y, radius: 0.35, height: 1.8, jack: true });
     for (const m of G.mines.update(STEP, bodies)) { sound('zap'); explode(m, MINE, 0.6, false); if (state !== 'playing') return; }
   }
   thinkCtx.player = G.decoy ?? player;          // T37 : le leurre attire les robots
@@ -2262,9 +2273,11 @@ function frame(now) {
     for (let k = G.charges.list.length; k < chargePool.length; k++) chargePool[k].visible = false;
     G.mines.list.forEach((p, k) => {
       const m = mineMesh(k);
-      m.visible = true; m.position.set(p.x - p.nx * 0.03, p.y, p.z - p.nz * 0.03); m.rotation.set(0, Math.atan2(p.nx, p.nz), 0);
+      m.visible = true;
+      if (p.floor) { m.position.set(p.x, p.y, p.z); m.rotation.set(-Math.PI / 2, 0, 0); }   // T57 : couchée, voyant vers le haut
+      else { m.position.set(p.x - p.nx * 0.03, p.y, p.z - p.nz * 0.03); m.rotation.set(0, Math.atan2(p.nx, p.nz), 0); }
       const beam = m.userData.beam;
-      beam.visible = p.arm <= 0; beam.scale.z = p.len;
+      beam.visible = p.arm <= 0 && !p.floor; beam.scale.z = p.len;
       beam.material.opacity = 0.45 + Math.random() * 0.25;
     });
     for (let k = G.mines.list.length; k < minePool.length; k++) minePool[k].visible = false;

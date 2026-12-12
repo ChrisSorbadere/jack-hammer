@@ -33,6 +33,7 @@ export const ACTIONS = [
   { id: 'weapon7', label: 'Rayon réducteur', keys: ['Digit7', null] },
   { id: 'weapon8', label: 'Canon cryogénique', keys: ['Digit8', null] },
   { id: 'weapon9', label: 'Marteau-piqueur', keys: ['Digit9', null] },
+  { id: 'weapon0', label: 'Grenades en main', keys: ['Digit0', null] },
   { id: 'nextWeapon', label: 'Arme suivante', keys: ['WheelDown', null] },
   { id: 'prevWeapon', label: 'Arme précédente', keys: ['WheelUp', null] },
   { id: 'map', label: 'Carte (afficher / masquer)', keys: ['Tab', 'KeyM'] },

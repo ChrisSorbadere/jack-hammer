@@ -374,6 +374,13 @@ texture 1024 px) ; chaque type a ses animations dans le modèle (test) ; dans le
 aide `robot()` (js/robots.js) pour les niveaux.
 - [x] fait (v0.71.0)
 
+### T57 — Mines au sol et grenades en main (12/12, demande de Chris)
+But : poser une mine par terre ; prendre les grenades en main comme les autres armes.
+Critères : mine au sol (sans rayon) qui saute quand un robot passe à moins de 1,5 m, pas pour Jack ni pour un drone en hauteur ;
+au mur, la mine laser ne change pas ; arme 0 « Grenades » (munitions = compteur de grenades, hors de la molette), clic bref = lancer court,
+clic maintenu 1 s = lancer long ; la touche G reste ; plus de grenades → on reprend une arme ; case Grenades surlignée quand elles sont en main.
+- [x] fait (v0.73.0) — tests/t57.test.js, tests/t57-mine-sol-grenades.spec.js
+
 ## Écarts
 - 29/11 : T5 faite avant T3-T4 (packs Kenney reçus).
 - 29/11 : Chris mesure 31-37 i/s en pleine action sur PC (Linux Mint, Intel intégré). Ajout d'un réglage Qualité (Basse/Moyenne/Haute) ; ombres dynamiques réservées à « Haute » (la lumière ponctuelle à ombre coûtait 6 rendus par image). Objectif : 60 i/s en Moyenne. Mesure de performance à refaire à chaque phase.

@@ -48,7 +48,8 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   `fixtures: [{ kind: 'hydrant' | 'fountain', x, z, rot }]` (bouches d'incendie au bord des trottoirs, fontaines dos au mur, testé) ;
   plafonniers, lampadaires, vitres, vitrines, néons (ens_*) et miroirs se cassent tout seuls : rien à déclarer.
   Armes à idées (T34) : objets à ramasser `charges` (charges télécommandées) et `mines` (mines laser), au moins une fois par niveau
-  à partir du niveau 2 ; garder des murs plats près des passages étroits (les mines se posent sur un mur).
+  à partir du niveau 2 ; garder des murs plats près des passages étroits (les mines se posent sur un mur : rayon laser ;
+  ou au sol depuis T57 : mine de proximité, 1,5 m, que Jack ne déclenche pas). Grenades : touche G (lancer rapide) ou arme 0 en main (clic maintenu = plus loin).
   Robots (T35) : en plus de soldier, crawler, drone, brute : `kamikaze`, `shield`, `medic` (drone qui soigne), et UN mini-boss par niveau
   (`boss1` = chef de patrouille, `boss2` = contremaître de la centrale (niveau 2) ; un niveau peut créer le sien dans TYPES avec `boss: 'Nom affiché'`) ; helpers kamikaze/shield/medic dans niveau-1.js.
   Robots animés Quaternius (T56, choisis par Chris le 12/12) : `robot(id, nom, x, z, rot, more)` de js/robots.js — mechs `mechGeorge`, `mechLeela`, `mechMike`,
