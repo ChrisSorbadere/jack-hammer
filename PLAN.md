@@ -329,6 +329,12 @@ Test : tests/mood.test.js + tests/t49-ambiance.spec.js
 - [x] Outils : `cut-green.py --outer` (ne retire que le vert relié au bord : croix de pharmacie verte conservée), `cut-posters.py --rect` (enseigne rectangulaire opaque) ;
   vitres w3_ et w4_ cassables, w_burnt jamais (déjà brisée)
 
+### T51 — Intérieurs des commerces et des bars (12/12, planches Gemini de Chris)
+- [x] 43 images `mag_*` (+ `miroir_bar`) dans assets/decor : laverie, électronique, boulangerie, supérette, café, pharmacie, bar, versions saccagées ;
+  proportions ajoutées à INNER (niveau-1.js) pour deco() ; frigos, vitrines, armoire vitrée, mur de télés et miroir se fêlent ; néon « COCKTAILS » et croix de pharmacie = néons
+- [x] Niveau 1 : supérette (rayonnages, frigo à boissons, panneau de promotions), café (tasses, ardoise du jour, horloge de bistrot), cuisine (passe-plat) ; le plan ne change pas
+- [x] `cut-green.py --all` : garde tous les morceaux d'une case (deux étagères séparées)
+
 ## Phase 4 — Contenu
 Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
 Pour chaque niveau : 1) plan et solution dans docs/spoilers/niveau-N.md, 2) construction zone par zone, 3) tests, 4) Chris joue et signale les problèmes, 5) ajustements.
@@ -408,3 +414,4 @@ Critères : 8.1, 8.15
 - 11/12 : lot 20 → T48 (v0.63.0). Pas d'établi ni de ferraille (décision de Chris : automatique selon le rang). Lots 17 à 20 faits.
 - 12/12 : lot 21 → T49 (v0.64.0). Pas de panne de courant ajoutée au niveau 1 (pour ne pas changer un niveau déjà joué) : la mécanique est prête pour le niveau 2.
 - 12/12 : T50 (v0.65.0). Les baies de bureaux w3_ ne sont pas « éclairées » (lit) : elles sortaient blanches.
+- 12/12 : T51 (v0.66.0). Le niveau 1 n'a d'intérieurs que la supérette et le café : les autres images (bar, pharmacie, boulangerie, laverie, électronique, saccagées) attendent les niveaux suivants.

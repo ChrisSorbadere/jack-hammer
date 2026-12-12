@@ -39,6 +39,8 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   Décor : `decals` (fenêtres, vitrines, affiches : images dans assets/decor, plaquées sur un mur plein, voir tests/niveau1.test.js) ;
   images de façade (rapports largeur/hauteur : WIN_ASPECT, SHOP, POSTER_ASPECT dans niveau-1.js) : 2e série du 12/12 (shop_*2, vitrine_*2, graf_*2,
   ens_metro2 / ens_cafe2 / ens_superette2, aff_*2 et aff_*3, fenêtres w_cracked, w_burnt, w_curtain, w_*2, bureaux w3_*, brique w4_*) — à utiliser dans les niveaux suivants ;
+  intérieurs de commerces et de bars (12/12) : `mag_*` et `miroir_bar` avec deco() (laverie, électronique, boulangerie, supérette, café, pharmacie,
+  bar, versions saccagées mag_*_pille) — un commerce ou un bar d'un niveau en reçoit ; rayonnages posés au sol (y = h/2), le reste au mur ;
   décoration intérieure : `inner: true` (tableaux tab_*, tapisseries tap_*, posters pos_*, int_* : hublot, guichet, aération, extincteur, EXIT…,
   helper deco() et table INNER des proportions dans niveau-1.js) : chaque pièce de chaque niveau en reçoit, test « jamais derrière un meuble » ;
   lampadaires avec lamp() (lumière dans la tête) ; sièges Kenney : dossier vers -Z (banc urbain : +Z ; WC : réservoir vers -X).

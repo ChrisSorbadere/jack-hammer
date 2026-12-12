@@ -265,16 +265,31 @@ const INNER = { barometre: 0.393, barometre_rond: 1, diplome: 1.203, diplome2: 0
   pos_success: 0.92, tab_abstrait: 1, tab_abstrait2: 1, tab_foret: 1.207, tab_liege: 1.332, tab_liege2: 1, tab_montagne: 1.266,
   tab_photo_ville: 1.209, tab_planning: 1.35, tab_pont: 1.969, tab_portrait_femme: 0.828, tab_portrait_homme: 0.84, tab_tableau_blanc: 1.35,
   tap_chasse: 1.105, tap_chateau: 0.996, tap_kilim: 1.955, tap_tapis: 0.633 };
-const LIT_INNER = new Set(['int_exit']);
+// Intérieurs des commerces et des bars (planches Gemini de Chris, 12/12 ; mag_*, miroir_bar) : laverie, électronique, boulangerie,
+// supérette, café, pharmacie, bar, et versions saccagées (mag_*_pille, mag_mur_impacts)
+Object.assign(INNER, { mag_ardoise_pains: 0.797, mag_ardoise_plat: 0.779, mag_armoire_flacons: 0.846, mag_bar_pille: 1.027, mag_bouteilles: 1.162, mag_casques:
+  1.037, mag_chips: 0.734, mag_comptoir_cafe: 1.352, mag_conserves: 0.92, mag_cremes: 0.865, mag_croix_pharma: 1.0, mag_electro_pille: 0.99,
+  mag_farine: 1.002, mag_ferme_pille: 0.756, mag_flechettes: 1.402, mag_four_pain: 1.0, mag_frigo_boissons: 0.857, mag_frigo_pille: 0.74,
+  mag_happy_hour: 0.746, mag_horloge_bistrot: 0.998, mag_journaux: 0.861, mag_lavelinge: 1.787, mag_laverie_mode: 1.17, mag_medicaments:
+  0.951, mag_menager: 0.891, mag_mur_impacts: 1.047, mag_neon_cocktails: 1.779, mag_pains: 1.039, mag_passe_plat: 1.49, mag_prevention: 0.717,
+  mag_promos: 1.373, mag_rayon_pille: 1.023, mag_sechelinge: 0.834, mag_tasses: 1.439, mag_tireuses: 1.545, mag_tiroirs: 1.076, mag_tv_mur:
+  1.008, mag_tv_pille: 0.982, mag_viennoiseries: 1.123, mag_vitrine_cafe: 1.447, mag_vitrine_gateaux: 1.465, miroir_bar: 0.742 });
+const LIT_INNER = new Set(['int_exit', 'mag_neon_cocktails', 'mag_croix_pharma', 'mag_frigo_boissons', 'mag_bouteilles', 'mag_tv_mur']);
 const deco = (tex, x, z, rot, y, h) => decals.push({ x, z, y, w: +(h * INNER[tex]).toFixed(3), h, rot, tex: tex + '.webp', inner: true, ...(LIT_INNER.has(tex) ? { lit: true } : {}) });
 const [Nw, Sw, Ww, Ew] = [0, Math.PI, Math.PI / 2, -Math.PI / 2];   // mur nord, sud, ouest, est (orientation du décalque)
 // supérette (x 8-28, z 100-110) et sa réserve (x 30-38)
 deco('int_exit', 18, 100, Nw, 2.85, 0.3); deco('int_extincteur', 14, 100, Nw, 0.8, 0.6); deco('horloge', 14, 110, Sw, 2.4, 0.5);
 deco('int_armoire', 30, 108.5, Ww, 1.4, 1.2); deco('int_aeration', 35, 100, Nw, 2.3, 0.5); deco('pos_securite', 38, 107.5, Ew, 1.5, 1.0);
+// supérette : rayonnages et frigo contre le mur sud, panneau de promotions au-dessus de la caisse (12/12)
+deco('mag_conserves', 10.2, 110, Sw, 1.0, 2.0); deco('mag_menager', 17.4, 110, Sw, 1.0, 2.0); deco('mag_chips', 20.9, 110, Sw, 1.0, 2.0);
+deco('mag_frigo_boissons', 27, 110, Sw, 0.95, 1.9); deco('mag_promos', 24.5, 100, Nw, 2.6, 0.75);
 // café (x 40-56) et cuisine (x 58-64)
 deco('pos_menu', 40, 107.5, Ww, 1.6, 1.1); deco('tab_photo_ville', 47, 110, Sw, 1.7, 0.8); deco('horloge_bois', 51.5, 110, Sw, 2.3, 0.5);
 deco('tab_montagne', 43, 100, Nw, 1.7, 0.8); deco('pos_groupe', 52.3, 100, Nw, 1.6, 0.9);
 deco('int_extincteur', 59.5, 110, Sw, 0.8, 0.6); deco('pos_calendrier', 58, 108.3, Ww, 1.6, 0.7);
+// café : étagère de tasses, ardoise du jour, horloge de bistrot ; passe-plat dans la cuisine (12/12)
+deco('mag_tasses', 44, 110, Sw, 1.9, 0.9); deco('mag_ardoise_plat', 49.3, 110, Sw, 1.55, 1.0);
+deco('mag_horloge_bistrot', 56, 106, Ew, 2.3, 0.6); deco('mag_passe_plat', 58, 106.3, Ww, 1.5, 1.0);
 // parking : loge du gardien (x 28-40, z 12-22), archives (x 2-26, z 2-8), mur est de la grande salle
 deco('tab_liege', 28, 20, Ww, 1.4, 0.7); deco('pos_calendrier', 37.5, 22, Sw, 1.4, 0.7); deco('horloge', 37, 12, Nw, 1.8, 0.4);
 deco('pos_carte', 11, 2, Nw, 1.5, 0.8); deco('pos_evacuation', 20, 8, Sw, 1.5, 0.6);

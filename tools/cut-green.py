@@ -2,14 +2,16 @@
 """cut-green.py — découpe une planche d'éléments sur fond vert pur (cols × rows), retire le vert et son liseré,
 rogne en option les bords (fractions gauche, haut, droite, bas : la brique autour d'une fenêtre), WebP 512 px de haut au plus.
   python3 tools/cut-green.py [--outer] planche.png cols rows nom[:g,h,d,b] …   (« - » = ignorer)
---outer : seul le vert relié au bord de la case est retiré (un néon vert DANS l'image, comme une croix de pharmacie, reste)."""
+--outer : seul le vert relié au bord de la case est retiré (un néon vert DANS l'image, comme une croix de pharmacie, reste).
+--all : on garde tous les morceaux de la case (deux étagères séparées), pas seulement le plus gros."""
 import sys
 import numpy as np
 from PIL import Image, ImageFilter
 from scipy import ndimage
 
 outer = '--outer' in sys.argv
-argv = [a for a in sys.argv[1:] if a != '--outer']
+keep_all = '--all' in sys.argv
+argv = [a for a in sys.argv[1:] if a not in ('--outer', '--all')]
 src, cols, rows, specs = argv[0], int(argv[1]), int(argv[2]), argv[3:]
 im = np.asarray(Image.open(src).convert('RGB')).astype(np.int16); H, W, _ = im.shape
 for k, spec in enumerate(specs):
@@ -25,7 +27,7 @@ for k, spec in enumerate(specs):
         green = np.isin(lab, list(edge))
     # seul le plus gros élément de la case est gardé (un voisin qui déborde de sa case laisse sinon une lamelle au bord)
     lab, n = ndimage.label(~green)
-    if n > 1:
+    if n > 1 and not keep_all:
         sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
         green = lab != 1 + int(np.argmax(sizes))
     ys, xs = np.where(~green)

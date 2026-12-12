@@ -1,4 +1,4 @@
-# Passation — Jack Hammer (état au 12/12/2026, v0.65.0)
+# Passation — Jack Hammer (état au 12/12/2026, v0.66.0)
 
 Document pour reprendre le travail dans une **nouvelle conversation**, sans relire tout l'historique.
 À lire après CLAUDE.md (règles) ; le détail est dans PLAN.md (tâches et « Écarts »), PIEGES.md (erreurs à ne pas refaire)
@@ -67,6 +67,9 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
   --rect : enseigne rectangulaire gardée opaque (lettrage sombre qui touche le fond).
 - `cut-green.py --outer …` : ne retire que le vert relié au bord (un néon vert dans l'image reste).
 - Images de Chris du 12/12 (2e série de façades, enseignes photo, affiches, fenêtres) : voir T50 dans PLAN.md ; le niveau 1 en utilise une partie.
+- Intérieurs de commerces et de bars (Gemini, 12/12) : images `mag_*` (T51) ; `cut-green.py --all` garde tous les morceaux d'une case.
+- Voix de Jack : Chris a fait un essai ElevenLabs Voice Design (12/12) ; mesuré : très grave (≈ 84 Hz), débit posé, prise propre.
+  S'il la garde, toutes les répliques (docs/repliques.md) seront générées avec cette voix enregistrée « Jack Hammer ».
 - `make-jack.py face profil dos fiche` : détourage des vues de Jack pour le reflet.
 - `make-loop.py source.wav sortie.mp3 --start s --length 60 [--lowpass Hz]` : boucle d'ambiance sans couture.
 - `glb2json.mjs`, `prep-gltf.mjs` : modèles .glb → glTF .json (la page ne sert pas les .glb).

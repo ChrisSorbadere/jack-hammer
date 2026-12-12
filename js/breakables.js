@@ -4,8 +4,8 @@
 //   - équipements posés par le niveau (def.fixtures) : bouche d'incendie (jet d'eau où l'on boit), fontaine à boire.
 
 // Décalques en verre (les fenêtres déjà condamnées ou brisées ne comptent pas) ; enseignes = néons
-const GLASS = /^(w_|w2_|w3_|w4_|vitrine_|front_|shop_|int_fen_|int_verriere|int_hublot|int_guichet|int_ecran|miroir)/;
-const NEON = /^ens_/;
+const GLASS = /^(w_|w2_|w3_|w4_|vitrine_|front_|shop_|int_fen_|int_verriere|int_hublot|int_guichet|int_ecran|miroir|mag_vitrine|mag_frigo_boissons|mag_armoire_flacons|mag_tv_mur)/;
+const NEON = /^(ens_|mag_neon|mag_croix)/;
 export function glassKind(tex = '') {
   const n = tex.replace(/\.\w+$/, '');
   if (/^w_(boarded|broken|burnt)\d*$/.test(n)) return null;
