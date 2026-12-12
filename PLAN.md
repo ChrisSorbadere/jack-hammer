@@ -101,7 +101,7 @@ Critères : 8.17
 
 ### T15 — Audio : bruitages générés, musique MP3, répliques MP3 + sous-titres
 Critères : 8.16
-- [ ] fait (moteur prêt ; en attente des MP3 de Chris : répliques listées dans docs/repliques.md, musiques)
+- [ ] fait (moteur prêt ; répliques : les 74 MP3 de Chris branchés le 12/12 (v0.67.0) ; reste les musiques)
 
 ### T12b — Énigmes et surprises (déclencheurs)
 But : zones déclencheuses (entrer, ramasser, tuer tous les robots d'une salle), interrupteurs combinés, portes temporisées,
@@ -415,3 +415,4 @@ Critères : 8.1, 8.15
 - 12/12 : lot 21 → T49 (v0.64.0). Pas de panne de courant ajoutée au niveau 1 (pour ne pas changer un niveau déjà joué) : la mécanique est prête pour le niveau 2.
 - 12/12 : T50 (v0.65.0). Les baies de bureaux w3_ ne sont pas « éclairées » (lit) : elles sortaient blanches.
 - 12/12 : T51 (v0.66.0). Le niveau 1 n'a d'intérieurs que la supérette et le café : les autres images (bar, pharmacie, boulangerie, laverie, électronique, saccagées) attendent les niveaux suivants.
+- 12/12 : T52 (v0.67.0). Les 74 répliques de Jack enregistrées par Chris (ElevenLabs) : silences de début et de fin retirés, volume égalisé (≈ −16 LUFS, de −27 à −13 à l'arrivée), MP3 mono 96 kb/s ; test : un fichier par réplique de voice.js. Dix-huit durent un peu plus de 3 s : sans gêne, le sous-titre suit la durée réelle.

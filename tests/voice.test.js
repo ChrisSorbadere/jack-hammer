@@ -29,3 +29,12 @@ test('certains événements passent toujours (mort, sortie), d\'autres seulement
   assert.ok(v.pick('death', 1), 'mort : toujours, même juste après');
   assert.equal(v.pick('inconnu', 100), null);
 });
+
+// T52 — répliques enregistrées par Chris : chaque fichier listé existe et correspond à une réplique, et inversement
+test('index.json des voix : 74 fichiers, un par réplique', async () => {
+  const fs = await import('node:fs');
+  const ids = JSON.parse(fs.readFileSync(new URL('../assets/voice/index.json', import.meta.url)));
+  const all = Object.values(LINES).flat().map(l => l.id).sort();
+  assert.deepEqual([...ids].sort(), all);
+  for (const id of ids) assert.ok(fs.statSync(new URL(`../assets/voice/${id}.mp3`, import.meta.url)).size > 1000, id);
+});

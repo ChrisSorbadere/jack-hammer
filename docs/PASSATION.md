@@ -84,7 +84,8 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
   S'il la garde : voix enregistrée « Jack Hammer », réglages figés, puis toutes les répliques de docs/repliques.md générées avec elle.
 - **Ambiances** (case ouverte dans PLAN.md, rappel à chaque réponse) : bureaux, parking, tunnels, égouts, centrale, hangars,
   salle de contrôle, vaisseau, arène (les toits sont faits). Sources conseillées : Sonniss GDC, Freesound (CC0), BBC (usage perso).
-- **Répliques MP3** (textes dans docs/repliques.md, dont exécutions et robots qui s'entretuent ajoutés le 11/12) et **musiques** MP3 (T15, moteur prêt).
+- **Répliques MP3** : les 74 reçues et branchées le 12/12 (T52, v0.67.0). Toute nouvelle réplique ajoutée à voice.js doit être générée avec la même voix.
+- **Musiques** MP3 (T15, moteur prêt).
 - **Sons** (synthétisés pour l'instant) : chasse d'eau, eau qui coule / jet, verre brisé, canette, bips d'arcade, néon qui grésille.
 - **Son temps au niveau 1** pour ajuster `par` ; ce qu'affiche `chrome://gpu` sur l'iMac (performance).
 - **Voitures, piste 2** : vrais modèles 3D (image ChatGPT de 3/4 sur fond blanc → Hunyuan3D-2mv ou TRELLIS sur huggingface.co/spaces

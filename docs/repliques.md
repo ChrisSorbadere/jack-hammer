@@ -1,5 +1,7 @@
 # Répliques de Jack Hammer : à générer sur ElevenLabs
 
+**État au 12/12 : les 74 répliques ci-dessous sont enregistrées et dans le jeu (v0.67.0).** Pour en refaire une, renvoie simplement le MP3 sous le même nom.
+
 Un fichier MP3 par réplique, nommé exactement comme l'identifiant (par exemple `kill-3.mp3`). Envoie-les-moi dans un zip et je les ajoute au jeu. Les répliques sans fichier restent affichées en sous-titre seulement.
 
 Réglages : modèle **Eleven v3**, une seule voix pour toutes les répliques, créée avec Voice Design à partir de la description ci-dessous.
