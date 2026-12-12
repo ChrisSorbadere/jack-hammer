@@ -321,6 +321,14 @@ Test : tests/upgrades.test.js + tests/t48-ameliorations.spec.js
 - [x] Écho : zone `reverb: 'tunnel' | 'parking' | 'hall'` (tunnel par défaut pour l'ambiance métro) ; réverbération calculée, fondu entre les lieux ; seuls les bruitages résonnent (pas la voix de Jack) ; parking du niveau 1 : écho et sons inquiétants
 Test : tests/mood.test.js + tests/t49-ambiance.spec.js
 
+### T50 — Nouvelles images de décor de Chris (12/12)
+- [x] 41 images découpées dans assets/decor : devantures 2e série (shop_*2), vitrines (vitrine_epicerie2, vitrine_cafe2), graffitis (graf_robots2, graf_jack2),
+  enseignes photo (ens_metro2, ens_cafe2, ens_superette2), affiches (aff_burger2/3, aff_curfew2/3, aff_steel2/3, aff_volt2/3, aff_chat2, aff_defense2),
+  fenêtres abîmées (w_broken2, w_boarded2, w_shutter2, w_cracked, w_burnt, w_curtain), baies de bureaux (w3_*), fenêtres en brique (w4_*)
+- [x] Niveau 1 : fenêtres plus variées (nouvelles images mêlées aux anciennes), trois devantures, deux vitrines, les trois enseignes, deux graffitis et sept affiches remplacés ; le plan ne change pas
+- [x] Outils : `cut-green.py --outer` (ne retire que le vert relié au bord : croix de pharmacie verte conservée), `cut-posters.py --rect` (enseigne rectangulaire opaque) ;
+  vitres w3_ et w4_ cassables, w_burnt jamais (déjà brisée)
+
 ## Phase 4 — Contenu
 Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
 Pour chaque niveau : 1) plan et solution dans docs/spoilers/niveau-N.md, 2) construction zone par zone, 3) tests, 4) Chris joue et signale les problèmes, 5) ajustements.
@@ -399,3 +407,4 @@ Critères : 8.1, 8.15
 - 11/12 : lot 19 → T47 (v0.62.0). Pas de bouteilles : aucun modèle de bouteille dans les kits ; les fruits et les livres les remplacent.
 - 11/12 : lot 20 → T48 (v0.63.0). Pas d'établi ni de ferraille (décision de Chris : automatique selon le rang). Lots 17 à 20 faits.
 - 12/12 : lot 21 → T49 (v0.64.0). Pas de panne de courant ajoutée au niveau 1 (pour ne pas changer un niveau déjà joué) : la mécanique est prête pour le niveau 2.
+- 12/12 : T50 (v0.65.0). Les baies de bureaux w3_ ne sont pas « éclairées » (lit) : elles sortaient blanches.

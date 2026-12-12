@@ -1,4 +1,4 @@
-# Passation — Jack Hammer (état au 11/12/2026, v0.64.0)
+# Passation — Jack Hammer (état au 12/12/2026, v0.65.0)
 
 Document pour reprendre le travail dans une **nouvelle conversation**, sans relire tout l'historique.
 À lire après CLAUDE.md (règles) ; le détail est dans PLAN.md (tâches et « Écarts »), PIEGES.md (erreurs à ne pas refaire)
@@ -63,7 +63,10 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 ## 4. Outils de préparation des images et des sons (tools/)
 - `cut-green.py planche cols rows nom[:g,h,d,b] …` : planche d'éléments sur **fond vert** → WebP transparent, liseré retiré, rognage optionnel ;
   ne garde que le plus gros élément de chaque case (un voisin qui déborde ne laisse plus de lamelle). Gemini produit aussi de bonnes planches.
-- `cut-posters.py [--dark] planche cols rows noms…` : planche d'affiches sur fond blanc (ou noir avec --dark) → WebP transparent.
+- `cut-posters.py [--dark] [--rect] planche cols rows noms…` : planche d'affiches sur fond blanc (ou noir avec --dark) → WebP transparent ;
+  --rect : enseigne rectangulaire gardée opaque (lettrage sombre qui touche le fond).
+- `cut-green.py --outer …` : ne retire que le vert relié au bord (un néon vert dans l'image reste).
+- Images de Chris du 12/12 (2e série de façades, enseignes photo, affiches, fenêtres) : voir T50 dans PLAN.md ; le niveau 1 en utilise une partie.
 - `make-jack.py face profil dos fiche` : détourage des vues de Jack pour le reflet.
 - `make-loop.py source.wav sortie.mp3 --start s --length 60 [--lowpass Hz]` : boucle d'ambiance sans couture.
 - `glb2json.mjs`, `prep-gltf.mjs` : modèles .glb → glTF .json (la page ne sert pas les .glb).

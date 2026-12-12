@@ -173,12 +173,17 @@ const decals = [];
 // Immeubles en brique : fenêtres anciennes à petits carreaux (quelques-unes condamnées, brisées, à rideau métallique) ;
 // bureaux : grandes baies éclairées ou éteintes. Rapport largeur / hauteur de chaque image.
 const WIN_ASPECT = { w_sash: 0.572, w_lit: 0.674, w_boarded: 0.607, w_broken: 0.734, w_shutter: 0.736, w_office: 0.828, w_office_dark: 0.828,
-  w2_lit1: 0.672, w2_dark1: 0.672, w2_lit2: 0.672, w2_dark2: 0.688, w2_lit3: 0.688, w2_dark3: 0.688 };
-const WIN_LIT = new Set(['w_lit', 'w_office', 'w2_lit1', 'w2_lit2', 'w2_lit3']);
+  w2_lit1: 0.672, w2_dark1: 0.672, w2_lit2: 0.672, w2_dark2: 0.688, w2_lit3: 0.688, w2_dark3: 0.688,
+  // 3e série de Chris (12/12) : fenêtres abîmées, baies de bureaux, fenêtres en brique
+  w_broken2: 0.861, w_boarded2: 0.859, w_shutter2: 0.857, w_cracked: 0.846, w_burnt: 0.844, w_curtain: 0.748,
+  w3_city1: 0.961, w3_blinds1: 0.961, w3_city2: 0.959, w3_blinds2: 0.961, w3_city3: 0.961, w3_office: 0.959,
+  w4_lit1: 0.756, w4_dark1: 0.754, w4_lit2: 0.756, w4_dark2: 0.744, w4_lit3: 0.742, w4_dark3: 0.742 };
+const WIN_LIT = new Set(['w_lit', 'w_office', 'w2_lit1', 'w2_lit2', 'w2_lit3', 'w4_lit1', 'w4_lit2', 'w4_lit3']);
 const STYLE = {
-  '#': { h: 1.75, list: ['w_sash', 'w_lit', 'w2_dark1', 'w_shutter', 'w2_lit1', 'w_sash', 'w_boarded', 'w2_lit2', 'w2_dark2', 'w_broken', 'w_sash', 'w_lit', 'w2_lit3', 'w2_dark3'] },
-  ':': { h: 1.75, list: ['w2_dark1', 'w_shutter', 'w2_lit2', 'w_broken', 'w_sash', 'w_boarded', 'w2_dark3', 'w_lit', 'w2_lit1'] },
-  'B': { h: 1.9, list: ['w_office', 'w_office_dark', 'w_office_dark', 'w_office', 'w_office_dark', 'w_office', 'w_office_dark'] },
+  '#': { h: 1.75, list: ['w_sash', 'w4_lit1', 'w2_dark1', 'w_shutter', 'w2_lit1', 'w4_dark2', 'w_boarded', 'w2_lit2', 'w_cracked', 'w2_dark2', 'w4_lit2', 'w_broken',
+    'w_sash', 'w4_dark1', 'w_lit', 'w_curtain', 'w2_lit3', 'w4_lit3', 'w2_dark3', 'w_shutter2', 'w4_dark3'] },
+  ':': { h: 1.75, list: ['w2_dark1', 'w_shutter', 'w4_lit2', 'w2_lit2', 'w_burnt', 'w_broken2', 'w_sash', 'w4_dark1', 'w_boarded2', 'w2_dark3', 'w_lit', 'w4_lit1', 'w2_lit1'] },
+  'B': { h: 1.9, list: ['w_office', 'w3_city1', 'w_office_dark', 'w3_blinds1', 'w3_city2', 'w_office', 'w3_office', 'w_office_dark', 'w3_city3', 'w3_blinds2'] },
 };
 const ROWS = { '#': [4.75, 7.55], 'B': [4.75, 7.6, 10.45], ':': [4.75, 7.55] };
 const hash = (a, b, c) => Math.floor(Math.abs(Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453));   // tirage fixe, sans motif répété
@@ -198,13 +203,18 @@ facade(39, 80, 0);                                         // façade nord de l'
 facade(49, 98, Math.PI, i => i >= 50 && i <= 57);          // façade sud
 // vitrines éclairées de la supérette et du café, de part et d'autre de leur porte
 // vitrines de la supérette et du café (images de Chris), de part et d'autre de leur porte
-for (const x of [X(5) + 1, X(11) + 1]) decals.push({ x, z: 98, y: 1.35, w: 2.0, h: 2.5, rot: Math.PI, tex: 'vitrine_epicerie.webp', lit: true });
-for (const x of [X(20) + 1, X(26) + 1]) for (const dx of [-0.54, 0.54]) decals.push({ x: x + dx, z: 98, y: 1.35, w: 1.07, h: 2.5, rot: Math.PI, tex: 'vitrine_cafe.webp', lit: true });
+decals.push({ x: X(5) + 1, z: 98, y: 1.35, w: 2.0, h: 2.5, rot: Math.PI, tex: 'vitrine_epicerie.webp', lit: true });
+decals.push({ x: X(11) + 1, z: 98, y: 1.35, w: 2.3, h: 2.36, rot: Math.PI, tex: 'vitrine_epicerie2.webp', lit: true });       // 2e série (12/12)
+for (const dx of [-0.54, 0.54]) decals.push({ x: X(20) + 1 + dx, z: 98, y: 1.35, w: 1.07, h: 2.5, rot: Math.PI, tex: 'vitrine_cafe.webp', lit: true });
+decals.push({ x: X(26) + 1, z: 98, y: 1.35, w: 2.15, h: 2.17, rot: Math.PI, tex: 'vitrine_cafe2.webp', lit: true });
 // rez-de-chaussée : devantures de commerces fermés ou pillés, portes d'immeuble, rideaux, grilles ; climatiseurs entre les fenêtres
-const SHOP = { shop_pharmacie: 1.453, shop_boulangerie: 1.494, shop_bar: 1.436, shop_electro: 1.469, shop_laverie: 1.514, shop_louer: 1.434 };
-const shop = (name, x, z, rot) => decals.push({ x, z, y: 1.7, w: 3.4 * SHOP[name], h: 3.4, rot, tex: name + '.webp', lit: name === 'shop_bar' || name === 'shop_laverie' });
-shop('shop_pharmacie', 5.6, 98, Math.PI); shop('shop_laverie', 34, 98, Math.PI); shop('shop_boulangerie', 63, 98, Math.PI);
-shop('shop_electro', 99.5, 98, Math.PI); shop('shop_bar', 138.5, 98, Math.PI); shop('shop_louer', 89, 80, 0);
+const SHOP = { shop_pharmacie: 1.453, shop_boulangerie: 1.494, shop_bar: 1.436, shop_electro: 1.469, shop_laverie: 1.514, shop_louer: 1.434,
+  // 2e série de Chris (12/12), plus nette : vues de face presque carrées
+  shop_pharmacie2: 0.986, shop_boulangerie2: 0.988, shop_bar2: 0.986, shop_electro2: 0.984, shop_laverie2: 0.986, shop_louer2: 0.984 };
+const SHOP_LIT = new Set(['shop_bar', 'shop_laverie', 'shop_bar2', 'shop_laverie2', 'shop_pharmacie2']);
+const shop = (name, x, z, rot) => decals.push({ x, z, y: 1.7, w: 3.4 * SHOP[name], h: 3.4, rot, tex: name + '.webp', lit: SHOP_LIT.has(name) });
+shop('shop_pharmacie2', 5.6, 98, Math.PI); shop('shop_laverie', 34, 98, Math.PI); shop('shop_boulangerie2', 63, 98, Math.PI);
+shop('shop_electro', 99.5, 98, Math.PI); shop('shop_bar2', 138.5, 98, Math.PI); shop('shop_louer', 89, 80, 0);
 const flat = (tex, x, z, rot, y, w, h) => decals.push({ x, z, y, w, h, rot, tex: tex + '.webp' });
 flat('porte_immeuble', 24, 80, 0, 1.3, 2.1, 2.6); flat('porte_immeuble', 110, 80, 0, 1.3, 2.1, 2.6);
 flat('rideau', 58, 80, 0, 1.3, 2.08, 2.6); flat('rideau', 128.5, 80, 0, 1.3, 2.08, 2.6); flat('rideau', 117.5, 98, Math.PI, 1.3, 2.08, 2.6);
@@ -217,29 +227,34 @@ for (let j = 1; j <= 37; j += 2) if (grid[j][47] === 'B' && grid[j][48] !== 'H' 
 
 // Affiches (images de Chris, ChatGPT ; découpées par tools/cut-posters.py) : étroites (Volt, Steel…) ou larges (Invasion…)
 const NARROW = new Set(['aff_volt', 'aff_steel', 'aff_curfew', 'aff_burger', 'aff_chat', 'aff_defense']);
+// 2e et 3e séries de Chris (12/12) : rapport largeur / hauteur propre à chaque image
+const POSTER_ASPECT = { aff_burger2: 0.599, aff_curfew2: 0.638, aff_steel2: 0.637, aff_volt2: 0.635,
+  aff_volt3: 0.762, aff_steel3: 0.764, aff_curfew3: 0.766, aff_burger3: 0.764, aff_chat2: 0.766, aff_defense2: 0.766 };
 function poster(name, x, z, rot, y = 1.55) {
+  if (POSTER_ASPECT[name]) { const h = POSTER_ASPECT[name] > 0.7 ? 1.5 : 1.75; decals.push({ x, z, y, w: +(h * POSTER_ASPECT[name]).toFixed(3), h, rot, tex: name + '.webp' }); return; }
   const narrow = NARROW.has(name);
   decals.push({ x, z, y, w: narrow ? 0.85 : 1.2, h: narrow ? 1.9 : 1.8, rot, tex: name + '.webp' });
 }
 // façade nord (tournée vers +Z, z = 80)
-[['aff_chat', 7], ['aff_volt', 12.3], ['aff_steel', 13.4], ['aff_invasion', 27], ['aff_resistance', 28.4], ['aff_burger', 40.2], ['aff_vr', 93.2],
- ['aff_defense', 52], ['aff_securite', 53.4], ['aff_curfew', 78], ['aff_energie', 104], ['aff_ville', 105.5], ['aff_solidarite', 116],
- ['aff_vr', 118.5]].forEach(([n, x]) => poster(n, x, 80, 0));
+[['aff_chat2', 7], ['aff_volt', 12.3], ['aff_steel', 13.4], ['aff_invasion', 27], ['aff_resistance', 28.4], ['aff_burger2', 40.2], ['aff_vr', 93.2],
+ ['aff_defense', 52], ['aff_securite', 53.4], ['aff_curfew3', 78], ['aff_energie', 104], ['aff_ville', 105.5], ['aff_solidarite', 116],
+ ['aff_volt2', 118.5]].forEach(([n, x]) => poster(n, x, 80, 0));
 // façade sud (tournée vers -Z, z = 98) : hors portes, vitrines, ruelle et corniche
 [['aff_resistance', 75], ['aff_invasion', 76.4], ['aff_solidarite', 82],
- ['aff_steel', 95.5], ['aff_voyage', 129.6], ['aff_spatial', 131.1]].forEach(([n, x]) => poster(n, x, 98, Math.PI));
+ ['aff_steel2', 95.5], ['aff_voyage', 129.6], ['aff_spatial', 131.1]].forEach(([n, x]) => poster(n, x, 98, Math.PI));
 // à l'intérieur : hall des bureaux, café, parking, escalier du métro
-poster('aff_defense', X(30), 78, Math.PI); poster('aff_securite', X(38), 78, Math.PI);
-poster('aff_volt', 40, X(51), Math.PI / 2);
-poster('aff_curfew', X(4), 62, Math.PI); poster('aff_invasion', X(14), 62, Math.PI);
+poster('aff_defense2', X(30), 78, Math.PI); poster('aff_securite', X(38), 78, Math.PI);
+poster('aff_volt3', 40, X(51), Math.PI / 2);
+poster('aff_curfew2', X(4), 62, Math.PI); poster('aff_invasion', X(14), 62, Math.PI);
 poster('aff_voyage', 126, X(52), -Math.PI / 2);
 // Enseignes (néon et rétroéclairage : éclairées) et graffitis — images de Chris
-decals.push({ x: 18, z: 98, y: 3.25, w: 6.4, h: 0.72, rot: Math.PI, tex: 'ens_superette.webp', lit: true });
-decals.push({ x: 48, z: 98, y: 3.55, w: 4.8, h: 0.58, rot: Math.PI, tex: 'ens_cafe.webp' });
-decals.push({ x: 122, z: 98, y: 3.4, w: 4.4, h: 0.54, rot: Math.PI, tex: 'ens_metro.webp', lit: true });
+// 2e série d'enseignes (12/12, photos) : rapport largeur / hauteur 3,71 (supérette), 4,83 (café), 4,73 (métro)
+decals.push({ x: 18, z: 98, y: 3.2, w: 4.2, h: 1.13, rot: Math.PI, tex: 'ens_superette2.webp', lit: true });
+decals.push({ x: 48, z: 98, y: 3.3, w: 4.4, h: 0.91, rot: Math.PI, tex: 'ens_cafe2.webp' });
+decals.push({ x: 122, z: 98, y: 3.35, w: 4.2, h: 0.89, rot: Math.PI, tex: 'ens_metro2.webp', lit: true });
 decals.push({ x: 33, z: 80, y: 1.35, w: 3.5, h: 1.13, rot: 0, tex: 'graf_jack.webp' });
-decals.push({ x: 87, z: 98, y: 1.35, w: 3.5, h: 1.11, rot: Math.PI, tex: 'graf_robots.webp' });
-decals.push({ x: 35, z: 62, y: 1.3, w: 3.2, h: 1.03, rot: Math.PI, tex: 'graf_robots.webp' });
+decals.push({ x: 87, z: 98, y: 1.35, w: 2.3, h: 1.87, rot: Math.PI, tex: 'graf_robots2.webp' });
+decals.push({ x: 35, z: 62, y: 1.3, w: 2.1, h: 1.81, rot: Math.PI, tex: 'graf_jack2.webp' });
 
 // Décoration intérieure (planches Gemini de Chris, 06/12, tools/cut-green.py) : tableaux, posters, tapisseries, horloges,
 // fenêtres intérieures, extincteurs… inner: true → vérifié par le test (jamais derrière un meuble ni sur un interrupteur).
