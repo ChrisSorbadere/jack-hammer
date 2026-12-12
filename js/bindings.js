@@ -16,6 +16,7 @@ export const ACTIONS = [
   { id: 'melee', label: 'Coup de crosse', keys: ['KeyV', null] },
   { id: 'grenade', label: 'Lancer une grenade', keys: ['KeyG', 'Mouse1'] },
   { id: 'jetpack', label: 'Jetpack (allumer / éteindre)', keys: ['KeyJ', null] },
+  { id: 'flashlight', label: 'Lampe torche', keys: ['KeyL', null] },
   { id: 'nightvision', label: 'Vision nocturne (allumer / éteindre)', keys: ['KeyN', null] },
   { id: 'holo', label: 'Leurre holographique', keys: ['KeyH', null] },
   { id: 'stim', label: 'Stimulant', keys: ['KeyX', null] },

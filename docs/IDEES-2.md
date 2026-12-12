@@ -5,7 +5,7 @@ battent entre eux, réactions à la douleur), Selaco (IA qui se parle, destructi
 cartes immenses et secrètes), Turbo Overkill (améliorations, niveaux secrets, mode sans fin), articles sur le « game feel »
 (arrêt sur image, réactions aux coups) et sur le guidage du joueur (repères, lumière, fil d'Ariane).
 Les lots 1 à 12 de docs/IDEES.md sont faits ; le 13 (musique) attend les MP3.
-**Lots 14 à 20 faits le 11/12 (T42 à T48, v0.57.0 à v0.63.0).** Lot 20 : améliorations automatiques selon le rang (décision de Chris). Les lots 21 à 25 ne sont pas encore validés.
+**Lots 14 à 21 faits les 11 et 12/12 (T42 à T49, v0.57.0 à v0.64.0).** Lot 20 : améliorations automatiques selon le rang (décision de Chris). Les lots 22 à 25 ne sont pas encore validés.
 
 Contrainte : l'iMac de Chris (Radeon 512 Mo). Tout ce qui suit est de la logique de jeu, du son ou des effets légers ;
 rien n'ajoute de lumière dynamique en nombre, d'ombre ou de post-traitement lourd (sauf la lampe torche : une seule lumière).

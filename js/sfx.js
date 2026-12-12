@@ -1,6 +1,9 @@
 // Sons du jeu : enregistrements libres de droits (assets/sfx, voir LICENCES.txt),
 // avec repli sur des sons synthétisés tant qu'un fichier n'est pas chargé.
+import { REVERBS } from './mood.js';
 let ctx = null, master = null, noiseBuf = null;
+let bus = null;                 // T49 : bruitages (avec écho possible) ; voix, ambiances et jetpack vont directement à master
+const verbs = {};               // T49 : réverbérations créées à la demande (type → gain d'écho)
 // Volumes (0-1) : effets, musique, répliques ; mémorisés
 export const sfx = { volume: 0.7, music: 0.6, voice: 0.9 };
 try { const v = JSON.parse(localStorage.getItem('jh-volume') || '{}'); for (const k of ['volume', 'music', 'voice']) if (v[k] >= 0 && v[k] <= 1) sfx[k] = v[k]; } catch {}
@@ -62,6 +65,7 @@ function ac() {
     if (!AC) return null;
     ctx = new AC();
     master = ctx.createGain(); master.gain.value = sfx.volume; master.connect(ctx.destination);
+    bus = ctx.createGain(); bus.connect(master);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -71,6 +75,29 @@ function ac() {
   return ctx;
 }
 export function unlockAudio() { ac(); }
+
+// T49 : écho (tunnels, parking, grands halls) — réponse impulsionnelle calculée (bruit qui décroît), fondu entre les lieux
+function impulse(time) {
+  const n = Math.floor(ctx.sampleRate * time), b = ctx.createBuffer(2, n, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = b.getChannelData(c);
+    for (let i = 0; i < n; i++) { const k = i / n; d[i] = (Math.random() * 2 - 1) * Math.pow(1 - k, 2.6) * (i < 40 ? i / 40 : 1); }
+  }
+  return b;
+}
+let verbNow = null;
+export function reverb(kind) {
+  if (!ctx || kind === verbNow) return;
+  verbNow = kind;
+  if (kind && REVERBS[kind] && !verbs[kind]) {
+    const cv = ctx.createConvolver(); cv.buffer = impulse(REVERBS[kind].time);
+    const g = ctx.createGain(); g.gain.value = 0;
+    bus.connect(cv).connect(g).connect(master);
+    verbs[kind] = g;
+  }
+  for (const [k, g] of Object.entries(verbs)) g.gain.setTargetAtTime(k === kind ? REVERBS[k].wet : 0, ctx.currentTime, 0.35);
+}
+export const reverbNow = () => verbNow;
 
 async function loadAll() {
   const files = new Set([...Object.values(BANK).flatMap(b => b.files), 'jetloop', ...Object.keys(AMBIENCES).map(k => 'amb_' + k)]);
@@ -88,7 +115,7 @@ function noise(t, dur, freq, gain, type = 'lowpass') {
   const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq;
   const g = ctx.createGain();
   g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  s.connect(f).connect(g).connect(master);
+  s.connect(f).connect(g).connect(bus);
   s.start(t, Math.random() * 0.5); s.stop(t + dur);
 }
 function tone(t, dur, f0, f1, gain, type = 'sine') {
@@ -96,7 +123,7 @@ function tone(t, dur, f0, f1, gain, type = 'sine') {
   o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
   const g = ctx.createGain();
   g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  o.connect(g).connect(master); o.start(t); o.stop(t + dur);
+  o.connect(g).connect(bus); o.start(t); o.stop(t + dur);
 }
 
 // Joue un son ; volume (0-1) et délai facultatifs
@@ -110,7 +137,7 @@ export function play(name, { volume = 1, delay = 0 } = {}) {
     const s = ctx.createBufferSource(); s.buffer = buf;
     s.playbackRate.value = (b.rate || 1) * (1 + (Math.random() - 0.5) * 2 * (b.pitch || 0));
     const g = ctx.createGain(); g.gain.value = (b.gain ?? 1) * volume;
-    s.connect(g).connect(master);
+    s.connect(g).connect(bus);
     s.start(ctx.currentTime + delay);
     if (name === 'shotgun') play('pump', { delay: 0.42 });
     if (b.then) play(b.then, { volume, delay: delay + b.after });
@@ -140,6 +167,16 @@ function synth(name, t) {
     // T46 : voix des robots — déclic radio, puis babil électronique (si pas de synthèse vocale)
     case 'chirp': noise(t, 0.05, 2500, 0.25, 'bandpass'); tone(t + 0.02, 0.05, 1900, 1400, 0.1, 'square'); break;
     case 'babble': { let u = t + 0.06; for (let k = 0; k < 9; k++) { const f = 260 + Math.random() * 520, d = 0.05 + Math.random() * 0.07; tone(u, d, f, f * (0.75 + Math.random() * 0.6), 0.14, k % 2 ? 'square' : 'sawtooth'); u += d + 0.015; } break; }
+    // T49 : sons inquiétants (salles calmes, pannes) et néon qui grésille
+    case 'creak': tone(t, 1.3, 95, 70, 0.07, 'sawtooth'); tone(t + 0.15, 1.0, 190, 150, 0.03, 'sawtooth'); noise(t, 1.2, 400, 0.03, 'bandpass'); break;
+    case 'drip': tone(t, 0.09, 1800, 700, 0.12, 'sine'); tone(t + 0.6 + Math.random() * 0.5, 0.08, 1700, 650, 0.07, 'sine'); break;
+    case 'clank': noise(t, 0.5, 600, 0.22); tone(t, 0.7, 140, 90, 0.08, 'triangle'); noise(t + 0.25, 0.4, 500, 0.1); break;
+    case 'groan': tone(t, 2.2, 55, 42, 0.12, 'sawtooth'); tone(t + 0.3, 1.8, 82, 60, 0.05, 'square'); break;
+    case 'steps': for (let k = 0; k < 4; k++) noise(t + k * 0.42, 0.12, 260, 0.12); break;
+    case 'buzz': tone(t, 0.18, 120, 118, 0.05, 'sawtooth'); noise(t, 0.12, 3200, 0.04, 'highpass'); break;
+    case 'powerdown': tone(t, 1.6, 220, 30, 0.2, 'sawtooth'); noise(t, 0.4, 900, 0.25); break;
+    case 'powerup': tone(t, 1.2, 40, 240, 0.14, 'sawtooth'); tone(t + 0.9, 0.2, 900, 900, 0.06, 'square'); break;
+    case 'torch': noise(t, 0.04, 3000, 0.25, 'highpass'); tone(t, 0.04, 2400, 1800, 0.08, 'square'); break;
     case 'heal': tone(t, 0.5, 500, 900, 0.12, 'sine'); tone(t + 0.1, 0.4, 750, 1200, 0.08, 'triangle'); break;
     case 'zap': tone(t, 0.25, 1800, 120, 0.25, 'sawtooth'); noise(t, 0.2, 4000, 0.2, 'bandpass'); break;
     case 'rocket': noise(t, 0.6, 900, 0.5); break;

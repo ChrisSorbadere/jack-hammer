@@ -62,6 +62,8 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   vers un niveau `secret: true, after: 'id du niveau d'origine'` (dans LEVELS, pas dans CAMPAIGN), cachée DANS un secret.
   Combat (T42-T48) : robots sonnés et exécutions, jauge de style et rang S-D, robots qui s'entretuent et qui parlent, décor cassable
   automatique (écrans, plantes, chaises, cartons…), améliorations d'armes selon le rang (tir secondaire, touche R) : rien à déclarer dans un niveau.
+  Ambiance (T49) : pannes de courant `{ power: false, zone, time }` / `{ power: true, zone }` dans les déclencheurs (Jack a une lampe torche, touche L) ;
+  zones `eerie: true` (salles calmes et inquiétantes) et `reverb: 'tunnel' | 'parking' | 'hall'` ; lampes qui grésillent : automatique (`flicker` sur une lampe).
   Objet sonore utilisable : `use: { sound: 'musicbox', say }` (boîte à musique : remontage puis un air au hasard).
   Nouvelle ambiance à partir d'un WAV de Chris : `python3 tools/make-loop.py source.wav assets/sfx/amb_<nom>.mp3`, puis l'ajouter à AMBIENCES
   et incrémenter ASSET_CACHE dans sw.js si un fichier existant est remplacé.

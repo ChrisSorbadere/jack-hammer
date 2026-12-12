@@ -313,6 +313,14 @@ Test : tests/decor-partout.test.js + tests/t47-decor.spec.js
 - [x] Tir secondaire (nouvelle touche R, configurable) : double canon (2 cartouches, 16 plombs), rafale perforante (3 balles qui traversent jusqu'à 3 robots), roquette téléguidée (plus lente, elle suit le point visé) ; « +R » à côté du nom de l'arme quand il existe
 Test : tests/upgrades.test.js + tests/t48-ameliorations.spec.js
 
+### T49 — Ambiance et frissons (lot 21 de docs/IDEES-2.md)
+- [x] Lampe torche toujours en poche (nouvelle touche L) : une seule lumière (projecteur), toujours dans la scène, allumée ou non (pas de recompilation des matériaux)
+- [x] Lampes qui grésillent : 14 % des lampes intérieures (toujours les mêmes ; `flicker: true/false` sur une lampe, `def.flicker` pour la part), rafales de ratés, bourdonnement de près
+- [x] Pannes de courant déclenchées : action `{ power: false, zone, time }` (zone omise : tout le niveau), `{ power: true, zone }` ; lampes et plafonniers éteints, lumière de secours rouge très sombre, conseil de la lampe torche, sauvegardé (js/mood.js)
+- [x] Salles calmes et inquiétantes : zone `eerie: true` (et toute zone sans courant) — grincements, gouttes, coups lointains, pas, gémissements de métal, seulement quand aucun robot en alerte n'est proche
+- [x] Écho : zone `reverb: 'tunnel' | 'parking' | 'hall'` (tunnel par défaut pour l'ambiance métro) ; réverbération calculée, fondu entre les lieux ; seuls les bruitages résonnent (pas la voix de Jack) ; parking du niveau 1 : écho et sons inquiétants
+Test : tests/mood.test.js + tests/t49-ambiance.spec.js
+
 ## Phase 4 — Contenu
 Niveaux construits par la tâche planifiée du samedi matin (un niveau par semaine), sans montrer le plan à Chris.
 Pour chaque niveau : 1) plan et solution dans docs/spoilers/niveau-N.md, 2) construction zone par zone, 3) tests, 4) Chris joue et signale les problèmes, 5) ajustements.
@@ -387,6 +395,7 @@ Critères : 8.1, 8.15
 - 11/12 : lot 16 → T44 (v0.59.0). Comme dans Doom, deux robots du même modèle ne se querellent pas (ils encaissent quand même). Lots 14 à 16 faits.
 - 11/12 : Chris confie les lots 17 à 20 ; améliorations d'armes (lot 20) automatiques. Lot 17 → T45 (v0.60.0). La patte arrachée n'est pas un vrai démembrement (les modèles n'ont pas de pattes séparables) : le robot penche et boite, et des débris volent.
 - 11/12 : lot 18 → T46 (v0.61.0). Les cris des robots sont en français (interface) ; la voix dépend des voix installées (sous Linux Mint : speech-dispatcher / espeak, déjà très robotique).
-- 11/12 : T7 et T12h ont échoué une fois dans la suite complète (délai dépassé, réplique de départ encore affichée) et passent seuls 3 fois sur 3 : aléa de charge, à surveiller.
+- 11/12 : T7 et T12h échouaient parfois dans la suite complète ; cause trouvée le 12/12 (voir PIEGES : robot rendu passif pendant son annonce de tir), corrigée en T49.
 - 11/12 : lot 19 → T47 (v0.62.0). Pas de bouteilles : aucun modèle de bouteille dans les kits ; les fruits et les livres les remplacent.
 - 11/12 : lot 20 → T48 (v0.63.0). Pas d'établi ni de ferraille (décision de Chris : automatique selon le rang). Lots 17 à 20 faits.
+- 12/12 : lot 21 → T49 (v0.64.0). Pas de panne de courant ajoutée au niveau 1 (pour ne pas changer un niveau déjà joué) : la mécanique est prête pour le niveau 2.

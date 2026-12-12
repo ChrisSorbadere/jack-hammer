@@ -526,7 +526,7 @@ export default {
   wallTop: 13,
   zones: {
     rue: { fog: [0x2a2433, 28, 100], hemi: [0xc8b0c8, 0x2a2420, 0.8], moon: 0.55, ambience: 'out' },
-    parking: { fog: [0x0b0d10, 6, 40], hemi: [0xa0a8b0, 0x18181a, 0.5], moon: 0.1, ambience: 'metro' },
+    parking: { fog: [0x0b0d10, 6, 40], hemi: [0xa0a8b0, 0x18181a, 0.5], moon: 0.1, ambience: 'metro', reverb: 'parking', eerie: true },   // T49 : écho, sons inquiétants
     bureaux: { wallTex: 'beige_wall_001.jpg', ceilTex: 'roof_plates.png', fog: [0x15171b, 14, 60], hemi: [0xe8ecf4, 0x34322c, 0.8], moon: 0.2, ambience: 'in' },
     toits: { fog: [0x352b40, 35, 120], hemi: [0xb8c0e8, 0x2a2430, 0.9], moon: 0.7, ambience: 'toits' },
   },

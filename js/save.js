@@ -30,7 +30,8 @@ export function snapshot(g) {
     drops: g.pickups.filter(o => o.dropped && !o.taken).map(o => ({ type: o.type, x: o.x, z: o.z })),   // butin lâché, pas encore ramassé
     stashes: (g.usables ?? []).filter(u => u.searched).map(u => u.x + ',' + u.z),                       // cachettes déjà fouillées
     automap: g.automap?.save(),
-    style: g.style?.save(),                                                                              // T43 : points de style du niveau
+    style: g.style?.save(),
+    power: g.power?.save(),                                                                              // T49 : pannes de courant                                                                              // T43 : points de style du niveau
     returnAfter: g.returnAfter ?? null,                                                                   // T41 : après un niveau secret
     arenas: g.arenas?.save(),                                                                            // T40                                                                          // T39
     // T34 : charges et mines posées
@@ -79,6 +80,7 @@ export function restore(g, d, hooks = {}) {
   for (const u of g.usables ?? []) if ((d.stashes ?? []).includes(u.x + ',' + u.z)) { u.searched = true; hooks.searched?.(u); }
   if (d.automap && g.automap) g.automap.load(d.automap);
   if (d.style && g.style) g.style.load(d.style);
+  if (d.power && g.power) g.power.load(d.power);
   g.returnAfter = d.returnAfter ?? null;
   if (d.arenas && g.arenas) g.arenas.load(d.arenas);
   if (d.explosives && g.charges) {

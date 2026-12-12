@@ -16,6 +16,7 @@ test('T12h — meubles : distributeur (santé), borne d\'arcade qui s\'allume', 
     // distributeur (18, 11.2), face au hall
     await J(() => { const j = window.__jh, p = j.player; p.x = 18; p.z = 9.4; p.y = 0.2; p.yaw = Math.PI; j.stats.health = 50; });
     await pg.waitForTimeout(200);
+    await J(() => { window.__jh.voice.rng = () => 0; });          // réplique du distributeur : 80 % des fois en jeu, toujours ici
     await pg.keyboard.press('KeyE');
     await pg.waitForTimeout(300);
     assert.equal(await J(() => window.__jh.stats.health), 60, '+10 santé');

@@ -594,7 +594,7 @@ export class Enemy {
       this.stagShown = stag;
     }
     // T45 : l'œil s'allume pendant l'annonce du tir
-    const aiming = this.aimT != null && !this.dead && !this.frozen;
+    const aiming = this.aimT != null && !!this.type && !this.dead && !this.frozen;   // (robot rendu passif en cours d'annonce : rien)
     if (aiming || this.eye?.visible) {
       if (!this.eye) { this.eye = new THREE.Sprite(eyeMaterial()); this.eye.renderOrder = 6; }
       if (this.eye.parent !== this.obj.parent && this.obj.parent) this.obj.parent.add(this.eye);

@@ -35,7 +35,8 @@ import { lineOfSight } from './ai.js';
 import { hitscan, spreadDirs, aimDir, explosionDamage, isHeadshot, HEADSHOT, steadySurface, raycastLevel } from './combat.js';
 import { createFx } from './fx.js';
 import { Projectiles } from './projectiles.js';
-import { play as sound, unlockAudio, jetLoop, ambience, playVoice, sfx } from './sfx.js';
+import { play as sound, unlockAudio, jetLoop, ambience, playVoice, sfx, reverb } from './sfx.js';
+import { flickers, flickerLevel, FLICKER_SHARE, Power, blackout, nextEerie, reverbFor } from './mood.js';
 import { Chatter, CHATTER, speaker } from './chatter.js';
 import { VoicePicker } from './voice.js';
 import { playMusic, musicDuck } from './music.js';
@@ -53,7 +54,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.63.0';
+export const VERSION = '0.64.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -136,9 +137,41 @@ function placeLights(lights, p) {
   const { pool, picker } = lights.userData;
   picker.update(p).forEach((l, k) => {
     const pl = pool[k];
+    pl.userData.src = l;                               // T49 : intensité réglée à chaque image (grésillement, panne)
     if (!l) { pl.intensity = 0; return; }
-    pl.position.set(l.x, l.y, l.z); pl.color.setHex(l.color); pl.intensity = l.intensity; pl.distance = l.distance;
+    pl.position.set(l.x, l.y, l.z); pl.color.setHex(l.color); pl.intensity = l.intensity * lampLevel(l); pl.distance = l.distance;
   });
+}
+// T49 : niveau d'une lampe (0 à 1) — coupée par une panne, ou qui grésille
+function lampLevel(l) {
+  if (G?.power?.isOff(l.zone)) return 0;
+  return l.flick ? flickerLevel(G?.time ?? 0, l.idx) : 1;
+}
+const GLOW = new THREE.Color();
+function lampsFrame() {
+  for (const pl of G.lights.userData.pool) { const l = pl.userData.src; if (l) pl.intensity = l.intensity * lampLevel(l); }
+  let buzz = null, bd = 7;
+  for (const l of G.lights.userData.list) {
+    if (l.broken || !l.glow || !(l.flick || G.power.off.size)) continue;
+    const k = lampLevel(l), q = Math.round(k * 10) / 10;
+    if (q !== l.glowK) { l.glowK = q; l.glow.material.color.copy(GLOW.copy(l.glowBase).multiplyScalar(Math.max(0.1, q))); }
+    if (l.flick && k < 0.2) { const d = Math.hypot(l.x - player.x, l.z - player.z); if (d < bd) { bd = d; buzz = l; } }
+  }
+  if (buzz && (G.buzzT = (G.buzzT ?? 0) - 1 / 60) <= 0) { G.buzzT = 0.22; sound('buzz', { volume: 1 - bd / 7 }); }
+}
+// T49 : lampe torche — une seule lumière, toujours dans la scène (allumer ne recompile aucun matériau)
+const TORCH = { intensity: 14, distance: 26, angle: 0.48, penumbra: 0.55 };
+const torch = new THREE.SpotLight(0xfff2d8, 0, TORCH.distance, TORCH.angle, TORCH.penumbra, 1.2);
+scene.add(torch, torch.target);
+let torchOn = false;
+function torchFrame() {
+  const on = torchOn && (state === 'playing' || state === 'paused');
+  torch.intensity = on ? TORCH.intensity : 0;
+  if (!on) return;
+  const d = aimDir(player.yaw, player.pitch);
+  torch.position.set(camera.position.x + Math.cos(player.yaw) * 0.18, camera.position.y - 0.15, camera.position.z - Math.sin(player.yaw) * 0.18);
+  torch.target.position.set(camera.position.x + d.x * 10, camera.position.y + d.y * 10, camera.position.z + d.z * 10);
+  torch.target.updateMatrixWorld();
 }
 // Thème de la zone courante (brouillard, lumière d'ambiance) ; la distance de vue suit le brouillard
 function applyTheme(g) {
@@ -171,11 +204,15 @@ function buildLights(lvl) {
   const list = (lvl.def.lights || []).map(l => ({ ...l }));
   group.userData.list = list;
   group.userData.picker = new LightPool(list, LIGHT_POOL);
-  for (const l of list) {
+  list.forEach((l, idx) => {
     const cell = cellAt(lvl, Math.floor(l.x / lvl.cell), Math.floor(l.z / lvl.cell));
     const kind = bulbKind(l, cell);
     l.kind = kind; l.ceil = cell.baseCeil;
+    // T49 : zone (pannes de courant) et lampes qui grésillent (jamais dehors, sauf l.flicker)
+    l.idx = idx; l.zone = cell.zone ?? null;
+    l.flick = flickers({ ...l, kind: Number.isFinite(cell.ceil) ? kind : 'street' }, idx, lvl.def.flicker ?? FLICKER_SHARE);
     const glow = new THREE.Color(l.color).lerp(new THREE.Color(0xffffff), 0.55);
+    l.glowBase = glow.clone();
     if (kind === 'ceiling') {          // plafonnier : dalle lumineuse sous le plafond, dans son cadre
       const lamp = new THREE.Group();
       lamp.add(new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.05, 0.8), new THREE.MeshLambertMaterial({ color: 0x9a9ea6 })));
@@ -186,7 +223,7 @@ function buildLights(lvl) {
       const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), new THREE.MeshBasicMaterial({ color: glow }));
       bulb.position.set(l.x, l.y, l.z); group.add(bulb); l.glow = bulb;
     }
-  }
+  });
   return group;
 }
 
@@ -446,7 +483,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   fx.clear();                        // impacts et taches du niveau précédent
   mapOpen = false; ui.map && (ui.map.hidden = true);
   const g = { def, level, world, worldMeshes, enemies: [], projectiles: new Projectiles(), grenades: new Grenades(), charges: new Grenades({ contact: false }), mines: new Mines(), delayed: [], mixers: [], group, levelMesh, pickups: [],
-    triggers: new Triggers(def.triggers, level.cell), barrels: [], blasts: [], lights, lightT: 0, time: 0, kills: 0, difficulty: D.id, usables: [], style: new StyleMeter(),
+    triggers: new Triggers(def.triggers, level.cell), barrels: [], blasts: [], lights, lightT: 0, time: 0, kills: 0, difficulty: D.id, usables: [], style: new StyleMeter(), power: new Power(),
     culler: new Culler() };
   // masquage par les murs : chaque objet est rangé dans un support qu'on cache quand l'œil ne le voit pas
   const cullable = (m, r, h) => {
@@ -603,7 +640,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   deathT = -1; recoil = 0; kickT = -1; shake = 0; punch = 0; punchYaw = 0; throwT = -1;
   refreshHud();
   chatter.reset(); robotSubEl.classList.remove('show'); robotSubT = 0;      // T46 : les robots du niveau précédent se taisent
-  Object.assign(window.__jh, { def, player, level, world, enemies: g.enemies, weapons, projectiles: g.projectiles, getDecoy: () => G.decoy, automap: g.automap, arenas: g.arenas, breath: g.breath, getMounted: () => G.mounted, style: g.style, chatter, getChat: () => G.lastChat, trains: g.trains, grenades: g.grenades, charges: g.charges, mines: g.mines, targets: g.targets, broken: g.broken, mirrors: g.mirrors, stats, pickups: g.pickups, triggers: g.triggers, barrels: g.barrels });
+  Object.assign(window.__jh, { def, player, level, world, enemies: g.enemies, weapons, projectiles: g.projectiles, getDecoy: () => G.decoy, automap: g.automap, arenas: g.arenas, breath: g.breath, getMounted: () => G.mounted, style: g.style, chatter, voice, power: g.power, lights: g.lights, getTorch: () => torchOn, getEerie: () => G.lastEerie, torch, getChat: () => G.lastChat, trains: g.trains, grenades: g.grenades, charges: g.charges, mines: g.mines, targets: g.targets, broken: g.broken, mirrors: g.mirrors, stats, pickups: g.pickups, triggers: g.triggers, barrels: g.barrels });
   return g;
 }
 
@@ -863,6 +900,7 @@ input.onAction = a => {
     refreshJet();
   }
   if (a === 'altfire') altFire();                     // T48
+  if (a === 'flashlight' && state === 'playing') { torchOn = !torchOn; sound('torch'); }   // T49
   if (a === 'fire' && weapons.empty) {
     sound('empty'); say(weapons.current === 'rocket' ? 'Plus de roquettes !' : 'Plus de munitions !');
     if (weapons.fallback()) { sound('switch'); refreshHud(); }        // T31 : on reprend une arme chargée (au pire le pistolet)
@@ -1959,6 +1997,7 @@ function step() {
   }
   G.time += STEP;
   G.style.update(STEP);
+  for (const z of G.power.update(STEP)) powerChanged(true, z);           // T49 : le courant revient
   chatter.update(STEP);
   // T46 : plusieurs robots sur Jack en même temps — « Il est seul ! »
   if ((G.aloneT = (G.aloneT ?? 0) - STEP) <= 0) {
@@ -2101,6 +2140,15 @@ function runAction(a) {
   if (a.sound) sound(a.sound);
   if (a.shake) shake = Math.max(shake, a.shake);
   if (a.train) for (const t of G.trains) if (t.id === a.train) t.on = a.on !== false;   // T41 : la rame démarre ou s'arrête
+  if (G.power.act(a)) powerChanged(a.power, a.zone);                                // T49 : panne de courant
+}
+function powerChanged(on, zone) {
+  sound(on ? 'powerup' : 'powerdown');
+  placeLights(G.lights, player);
+  if (on) return;
+  shake = Math.max(shake, 0.15);
+  const here = zoneAt(G.level, player.x, player.z);
+  if (!torchOn && (zone == null || zone === here) && !G.torchTip) { G.torchTip = true; say('Panne de courant ! Lampe torche : touche L.', 3.5); }
 }
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -2136,7 +2184,19 @@ function frame(now) {
     G.culler.update(G.level, { x: player.x, y: player.y + (player.eye ?? PLAYER.eye), z: player.z }, G.fresh || cullAll ? Infinity : 60);
     cullAll = false;
     G.mirrors.update(player, camera);
-    G.theme = blend(G.theme, themeFor(G.def, zoneAt(G.level, player.x, player.z)), 1 - Math.exp(-dt * 1.5));
+    const zn = zoneAt(G.level, player.x, player.z), zdef = G.def.zones?.[zn] ?? {}, dark = G.power.isOff(zn);
+    G.theme = blend(G.theme, dark ? blackout(themeFor(G.def, zn)) : themeFor(G.def, zn), 1 - Math.exp(-dt * (dark ? 4 : 1.5)));
+    // T49 : lampes (grésillement, panne), lampe torche, sons inquiétants, écho
+    lampsFrame(); torchFrame();
+    const calm = state === 'playing' || state === 'paused';
+    if ((zdef.eerie || dark) && state === 'playing') {
+      if ((G.eerieT = (G.eerieT ?? 3) - dt) <= 0) {
+        // seulement au calme : aucun robot en alerte tout près
+        if (G.enemies.some(e => !e.dead && !e.hidden && e.state !== 'idle' && Math.hypot(e.x - player.x, e.z - player.z) < 20)) G.eerieT = 3;
+        else { const n = nextEerie(); G.eerieT = n.wait; sound(n.sound, { volume: 0.7 }); G.lastEerie = n.sound; }
+      }
+    } else G.eerieT = 3;
+    reverb(calm ? reverbFor(zdef, themeFor(G.def, zn).ambience) : null);
     applyTheme(G);
     // T37 : vision nocturne (lumière d'ambiance forte + image verte) ; stimulant (bords rouges) ; leurre qui scintille
     const nv = !!player.items?.on.nightvision;

@@ -1,4 +1,4 @@
-# Passation — Jack Hammer (état au 11/12/2026, v0.63.0)
+# Passation — Jack Hammer (état au 11/12/2026, v0.64.0)
 
 Document pour reprendre le travail dans une **nouvelle conversation**, sans relire tout l'historique.
 À lire après CLAUDE.md (règles) ; le détail est dans PLAN.md (tâches et « Écarts »), PIEGES.md (erreurs à ne pas refaire)
@@ -13,8 +13,8 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 ## 2. Comment travailler (rappel des points qui coûtent cher)
 - Tout en français ; répliques du héros en anglais. Test d'abord, zéro régression, commits « Txx — … ».
 - À chaque version : VERSION (js/main.js) + CACHE_VERSION (sw.js) ; tout nouveau .js dans ASSETS de sw.js.
-- `npm test` (logique pure, ~2 s, 239 tests). Specs navigateur : `node --test --test-concurrency=1 tests/*.spec.js`
-  (55 specs, **plus de 13 minutes** : la lancer en arrière-plan avec un fichier journal, et ne jamais en lancer deux à la fois).
+- `npm test` (logique pure, ~2 s, 243 tests). Specs navigateur : `node --test --test-concurrency=1 tests/*.spec.js`
+  (56 specs, **plus de 13 minutes** : la lancer en arrière-plan avec un fichier journal, et ne jamais en lancer deux à la fois).
 - Après le push : `gh api "repos/ChrisSorbadere/jack-hammer/actions/runs?per_page=1"` → vérifier « success ».
 - Captures pour juger un rendu : petits scripts Playwright jetables (`?test&god&level=centre-ville`, robots passifs avec
   `e.type = null` avant « Nouvelle partie », placer `window.__jh.player`), à ne pas committer.
@@ -57,6 +57,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 | Robots qui parlent (T46) | js/chatter.js, main.js robotTalk, #robotsub | voix speechSynthesis française (sinon babil) ; `chatter.rng` réglable dans les tests |
 | Décor cassable (T47) | breakables.js propBreak/propTarget, main.js breakProp | écrans, plantes, chaises, cartons, fruits, livres, lampes : rien à déclarer dans les niveaux ; G.broken.props |
 | Améliorations d'armes (T48) | js/upgrades.js, weapons.js specOf/tryAlt, main.js altFire/showUpgrades | selon le rang en fin de niveau ; tir secondaire touche R ; carry.upgrades |
+| Ambiance (T49) | js/mood.js, sfx.js reverb(), main.js lampsFrame/torchFrame/powerChanged | lampe torche L ; `power` dans les déclencheurs ; zones `eerie`, `reverb` |
 | Sons de Chris | js/sfx.js | amb_toits, feux d'artifice (victoire), boîte à musique (`use: { sound: 'musicbox' }`) |
 
 ## 4. Outils de préparation des images et des sons (tools/)
@@ -88,8 +89,8 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
   (musique dynamique, dès les MP3).
 - **Idées, 2ᵉ série (11/12, rien de validé)** : comparaison avec Doom Eternal, Ultrakill, Doom, Selaco, Cultic, Turbo Overkill →
   12 lots (14 à 25) dans **docs/IDEES-2.md**. **Lots 14 à 20 faits (T42-T48, v0.57.0-0.63.0)** : exécutions, jauge de style et rang S-D, robots qui
-  s'entretuent, combat lisible, robots qui parlent, décor cassable, améliorations d'armes (automatiques selon le rang). Restent :
-  ambiance (lampe torche, pannes), repères, notes à lire, mode survie, fluidité (résolution auto, KTX2). Tous légers pour l'iMac.
+  s'entretuent, combat lisible, robots qui parlent, décor cassable, améliorations d'armes (automatiques selon le rang), ambiance (lot 21, T49, v0.64.0). Restent :
+  repères, notes à lire, mode survie, fluidité (résolution auto, KTX2). Tous légers pour l'iMac.
   Le niveau 2 (samedi) doit utiliser les nouveautés : échelles, conduits bas, sol toxique + bottes, charges/mines, nouveaux robots + 1 mini-boss,
   par/bonus, bouches d'incendie… (voir CLAUDE.md). Code de triche « jhstuff » pour tester tout l'arsenal. Demander à Chris son temps au niveau 1 pour ajuster `par`.
 - **Sons à demander à Chris** (synthétisés pour l'instant) : chasse d'eau, eau qui coule / jet, verre brisé, canette, bips d'arcade, néon qui grésille.
