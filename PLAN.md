@@ -80,7 +80,7 @@ Test : tests/jetpack.test.js + tests/t11-jetpack.spec.js
 - [x] Armes réalistes (Quaternius Ultimate Gun Pack : fusil à pompe, AK) ; carte-clé, trousses, munitions du Sci-Fi Essentials Kit
 - [x] Fusil à pompe Ithaca M37 texturé (CGTrader) ; lance-roquettes RPG (DissonantVoid) ; tirs des robots : Free Sci-Fi Blasters
 - [x] Carcasses du soldat et de la brute : restent des obstacles
-- [ ] Ambiances de qualité : rawAmbience « Free City Ambiences » / Sonniss GDC à recevoir (reçues le 30/11 : rue, chantier, métro ; le 05/12 : toits ; manquent bureaux, parking, tunnels, égouts, centrale, hangars, tour de contrôle, vaisseau, arène)
+- [ ] Ambiances de qualité : rawAmbience « Free City Ambiences » / Sonniss GDC à recevoir (reçues le 30/11 : rue, chantier, métro ; le 05/12 : toits ; le 12/12 : bureaux, parking, hangar, salle de contrôle, vaisseau, arène ; manquent tunnels, égouts, centrale — les versions Muse répétaient un motif toutes les 6 s)
 - [x] Textures réalistes (Poly Haven) : 12 textures 1k dans assets/textures, réalistes par défaut, bouton « Textures » sur l'écran titre
 
 ### T12 — Secrets, destruction et accroupissement
@@ -416,3 +416,4 @@ Critères : 8.1, 8.15
 - 12/12 : T50 (v0.65.0). Les baies de bureaux w3_ ne sont pas « éclairées » (lit) : elles sortaient blanches.
 - 12/12 : T51 (v0.66.0). Le niveau 1 n'a d'intérieurs que la supérette et le café : les autres images (bar, pharmacie, boulangerie, laverie, électronique, saccagées) attendent les niveaux suivants.
 - 12/12 : T52 (v0.67.0). Les 74 répliques de Jack enregistrées par Chris (ElevenLabs) : silences de début et de fin retirés, volume égalisé (≈ −16 LUFS, de −27 à −13 à l'arrivée), MP3 mono 96 kb/s ; test : un fichier par réplique de voice.js. Dix-huit durent un peu plus de 3 s : sans gêne, le sous-titre suit la durée réelle.
+- 12/12 : T53 (v0.68.0). Ambiances générées par Chris avec Muse (Meta) : 6 sur 9 gardées. Ramenées à −20 LUFS comme les autres ; stéréo resserrée pour contrôle, vaisseau et arène (canaux en opposition de phase, −3 à −4 dB en mono). Tunnel, égouts, centrale refusés : même motif toutes les 6 s (mesuré par autocorrélation des bandes). En attendant, le niveau 2 peut utiliser `metro` pour ses tunnels.

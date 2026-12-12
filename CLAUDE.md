@@ -34,7 +34,7 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   écrans). Exemples de chaque mécanique : js/levels/test-street.js. D'autres kits Kenney CC0 (factory, space-station, city-commercial,
   food, modular-space…) se récupèrent sur le miroir GitHub shorepine/kenney (git sparse-checkout de 3d/<kit>, puis tools/glb2json.mjs ;
   les kits « mini-* » ont une texture Textures/colormap.png à copier à côté).
-- Ambiances sonores disponibles pour `zones.<zone>.ambience` : voir AMBIENCES dans js/sfx.js (out, in, chantier, metro, toits).
+- Ambiances sonores disponibles pour `zones.<zone>.ambience` : voir AMBIENCES dans js/sfx.js (out, in, chantier, metro, toits ; depuis le 12/12 : bureaux, parking, hangar, controle, vaisseau, arene).
   Meubles à portes (T27) : tout modèle avec des pièces « door… » (frigos, placards) s'ouvre avec E ; poubelles, cartons, bennes se fouillent (T23).
   Décor : `decals` (fenêtres, vitrines, affiches : images dans assets/decor, plaquées sur un mur plein, voir tests/niveau1.test.js) ;
   images de façade (rapports largeur/hauteur : WIN_ASPECT, SHOP, POSTER_ASPECT dans niveau-1.js) : 2e série du 12/12 (shop_*2, vitrine_*2, graf_*2,
