@@ -52,9 +52,10 @@ import { difficulty, keepEnemy, enemyHealth } from './difficulty.js';
 // premier niveau : celui de la campagne ; en test automatique, la rue d'essai (ou ?level=id)
 const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ?? '') ?? (new URLSearchParams(location.search).has('test') ? levelById('rue-essai') : null) ?? levelById(CAMPAIGN[0]);
 import { Input } from './input.js';
+import { Minimap } from './minimap.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.69.0';
+export const VERSION = '0.70.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -668,6 +669,7 @@ const ui = {
   jet: document.getElementById('st-jet'),
   gren: document.querySelector('#st-gren b'),
   map: document.getElementById('automap'),
+  mini: document.getElementById('minimap'),
   inv: document.getElementById('inv'),
   air: document.getElementById('air'), airBar: document.querySelector('#air i i'),
   style: document.getElementById('style'), styleLetter: document.querySelector('#style .rk b'), styleName: document.querySelector('#style .rk span'), styleBar: document.querySelector('#style > i > i'), styleWords: document.querySelector('#style ol'),
@@ -1398,6 +1400,20 @@ function onKill(e, how = {}) {
 }
 // --- T39 : carte automatique ---
 let mapOpen = false;
+// --- T55 : mini-carte à l'écran (option mémorisée, activée par défaut) ---
+const minimap = new Minimap(ui.mini);
+let miniOn = true;
+try { miniOn = localStorage.getItem('jh-minimap') !== '0'; } catch {}
+{
+  const box = document.getElementById('opt-minimap');
+  box.checked = miniOn;
+  box.addEventListener('change', () => { miniOn = box.checked; try { localStorage.setItem('jh-minimap', miniOn ? '1' : '0'); } catch {} });
+}
+function miniFrame() {
+  const show = miniOn && !mapOpen && !!G && !!player && (state === 'playing' || state === 'paused');
+  if (ui.mini.hidden === show) ui.mini.hidden = !show;
+  if (show && state === 'playing') minimap.draw(G.level, G.automap, G.world.keys, player);
+}
 const KEY_COLORS = { red: '#ff4030', blue: '#3a8aff', yellow: '#ffd020' };
 function drawMap() {
   const cv = ui.map, lvl = G.level, m = G.automap;
@@ -2339,6 +2355,7 @@ function frame(now) {
     renderer.clearDepth();
     renderer.render(vmScene, vmCamera);
   }
+  miniFrame();
   frames++; fpsT += dt;
   if (fpsT >= 0.5) {
     const fps = frames / fpsT;

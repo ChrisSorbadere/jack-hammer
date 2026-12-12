@@ -127,6 +127,7 @@
       <label for="sens">Sensibilité de la souris <output id="sens-out"></output></label>
       <input id="sens" type="range" min="0.25" max="3" step="0.05">
       <label class="check"><input id="invert" type="checkbox"> Inverser l'axe vertical</label>
+      <label class="check"><input id="opt-minimap" type="checkbox"> Mini-carte à l'écran</label>
       <label for="res">Résolution</label>
       <select id="res">
         <option value="0">Automatique (selon la qualité)</option>
@@ -162,6 +163,7 @@
   <ol id="inv" hidden aria-label="Inventaire"></ol>
   <div id="air" hidden><b>Air</b><i><i></i></i></div>
   <canvas id="automap" hidden aria-label="Carte du niveau"></canvas>
+  <canvas id="minimap" hidden aria-hidden="true"></canvas>
   <div id="style" hidden aria-hidden="true"><div class="rk"><b></b><span></span></div><i><i></i></i><ol></ol></div>
   <div id="boss" hidden><b></b><i><i></i></i></div>
   <svg id="hitmark" class="hitmark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l5 5M21 3l-5 5M3 21l5-5M21 21l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>

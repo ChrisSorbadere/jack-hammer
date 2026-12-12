@@ -359,6 +359,13 @@ Critères : 8.13, 8.18
 Critères : 8.1, 8.15
 - [x] fait
 
+### T55 — Mini-carte à l'écran (12/12, demande de Chris, à partir de l'idée 22 de docs/IDEES-2.md)
+But : un disque en haut à droite, centré sur Jack et qui tourne avec lui, montrant ce que la carte automatique (T39) a déjà révélé.
+Critères : tourne avec le regard (devant en haut) ; mêmes couleurs que la grande carte (portes de couleur, clés vues, sortie, sol toxique) ;
+cachée quand la grande carte est ouverte et hors du jeu ; option « Mini-carte à l'écran » (Options), activée par défaut, mémorisée (jh-minimap) ;
+coût négligeable (calque hors écran refait seulement quand la carte change, une copie tournée par image).
+- [x] fait (v0.70.0) — js/minimap.js, tests/minimap.test.js, tests/t55-minicarte.spec.js
+
 ## Écarts
 - 29/11 : T5 faite avant T3-T4 (packs Kenney reçus).
 - 29/11 : Chris mesure 31-37 i/s en pleine action sur PC (Linux Mint, Intel intégré). Ajout d'un réglage Qualité (Basse/Moyenne/Haute) ; ombres dynamiques réservées à « Haute » (la lumière ponctuelle à ombre coûtait 6 rendus par image). Objectif : 60 i/s en Moyenne. Mesure de performance à refaire à chaque phase.
@@ -418,3 +425,4 @@ Critères : 8.1, 8.15
 - 12/12 : T52 (v0.67.0). Les 74 répliques de Jack enregistrées par Chris (ElevenLabs) : silences de début et de fin retirés, volume égalisé (≈ −16 LUFS, de −27 à −13 à l'arrivée), MP3 mono 96 kb/s ; test : un fichier par réplique de voice.js. Dix-huit durent un peu plus de 3 s : sans gêne, le sous-titre suit la durée réelle.
 - 12/12 : T53 (v0.68.0). Ambiances générées par Chris avec Muse (Meta) : 6 sur 9 gardées. Ramenées à −20 LUFS comme les autres ; stéréo resserrée pour contrôle, vaisseau et arène (canaux en opposition de phase, −3 à −4 dB en mono). Tunnel, égouts, centrale refusés : même motif toutes les 6 s (mesuré par autocorrélation des bandes). En attendant, le niveau 2 peut utiliser `metro` pour ses tunnels.
 - 12/12 : T54 (v0.69.0). Tunnel, égouts, centrale refaits par Chris (Muse, v2) : plus de motif répété (ressemblance 0,04), mais fond très plat (écart de volume 0,1 LU) ; les égouts n'ont presque plus de gouttes. Gardés ; stéréo resserrée (canaux décorrélés). Toutes les ambiances prévues sont là.
+- 12/12 : T55 (v0.70.0). Chris préfère une mini-carte aux autres repères de l'idée 22 (noms des lieux, lumières qui guident, indice de Jack : non retenus pour l'instant).
