@@ -3,9 +3,10 @@
 import street from './test-street.js';
 import niveau1 from './niveau-1.js';
 import secret1 from './secret-1.js';
+import niveau2 from './niveau-2.js';
 
-export const LEVELS = [street, niveau1, secret1];
-export const CAMPAIGN = ['centre-ville'];
+export const LEVELS = [street, niveau1, secret1, niveau2];
+export const CAMPAIGN = ['centre-ville', 'metro'];
 export const levelById = id => LEVELS.find(l => (l.id ?? l.name) === id) ?? null;
 export function nextLevel(id) {
   const k = CAMPAIGN.indexOf(id);

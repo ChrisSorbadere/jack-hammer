@@ -343,6 +343,7 @@ Un niveau trop gros pour une séance : continuer la semaine suivante ; tant qu'i
 ### T16 — Niveau 1 : centre-ville envahi (rue, bureaux, parking souterrain, toits)
 - [x] fait (05/12, v0.31.0 : js/levels/niveau-1.js, id `centre-ville` ; solution dans docs/spoilers/niveau-1.md)
 ### T17 — Niveau 2 : métro et souterrains (station, tunnels, égouts, centrale)
+- [x] fait (12/12, v0.72.0 : js/levels/niveau-2.js, id `metro` ; solution dans docs/spoilers/niveau-2.md)
 ### T18 — Niveau 3 : spatioport (hangars, tour de contrôle, entrepôts, quais)
 ### T19 — Niveau 4 : vaisseau-mère (soute, couloirs, salle des machines, arène)
 ### T20 — Boss : commandant de l'invasion (arène)
@@ -434,3 +435,4 @@ aide `robot()` (js/robots.js) pour les niveaux.
 - 12/12 : T54 (v0.69.0). Tunnel, égouts, centrale refaits par Chris (Muse, v2) : plus de motif répété (ressemblance 0,04), mais fond très plat (écart de volume 0,1 LU) ; les égouts n'ont presque plus de gouttes. Gardés ; stéréo resserrée (canaux décorrélés). Toutes les ambiances prévues sont là.
 - 12/12 : T55 (v0.70.0). Chris préfère une mini-carte aux autres repères de l'idée 22 (noms des lieux, lumières qui guident, indice de Jack : non retenus pour l'instant).
 - 12/12 : T56 (v0.71.0). Les robots « cyber » ont une armature mise à l'échelle (os ×100) : loadModel mesurait leur boîte avec des matrices pas à jour (robot minuscule). Corrigé dans assets.js (matrices mises à jour avant la mesure) ; aucun effet sur les anciens modèles (mesuré). Pas encore placés dans un niveau : le niveau 2 est en construction par la tâche du samedi.
+- 12/12 : T17 — niveau 2 « Métro et souterrains » (v0.72.0, séance automatique du samedi) : 76 × 56 cases, 4 zones (station, tunnels, égouts, centrale) + la rame ; 7 secrets ; mini-boss `boss2` (« Contremaître de la centrale », js/enemies.js) ; 6 textures Poly Haven ajoutées (square_tiles, floor_tiles_08, gravel_floor_02, dirty_concrete, mossy_brick, green_metal_rust). Le niveau 1 n'est plus le dernier de la campagne : sa spec finit désormais sur le bilan puis le chargement du niveau 2. Mesure relative (rendu logiciel) : pire vue 59 à 61 % de la rue d'essai (niveau 1 : 62-63 %). Pas de sortie secrète au niveau 2 (moments forts : rame, eau, tourelle). À vérifier par Chris en jouant : durée réelle (par = 18 min), difficulté de l'arène finale, lisibilité dans le noir.

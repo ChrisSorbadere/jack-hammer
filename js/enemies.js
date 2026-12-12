@@ -68,6 +68,10 @@ export const TYPES = {
   cyberHeavy: { kind: 'brute', head: 0.7, speed: 1.5, sight: 30, fov: 0.1, attackRange: 20, reaction: 1.0, fireRate: 3.0,
     projSpeed: 12, damage: 10, spread: 0.02, volley: 3, chargeMin: 5, chargeMax: 14, chargeSpeed: 7.5,
     chargeTime: 1.8, chargeCool: 6, chargeDamage: 25, anims: { walk: 'Walk', run: 'Run', attack: 'Shoot', idle: 'Idle' } },
+  // T17 : mini-boss du niveau 2 — plus lent que le chef de patrouille, mais salves plus longues et charge plus lourde
+  boss2: { kind: 'brute', head: 0.74, boss: 'Contremaître de la centrale', speed: 1.8, sight: 36, fov: 0.1, attackRange: 26, reaction: 0.6, fireRate: 2.0,
+    projSpeed: 15, damage: 12, spread: 0.03, volley: 6, chargeMin: 4, chargeMax: 18, chargeSpeed: 9.5, chargeTime: 2.0, chargeCool: 4, chargeDamage: 34,
+    anims: { walk: 'Walk', run: 'Run', attack: 'Attack', idle: 'Idle' } },
 };
 // T44 : robots qui s'entretuent — un robot touché par un autre (d'un autre modèle) se retourne contre lui quelques secondes
 export const INFIGHT = { time: 6, mult: 1.5 };

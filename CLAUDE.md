@@ -17,7 +17,7 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
 - Modèles : glTF converti en .json (tools/glb2json.mjs, tools/prep-gltf.mjs) ; textures ≤ 1024 px ; matériaux Lambert (assets.js).
 - Performance : machine de référence = l'iMac de Chris (décision du 06/12/2026 : on oublie le PC Linux) ; le niveau 1 y tient 60 i/s constants.
   Ne pas alourdir sans mesurer (mesure relative en rendu logiciel dans les specs).
-- Niveaux : js/levels/*.js (grille texte + légende ; vérifier les lettres en double). Voir js/levels/test-street.js comme modèle.
+- Niveaux : js/levels/*.js (grille texte + légende ; vérifier les lettres en double). Voir js/levels/test-street.js comme modèle (niveau complet récent : js/levels/niveau-2.js, tests/niveau2.test.js, tests/t17-niveau2.spec.js).
   Chaque niveau a un `id` stable (sauvegardes), au moins une case de sortie (`exit: true`), ses zones (`zones`, `zone:` dans la légende),
   ses déclencheurs (`triggers`), caisses (`barrels`), robots cachés (`enemy: { hidden, group }`) et réservés (`enemy: { skill }`),
   un temps de référence `par` (secondes) et un objectif facultatif `bonus: { kind, text }` (js/medals.js ; le texte ne doit rien dévoiler du plan).
@@ -50,7 +50,7 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   Armes à idées (T34) : objets à ramasser `charges` (charges télécommandées) et `mines` (mines laser), au moins une fois par niveau
   à partir du niveau 2 ; garder des murs plats près des passages étroits (les mines se posent sur un mur).
   Robots (T35) : en plus de soldier, crawler, drone, brute : `kamikaze`, `shield`, `medic` (drone qui soigne), et UN mini-boss par niveau
-  (`boss1` = chef de patrouille ; un niveau peut créer le sien dans TYPES avec `boss: 'Nom affiché'`) ; helpers kamikaze/shield/medic dans niveau-1.js.
+  (`boss1` = chef de patrouille, `boss2` = contremaître de la centrale (niveau 2) ; un niveau peut créer le sien dans TYPES avec `boss: 'Nom affiché'`) ; helpers kamikaze/shield/medic dans niveau-1.js.
   Robots animés Quaternius (T56, choisis par Chris le 12/12) : `robot(id, nom, x, z, rot, more)` de js/robots.js — mechs `mechGeorge`, `mechLeela`, `mechMike`,
   `mechStan` (soldats lourds qui tirent) ; `cyberWalker` (corps à corps), `cyberGunner` (tireur), `cyberMedic` (réparateur volant), `cyberDrone` (drone armé),
   `cyberCrusher` (écraseur), `cyberHeavy` (lourd armé) ; mini-boss `{ type: 'bossMech' }` sur un mech (« Mech de combat »). À utiliser à partir du niveau 3, en mélange avec les anciens.

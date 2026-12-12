@@ -8,7 +8,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 - FPS 3D dans le navigateur inspiré de Duke Nukem 3D, pour Chris (usage personnel). Three.js, sans outil de build, PWA.
 - Dépôt GitHub `ChrisSorbadere/jack-hammer`, publié sur https://chrissorbadere.github.io/jack-hammer/ (push sur main = déploiement).
 - Héros : Jack Hammer, mercenaire (crâne rasé, barbe, lunettes noires, gilet kaki). Ennemis : invasion de robots.
-- Campagne prévue : 4 niveaux + boss (T16 → T20). **Niveau 1 « Centre-ville envahi » fait** (niveau 2 en cours par la tâche du samedi) (rue, parking, bureaux, toits), plus un niveau secret (« Entrepôt clandestin », par une sortie secrète du niveau 1).
+- Campagne prévue : 4 niveaux + boss (T16 → T20). **Niveau 1 « Centre-ville envahi » fait** (rue, parking, bureaux, toits), plus un niveau secret (« Entrepôt clandestin », par une sortie secrète du niveau 1). **Niveau 2 « Métro et souterrains » fait le 12/12** (v0.72.0, tâche du samedi : station, tunnels, égouts, centrale ; id `metro`). Prochain : T18 spatioport.
 
 ## 2. Comment travailler (rappel des points qui coûtent cher)
 - Tout en français ; répliques du héros en anglais. Test d'abord, zéro régression, commits « Txx — … ».

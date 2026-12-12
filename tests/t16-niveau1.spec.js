@@ -87,13 +87,15 @@ test('T16 — niveau 1 : parcours complet de la solution', async () => {
     assert.ok(await J(() => window.__jh.player.y) < 1, 'descendu dans la rue');
     await tp(134, 84, 0.2, Math.PI);
     await pg.waitForFunction(() => window.__jh.enemies.filter(e => e.group === 'final').every(e => !e.hidden), null, { timeout: 3000 });
-    // 9. porte jaune de la station de métro → sortie : dernier niveau de la campagne → victoire
+    // 9. porte jaune de la station de métro → sortie : bilan, puis le niveau 2 (T17)
     await tp(122, 96, 0.2, Math.PI); await press();
     await pg.waitForFunction(() => window.__jh.world.doors.find(d => d.key === 'yellow').open > 0.5, null, { timeout: 3000 });
     await tp(122, 107, -1.4, Math.PI);
     await pg.keyboard.down('KeyW'); await pg.waitForTimeout(500); await pg.keyboard.up('KeyW');
-    await pg.waitForSelector('#victory:not([hidden])', { timeout: 5000 });
-    assert.match(await pg.textContent('#victory .tally'), /Secrets trouvés\s*1 \/ 6/);
+    await pg.waitForSelector('#summary:not([hidden])', { timeout: 5000 });
+    assert.match(await pg.textContent('#summary .tally'), /Secrets trouvés\s*1 \/ 6/);
+    await pg.click('#btn-continue');
+    await pg.waitForFunction(() => window.__jh.level?.def.id === 'metro' && window.__jh.state === 'playing', null, { timeout: 60000 });
     assert.deepEqual(b.errors, []);
   } finally { await b.close(); }
 });

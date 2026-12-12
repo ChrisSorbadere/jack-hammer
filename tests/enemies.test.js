@@ -144,3 +144,11 @@ test('T35 — chef de patrouille : brute renforcée, avec un nom pour la barre d
   b.die();
   assert.ok(!b.gib, 'il s\'effondre');
 });
+
+test('T17 — contremaître de la centrale (mini-boss du niveau 2) : brute lourde, nommée', () => {
+  assert.equal(TYPES.boss2.kind, 'brute');
+  assert.match(TYPES.boss2.boss, /\w/);
+  assert.ok(TYPES.boss2.volley > TYPES.boss1.volley && TYPES.boss2.chargeDamage > TYPES.boss1.chargeDamage);
+  const b = make('boss2', 4, 7, { h: 4 });
+  assert.ok(!b.shrinkMe(), 'il résiste au rayon réducteur');
+});
