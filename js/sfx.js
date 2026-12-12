@@ -198,7 +198,7 @@ function synth(name, t) {
 // Une zone de niveau choisit la sienne (zones.<zone>.ambience) ; sinon « out » dehors, « in » dedans.
 // Fondu de l'une à l'autre ; dehors, de temps en temps, un vaisseau passe au-dessus de la ville.
 export const AMBIENCES = { out: 0.3, in: 0.14, chantier: 0.22, metro: 0.24, toits: 0.26,
-  bureaux: 0.22, parking: 0.24, hangar: 0.24, controle: 0.2, vaisseau: 0.24, arene: 0.26 };   // 12/12 : générées par Chris (Muse)
+  bureaux: 0.22, parking: 0.24, hangar: 0.24, controle: 0.2, vaisseau: 0.24, arene: 0.26, tunnel: 0.24, egouts: 0.24, centrale: 0.24 };   // 12/12 : générées par Chris (Muse)
 const amb = {};
 let flybyT = 20;
 export function ambience(where, dt) {   // where : un nom d'AMBIENCES, ou null (silence)

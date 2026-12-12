@@ -82,8 +82,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
   Mesuré : très grave (≈ 84 Hz, jusqu'à 67 Hz), peu de variation de hauteur (flegme), débit posé avec des pauses avant les chutes,
   prise propre, −20 LUFS. **À confirmer par Chris à l'écoute** : rire « [chuckles] » joué (et non lu), accent américain, ironie.
   S'il la garde : voix enregistrée « Jack Hammer », réglages figés, puis toutes les répliques de docs/repliques.md générées avec elle.
-- **Ambiances** (case ouverte dans PLAN.md, rappel à chaque réponse) : manquent tunnels, égouts, centrale (bureaux, parking, hangar,
-  contrôle, vaisseau, arène reçus le 12/12, générés avec Muse ; refaire les 3 restantes avec des événements à intervalles irréguliers). Sources conseillées : Sonniss GDC, Freesound (CC0), BBC (usage perso).
+- **Ambiances** : toutes reçues le 12/12 (T53, T54). Égouts un peu pauvres en gouttes : une couche de gouttes (Freesound) pourrait s'ajouter si Chris le demande. Sources conseillées : Sonniss GDC, Freesound (CC0), BBC (usage perso).
 - **Répliques MP3** : les 74 reçues et branchées le 12/12 (T52, v0.67.0). Toute nouvelle réplique ajoutée à voice.js doit être générée avec la même voix.
 - **Musiques** MP3 (T15, moteur prêt).
 - **Sons** (synthétisés pour l'instant) : chasse d'eau, eau qui coule / jet, verre brisé, canette, bips d'arcade, néon qui grésille.

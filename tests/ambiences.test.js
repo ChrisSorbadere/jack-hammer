@@ -11,7 +11,7 @@ test('chaque ambiance a son fichier ; les zones n\'utilisent que des ambiances c
 
 // T53 — ambiances générées par Chris (Muse, 12/12) : bureaux, parking, hangar, salle de contrôle, vaisseau, arène
 test('ambiances du 12/12 disponibles pour les niveaux suivants', () => {
-  for (const k of ['bureaux', 'parking', 'hangar', 'controle', 'vaisseau', 'arene']) {
+  for (const k of ['bureaux', 'parking', 'hangar', 'controle', 'vaisseau', 'arene', 'tunnel', 'egouts', 'centrale']) {
     assert.ok(k in AMBIENCES, k);
     assert.ok(AMBIENCES[k] > 0 && AMBIENCES[k] <= 0.3, k);
   }
