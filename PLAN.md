@@ -366,6 +366,13 @@ cachée quand la grande carte est ouverte et hors du jeu ; option « Mini-carte 
 coût négligeable (calque hors écran refait seulement quand la carte change, une copie tournée par image).
 - [x] fait (v0.70.0) — js/minimap.js, tests/minimap.test.js, tests/t55-minicarte.spec.js
 
+### T56 — Nouveaux robots animés Quaternius (12/12, choisis par Chris sur une planche : n° 1 à 10)
+But : dix robots de plus pour les niveaux suivants (4 mechs, 6 robots « cyber »), et un mini-boss « Mech de combat ».
+Critères : chargés depuis le dépôt GitHub trebeljahr/quaternius-showcase (CC0) ; préparés (tools/prep-robot.mjs : animations utiles seulement,
+texture 1024 px) ; chaque type a ses animations dans le modèle (test) ; dans le jeu ils se réveillent, attaquent, meurent (spec) ;
+aide `robot()` (js/robots.js) pour les niveaux.
+- [x] fait (v0.71.0)
+
 ## Écarts
 - 29/11 : T5 faite avant T3-T4 (packs Kenney reçus).
 - 29/11 : Chris mesure 31-37 i/s en pleine action sur PC (Linux Mint, Intel intégré). Ajout d'un réglage Qualité (Basse/Moyenne/Haute) ; ombres dynamiques réservées à « Haute » (la lumière ponctuelle à ombre coûtait 6 rendus par image). Objectif : 60 i/s en Moyenne. Mesure de performance à refaire à chaque phase.
@@ -426,3 +433,4 @@ coût négligeable (calque hors écran refait seulement quand la carte change, u
 - 12/12 : T53 (v0.68.0). Ambiances générées par Chris avec Muse (Meta) : 6 sur 9 gardées. Ramenées à −20 LUFS comme les autres ; stéréo resserrée pour contrôle, vaisseau et arène (canaux en opposition de phase, −3 à −4 dB en mono). Tunnel, égouts, centrale refusés : même motif toutes les 6 s (mesuré par autocorrélation des bandes). En attendant, le niveau 2 peut utiliser `metro` pour ses tunnels.
 - 12/12 : T54 (v0.69.0). Tunnel, égouts, centrale refaits par Chris (Muse, v2) : plus de motif répété (ressemblance 0,04), mais fond très plat (écart de volume 0,1 LU) ; les égouts n'ont presque plus de gouttes. Gardés ; stéréo resserrée (canaux décorrélés). Toutes les ambiances prévues sont là.
 - 12/12 : T55 (v0.70.0). Chris préfère une mini-carte aux autres repères de l'idée 22 (noms des lieux, lumières qui guident, indice de Jack : non retenus pour l'instant).
+- 12/12 : T56 (v0.71.0). Les robots « cyber » ont une armature mise à l'échelle (os ×100) : loadModel mesurait leur boîte avec des matrices pas à jour (robot minuscule). Corrigé dans assets.js (matrices mises à jour avant la mesure) ; aucun effet sur les anciens modèles (mesuré). Pas encore placés dans un niveau : le niveau 2 est en construction par la tâche du samedi.

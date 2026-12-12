@@ -49,6 +49,25 @@ export const TYPES = {
   boss1: { kind: 'brute', head: 0.74, boss: 'Chef de patrouille', speed: 2.0, sight: 34, fov: 0.1, attackRange: 24, reaction: 0.7, fireRate: 2.3,
     projSpeed: 14, damage: 11, spread: 0.03, volley: 5, chargeMin: 4, chargeMax: 16, chargeSpeed: 9, chargeTime: 1.8, chargeCool: 4.5, chargeDamage: 30,
     anims: { walk: 'Walk', run: 'Run', attack: 'Attack', idle: 'Idle' } },
+  // T56 : robots Quaternius (js/robots.js) — mêmes comportements, leurs propres animations
+  mech: { kind: 'shooter', head: 0.8, speed: 2.2, sight: 30, fov: 0.2, attackRange: 18, reaction: 0.7, fireRate: 1.5,
+    projSpeed: 15, damage: 9, spread: 0.03, anims: { walk: 'Walk', run: 'Run', attack: 'Shoot', idle: 'Idle' } },
+  bossMech: { kind: 'brute', head: 0.8, boss: 'Mech de combat', speed: 2.1, sight: 34, fov: 0.1, attackRange: 24, reaction: 0.7, fireRate: 2.2,
+    projSpeed: 15, damage: 11, spread: 0.03, volley: 5, chargeMin: 4, chargeMax: 16, chargeSpeed: 8.5, chargeTime: 1.8, chargeCool: 4.5, chargeDamage: 30,
+    anims: { walk: 'Walk', run: 'Run', attack: 'Shoot', idle: 'Idle' } },
+  cyberWalker: { kind: 'melee', speed: 4.2, sight: 22, fov: -0.2, reaction: 0.35, biteRate: 0.8, damage: 8, reach: 0.9,
+    anims: { walk: 'Run', attack: 'Attack', idle: 'Idle' } },
+  cyberGunner: { kind: 'shooter', head: 0.62, speed: 2.4, sight: 30, fov: 0.2, attackRange: 18, reaction: 0.7, fireRate: 1.7,
+    projSpeed: 14, damage: 8, spread: 0.035, anims: { walk: 'Walk', attack: 'Shoot', idle: 'Idle' } },
+  cyberMedic: { kind: 'medic', speed: 3.6, sight: 26, fov: 0, reaction: 0.4, healRate: 14, healRange: 7, keepAway: 9, scan: 18,
+    anims: { walk: 'Walk', attack: 'Attack', idle: 'Idle' } },
+  cyberDrone: { kind: 'flyer', speed: 4, sight: 32, fov: 0, attackRange: 22, reaction: 0.5, fireRate: 1.1,
+    projSpeed: 18, damage: 5, spread: 0.05, keepAway: 8, anims: { walk: 'Walk', attack: 'Shoot', idle: 'Idle' } },
+  cyberCrusher: { kind: 'melee', speed: 2.8, sight: 24, fov: -0.1, reaction: 0.5, biteRate: 1.1, damage: 16, reach: 1.3,
+    anims: { walk: 'Walk', attack: 'Attack', idle: 'Idle' } },
+  cyberHeavy: { kind: 'brute', head: 0.7, speed: 1.5, sight: 30, fov: 0.1, attackRange: 20, reaction: 1.0, fireRate: 3.0,
+    projSpeed: 12, damage: 10, spread: 0.02, volley: 3, chargeMin: 5, chargeMax: 14, chargeSpeed: 7.5,
+    chargeTime: 1.8, chargeCool: 6, chargeDamage: 25, anims: { walk: 'Walk', run: 'Run', attack: 'Shoot', idle: 'Idle' } },
 };
 // T44 : robots qui s'entretuent — un robot touché par un autre (d'un autre modèle) se retourne contre lui quelques secondes
 export const INFIGHT = { time: 6, mult: 1.5 };

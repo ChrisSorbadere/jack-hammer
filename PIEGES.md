@@ -27,3 +27,8 @@
 - T45 : `update()` lisait `this.type.windup` alors que les tests mettent `e.type = null` ; l'exception arrêtait toute l'image
   (plus rien ne bouge, sous-titres figés) → T7, T10 et T12h échouaient au hasard dans la suite. Toute lecture de `this.type`
   dans `update()` doit supporter `type === null`.
+
+## Modèle animé minuscule (12/12)
+- T56 : une armature mise à l'échelle (os ×100, robots « cyber » de Quaternius) faisait mesurer à loadModel une boîte 100 fois trop
+  grande (matrices des os pas encore calculées après le clonage) → robot de quelques centimètres, invisible. Toujours mettre à jour
+  les matrices (`updateMatrixWorld(true)` + `computeBoundingBox()` des maillages animés) avant de mesurer un modèle animé.

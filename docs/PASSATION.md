@@ -43,6 +43,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 | Moments forts (T41) | js/turret.js, js/water.js, main.js (trainFrame, mountTurret), levels/index.js followUp | tourelle, eau, rames, sorties et niveaux secrets |
 | Groupes et arènes (T40) | enemies.js (squad, leader, panic, findCover), js/arenas.js | def.arenas ; warpIn() ; __jh.kill(nom) dans les tests |
 | Carte automatique (T39) | js/automap.js, main.js drawMap | Tab ou M ; objet `map` (plan du secteur) ; sauvegardée |
+| Robots Quaternius (T56) | js/robots.js, assets/robots, tools/prep-robot.mjs | 10 robots animés (CC0) + mini-boss bossMech ; aide robot() pour les niveaux |
 | Mini-carte (T55) | js/minimap.js, main.js miniFrame | disque en haut à droite, tourne avec Jack ; option jh-minimap |
 | Armes 7-8-9 (T38) | weapons.js (shrinker, cryo, drill), enemies.js shrinkMe/freeze | miroir renvoie le rayon (projectiles.js) ; code « jhstuff » |
 | Ustensiles (T37) | js/items.js (Inventory), main.js useItem | N, H, X, [ ] Entrée ; player.items ; G.decoy ; hazard: 'toxic' |

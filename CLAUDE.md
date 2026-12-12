@@ -51,6 +51,9 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   à partir du niveau 2 ; garder des murs plats près des passages étroits (les mines se posent sur un mur).
   Robots (T35) : en plus de soldier, crawler, drone, brute : `kamikaze`, `shield`, `medic` (drone qui soigne), et UN mini-boss par niveau
   (`boss1` = chef de patrouille ; un niveau peut créer le sien dans TYPES avec `boss: 'Nom affiché'`) ; helpers kamikaze/shield/medic dans niveau-1.js.
+  Robots animés Quaternius (T56, choisis par Chris le 12/12) : `robot(id, nom, x, z, rot, more)` de js/robots.js — mechs `mechGeorge`, `mechLeela`, `mechMike`,
+  `mechStan` (soldats lourds qui tirent) ; `cyberWalker` (corps à corps), `cyberGunner` (tireur), `cyberMedic` (réparateur volant), `cyberDrone` (drone armé),
+  `cyberCrusher` (écraseur), `cyberHeavy` (lourd armé) ; mini-boss `{ type: 'bossMech' }` sur un mech (« Mech de combat »). À utiliser à partir du niveau 3, en mélange avec les anciens.
   Mouvement (T36) : conduits de 0,65 à 1 m de haut (on y rampe) ; `ladders: [{ x, z, rot, top }]` sur la face d'un mur, vers une plateforme
   à `top` m, avec un plafond d'au moins top + 1,8 m devant (testé) ; la glissade passe sous les obstacles d'1 m.
   Ustensiles (T37) : objets `nightvision`, `boots`, `holo`, `stim` ; sol toxique : légende `hazard: 'toxic', floorTex: 'toxic_sludge.jpg'`

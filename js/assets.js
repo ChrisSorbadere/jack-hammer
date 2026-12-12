@@ -74,6 +74,10 @@ export async function loadModel(path, height, options = {}) {
   const gltf = await cache.get(path);
   const obj = cloneSkinned(gltf.scene);
   if (options.rotY) obj.rotation.y = options.rotY;   // orientation (canon vers -Z)
+  // T56 : boîte d'un modèle animé = maillage déformé par ses os ; il faut les matrices à jour, sinon une armature
+  // mise à l'échelle (robots Quaternius « cyber », os ×100) donne une boîte 100 fois trop grande et un robot minuscule
+  obj.updateMatrixWorld(true);
+  obj.traverse(o => { if (o.isSkinnedMesh) o.computeBoundingBox(); });
   const box = new THREE.Box3().setFromObject(obj);
   const size = box.getSize(new THREE.Vector3());
   const s = height / (size.y || 1);

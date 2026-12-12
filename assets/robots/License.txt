@@ -1,0 +1,5 @@
+Robots animés de Quaternius (https://quaternius.com) — licence CC0 1.0 (domaine public).
+- mech-george, mech-leela, mech-mike, mech-stan : Animated Mech Pack (https://quaternius.com/packs/animatedmech.html)
+- cyber-* : Cyberpunk Game Kit (https://quaternius.com/packs/cyberpunkgamekit.html)
+Source utilisée : dépôt GitHub trebeljahr/quaternius-showcase (public/glb, licences dans LICENSES.md, vérifiées le 10/10/2026).
+Préparés avec tools/prep-robot.mjs (animations renommées et triées, texture 1024 px en JPEG).
