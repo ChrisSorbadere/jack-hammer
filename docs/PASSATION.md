@@ -1,4 +1,4 @@
-# Passation — Jack Hammer (état au 12/12/2026 matin, v0.66.0)
+# Passation — Jack Hammer (état au 18/12/2026, v0.73.0)
 
 Document pour reprendre le travail dans une **nouvelle conversation**, sans relire tout l'historique.
 À lire après CLAUDE.md (règles) ; le détail est dans PLAN.md (tâches et « Écarts »), PIEGES.md (erreurs à ne pas refaire)
@@ -8,20 +8,29 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 - FPS 3D dans le navigateur inspiré de Duke Nukem 3D, pour Chris (usage personnel). Three.js, sans outil de build, PWA.
 - Dépôt GitHub `ChrisSorbadere/jack-hammer`, publié sur https://chrissorbadere.github.io/jack-hammer/ (push sur main = déploiement).
 - Héros : Jack Hammer, mercenaire (crâne rasé, barbe, lunettes noires, gilet kaki). Ennemis : invasion de robots.
-- Campagne prévue : 4 niveaux + boss (T16 → T20). **Niveau 1 « Centre-ville envahi » fait** (rue, parking, bureaux, toits), plus un niveau secret (« Entrepôt clandestin », par une sortie secrète du niveau 1). **Niveau 2 « Métro et souterrains » fait le 12/12** (v0.72.0, tâche du samedi : station, tunnels, égouts, centrale ; id `metro`). Prochain : T18 spatioport.
+- Campagne prévue : 4 niveaux + boss (T16 → T20).
+  - **Niveau 1 « Centre-ville envahi »** (`centre-ville`) : rue, parking, bureaux, toits ; + niveau secret « Entrepôt clandestin ».
+  - **Niveau 2 « Métro et souterrains »** (`metro`, v0.72.0, livré le 12/12 par la tâche du samedi) : station, rame, tunnels, égouts, centrale.
+  - À venir : **T18 niveau 3 « Spatioport »** (hangars, tour de contrôle, entrepôts, quais), T19 niveau 4 « Vaisseau-mère », T20 boss.
 
 ## 2. Comment travailler (rappel des points qui coûtent cher)
 - Tout en français ; répliques du héros en anglais. Test d'abord, zéro régression, commits « Txx — … ».
 - À chaque version : VERSION (js/main.js) + CACHE_VERSION (sw.js) ; tout nouveau .js dans ASSETS de sw.js.
-- `npm test` (logique pure, ~2 s, 243 tests). Specs navigateur : `node --test --test-concurrency=1 tests/*.spec.js`
-  (56 specs, **plus de 13 minutes** : la lancer en arrière-plan avec un fichier journal, et ne jamais en lancer deux à la fois).
-- Après le push : `gh api "repos/ChrisSorbadere/jack-hammer/actions/runs?per_page=1"` → vérifier « success ».
+- `npm test` (logique pure, ~3 s, 272 tests). Specs navigateur : `node --test --test-concurrency=1 tests/*.spec.js`
+  (61 specs, **environ 15 minutes** : la lancer en arrière-plan avec un fichier journal et un délai d'au moins 30 min, puis attendre ;
+  ne jamais en lancer deux à la fois).
+- Le test de fluidité du niveau 1 (t16, « images/s comparables ») est une mesure relative en rendu logiciel qui varie beaucoup
+  (51 à 78 % selon les essais, seuil 50 %) : en cas d'échec isolé, le relancer seul avant de conclure à une régression.
+- **Publication** : le mode automatique bloque le `git push` sur main sans accord explicite de Chris → committer, résumer, puis lui
+  demander « Je pousse … ? » en fin de message ; après le push : `gh api "repos/ChrisSorbadere/jack-hammer/actions/runs?per_page=1"` → « success ».
 - Captures pour juger un rendu : petits scripts Playwright jetables (`?test&god&level=centre-ville`, robots passifs avec
   `e.type = null` avant « Nouvelle partie », placer `window.__jh.player`), à ne pas committer.
-- Machine de référence : **l'iMac de Chris** — iMac 21,5" mi-2011 (iMac12,1) sous Linux Mint, SSD, 8 Go, carte **Radeon 6750M/6770M
-  à 512 Mo seulement** (non remplaçable raisonnablement), écran 1920 × 1080. Chris a vu des baisses à 50 i/s et a dû baisser la
-  résolution. Le PC Linux est abandonné (décision du 06/12). Voir §6 « Performance » et « Matériel ».
-- Réseau : seuls npm, GitHub et `dl.polyhaven.org` (URL directes de textures) passent. Pas d'ambientCG, pas de démos hf.space.
+- Machine de référence : **l'iMac de Chris** — iMac 21,5" mi-2011 sous Linux Mint, SSD, 8 Go, carte **Radeon 6750M/6770M à 512 Mo**,
+  écran 1920 × 1080. Chris a vu des baisses à 50 i/s. Voir §6 « Performance ».
+- Réseau de l'espace de travail : seuls npm, GitHub et `dl.polyhaven.org` passent (pas d'itch.io, opengameart, quaternius.com, meshy…).
+  **GitHub est la bonne source** : le dépôt `trebeljahr/quaternius-showcase` contient ≈ 1 500 modèles Quaternius en .glb (CC0, licences
+  dans LICENSES.md) — packs utiles restants : Cyberpunk Game Kit (décor), Modular Sci-Fi, Sci-Fi Modular Gun, Ultimate Space Kit,
+  Ultimate House Interior, personnages modulaires ; clone `--filter=blob:none --no-checkout` puis `git checkout HEAD -- <fichiers>`.
 
 ## 3. Ce qui existe (au-delà du moteur de base : armes, robots, sauvegardes, difficulté, déclencheurs, secrets…)
 | Fonction | Où | Notes |
@@ -63,6 +72,9 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 | Ambiance (T49) | js/mood.js, sfx.js reverb(), main.js lampsFrame/torchFrame/powerChanged | lampe torche L ; `power` dans les déclencheurs ; zones `eerie`, `reverb` |
 | Décor de Chris (T50, T51) | assets/decor, niveau-1.js (WIN_ASPECT, SHOP, POSTER_ASPECT, INNER) | façades 2e série ; intérieurs `mag_*` |
 | Sons de Chris | js/sfx.js | amb_toits, feux d'artifice (victoire), boîte à musique (`use: { sound: 'musicbox' }`) |
+| Répliques de Jack (T52) | assets/voice (74 MP3 + index.json), js/voice.js | enregistrées par Chris (ElevenLabs), volume égalisé ; test : un fichier par réplique |
+| Ambiances (T53, T54) | assets/sfx/amb_*.mp3, AMBIENCES (sfx.js) | 14 ambiances : out, in, chantier, metro, toits, bureaux, parking, hangar, controle, vaisseau, arene, tunnel, egouts, centrale |
+| Niveau 2 « Métro et souterrains » (T17) | js/levels/niveau-2.js (id `metro`), tests/niveau2.test.js, t17-niveau2.spec.js | 4 zones + la rame, 7 secrets, mini-boss `boss2` ; solution dans docs/spoilers |
 
 ## 4. Outils de préparation des images et des sons (tools/)
 - `cut-green.py [--outer] [--all] planche cols rows nom[:g,h,d,b] …` : planche d'éléments sur **fond vert** → WebP transparent (assets/decor),
@@ -71,6 +83,10 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 - `cut-posters.py [--dark] [--rect] planche cols rows noms…` : affiches sur fond blanc (ou noir avec --dark) → WebP transparent ;
   `--rect` : enseigne rectangulaire gardée opaque (lettrage sombre qui touche le fond).
 - `make-jack.py face profil dos fiche` : détourage des vues de Jack pour le reflet.
+- `prep-robot.mjs entree.glb sortie.json Idle,Walk,…` (T56) : robot animé .glb → .json (animations triées et renommées, texture 1024 px en JPEG) ;
+  outils hors dépôt : `npm i --no-save @gltf-transform/core @gltf-transform/functions @gltf-transform/extensions`, lancer le script depuis ce dossier.
+- Ambiances reçues en MP3 (T53-T54) : pas de make-loop.py, les boucles de Chris raccordent déjà ; volume ramené à −20 LUFS et stéréo
+  resserrée si les canaux s'opposent (mesure : corrélation gauche/droite négative). Répliques : −16 LUFS, mono 96 kb/s.
 - `make-loop.py source.wav sortie.mp3 --start s --length 60 [--lowpass Hz]` : boucle d'ambiance sans couture.
 - `glb2json.mjs`, `prep-gltf.mjs` : modèles .glb → glTF .json (la page ne sert pas les .glb).
 - Images reçues de Chris le 12/12, déjà découpées (voir T50 et T51 dans PLAN.md) :
@@ -81,54 +97,56 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
   - Le niveau 1 en utilise une partie (façades, supérette, café, cuisine) ; **le reste est pour les niveaux suivants**.
 
 ## 5. Ce qu'on attend de Chris
-- **Voix de Jack** : essai ElevenLabs Voice Design envoyé le 12/12 (description et texte d'essai donnés dans la conversation).
-  Mesuré : très grave (≈ 84 Hz, jusqu'à 67 Hz), peu de variation de hauteur (flegme), débit posé avec des pauses avant les chutes,
-  prise propre, −20 LUFS. **À confirmer par Chris à l'écoute** : rire « [chuckles] » joué (et non lu), accent américain, ironie.
-  S'il la garde : voix enregistrée « Jack Hammer », réglages figés, puis toutes les répliques de docs/repliques.md générées avec elle.
-- **Ambiances** : toutes reçues le 12/12 (T53, T54). Égouts un peu pauvres en gouttes : une couche de gouttes (Freesound) pourrait s'ajouter si Chris le demande. Sources conseillées : Sonniss GDC, Freesound (CC0), BBC (usage perso).
-- **Répliques MP3** : les 74 reçues et branchées le 12/12 (T52, v0.67.0). Toute nouvelle réplique ajoutée à voice.js doit être générée avec la même voix.
-- **Musiques** MP3 (T15, moteur prêt).
+- **Retours de jeu** : son temps au niveau 1 et au niveau 2 (pour ajuster `par`, niveau 2 = 18 min provisoire), difficulté de l'arène
+  finale du niveau 2, lisibilité dans le noir ; impressions sur la mini-carte (taille, place), les mines au sol et les grenades en main (T57).
+- **Écoute** : répliques de Jack (une prise ratée → renvoyer le MP3 sous le même nom) et ambiances (égouts un peu pauvres en gouttes :
+  une couche de gouttes Freesound pourrait s'ajouter s'il le demande).
+- **Musiques MP3** (T15, moteur prêt) : `title`, `victory`, une par niveau (ville, metro, spatioport, vaisseau, boss) ; permettraient aussi
+  la musique dynamique (lot 13 de docs/IDEES.md).
 - **Sons** (synthétisés pour l'instant) : chasse d'eau, eau qui coule / jet, verre brisé, canette, bips d'arcade, néon qui grésille.
-- **Son temps au niveau 1** pour ajuster `par` ; ce qu'affiche `chrome://gpu` sur l'iMac (performance).
-- **Voitures, piste 2** : vrais modèles 3D (image ChatGPT de 3/4 sur fond blanc → Hunyuan3D-2mv ou TRELLIS sur huggingface.co/spaces
-  → .glb) ; à alléger (gltfpack) et brancher. Proposer d'essayer d'abord une seule voiture.
-- **Jack en 3D animé** (facultatif) : même chaîne + Mixamo (squelette et animations) ; remplacerait les 4 vues photo du reflet.
-- Images : Chris les produit avec ChatGPT ou **Gemini** (crédits limités par jour). Lui donner des prompts de **planches 3 × 2, vues
-  parfaitement de face, fond vert pur #00FF00, aucun objet vert vif, pas de personnes, textes en français** (modèles de prompts
-  dans la conversation du 12/12 : bar, café, supérette, pharmacie, boulangerie, laverie-électronique, versions saccagées). Il a écarté les balcons.
+- **Performance** : ce qu'affiche `chrome://gpu` sur l'iMac et la fluidité des niveaux 1 et 2 depuis les images de décor du 12/12.
+- **Voitures, piste 2** : vrais modèles 3D. Conseil donné le 12/12 : essayer **Meshy** gratuitement sur son site (100 crédits/mois,
+  ≈ 3 modèles ; licence CC BY 4.0 en gratuit) avec UNE voiture (image ChatGPT de 3/4 sur fond blanc), télécharger le .glb et l'envoyer ;
+  le connecteur Meshy exige l'abonnement Pro (20 $/mois) et ses fichiers ne passeraient pas le réseau de l'espace de travail.
+  Higgsfield (payant, images/vidéos) et Unreal (autre moteur) : inutiles pour nous.
+- **Jack en 3D animé** (facultatif) : Meshy ou personnages modulaires Quaternius + bibliothèque d'animations Quaternius (CC0) ;
+  remplacerait les 4 vues photo du reflet.
+- Images : Chris les produit avec ChatGPT ou **Gemini** (crédits limités). Prompts de **planches 3 × 2, vues parfaitement de face,
+  fond vert pur #00FF00, aucun objet vert vif, pas de personnes, textes en français**. Il a écarté les balcons.
+- Audio généré : Chris utilise **Muse (Meta)** ; il passe par des clips d'environ 10 s en mono 24 kHz et boucle → vérifier à l'analyse
+  la répétition (autocorrélation des bandes), la stéréo (corrélation) et le volume avant d'intégrer ; lui dire honnêtement qu'on ne peut pas écouter.
 
 ## 6. La suite
-- **Tâche planifiée « Jack Hammer — niveau de la semaine »** (samedi 08:54, Europe/Madrid) : séance du **12/12 → niveau 2,
-  T17 « Métro et souterrains »** (station, tunnels, égouts, centrale). Elle suit son propre prompt (lecture de CLAUDE.md, PLAN, etc.).
-  **Avant de travailler, vérifier dans `git log` si elle a déjà livré le niveau 2** (et ne pas toucher à un niveau en cours).
-  Le niveau 2 doit utiliser : échelles, conduits bas, sol toxique + bottes, charges/mines, nouveaux robots + 1 mini-boss, par/bonus,
-  pannes de courant et lampe torche, zones `eerie` et `reverb: 'tunnel'`, enseigne `ens_metro2`, intérieurs `mag_*` (voir CLAUDE.md).
-- **Séance des 11 et 12/12 (v0.57.0 → v0.66.0)** :
-  - lots 14 à 21 de docs/IDEES-2.md faits (T42-T49) : exécutions, jauge de style et rang S-D, robots qui s'entretuent, combat lisible
-    (œil rouge avant le tir, sursaut, arrêt sur image, robot estropié), robots qui parlent, décor cassable, améliorations d'armes
-    (**décision de Chris : automatiques selon le rang**, S 3 / A 2 / B-C 1 / D 0 ; tir secondaire touche R), ambiance (lampe torche L,
-    grésillements, pannes, salles inquiétantes, écho) ;
-  - T50 et T51 : images de décor de Chris (façades, puis intérieurs de commerces et de bars) ;
-  - bug corrigé (voir PIEGES) : robot rendu passif pendant son annonce de tir → image figée ; T7, T10, T12h ne sont plus aléatoires.
-- **Restent dans docs/IDEES-2.md** (rien de validé) : 22 repères pour ne pas se perdre, 23 notes et histoire dans le décor, 24 mode survie,
-  25 fluidité sur l'iMac (résolution auto, réglages graphiques, KTX2). Et le lot 13 de docs/IDEES.md (musique dynamique, dès les MP3).
-- Pistes ouvertes : voitures piste 2, modèle 3D de Jack, ambiances, musiques et répliques.
+- **Tâche planifiée « Jack Hammer — niveau de la semaine »** (samedi 08:54, Europe/Madrid) : prochaine séance **19/12 → niveau 3,
+  T18 « Spatioport »**. Elle suit son propre prompt. **Avant de travailler un samedi, vérifier dans `git log` ce qu'elle a livré**
+  et ne pas toucher à un niveau en cours ; si on publie pendant qu'elle travaille, elle devra intégrer nos commits (elle l'a fait le 12/12).
+  Le niveau 3 doit utiliser les **robots Quaternius** (T56, `robot()` de js/robots.js, mini-boss `bossMech` possible), les ambiances
+  `hangar`, `controle`, `parking`, les mines au sol, et le reste de CLAUDE.md.
+- **Séance du 12/12 (après la passation du matin, v0.66.0 → v0.73.0)** :
+  - T52 : 74 répliques de Jack branchées ; T53-T54 : 9 ambiances (Muse) ; T55 : mini-carte (disque en haut à droite, option
+    « Mini-carte à l'écran », jh-minimap) — Chris l'a préférée aux autres repères de l'idée 22 ;
+  - T56 : 10 robots Quaternius choisis par Chris sur planche (4 mechs, 6 cyber) + mini-boss « Mech de combat » ; bug corrigé : mesure
+    d'un modèle animé à armature mise à l'échelle (PIEGES) ;
+  - T17 (tâche du samedi) : niveau 2 ;
+  - T57 : mines posées au sol (proximité 1,5 m, Jack ne les déclenche pas) et grenades en main sur la touche 0 (clic maintenu = plus loin, G reste).
+- **Restent dans docs/IDEES-2.md** (rien de validé) : 22 (autres repères : noms des lieux, lumières qui guident, indice de Jack — non retenus),
+  23 notes et histoire dans le décor, 24 mode survie, 25 fluidité sur l'iMac (résolution auto, réglages graphiques, KTX2). Lot 13 de IDEES.md.
 - **Performance (discussion du 06-07/12, rien de codé)** : la mémoire de la carte (512 Mo) est la vraie limite.
   1. D'abord demander à Chris ce qu'affiche `chrome://gpu` (WebGL doit être « Hardware accelerated ») et
      `glxinfo -B | grep -E "Device|OpenGL version"` (paquet mesa-utils) ; lui conseiller le plein écran (F11) et les mises à jour Mint.
-  2. Puis, côté jeu (lot 25) : textures compressées KTX2/Basis (≈ ÷4 à ÷6 en mémoire ; décodeur three.js ≈ 0,5 Mo ; outil de conversion
-     à trouver et tester — vérifier la doc three.js via Context7), résolution automatique sous 60 i/s,
-     budget par niveau vérifié par les tests (mémoire des textures, appels de dessin, lumières). Les images de décor ajoutées
-     le 12/12 (≈ 85 de plus) pèsent en mémoire graphique : à mesurer au niveau 1 sur l'iMac.
-  3. Découper un niveau en secteurs chargés à la demande : écarté pour l'instant (gain faible, modèles partagés entre zones).
-- **Matériel (07/12)** : Chris envisage un mini-PC (Radeon 780M) + écran 24" ; rien d'acheté. Si l'achat se fait, l'iMac reste
-  la machine « petite config » pour tester, et l'aider à installer Linux Mint sur le mini-PC.
+  2. Puis, côté jeu (lot 25) : textures compressées KTX2/Basis (≈ ÷4 à ÷6 en mémoire ; vérifier la doc three.js via Context7),
+     résolution automatique sous 60 i/s, budget par niveau vérifié par les tests (mémoire des textures, appels de dessin, lumières).
+  3. Découper un niveau en secteurs chargés à la demande : écarté pour l'instant.
+- **Matériel (07/12)** : Chris envisage un mini-PC (Radeon 780M) + écran 24" ; rien d'acheté à notre connaissance. Si l'achat se fait,
+  l'iMac reste la machine « petite config » pour tester.
 
 ## 7. Façon de travailler avec Chris
 - Il préfère **prendre le temps et bien faire** ; aime le **réalisme photo** ; joue et signale des défauts précis (très utile).
 - **Jamais de spoiler** sur un niveau (disposition, secrets, pièges, solution) ; on peut dire « c'est accessible, vérifié par un test ».
-- Réponses courtes : ce qui a changé, le numéro de version, ce qu'il peut tester ; puis le rappel des ambiances.
-- Pour une demande lourde ou ambiguë : 1 à 4 questions à choix (il y répond bien), puis on avance.
+- Question ou problème signalé → analyser, proposer, puis lui demander avant de coder ; demande explicite → produire directement.
+- Pour un choix : 1 à 4 questions à choix aux options courtes (il y répond bien) ; pour des visuels, une planche d'images numérotées.
+- Réponses courtes : ce qui a changé, le numéro de version, ce qu'il peut tester ; travail silencieux pendant le code et les tests.
+- Ne pas promettre d'« écouter » un son : on mesure (volume, répétition, stéréo) et on le dit.
 
 ## 8. Message de démarrage pour la nouvelle conversation (à coller)
 > Je reprends le projet Jack Hammer (dépôt ChrisSorbadere/jack-hammer). Ajoute le dépôt à la session, clone-le, lis CLAUDE.md puis
