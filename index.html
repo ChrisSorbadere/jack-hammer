@@ -160,7 +160,6 @@
 
 <div id="hud" hidden>
   <div class="crosshair"></div>
-  <ol id="inv" hidden aria-label="Inventaire"></ol>
   <div id="air" hidden><b>Air</b><i><i></i></i></div>
   <canvas id="automap" hidden aria-label="Carte du niveau"></canvas>
   <canvas id="minimap" hidden aria-hidden="true"></canvas>
@@ -182,6 +181,13 @@
       <div id="keys" aria-label="Cartes-clés"></div>
       <div class="stat" id="st-gren"><span class="lab">Grenades</span><b>2</b></div>
       <div class="stat" id="st-jet" hidden><span class="lab">Jetpack</span><b>100 %</b><i class="gauge"><i></i></i></div>
+    </div>
+    <div class="cell" id="st-gear"><span class="lab">Équipement</span>
+      <div class="gear"><ol id="inv" aria-label="Inventaire"></ol>
+        <div id="st-rank" title="Jauge de style"><b>–</b><i><i></i></i></div></div>
+    </div>
+    <div class="cell" id="st-threat" data-level="0"><span class="lab">Menace</span>
+      <span class="row"><i class="led"></i><b>Calme</b></span><small>aucun robot</small>
     </div>
     <div class="cell" id="st-tally"><span class="lab">Niveau</span>
       <span class="row">Robots <b id="t-kills">0 / 0</b></span>

@@ -57,3 +57,30 @@ export function faceSVG(state) {
     + eyes + lensL + lensR + `<path d="M30 28 h4" stroke="#111418" stroke-width="1.6"/><path d="M19 26 l4 0" stroke="#5a6270" stroke-width=".8"/>`
     + mouth + marks + `</g></svg>`;
 }
+
+// T62 — barre d'état enrichie (demande de Chris du 18/12)
+// Jauges de munitions (réserve / réserve maximale, améliorations comprises) et armes améliorées
+export function weaponGauges(w) {
+  const out = {};
+  for (const id of ORDER) {
+    const spec = w.specOf ? w.specOf(id) : WEAPONS[id];
+    const up = [...(w.upgrades ?? [])].some(u => typeof u === 'string' && UPGRADE_WEAPON[u] === id);
+    out[id] = { fill: WEAPONS[id].infinite ? 1 : spec.maxAmmo > 0 ? Math.max(0, Math.min(1, (w.ammo?.[id] ?? 0) / spec.maxAmmo)) : 0, upgraded: up };
+  }
+  return out;
+}
+const UPGRADE_WEAPON = { shotgunDouble: 'shotgun', pistolFast: 'pistol', mgPierce: 'machinegun', shotgunMag: 'shotgun', rocketGuided: 'rocket',
+  mgDrum: 'machinegun', rocketMag: 'rocket', cryoRange: 'cryo' };
+
+// Menace : robots vivants qui traquent Jack à moins de `range` m ; 0 calme, 1 alerte (1 ou 2), 2 danger (3 et plus, ou un chef)
+export function threat(enemies, player, range = 40) {
+  let n = 0, boss = false;
+  for (const e of enemies ?? []) {
+    if (e.dead || e.hidden || !e.state || e.state === 'idle') continue;
+    if (Math.hypot(e.x - player.x, e.z - player.z) > range) continue;
+    n++;
+    if (e.type?.boss) boss = true;
+  }
+  return { n, boss, level: n === 0 ? 0 : n >= 3 || boss ? 2 : 1 };
+}
+export const THREAT_WORDS = ['Calme', 'Alerte', 'Danger'];

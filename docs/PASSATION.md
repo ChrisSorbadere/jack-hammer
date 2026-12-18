@@ -1,4 +1,4 @@
-# Passation — Jack Hammer (état au 18/12/2026, v0.77.0)
+# Passation — Jack Hammer (état au 18/12/2026, v0.78.0)
 
 Document pour reprendre le travail dans une **nouvelle conversation**, sans relire tout l'historique.
 À lire après CLAUDE.md (règles) ; le détail est dans PLAN.md (tâches et « Écarts »), PIEGES.md (erreurs à ne pas refaire)
@@ -39,7 +39,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 | Monter sur les objets | js/physics.js groundAt(…, y) | dessus des meubles et caisses = sol ; saut max ≈ 1,39 m |
 | Butin des robots, cachettes à fouiller | js/loot.js | poubelles, cartons, bennes ; l'objet tombe aux pieds de Jack |
 | Frigos et placards qui s'ouvrent | main.js (doorNodes) | tout modèle avec des pièces « door… » |
-| Barre d'état années 90 | js/hud.js, index.html #bar | portraits de Chris : assets/hud/face-1…5.jpg |
+| Barre d'état années 90 | js/hud.js, index.html #bar | portraits de Chris : assets/hud/face-1…5.jpg ; T62 : menace, équipement + style, jauges d'armes, métal riveté |
 | Reflet de Jack dans les miroirs | js/jack.js, js/mirrors.js | 4 vues photo (assets/jack), calque 1 vu seulement par les miroirs |
 | Meubles réalistes | js/textures.js furnitureMaterial, boxUV | bois Poly Haven, grain métal/tissu, teintes réalistes |
 | Voitures réalistes (piste 1) | js/textures.js carPart, js/assets.js | vitres/chromes/carrosserie avec reflets d'un ciel dessiné |

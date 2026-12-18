@@ -45,3 +45,21 @@ test('compteurs du niveau : robots détruits, secrets trouvés', () => {
   assert.deepEqual(tally(g), { kills: 3, total: 50, secrets: 1, secretsTotal: 3 });
   assert.deepEqual(tally(null), { kills: 0, total: 0, secrets: 0, secretsTotal: 0 });
 });
+
+import { weaponGauges, threat } from '../js/hud.js';
+test('T62 — jauges d\'armes : réserve sur maximum, armes à munitions infinies pleines, améliorations repérées', () => {
+  const w = { ammo: { shotgun: 25, rocket: 0, machinegun: 250 }, upgrades: new Set(['shotgunDouble', 'grenadeBelt']), specOf: id => ({ maxAmmo: { shotgun: 50, rocket: 20, machinegun: 250 }[id] ?? 0 }) };
+  const g = weaponGauges(w);
+  assert.equal(g.shotgun.fill, 0.5); assert.equal(g.rocket.fill, 0); assert.equal(g.machinegun.fill, 1);
+  assert.equal(g.pistol.fill, 1, 'pistolet : infini');
+  assert.equal(g.shotgun.upgraded, true); assert.equal(g.rocket.upgraded, false);
+});
+test('T62 — menace : robots en chasse et proches ; chef = danger', () => {
+  const p = { x: 0, z: 0 };
+  assert.deepEqual(threat([], p), { n: 0, boss: false, level: 0 });
+  const r = (x, state, more) => ({ x, z: 0, state, dead: false, type: {}, ...more });
+  assert.equal(threat([r(5, 'chase'), r(6, 'idle')], p).level, 1);
+  assert.equal(threat([r(5, 'chase'), r(6, 'chase'), r(7, 'attack')], p).level, 2);
+  assert.equal(threat([r(5, 'chase', { type: { boss: 'Chef' } })], p).level, 2);
+  assert.equal(threat([r(80, 'chase'), r(5, 'chase', { dead: true }), r(5, 'chase', { hidden: true })], p).n, 0);
+});

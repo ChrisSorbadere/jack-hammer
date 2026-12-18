@@ -32,3 +32,7 @@
 - T56 : une armature mise à l'échelle (os ×100, robots « cyber » de Quaternius) faisait mesurer à loadModel une boîte 100 fois trop
   grande (matrices des os pas encore calculées après le clonage) → robot de quelques centimètres, invisible. Toujours mettre à jour
   les matrices (`updateMatrixWorld(true)` + `computeBoundingBox()` des maillages animés) avant de mesurer un modèle animé.
+
+## Test T45 (œil avant le tir) instable dans la suite complète (18/12)
+- Dans la suite complète (machine chargée), le tir part parfois entre l'attente « aimT < 0,15 » et la lecture de l'œil (proj: 1, a: null) :
+  échec 2 fois sur 4, toujours réussi relancé seul. Relancer seul avant de conclure ; à fiabiliser (lire l'œil dans la même évaluation que l'attente).

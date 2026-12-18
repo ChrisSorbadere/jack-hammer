@@ -106,10 +106,10 @@ nav.row { flex-direction: row; flex-wrap: wrap; justify-content: center; }
 #st-gren .lab { margin: 0; }
 #st-gren b { font-size: .95rem; color: #c8d890; text-shadow: none; min-width: 2ch; }
 /* T37 : inventaire (au-dessus de la barre, à droite) ; vision nocturne ; stimulant */
-#inv { position: absolute; right: .8rem; bottom: calc(var(--bar-h) + .6rem); list-style: none; margin: 0; padding: .35rem; display: flex; gap: .35rem;
-  background: #0b0d11cc; border: 1px solid #ffffff22; border-radius: 6px; pointer-events: none; }
-#inv[hidden] { display: none; }
-#inv li { display: grid; justify-items: center; min-width: 4.6rem; padding: .2rem .4rem; border-radius: 4px; font-size: .72rem; color: #c9c3b6; }
+#inv { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px .35rem; pointer-events: none; flex: 1; min-width: 0; }
+#inv li { display: flex; justify-content: space-between; gap: .25rem; padding: 0 .3rem; border-radius: 3px; font-size: .68rem; line-height: 1.45; color: #c9c3b6; white-space: nowrap; min-width: 0; overflow: hidden; }
+#inv li b { font-size: .72rem; }
+#inv li.none { grid-column: 1 / -1; color: #6a6f78; justify-content: center; }
 #inv li b { font-size: .9rem; color: #e9e3d6; font-variant-numeric: tabular-nums; }
 #inv li.sel { outline: 2px solid #f2a33a; }
 #inv li.on { background: #2a5a2a; }
@@ -222,3 +222,74 @@ body.dying .crosshair { display: none; }
 .ups li::before { content: '▲ '; color: #ffb43c; }
 .ups .head { font-weight: 800; color: #ffd060; text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; }
 .ups .head::before { content: ''; }
+
+/* T62 — barre d'état habillée de métal riveté (tôle usée, vis, rayures, bande de danger, étiquettes au pochoir) */
+#bar { background:
+    repeating-linear-gradient(103deg, #ffffff06 0 1px, transparent 1px 23px),
+    repeating-linear-gradient(77deg, #00000014 0 1px, transparent 1px 37px),
+    linear-gradient(#6a707b99, #3a3e47bb 16%, #2a2d34cc 62%, #1b1d23ee),
+    url('assets/textures/metal_plate.jpg') center / 320px auto;
+  border-top: 0; padding-top: .85rem; }
+#bar::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 7px;
+  background: repeating-linear-gradient(135deg, #e0a722 0 12px, #16171b 12px 24px); box-shadow: 0 1px 0 #00000099, 0 -1px 0 #c9cdd355; opacity: .9; }
+#bar .cell { position: relative; border: 1px solid #00000099; border-radius: 4px;
+  background: linear-gradient(#090b0f, #14171d); box-shadow: inset 0 2px 7px #000e, 0 1px 0 #ffffff26, 0 0 0 3px #2b2e3588; }
+#bar .cell::after { content: ''; position: absolute; inset: 3px; pointer-events: none; border-radius: 2px;
+  background:
+    radial-gradient(circle at 3.5px 3.5px, #c8ccd3 0 1.2px, #6b707a 1.6px 2.6px, transparent 3px) top left / 8px 8px no-repeat,
+    radial-gradient(circle at 4.5px 3.5px, #c8ccd3 0 1.2px, #6b707a 1.6px 2.6px, transparent 3px) top right / 8px 8px no-repeat,
+    radial-gradient(circle at 3.5px 4.5px, #c8ccd3 0 1.2px, #6b707a 1.6px 2.6px, transparent 3px) bottom left / 8px 8px no-repeat,
+    radial-gradient(circle at 4.5px 4.5px, #c8ccd3 0 1.2px, #6b707a 1.6px 2.6px, transparent 3px) bottom right / 8px 8px no-repeat; opacity: .75; }
+#bar .face::after { display: none; }
+#bar .lab { font-family: Impact, 'Arial Narrow Bold', 'Arial Black', sans-serif; font-weight: 400; font-size: .78rem; letter-spacing: .16em;
+  color: #e9a63a; text-shadow: 0 1px 0 #000, 0 -1px 0 #ffffff1a; opacity: .92; }
+#bar .face { border: 3px solid #6f6248; box-shadow: inset 0 0 0 1px #000, 0 0 0 2px #1c1e23, 0 0 8px #000c; }
+/* armes : jauge de réserve sous chaque ligne, étoile si améliorée */
+#arms li { position: relative; overflow: hidden; }
+#arms li::after { content: ''; position: absolute; left: .35rem; right: .35rem; bottom: 0; height: 2px; background: #ffffff12; }
+#arms li.owned::after { background: linear-gradient(90deg, #f2a33a var(--f, 0%), #ffffff14 var(--f, 0%)); }
+#arms li.current::after { background: linear-gradient(90deg, #1a1206 var(--f, 0%), #1a120633 var(--f, 0%)); }
+#arms li.empty.owned { color: #a06a5a; }
+#arms li .up { color: #ffd060; font-size: .65rem; margin-left: .15rem; }
+#arms li.current .up { color: #5a2a00; }
+/* équipement : ustensiles + lettre de style en direct */
+#bar #st-gear { flex: 0 0 15rem; min-width: 0; }
+#st-gear .gear { display: flex; align-items: center; gap: .45rem; }
+#st-rank { display: grid; justify-items: center; gap: 2px; width: 2.4rem; }
+#st-rank b { font: italic 400 1.9rem/1 Impact, 'Arial Black', sans-serif; color: var(--sc, #5a5f68); text-shadow: 0 2px 0 #000, 0 0 10px color-mix(in srgb, var(--sc, #000) 45%, transparent); }
+#st-rank > i { display: block; width: 100%; height: 4px; background: #2a2d34; border-radius: 2px; overflow: hidden; }
+#st-rank > i > i { display: block; height: 100%; width: var(--fill, 0%); background: var(--sc, #5a5f68); }
+/* menace : voyant calme / alerte / danger */
+#bar #st-threat { flex: 0 0 7.6rem; min-width: 0; }
+#st-threat .row { display: flex; align-items: center; gap: .45rem; }
+#st-threat b { font: 400 1.15rem/1.1 Impact, 'Arial Black', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #7fd27a; }
+#st-threat small { font-size: .7rem; color: #9aa0aa; white-space: nowrap; }
+#st-threat .led { width: .8rem; height: .8rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #d8ffd0, #3fbf3a 45%, #0d4a10);
+  box-shadow: 0 0 8px #3fbf3a99, inset 0 0 2px #000; flex: none; }
+#st-threat[data-level="1"] b { color: #ffbe3c; }
+#st-threat[data-level="1"] .led { background: radial-gradient(circle at 35% 30%, #fff2c0, #ffb020 45%, #6a3a00); box-shadow: 0 0 10px #ffb020; animation: blink 900ms steps(2) infinite; }
+#st-threat[data-level="2"] b { color: #ff4c3a; }
+#st-threat[data-level="2"] .led { background: radial-gradient(circle at 35% 30%, #ffd0c8, #ff3020 45%, #5a0a00); box-shadow: 0 0 12px #ff3020; animation: blink 380ms steps(2) infinite; }
+@keyframes blink { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { #st-threat .led { animation: none !important; } }
+#bar #st-arms { flex: 0 0 23rem; }
+#bar #st-tally { flex: 0 0 auto; min-width: 7.5rem; }
+/* écrans plus étroits que l'iMac (1920 px) : tout tient sur une ligne */
+@media (max-width: 1500px) {
+  #bar { gap: .35rem; padding-left: .5rem; padding-right: .5rem; }
+  #bar .cell { min-width: 4.2rem; padding: .25rem .5rem; }
+  #bar .cell.wide { min-width: 6rem; flex: .9; }
+  .stat b { font-size: 2rem; }
+  #bar #st-arms { flex: 0 0 18.5rem; }
+  #arms { font-size: .64rem; gap: 1px .3rem; }
+  #st-inv { min-width: 7rem; }
+  #bar #st-gear { flex: 0 0 13rem; }
+  #inv li { font-size: .62rem; padding: 0 .2rem; } #inv li b { font-size: .64rem; }
+  #st-rank { width: 1.9rem; } #st-rank b { font-size: 1.5rem; }
+  #bar #st-tally { flex: 0 0 auto; }
+  #bar #st-threat { flex: 0 0 6.4rem; }
+  #st-threat b { font-size: 1rem; }
+  #bar #st-tally { min-width: 6.6rem; }
+  #st-tally .row { font-size: .75rem; gap: .4rem; }
+  #bar .lab { font-size: .7rem; letter-spacing: .1em; }
+}

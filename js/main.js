@@ -21,7 +21,7 @@ import { ROBOT_LOOT, STASH_LOOT, FRIDGE_LOOT, rollLoot, isStash } from './loot.j
 import { canExecute, executionHeal, killBonus } from './feeding.js';
 import { StyleMeter, GAUGE, levelRank, recordRank, loadRanks, saveRanks } from './style.js';
 import { award, ALT, steer } from './upgrades.js';
-import { faceState, faceSVG, weaponSlots, tally } from './hud.js';
+import { faceState, faceSVG, weaponSlots, tally, weaponGauges, threat, THREAT_WORDS } from './hud.js';
 import { buildDecals, buildFlats } from './decals.js';
 import { Triggers } from './triggers.js';
 import { Barrel, BARREL_BLAST } from './barrels.js';
@@ -55,7 +55,7 @@ import { Input } from './input.js';
 import { Minimap, MINI, zoomStep } from './minimap.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.77.0';
+export const VERSION = '0.78.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -676,6 +676,8 @@ const ui = {
   map: document.getElementById('automap'),
   mini: document.getElementById('minimap'),
   inv: document.getElementById('inv'),
+  threat: document.getElementById('st-threat'), threatWord: document.querySelector('#st-threat b'), threatCount: document.querySelector('#st-threat small'),
+  rank: document.getElementById('st-rank'), rankLetter: document.querySelector('#st-rank b'),
   air: document.getElementById('air'), airBar: document.querySelector('#air i i'),
   style: document.getElementById('style'), styleLetter: document.querySelector('#style .rk b'), styleName: document.querySelector('#style .rk span'), styleBar: document.querySelector('#style > i > i'), styleWords: document.querySelector('#style ol'),
   boss: document.getElementById('boss'), bossName: document.querySelector('#boss b'), bossBar: document.querySelector('#boss i i'),
@@ -738,7 +740,20 @@ function hitMark(head) {
   el.classList.add('show'); el.classList.toggle('head', !!head);
 }
 function refreshArms() {
-  ui.arms.innerHTML = weaponSlots(weapons).map(w => `<li class="${w.owned ? 'owned' : ''}${w.current ? ' current' : ''}"><span>${w.slot}</span><span>${ARM_NAMES[w.id]}</span><b>${w.owned ? w.ammo : '–'}</b></li>`).join('');
+  const G8 = weaponGauges(weapons);   // T62 : jauge de réserve, étoile si l'arme est améliorée
+  ui.arms.innerHTML = weaponSlots(weapons).map(w => `<li class="${w.owned ? 'owned' : ''}${w.current ? ' current' : ''}${w.owned && w.ammo === 0 ? ' empty' : ''}" style="--f:${Math.round(G8[w.id].fill * 100)}%"><span>${w.slot}</span><span>${ARM_NAMES[w.id]}${G8[w.id].upgraded ? '<i class="up" title="Améliorée">★</i>' : ''}</span><b>${w.owned ? w.ammo : '–'}</b></li>`).join('');
+}
+// T62 : voyant de menace (robots qui traquent Jack), rafraîchi quatre fois par seconde
+let threatT = 0, threatShown = '';
+function threatFrame(dt) {
+  if ((threatT -= dt) > 0 || !G || !player) return;
+  threatT = 0.25;
+  const t = threat(G.enemies, player), key = t.level + ':' + t.n;
+  if (key === threatShown) return;
+  threatShown = key;
+  ui.threat.dataset.level = t.level;
+  ui.threatWord.textContent = THREAT_WORDS[t.level];
+  ui.threatCount.textContent = t.n === 0 ? 'aucun robot' : t.n + (t.n > 1 ? ' robots' : ' robot') + (t.boss ? ' + chef' : '');
 }
 function refreshTally() {
   const t = tally(G);
@@ -1029,6 +1044,12 @@ let styleShown = -1;
 function refreshStyle(force = false) {
   const s = G.style, show = s.gauge > 0 || ui.styleWords.children.length > 0;
   ui.style.hidden = !show;
+  {                                                    // T62 : lettre de style en direct dans la barre d'état
+    const g = GAUGE[s.level];
+    ui.rankLetter.textContent = s.gauge > 0 ? g.letter : '–';
+    ui.rank.style.setProperty('--sc', s.gauge > 0 ? RANK_COLORS[g.letter] : '#5a5f68');
+    ui.rank.style.setProperty('--fill', Math.round((s.gauge > 0 ? s.fill : 0) * 100) + '%');
+  }
   if (!show) { styleShown = -1; return; }
   const k = s.level;
   if (k !== styleShown || force) {
@@ -1549,12 +1570,12 @@ function endDecoy() {
 function refreshInv() {
   const inv = player.items, el = ui.inv;
   const l = inv.list();
-  el.hidden = !l.length;
+  if (!l.length) { el.innerHTML = '<li class="none">Aucun ustensile</li>'; return; }   // T62 : dans la barre d'état
   el.replaceChildren(...l.map(id => {
     const li = document.createElement('li'), I = ITEMS[id];
     const active = (id === 'nightvision' && inv.on.nightvision) || inv.timers[id] > 0 || (id === 'boots' && G.toxicT > 0);
     li.className = (id === inv.selected ? 'sel' : '') + (active ? ' on' : '');
-    li.innerHTML = `<span>${I.short}</span><b>${I.kind === 'charge' ? Math.ceil(inv.have[id]) + ' %' : '× ' + inv.have[id]}</b>`;
+    li.innerHTML = `<span>${id === 'stim' ? 'Stim.' : I.short}</span><b>${I.kind === 'charge' ? Math.ceil(inv.have[id]) + '%' : '×' + inv.have[id]}</b>`;
     return li;
   }));
 }
@@ -2211,6 +2232,7 @@ function frame(now) {
     const c = cellAt(G.level, Math.floor(player.x / G.level.cell), Math.floor(player.z / G.level.cell));
     ambience(state === 'playing' || state === 'paused' ? (G.theme.ambience ?? (c.ceil === Infinity ? 'out' : 'in')) : null, dt);
     if (state === 'playing') { G.fight = combatState(G.enemies, player, G.fight, dt); musicCombat(G.fight.on); }   // T59 : musique calme / combat
+    if (state === 'playing') threatFrame(dt);
   }
   if (state === 'dying') {
     deathT += dt;

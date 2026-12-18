@@ -413,6 +413,14 @@ que les tests des décalques (mur plein, pas de chevauchement, jamais derrière 
 hotte au-dessus des cuisinières ; images au sol et au plafond (≈ 1 case sur 8, une seule tache par pièce et par sorte).
 - [x] fait (v0.77.0) — tests/t60-interieurs.test.js
 
+### T62 — Barre d'état enrichie et habillée (18/12, demande de Chris)
+But : plus d'informations et un vrai décor pour la barre du bas.
+Critères : voyant de menace (calme / alerte / danger, nombre de robots en chasse à moins de 40 m, chef signalé) ; case Équipement
+(ustensiles et charge, objet choisi entouré, lettre de style en direct avec sa jauge ; l'inventaire flottant disparaît) ; armes : jauge
+de réserve sous chaque ligne, étoile si améliorée, arme vide en rouge ; habillage métal riveté (tôle, rayures, vis aux coins, bande
+de danger, étiquettes au pochoir) ; tient sur une ligne de 1280 à 1920 px de large.
+- [x] fait (v0.78.0) — tests/hud.test.js
+
 ## Écarts
 - 29/11 : T5 faite avant T3-T4 (packs Kenney reçus).
 - 29/11 : Chris mesure 31-37 i/s en pleine action sur PC (Linux Mint, Intel intégré). Ajout d'un réglage Qualité (Basse/Moyenne/Haute) ; ombres dynamiques réservées à « Haute » (la lumière ponctuelle à ombre coûtait 6 rendus par image). Objectif : 60 i/s en Moyenne. Mesure de performance à refaire à chaque phase.
