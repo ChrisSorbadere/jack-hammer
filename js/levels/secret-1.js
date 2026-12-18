@@ -58,6 +58,7 @@ const wave = (g, list) => list.map(([name, i, j, type, more = {}]) =>
 export default {
   id: 'entrepot-secret',
   name: 'Entrepôt clandestin (niveau secret)',
+  music: 'ville',                                    // T59 : musique du niveau (assets/music)
   secret: true,                         // niveau secret : on y entre par une sortie secrète ; il n'est pas dans CAMPAIGN
   after: 'centre-ville',                // ensuite, la campagne reprend après ce niveau
   par: 6 * 60,

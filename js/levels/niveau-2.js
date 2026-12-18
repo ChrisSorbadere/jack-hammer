@@ -562,6 +562,7 @@ const lights = [
 export default {
   id: 'metro',
   name: 'Métro et souterrains',
+  music: 'metro',                                    // T59 : musique du niveau (assets/music)
   par: 18 * 60,                                     // temps de référence (T33), à ajuster selon les parties de Chris
   bonus: { kind: 'trigger', id: 'sirenes', text: 'Faire taire les trois sirènes d\'alarme des robots' },
   cell: 2,

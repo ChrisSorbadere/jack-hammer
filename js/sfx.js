@@ -56,6 +56,29 @@ const BANK = {
   musicbox: { files: ['musicbox_windup'], gain: 0.5, then: 'melody', after: 1.5 },     // boîte à musique : on la remonte, puis un air
   melody: { files: ['musicbox_a', 'musicbox_b', 'musicbox_c'], gain: 0.6 },
   fireworks: { files: ['fireworks'], gain: 0.7 },
+  // T59 : vrais sons du lot de Chris (18/12) à la place des sons synthétisés (volume égalisé à −16 LUFS, mono)
+  flush: { files: ['flush'], gain: 0.6 },
+  water: { files: ['water'], gain: 0.5, pitch: 0.05 },
+  glass: { files: ['glass'], gain: 0.7, pitch: 0.08 },
+  can: { files: ['can'], gain: 0.5 },
+  bleep: { files: ['bleep'], gain: 0.35 },
+  buzz: { files: ['buzz'], gain: 0.22, pitch: 0.1 },
+  powerdown: { files: ['powerdown'], gain: 0.6 },
+  powerup: { files: ['powerup'], gain: 0.55 },
+  torch: { files: ['torch'], gain: 0.45 },
+  heal: { files: ['heal'], gain: 0.5 },
+  creak: { files: ['creak'], gain: 0.4, pitch: 0.12 },
+  clank: { files: ['clank'], gain: 0.4, pitch: 0.12 },
+  groan: { files: ['groan'], gain: 0.45, pitch: 0.08 },
+  drip: { files: ['drip'], gain: 0.4, pitch: 0.15 },
+  steps: { files: ['steps'], gain: 0.4, pitch: 0.08 },
+  windup: { files: ['windup'], gain: 0.5, pitch: 0.05 },
+  beep: { files: ['beep'], gain: 0.5 },
+  shrink: { files: ['shrink'], gain: 0.6 },
+  freeze: { files: ['freeze'], gain: 0.6, pitch: 0.06 },
+  drill: { files: ['drill'], gain: 0.55, pitch: 0.06 },
+  zap: { files: ['zap'], gain: 0.5, pitch: 0.1 },
+  death: { files: ['death'], gain: 0.8 },
 };
 const buffers = new Map();     // fichier → AudioBuffer
 
@@ -75,6 +98,7 @@ function ac() {
   return ctx;
 }
 export function unlockAudio() { ac(); }
+export function audioContext() { return ac(); }   // T59 : partagé avec la musique
 
 // T49 : écho (tunnels, parking, grands halls) — réponse impulsionnelle calculée (bruit qui décroît), fondu entre les lieux
 function impulse(time) {
@@ -100,7 +124,7 @@ export function reverb(kind) {
 export const reverbNow = () => verbNow;
 
 async function loadAll() {
-  const files = new Set([...Object.values(BANK).flatMap(b => b.files), 'jetloop', ...Object.keys(AMBIENCES).map(k => 'amb_' + k)]);
+  const files = new Set([...Object.values(BANK).flatMap(b => b.files), 'jetloop']);   // T59 : ambiances chargées à la demande (mémoire)
   await Promise.all([...files].map(async f => {
     try {
       const r = await fetch('assets/sfx/' + f + '.mp3');
@@ -197,25 +221,41 @@ function synth(name, t) {
 // Ambiances en boucle (assets/sfx/amb_<nom>.mp3, fabriquées avec tools/make-loop.py) et leur volume.
 // Une zone de niveau choisit la sienne (zones.<zone>.ambience) ; sinon « out » dehors, « in » dedans.
 // Fondu de l'une à l'autre ; dehors, de temps en temps, un vaisseau passe au-dessus de la ville.
-export const AMBIENCES = { out: 0.3, in: 0.14, chantier: 0.22, metro: 0.24, toits: 0.26,
-  bureaux: 0.22, parking: 0.24, hangar: 0.24, controle: 0.2, vaisseau: 0.24, arene: 0.26, tunnel: 0.24, egouts: 0.24, centrale: 0.24 };   // 12/12 : générées par Chris (Muse)
+export const AMBIENCES = { out: 0.26, in: 0.18, chantier: 0.22, metro: 0.24, toits: 0.24,
+  bureaux: 0.22, parking: 0.24, hangar: 0.24, controle: 0.2, vaisseau: 0.24, arene: 0.26, tunnel: 0.24, egouts: 0.24, centrale: 0.24,   // 12/12 : générées par Chris (Muse)
+  rue_combat: 0.26, ruelle: 0.22, place: 0.24, commerce: 0.18, bar: 0.18, nuit: 0.24 };   // 18/12 : lot de Chris (out, in, chantier, toits refaites)
+// T59 : une ambiance n'est téléchargée et décodée qu'à sa première utilisation (90 s en stéréo ≈ 35 Mo décodés chacune),
+// et sa boucle s'arrête quand elle est restée muette un moment.
 const amb = {};
+const ambLoading = new Set();
 let flybyT = 20;
+function loadAmbience(k) {
+  if (ambLoading.has(k) || buffers.has('amb_' + k)) return;
+  ambLoading.add(k);
+  fetch('assets/sfx/amb_' + k + '.mp3').then(r => r.ok ? r.arrayBuffer() : null)
+    .then(b => b && ctx.decodeAudioData(b)).then(buf => { if (buf) buffers.set('amb_' + k, buf); })
+    .catch(() => {}).finally(() => ambLoading.delete(k));
+}
 export function ambience(where, dt) {   // where : un nom d'AMBIENCES, ou null (silence)
   if (!ctx) return;
-  for (const k of Object.keys(AMBIENCES)) {
+  if (where && AMBIENCES[where] != null) loadAmbience(where);
+  for (const k of Object.keys(amb).concat(where && !amb[where] ? [where] : [])) {
     if (!amb[k]) {
       const buf = buffers.get('amb_' + k);
       if (!buf) continue;
       const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true;
       const g = ctx.createGain(); g.gain.value = 0;
       s.connect(g).connect(master); s.start();
-      amb[k] = g;
+      amb[k] = { g, s, quiet: 0 };
     }
-    amb[k].gain.setTargetAtTime(where === k ? AMBIENCES[k] : 0, ctx.currentTime, 0.6);
+    const a = amb[k];
+    a.g.gain.setTargetAtTime(where === k ? AMBIENCES[k] : 0, ctx.currentTime, 0.6);
+    a.quiet = where === k ? 0 : a.quiet + (dt || 0);
+    if (a.quiet > 8) { try { a.s.stop(); } catch {} a.s.disconnect(); delete amb[k]; }   // muette depuis 8 s : on libère la boucle
   }
-  if (where === 'out' && (flybyT -= dt) <= 0) { flybyT = 25 + Math.random() * 30; play('flyby'); }
+  if ((where === 'out' || where === 'nuit' || where === 'place') && (flybyT -= dt) <= 0) { flybyT = 25 + Math.random() * 30; play('flyby'); }
 }
+export const ambiencesLoaded = () => Object.keys(amb);
 
 // Souffle continu du jetpack (boucle enregistrée, sinon bruit filtré)
 let jetSrc = null, jetGain = null;

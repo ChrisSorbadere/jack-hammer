@@ -101,7 +101,7 @@ Critères : 8.17
 
 ### T15 — Audio : bruitages générés, musique MP3, répliques MP3 + sous-titres
 Critères : 8.16
-- [ ] fait (moteur prêt ; répliques : les 74 MP3 de Chris branchés le 12/12 (v0.67.0) ; reste les musiques)
+- [x] fait (moteur prêt ; répliques : les 74 MP3 de Chris branchés le 12/12 (v0.67.0) ; musiques branchées le 18/12 (v0.75.0, T59))
 
 ### T12b — Énigmes et surprises (déclencheurs)
 But : zones déclencheuses (entrer, ramasser, tuer tous les robots d'une salle), interrupteurs combinés, portes temporisées,
@@ -388,6 +388,14 @@ passif ou pendant l'œil d'annonce T45), visibles dans le noir, masqués avec le
 mini-carte deux fois plus grande, zoom à 3 crans (16, 32, 64 m) sur les touches + et − (pavé numérique aussi, configurables),
 cran mémorisé (jh-minizoom), seules les cases déjà vues restent affichées ; calque borné à 16 px par case (mémoire de l'iMac).
 - [x] fait (v0.74.0) — tests/t58-yeux.test.js, tests/minimap.test.js
+
+### T59 — Lot audio de Chris du 18/12 : musiques, ambiances de ville, bruitages
+But : brancher les 41 fichiers reçus (9 musiques, 10 ambiances, 22 bruitages).
+Critères : volumes égalisés (musiques −16 LUFS, versions calmes −22, ambiances −20, rue_combat −18, bruitages −16 en mono) ;
+musique en Web Audio (boucle sans blanc), couches calme / combat calées avec fondu (combat = robot en chasse à moins de 35 m, 5 s de maintien) ;
+niveaux 1 et secret : ville ; niveau 2 : metro ; ambiances chargées à la demande et libérées après 8 s de silence (mémoire) ;
+out, in, chantier, toits remplacées (ASSET_CACHE 3) ; 6 nouvelles ambiances de ville ; les 22 sons synthétisés remplacés par des fichiers.
+- [x] fait (v0.75.0) — tests/t59-audio.test.js
 
 ## Écarts
 - 29/11 : T5 faite avant T3-T4 (packs Kenney reçus).

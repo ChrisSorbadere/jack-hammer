@@ -39,7 +39,7 @@ import { play as sound, unlockAudio, jetLoop, ambience, playVoice, sfx, reverb }
 import { flickers, flickerLevel, FLICKER_SHARE, Power, blackout, nextEerie, reverbFor } from './mood.js';
 import { Chatter, CHATTER, speaker } from './chatter.js';
 import { VoicePicker } from './voice.js';
-import { playMusic, musicDuck } from './music.js';
+import { playMusic, musicDuck, musicCombat, combatState } from './music.js';
 import { cellAt } from './level.js';
 import { newStats, applyDamage } from './stats.js';
 import { CAMPAIGN, levelById, nextLevel, followUp } from './levels/index.js';
@@ -55,7 +55,7 @@ import { Input } from './input.js';
 import { Minimap, MINI, zoomStep } from './minimap.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.74.0';
+export const VERSION = '0.75.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -2206,6 +2206,7 @@ function frame(now) {
   if (G && player) {
     const c = cellAt(G.level, Math.floor(player.x / G.level.cell), Math.floor(player.z / G.level.cell));
     ambience(state === 'playing' || state === 'paused' ? (G.theme.ambience ?? (c.ceil === Infinity ? 'out' : 'in')) : null, dt);
+    if (state === 'playing') { G.fight = combatState(G.enemies, player, G.fight, dt); musicCombat(G.fight.on); }   // T59 : musique calme / combat
   }
   if (state === 'dying') {
     deathT += dt;

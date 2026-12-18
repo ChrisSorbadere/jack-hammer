@@ -1,4 +1,4 @@
-# Passation — Jack Hammer (état au 18/12/2026, v0.74.0)
+# Passation — Jack Hammer (état au 18/12/2026, v0.75.0)
 
 Document pour reprendre le travail dans une **nouvelle conversation**, sans relire tout l'historique.
 À lire après CLAUDE.md (règles) ; le détail est dans PLAN.md (tâches et « Écarts »), PIEGES.md (erreurs à ne pas refaire)
@@ -75,6 +75,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 | Répliques de Jack (T52) | assets/voice (74 MP3 + index.json), js/voice.js | enregistrées par Chris (ElevenLabs), volume égalisé ; test : un fichier par réplique |
 | Ambiances (T53, T54) | assets/sfx/amb_*.mp3, AMBIENCES (sfx.js) | 14 ambiances : out, in, chantier, metro, toits, bureaux, parking, hangar, controle, vaisseau, arene, tunnel, egouts, centrale |
 | Yeux des robots, mini-carte ×2 et zoom (T58) | enemies.js glowOf/GLOW, minimap.js zoomStep/layerScale | yeux toujours allumés (ambre/rouge) pour le combat dans le noir ; zoom + et − (16/32/64 m), jh-minizoom |
+| Musiques, ambiances de ville, bruitages (T59) | js/music.js (layersFor, combatState), sfx.js (BANK, ambiances à la demande) | lot de Chris du 18/12 ; couches calme/combat ; def.music |
 | Niveau 2 « Métro et souterrains » (T17) | js/levels/niveau-2.js (id `metro`), tests/niveau2.test.js, t17-niveau2.spec.js | 4 zones + la rame, 7 secrets, mini-boss `boss2` ; solution dans docs/spoilers |
 
 ## 4. Outils de préparation des images et des sons (tools/)
@@ -109,8 +110,8 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
   Remplacement d'un fichier sous le même nom → incrémenter ASSET_CACHE.
 - **Écoute** : répliques de Jack (une prise ratée → renvoyer le MP3 sous le même nom) et ambiances (égouts un peu pauvres en gouttes :
   une couche de gouttes Freesound pourrait s'ajouter s'il le demande).
-- **Musiques MP3** (T15, moteur prêt) : `title`, `victory`, une par niveau (ville, metro, spatioport, vaisseau, boss) ; permettraient aussi
-  la musique dynamique (lot 13 de docs/IDEES.md).
+- **Musiques** : reçues le 18/12 (T59, synthèses générées par programme, d'après le LISEZ-MOI du zip) ; à faire juger à l'oreille par Chris.
+- **Répliques du 18/12** : les 44 du doc restent à générer sur ElevenLabs.
 - **Sons** (synthétisés pour l'instant) : chasse d'eau, eau qui coule / jet, verre brisé, canette, bips d'arcade, néon qui grésille.
 - **Performance** : ce qu'affiche `chrome://gpu` sur l'iMac et la fluidité des niveaux 1 et 2 depuis les images de décor du 12/12.
 - **Voitures, piste 2** : vrais modèles 3D. Conseil donné le 12/12 : essayer **Meshy** gratuitement sur son site (100 crédits/mois,
