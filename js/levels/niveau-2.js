@@ -23,16 +23,16 @@ add('%', { solid: true, top: 12, wallTex: 'crack:dirty_concrete.jpg', breakable:
 
 // Station (sol 0 : salle des billets et commerces ; -3,2 : quais ; -4,4 : voies)
 add('h', { zone: 'station', floor: 0, ceil: 4.6, floorTex: 'square_tiles.jpg' });                     // salle des billets
-add('c', { zone: 'station', floor: 0, ceil: 3.2, floorTex: 'planks.png' });                            // café-bar « Le Terminus »
+add('c', { furnish: 'bar', innerWall: 'wooden_panels.jpg', zone: 'station', floor: 0, ceil: 3.2, floorTex: 'checkered_pavement_tiles.jpg' });                            // café-bar « Le Terminus »
 add('f', { zone: 'station', fake: true, floor: 0, top: 12, wallTex: 'floor_tiles_08.jpg', floorTex: 'planks.png' });
-add('z', { zone: 'station', floor: 0, ceil: 2.6, floorTex: 'planks.png', secret: true });              // planque derrière le bar
-add('w', { zone: 'station', floor: 0, ceil: 3.0, floorTex: 'large_floor_tiles_02.jpg' });              // toilettes
-add('g', { zone: 'station', floor: 0, ceil: 3.0, floorTex: 'dirty_carpet.jpg' });                      // guichet
+add('z', { furnish: 'storage', zone: 'station', floor: 0, ceil: 2.6, floorTex: 'planks.png', secret: true });              // planque derrière le bar
+add('w', { furnish: 'bathroom', innerWall: 'marble_tiles.jpg', zone: 'station', floor: 0, ceil: 3.0, floorTex: 'large_floor_tiles_02.jpg' });              // toilettes
+add('g', { furnish: 'office', innerWall: 'plastered_wall_02.jpg', zone: 'station', floor: 0, ceil: 3.0, floorTex: 'dirty_carpet.jpg' });                      // guichet
 add('P', { zone: 'station', floor: 0, ceil: 2.8, door: { id: 'porte-guichet', locked: true } });
 add('d', { zone: 'station', floor: 0, ceil: 2.8, door: {} });
-add('r', { zone: 'station', floor: 0, ceil: 3.0, floorTex: 'concrete.png' });                          // réserve du relais
+add('r', { furnish: 'storage', innerWall: 'grey_plaster.jpg', zone: 'station', floor: 0, ceil: 3.0, floorTex: 'concrete.png' });                          // réserve du relais
 add('v', { zone: 'station', floor: 0, ceil: 0.8, floorTex: 'metal.png', ceilTex: 'metal.png', wallTex: 'metal_wall.png' });   // conduit
-add('k', { zone: 'station', floor: 0, ceil: 3.2, floorTex: 'large_floor_tiles_02.jpg' });              // relais presse-supérette
+add('k', { furnish: 'shop', innerWall: 'painted_plaster_wall.jpg', zone: 'station', floor: 0, ceil: 3.2, floorTex: 'large_floor_tiles_02.jpg' });              // relais presse-supérette
 add('e', { zone: 'station', floor: 0, ceil: 3.0, floorTex: 'square_tiles.jpg' });                      // couloir de correspondance
 add('G', { zone: 'station', floor: 0, ceil: 2.8, door: { id: 'grille-quais', locked: true } });
 const STAIRS = ['1', '2', '3', '4', '5', '6', '7', '8'];                                               // escalier : -0,4 → -3,2
@@ -61,16 +61,16 @@ add('Y', { zone: 'tunnels', floor: -4.4, ceil: -1.0, floorTex: 'tiles.png', secr
 add('p', { zone: 'tunnels', floor: -4.4, ceil: 2.0, floorTex: 'concrete_floor_worn_001.jpg' });                 // dépôt d'entretien
 add('q', { zone: 'tunnels', floor: -1.2, ceil: 2.0, floorTex: 'metal.png', stepTex: 'metal_wall.png' });        // passerelle du dépôt
 add('!', { zone: 'tunnels', floor: -4.4, ceil: -1.6, door: { id: 'cage', locked: true } });
-add('o', { zone: 'tunnels', floor: -4.4, ceil: -1.6, floorTex: 'laminate_floor_02.jpg' });                      // salle de repos des agents
+add('o', { furnish: 'living', innerWall: 'worn_plaster_wall.jpg', zone: 'tunnels', floor: -4.4, ceil: -1.6, floorTex: 'laminate_floor_02.jpg' });                      // salle de repos des agents
 add('j', { zone: 'tunnels', floor: -4.4, ceil: -1.6, door: { secret: true } });
-add('&', { zone: 'tunnels', floor: -4.4, ceil: -1.6, floorTex: 'planks.png', secret: true });                    // abri antiaérien
+add('&', { furnish: 'storage', zone: 'tunnels', floor: -4.4, ceil: -1.6, floorTex: 'planks.png', secret: true });                    // abri antiaérien
 add('_', { zone: 'tunnels', floor: -4.4, ceil: -1.4, floorTex: 'concrete.png' });                               // galerie technique
 add('B', { zone: 'tunnels', floor: -4.4, ceil: -1.6, door: { key: 'blue' } });
 
 // Égouts (banquettes à -5,6 ; eau au ras des banquettes)
 const SEWER = ['{', '}', '|'];                                                                                // marches : -4,8 → -5,6
 SEWER.forEach((ch, k) => add(ch, { zone: 'egouts', floor: -4.8 - 0.4 * k, ceil: -1.8 - 0.4 * k, floorTex: 'concrete.png', stepTex: 'mossy_brick.jpg' }));
-add('l', { zone: 'egouts', floor: -5.6, ceil: -1.6, floorTex: 'large_floor_tiles_02.jpg' });                    // vestiaire des égoutiers
+add('l', { furnish: 'storage', innerWall: 'worn_plaster_wall.jpg', zone: 'egouts', floor: -5.6, ceil: -1.6, floorTex: 'large_floor_tiles_02.jpg' });                    // vestiaire des égoutiers
 add('~', { zone: 'egouts', floor: -5.6, ceil: -4.8, floorTex: 'metal.png', ceilTex: 'metal.png', wallTex: 'metal_wall.png' });   // conduit vers la cache
 add('^', { zone: 'egouts', floor: -5.6, ceil: -3.4, floorTex: 'planks.png', secret: true });                     // cache des égoutiers
 add('y', { zone: 'egouts', floor: -3.6, ceil: -0.6, floorTex: 'metal.png', stepTex: 'mossy_brick.jpg' });       // station de pompage
@@ -88,9 +88,9 @@ add('+', { zone: 'egouts', floor: -5.6, ceil: -2.6, door: {} });
 // Centrale électrique
 add('-', { zone: 'centrale', floor: -5.6, ceil: -2.4, floorTex: 'metal.png' });   // couloirs
 add('I', { zone: 'centrale', floor: -5.6, ceil: -2.6, door: {} });
-add('*', { zone: 'centrale', floor: -5.6, ceil: -2.4, floorTex: 'tiles.png' });                                 // cantine
+add('*', { furnish: 'bar', innerWall: 'plastered_wall_02.jpg', zone: 'centrale', floor: -5.6, ceil: -2.4, floorTex: 'worn_tile_floor.jpg' });                                 // cantine
 add('@', { zone: 'centrale', floor: -5.6, ceil: -2.4, floorTex: 'metal.png' });                                 // salle de refroidissement
-add('/', { zone: 'centrale', floor: -5.6, ceil: -2.0, floorTex: 'dirty_carpet.jpg' });                          // salle de contrôle
+add('/', { furnish: 'office', zone: 'centrale', floor: -5.6, ceil: -2.0, floorTex: 'dirty_carpet.jpg' });                          // salle de contrôle
 add('`', { zone: 'centrale', floor: -6.0, ceil: 4.0, floorTex: 'concrete_floor_worn_001.jpg', stepTex: 'metal_wall.png' });   // salle des turbines
 add(':', { zone: 'centrale', floor: -2.8, ceil: 4.0, floorTex: 'metal.png', stepTex: 'metal_wall.png' });        // mezzanine
 add('?', { zone: 'centrale', floor: -5.6, ceil: -2.6, door: { id: 'entree-turbines', locked: true } });

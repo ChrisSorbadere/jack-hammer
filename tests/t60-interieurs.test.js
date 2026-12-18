@@ -1,0 +1,89 @@
+// T60 — intérieurs plus riches : textures de pièce, plinthes, mobilier, objets posés, images au sol et au plafond
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { parseLevel } from '../js/level.js';
+import { buildLevelMesh, wallKey, PLINTH } from '../js/levelmesh.js';
+
+const fakeTex = () => null;
+const keys = g => new Set(g.children.map(m => m.name.split('|')[1]));
+
+test('textures d\'intérieur du 18/12 présentes', () => {
+  for (const n of ['painted_plaster_wall', 'plastered_wall_02', 'worn_plaster_wall', 'grey_plaster', 'wooden_panels', 'marble_tiles', 'painted_brick',
+    'herringbone_parquet', 'wood_floor', 'checkered_pavement_tiles', 'terrazzo_tiles', 'rubber_tiles', 'worn_tile_floor'])
+    assert.ok(existsSync(new URL(`../assets/textures/${n}.jpg`, import.meta.url)), n);
+});
+test('une pièce peut avoir ses propres murs ; un mur fissuré garde sa texture', () => {
+  assert.equal(wallKey({ innerWall: 'wooden_panels.jpg' }, { wallTex: 'wall.png' }), 'wooden_panels.jpg');
+  assert.equal(wallKey({ innerWall: 'wooden_panels.jpg' }, { wallTex: 'crack:wall.png' }), 'crack:wall.png');
+  assert.equal(wallKey({}, { wallTex: 'wall.png' }), 'wall.png');
+  const lvl = parseLevel({ cell: 2, rows: ['#####', '#bb.#', '#####'], legend: { b: { floor: 0, ceil: 3, innerWall: 'marble_tiles.jpg' } } });
+  const k = keys(buildLevelMesh(lvl, fakeTex));
+  assert.ok(k.has('marble_tiles.jpg'), 'murs de la pièce');
+  assert.ok(k.has('wall.png'), 'la case voisine garde les murs du niveau');
+});
+test('plinthes : au pied des murs intérieurs, pas dehors, pas si la pièce les refuse', () => {
+  const dedans = parseLevel({ cell: 2, rows: ['####', '#..#', '####'] });
+  assert.ok(keys(buildLevelMesh(dedans, fakeTex)).has(PLINTH.tex));
+  const dehors = parseLevel({ cell: 2, rows: ['####', '#oo#', '####'], legend: { o: { floor: 0, ceil: Infinity } } });
+  assert.ok(!keys(buildLevelMesh(dehors, fakeTex)).has(PLINTH.tex));
+  const sans = parseLevel({ cell: 2, rows: ['####', '#cc#', '####'], legend: { c: { floor: 0, ceil: 3, plinth: false } } });
+  assert.ok(!keys(buildLevelMesh(sans, fakeTex)).has(PLINTH.tex));
+  assert.ok(PLINTH.h <= 0.15 && PLINTH.gap > 0 && PLINTH.gap < 0.03);
+});
+
+import { furnish, clutter, hidesDecal, flatsFor, KITS, SURFACES } from '../js/furnish.js';
+import { flatQuad } from '../js/decals.js';
+import { LEVELS } from '../js/levels/index.js';
+
+const ROOM = { id: 'essai', cell: 2, rows: ['########', '#mmmmmm#', '#mmmmmm#', '#mmmmmm#', '#mmmmmm#', '###d####', '#......#', '########'],
+  legend: { m: { floor: 0, ceil: 3, furnish: 'office' }, d: { floor: 0, ceil: 2.6, door: {} } }, props: [], start: [1, 6, 0] };
+
+test('meubles : contre un mur, tournés vers la pièce, jamais devant une porte, tirage stable', () => {
+  const lvl = parseLevel(ROOM);
+  const a = furnish(ROOM, lvl), b = furnish(ROOM, lvl);
+  assert.deepEqual(a, b, 'déterministe');
+  const meubles = a.filter(p => p[0].startsWith('meuble'));
+  assert.ok(meubles.length >= 1 && meubles.length <= 4);
+  for (const [, path, h, x, z, rot] of meubles) {
+    const i = Math.floor(x / 2), j = Math.floor(z / 2);
+    assert.equal(lvl.cells[j * lvl.width + i].ch, 'm', path);
+    const fx = Math.sin(rot), fz = Math.cos(rot);                      // devant du meuble
+    assert.ok(lvl.cells[Math.floor((z - fz * 1.2) / 2) * lvl.width + Math.floor((x - fx * 1.2) / 2)].solid, 'dos au mur : ' + path);
+    assert.ok(!(j === 4 && i === 3), 'pas devant la porte');
+    assert.ok(KITS.office.some(([m]) => path.endsWith(m + '.json')) && h < 3);
+  }
+  assert.ok(a.some(p => p[0].startsWith('tapis') && p[7].fly > 0), 'tapis au centre, sans collision');
+});
+test('petits objets : posés sur le dessus du meuble, pas s\'il y a déjà quelque chose', () => {
+  const desk = ['bureau', 'assets/furniture/desk.json', 0.78, 5, 5, 0, 0.9];
+  let all = [];
+  for (let k = 0; k < 20; k++) all.push(...clutter({ id: 'e' + k }, [[...desk]]));
+  assert.ok(all.length > 5, 'souvent quelque chose sur un bureau');
+  for (const p of all) { assert.equal(p[7].fly, 0.78); assert.ok(Math.hypot(p[3] - 5, p[4] - 5) < 0.45); assert.ok(SURFACES['desk.json'].items.some(([m]) => p[1].endsWith(m + '.json'))); }
+  const screen = ['ecran', 'assets/furniture/computerScreen.json', 0.45, 5.1, 5, 0, 0.9, { fly: 0.78 }];
+  for (let k = 0; k < 10; k++) assert.equal(clutter({ id: 'e' + k }, [desk, screen]).length, 0);
+});
+test('un objet devant un décalque, plus haut que son bas, le cacherait', () => {
+  const d = [{ x: 5, z: 0, y: 1.5, w: 1, h: 1, rot: 0 }];
+  assert.ok(hidesDecal(d, 5, 0.5, 1.2));
+  assert.ok(!hidesDecal(d, 5, 0.5, 0.8));
+  assert.ok(!hidesDecal(d, 8, 0.5, 2));
+});
+test('images à plat : rien sans planche ; sinon au sol et au plafond des pièces meublées', () => {
+  const lvl = parseLevel(ROOM);
+  assert.equal(flatsFor(ROOM, lvl).length, 0);
+  const f = flatsFor(ROOM, lvl, new Set(['pl_neon.webp', 'so_papiers.webp', 'pl_grille.webp', 'pl_detecteur.webp']));
+  assert.ok(f.some(x => x.on === 'ceil') && f.filter(x => x.on === 'floor').length <= 1);
+  const up = flatQuad({ x: 0, z: 0, w: 2, h: 1, rot: 0, on: 'floor' }, 0.01), down = flatQuad({ x: 0, z: 0, w: 2, h: 1, rot: 0, on: 'ceil' }, 3);
+  assert.deepEqual(up.normal, [0, 1, 0]); assert.deepEqual(down.normal, [0, -1, 0]);
+  const cross = q => { const a = q[1].map((v, k) => v - q[0][k]), b = q[2].map((v, k) => v - q[0][k]); return a[2] * b[0] - a[0] * b[2]; };
+  assert.ok(cross(up) > 0 && cross(down) < 0, 'faces tournées vers le joueur');
+});
+test('niveaux 1 et 2 enrichis, sans excès', () => {
+  for (const id of ['centre-ville', 'metro']) {
+    const l = LEVELS.find(x => x.id === id);
+    assert.ok(l.enriched.meubles >= 20 && l.enriched.meubles <= 70, id + ' meubles ' + l.enriched.meubles);
+    assert.ok(l.enriched.objets >= 4, id + ' objets');
+  }
+});

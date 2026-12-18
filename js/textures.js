@@ -7,7 +7,8 @@ export const REAL = {
   'wall_garage.png': 'painted_concrete', 'roof_plates.png': 'concrete_wall_008', 'rock.png': 'rock_wall_08', 'roof.png': 'grey_roof_tiles',
 };
 // textures de mur : motif carré de 2 m (les murs sont étirés sur 3,2 m de haut en mode dessiné)
-const WALLS = new Set(['red_brick_03', 'brick_wall_02', 'painted_concrete', 'corrugated_iron_02', 'rock_wall_08', 'mossy_brick', 'dirty_concrete', 'green_metal_rust']);
+const WALLS = new Set(['red_brick_03', 'brick_wall_02', 'painted_concrete', 'corrugated_iron_02', 'rock_wall_08', 'mossy_brick', 'dirty_concrete', 'green_metal_rust',
+  'painted_plaster_wall', 'plastered_wall_02', 'worn_plaster_wall', 'grey_plaster', 'wooden_panels', 'marble_tiles', 'painted_brick']);   // T60 : murs d'intérieur
 
 export function textureMode(storage = globalThis.localStorage) {
   try { return storage?.getItem('jh-tex') === 'kenney' ? 'kenney' : 'real'; } catch { return 'real'; }

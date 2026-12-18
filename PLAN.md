@@ -397,6 +397,15 @@ niveaux 1 et secret : ville ; niveau 2 : metro ; ambiances chargées à la deman
 out, in, chantier, toits remplacées (ASSET_CACHE 3) ; 6 nouvelles ambiances de ville ; les 22 sons synthétisés remplacés par des fichiers.
 - [x] fait (v0.75.0) — tests/t59-audio.test.js
 
+### T60 — Intérieurs plus riches, sans encombrer (18/12, demande de Chris)
+But : intérieurs moins nus : textures de pièce, plinthes, mobilier, petits objets, images au sol et au plafond.
+Critères : 13 textures Poly Haven (7 murs, 6 sols) ; `innerWall` par pièce (murs fissurés inchangés) ; plinthes de 10 cm au pied des murs
+intérieurs ; 56 meubles Kenney de plus ; js/furnish.js : meubles contre les murs des pièces `furnish` (jamais dans un passage ni devant une porte,
+loin des objets, clés, interrupteurs, miroirs, et jamais devant un décalque), tapis, ventilateur, objets sur les surfaces (tirage fixe,
+ajouté en fin de props) ; `flats` au sol et au plafond (actif dès que les planches 7 et 8 sont découpées : FLAT_READY) ;
+niveaux 1 et 2 : 11 pièces chacun marquées ; accessibilité et règles des décalques toujours vérifiées.
+- [x] fait (v0.76.0) — tests/t60-interieurs.test.js
+
 ## Écarts
 - 29/11 : T5 faite avant T3-T4 (packs Kenney reçus).
 - 29/11 : Chris mesure 31-37 i/s en pleine action sur PC (Linux Mint, Intel intégré). Ajout d'un réglage Qualité (Basse/Moyenne/Haute) ; ombres dynamiques réservées à « Haute » (la lumière ponctuelle à ombre coûtait 6 rendus par image). Objectif : 60 i/s en Moyenne. Mesure de performance à refaire à chaque phase.

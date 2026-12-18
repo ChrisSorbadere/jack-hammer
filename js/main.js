@@ -22,7 +22,7 @@ import { canExecute, executionHeal, killBonus } from './feeding.js';
 import { StyleMeter, GAUGE, levelRank, recordRank, loadRanks, saveRanks } from './style.js';
 import { award, ALT, steer } from './upgrades.js';
 import { faceState, faceSVG, weaponSlots, tally } from './hud.js';
-import { buildDecals } from './decals.js';
+import { buildDecals, buildFlats } from './decals.js';
 import { Triggers } from './triggers.js';
 import { Barrel, BARREL_BLAST } from './barrels.js';
 import { LightPool, asleep, Culler, bulbKind } from './sectors.js';
@@ -55,7 +55,7 @@ import { Input } from './input.js';
 import { Minimap, MINI, zoomStep } from './minimap.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.75.0';
+export const VERSION = '0.76.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -478,7 +478,11 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   const levelMesh = buildLevelMesh(level, name => tex(name));
   const lights = buildLights(level);
   const decalGroup = buildDecals(def.decals, level.cell, decorTex, (x, z) => groundAt(level, x, z, 0.01));
-  group.add(levelMesh, lights, decalGroup);
+  const flatGroup = buildFlats(def.flats, level.cell, decorTex, (x, z) => {   // T60 : images au sol et au plafond
+    const c = cellAt(level, Math.floor(x / level.cell), Math.floor(z / level.cell));
+    return c && !c.solid ? { floor: c.baseFloor, ceil: c.baseCeil } : null;
+  });
+  group.add(levelMesh, lights, decalGroup, flatGroup);
   const world = new World(level);
   const worldMeshes = createWorldMeshes(world, name => tex(name), TEX_MODE === 'real');
   group.add(worldMeshes.group);

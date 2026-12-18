@@ -38,6 +38,13 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   depuis le 18/12, ambiances de ville : rue_combat, ruelle, place, commerce, bar, nuit — out, in, chantier, toits refaites). Chargées à la demande.
   Musique (T59) : `music: '<nom>'` dans le niveau (assets/music, index.json) ; ville, metro, spatioport (niveau 3), vaisseau (niveau 4), boss ;
   si `<nom>_calme` existe, fondu automatique calme (exploration) / pleine (robot en chasse à moins de 35 m).
+  Intérieurs (T60, 18/12) : dans la légende d'une pièce, `innerWall: '<texture>.jpg'` (murs vus depuis la pièce : painted_plaster_wall,
+  plastered_wall_02, worn_plaster_wall, grey_plaster, wooden_panels, marble_tiles (cuisine, sanitaires), painted_brick) et `furnish: '<genre>'`
+  (office, kitchen, bathroom, living, bar, shop, storage, lobby) : js/furnish.js pose quelques meubles contre les murs, un tapis, un ventilateur,
+  et de petits objets sur les bureaux, tables et comptoirs (tirage fixe, ajouté à la fin de props) ; sols : herringbone_parquet, wood_floor,
+  checkered_pavement_tiles, terrazzo_tiles, rubber_tiles, worn_tile_floor. Plinthes automatiques (`plinth: false` pour en retirer).
+  56 meubles Kenney de plus dans assets/furniture (lits, baignoire, douche, micro-ondes, machine à café, lampes, ventilateur…).
+  Images à plat : `flats: [{ x, z, w, h, rot, tex, on: 'floor' | 'ceil' }]` (planches 7 et 8 de Chris : FLAT_READY dans furnish.js).
   Meubles à portes (T27) : tout modèle avec des pièces « door… » (frigos, placards) s'ouvre avec E ; poubelles, cartons, bennes se fouillent (T23).
   Décor : `decals` (fenêtres, vitrines, affiches : images dans assets/decor, plaquées sur un mur plein, voir tests/niveau1.test.js) ;
   images de façade (rapports largeur/hauteur : WIN_ASPECT, SHOP, POSTER_ASPECT dans niveau-1.js) : 2e série du 12/12 (shop_*2, vitrine_*2, graf_*2,

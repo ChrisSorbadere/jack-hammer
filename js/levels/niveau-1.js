@@ -23,10 +23,10 @@ add('_', { zone: 'rue', floor: 0.2, ceil: Infinity, floorTex: 'concrete_pavers.j
 add('k', { zone: 'rue', floor: 0.2, ceil: Infinity, floorTex: 'concrete.png' });
 add('G', { zone: 'rue', floor: 0.2, ceil: 3.4, top: 9.6, door: { id: 'grille-parking', locked: true } });
 add('d', { zone: 'rue', floor: 0.2, ceil: 2.8, top: 9.6, door: {} });
-add('u', { zone: 'rue', floor: 0.2, ceil: 3.4, floorTex: 'large_floor_tiles_02.jpg', ceilTex: 'roof_plates.png' });   // supérette
-add('r', { zone: 'rue', floor: 0.2, ceil: 3.0, floorTex: 'concrete.png', ceilTex: 'roof_plates.png' });              // réserve
-add('c', { zone: 'rue', floor: 0.2, ceil: 3.4, floorTex: 'planks.png', ceilTex: 'roof_plates.png' });                // café
-add('q', { zone: 'rue', floor: 0.2, ceil: 3.0, floorTex: 'tiles.png', ceilTex: 'roof_plates.png' });                // cuisine
+add('u', { furnish: 'shop', innerWall: 'painted_plaster_wall.jpg', zone: 'rue', floor: 0.2, ceil: 3.4, floorTex: 'large_floor_tiles_02.jpg', ceilTex: 'roof_plates.png' });   // supérette
+add('r', { furnish: 'storage', innerWall: 'grey_plaster.jpg', zone: 'rue', floor: 0.2, ceil: 3.0, floorTex: 'concrete.png', ceilTex: 'roof_plates.png' });              // réserve
+add('c', { furnish: 'bar', innerWall: 'plastered_wall_02.jpg', zone: 'rue', floor: 0.2, ceil: 3.4, floorTex: 'checkered_pavement_tiles.jpg', ceilTex: 'roof_plates.png' });                // café
+add('q', { furnish: 'kitchen', innerWall: 'marble_tiles.jpg', zone: 'rue', floor: 0.2, ceil: 3.0, floorTex: 'tiles.png', ceilTex: 'roof_plates.png' });                // cuisine
 add('j', { zone: 'rue', floor: 0.2, ceil: 2.8, top: 9.6, wallTex: 'wall.png', door: { secret: true } });
 add('z', { zone: 'rue', floor: 0.2, ceil: 2.8, floorTex: 'planks.png', ceilTex: 'roof_plates.png', secret: true });
 add('l', { zone: 'rue', floor: 5.6, ceil: Infinity, floorTex: 'metal.png', stepTex: 'wall.png', secret: true });
@@ -39,30 +39,30 @@ METRO.forEach((ch, k) => add(ch, { zone: 'rue', floor: -0.2 - 0.4 * k, ceil: 2.8
 add('p', { zone: 'parking', floor: -3.2, ceil: -0.2, floorTex: 'concrete_floor_worn_001.jpg', ceilTex: 'roof_plates.png' });
 const RAMP = ['5', '6', '7', '8', '9', '0', '(', ')'];   // rampe : -0,2 (ligne 38) → -3,0 (ligne 31)
 RAMP.forEach((ch, k) => add(ch, { zone: 'parking', floor: -0.2 - 0.4 * k, ceil: 3.0 - 0.4 * k, floorTex: 'concrete.png', ceilTex: 'roof_plates.png', stepTex: 'concrete.png' }));
-add('i', { zone: 'parking', floor: -3.0, ceil: -0.6, floorTex: 'tiles.png', ceilTex: 'roof_plates.png' });          // loge du gardien
+add('i', { furnish: 'living', innerWall: 'worn_plaster_wall.jpg', zone: 'parking', floor: -3.0, ceil: -0.6, floorTex: 'tiles.png', ceilTex: 'roof_plates.png' });          // loge du gardien
 add('Q', { zone: 'parking', floor: -3.2, ceil: -1.0, door: {} });
 add('!', { zone: 'parking', floor: -3.2, ceil: -1.0, door: { id: 'placard-loge', locked: true } });
 add('?', { zone: 'parking', floor: -3.0, ceil: -0.8, floorTex: 'planks.png', ceilTex: 'roof_plates.png', secret: true });
 add('=', { zone: 'parking', floor: -3.2, ceil: -1.0, door: { id: 'porte-archives', locked: true, timed: 6 } });
 add('[', { zone: 'parking', floor: -2.8, ceil: 0.2, floorTex: 'concrete.png', stepTex: 'concrete.png' });
-add('N', { zone: 'parking', floor: -2.4, ceil: 0.2, floorTex: 'concrete.png', ceilTex: 'roof_plates.png' });         // archives
+add('N', { furnish: 'storage', innerWall: 'grey_plaster.jpg', zone: 'parking', floor: -2.4, ceil: 0.2, floorTex: 'concrete.png', ceilTex: 'roof_plates.png' });         // archives
 add('&', { zone: 'parking', floor: -3.2, ceil: -0.6, door: { key: 'blue' } });
 
 // Bureaux (rez-de-chaussée)
 const STAIRS = ['<', '>', '{', '}', '|', '~', '@', ';'];   // escalier de service : -2,8 → 0,0
 STAIRS.forEach((ch, k) => add(ch, { zone: 'bureaux', floor: -2.8 + 0.4 * k, ceil: 0.2 + 0.4 * k, floorTex: 'concrete.png', ceilTex: 'roof_plates.png', stepTex: 'concrete.png' }));
-add('e', { zone: 'bureaux', floor: 0.2, ceil: 3.0, floorTex: 'concrete_floor_worn_001.jpg' });     // couloir de service
-add('h', { zone: 'bureaux', floor: 0.2, ceil: 6.6, floorTex: 'marble_01.jpg' });                   // hall d'accueil
+add('e', { innerWall: 'worn_plaster_wall.jpg', zone: 'bureaux', floor: 0.2, ceil: 3.0, floorTex: 'concrete_floor_worn_001.jpg' });     // couloir de service
+add('h', { furnish: 'lobby', innerWall: 'painted_plaster_wall.jpg', zone: 'bureaux', floor: 0.2, ceil: 6.6, floorTex: 'marble_01.jpg' });                   // hall d'accueil
 add('E', { zone: 'bureaux', floor: 0.2, ceil: 3.4, top: 13, door: { id: 'entree', locked: true } });
 add('D', { zone: 'bureaux', floor: 0.2, ceil: 2.8, door: {} });
-add('g', { zone: 'bureaux', floor: 0.2, ceil: 3.0, floorTex: 'dirty_carpet.jpg' });                // sécurité
-add('w', { zone: 'bureaux', floor: 0.2, ceil: 3.0, floorTex: 'large_floor_tiles_02.jpg' });        // toilettes
+add('g', { furnish: 'office', innerWall: 'plastered_wall_02.jpg', zone: 'bureaux', floor: 0.2, ceil: 3.0, floorTex: 'dirty_carpet.jpg' });                // sécurité
+add('w', { furnish: 'bathroom', innerWall: 'marble_tiles.jpg', zone: 'bureaux', floor: 0.2, ceil: 3.0, floorTex: 'large_floor_tiles_02.jpg' });        // toilettes
 add('f', { zone: 'bureaux', fake: true, floor: 0.2, top: 13, wallTex: 'beige_wall_001.jpg', floorTex: 'large_floor_tiles_02.jpg' });
 add('Z', { zone: 'bureaux', floor: 0.2, ceil: 2.8, floorTex: 'planks.png', secret: true });
-add('n', { zone: 'bureaux', floor: 0.2, ceil: 3.6, floorTex: 'dirty_carpet.jpg' });                // open space
+add('n', { furnish: 'office', innerWall: 'painted_plaster_wall.jpg', zone: 'bureaux', floor: 0.2, ceil: 3.6, floorTex: 'dirty_carpet.jpg' });                // open space
 add('S', { zone: 'bureaux', floor: 0.2, ceil: 2.8, door: { id: 'serveurs', locked: true } });
 add('s', { zone: 'bureaux', floor: 0.2, ceil: 3.0, floorTex: 'metal.png' });                       // salle des serveurs
-add('t', { zone: 'bureaux', floor: 0.2, ceil: 3.0, floorTex: 'tiles.png' });                       // cafétéria
+add('t', { furnish: 'bar', innerWall: 'plastered_wall_02.jpg', zone: 'bureaux', floor: 0.2, ceil: 3.0, floorTex: 'terrazzo_tiles.jpg' });                       // cafétéria
 add('v', { zone: 'bureaux', floor: 0.2, ceil: 1.4, floorTex: 'metal.png', ceilTex: 'metal.png' }); // conduit (accroupi)
 add('x', { zone: 'bureaux', floor: 0.2, ceil: 1.4, floorTex: 'metal.png', ceilTex: 'metal.png', secret: true });
 add('y', { zone: 'bureaux', floor: 0.2, ceil: 3.2, floorTex: 'marble_01.jpg' });                   // hall des ascenseurs

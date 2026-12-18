@@ -9,6 +9,14 @@ import { chunkOf } from './sectors.js';
 const STOREY = 3.2;   // hauteur d'un motif de mur
 const TILE = 2;       // taille d'un motif de sol
 
+// T60 : texture d'un mur plein vu depuis une case : celle de la pièce (innerWall) si elle en a une,
+// sauf mur fissuré (il doit rester repérable) ; sinon celle du mur
+export function wallKey(cell, n) {
+  const own = n.wallTex ?? 'wall.png';
+  return cell.innerWall && !own.startsWith('crack:') ? cell.innerWall : own;
+}
+export const PLINTH = { tex: 'wood_dark.jpg', h: 0.1, gap: 0.012 };
+
 const MATS = new Map();
 function material(key, tex) {
   if (!MATS.has(key)) MATS.set(key, new THREE.MeshLambertMaterial({ map: tex(key) }));
@@ -71,7 +79,11 @@ export function buildLevelMesh(lvl, tex) {
       const inward = [-di, 0, -dj], outward = [di, 0, dj];
       if (full(n)) {
         const top = cell.baseCeil === Infinity ? n.top : cell.baseCeil;
-        wall(n.wallTex ?? 'wall.png', a, b, cell.baseFloor, top, inward);
+        wall(wallKey(cell, n), a, b, cell.baseFloor, top, inward);
+        if (cell.baseCeil !== Infinity && cell.plinth) {          // T60 : plinthe en bois, à peine décollée du mur
+          const o = [inward[0] * PLINTH.gap, inward[2] * PLINTH.gap];
+          wall(def.plinthTex ?? PLINTH.tex, [a[0] + o[0], a[1] + o[1]], [b[0] + o[0], b[1] + o[1]], cell.baseFloor, cell.baseFloor + PLINTH.h, inward);
+        }
         continue;
       }
       if (n.baseFloor > cell.baseFloor) wall(n.stepTex ?? def.stepTex ?? 'concrete.png', a, b, cell.baseFloor, n.baseFloor, inward);

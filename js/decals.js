@@ -65,3 +65,47 @@ export function buildDecals(defs = [], cell, tex, floorAt) {
   }
   return group;
 }
+
+// T60 : images à plat sur le sol ou au plafond (flaques, papiers, dalles, grilles…).
+//   def.flats = [{ x, z, w, h, rot, tex, on: 'floor' | 'ceil' }] — w × h en mètres, rot : rotation autour de la verticale.
+//   Posées juste au-dessus du sol ou juste sous le plafond de la case ; regroupées par texture et par secteur, comme les décalques.
+export function flatQuad(f, y) {
+  const up = f.on !== 'ceil', c = Math.cos(f.rot ?? 0), s = Math.sin(f.rot ?? 0);
+  const hw = (f.w ?? 1) / 2, hh = (f.h ?? 1) / 2;
+  const P = (u, v) => [f.x + u * c + v * s, y, f.z - u * s + v * c];
+  // vu du côté de la normale : sens anti-horaire
+  const q = up ? [P(-hw, hh), P(hw, hh), P(hw, -hh), P(-hw, -hh)] : [P(-hw, -hh), P(hw, -hh), P(hw, hh), P(-hw, hh)];
+  q.normal = [0, up ? 1 : -1, 0];
+  return q;
+}
+// levelAt(x, z) → { floor, ceil } de la case
+export function buildFlats(defs = [], cell, tex, levelAt) {
+  const group = new THREE.Group(), mats = new Map(), by = new Map();
+  for (const f of defs) {
+    const k = chunkOf(Math.floor(f.x / cell), Math.floor(f.z / cell)) + '|' + f.tex;
+    if (!by.has(k)) by.set(k, []);
+    by.get(k).push(f);
+  }
+  for (const [key, list] of by) {
+    const name = key.split('|')[1], pos = [], nor = [], uv = [];
+    for (const f of list) {
+      const L = levelAt(f.x, f.z);
+      if (!L || (f.on === 'ceil' && !(L.ceil < Infinity))) continue;
+      const q = flatQuad(f, f.on === 'ceil' ? L.ceil - LIFT : L.floor + LIFT * 0.6);
+      for (const k of [0, 1, 2, 0, 2, 3]) { pos.push(...q[k]); nor.push(...q.normal); }
+      uv.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1);
+    }
+    if (!pos.length) continue;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.computeBoundingSphere();
+    if (!mats.has(name)) mats.set(name, new THREE.MeshLambertMaterial({ map: tex(name), transparent: true, alphaTest: 0.1, depthWrite: false,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    const mesh = new THREE.Mesh(g, mats.get(name));
+    mesh.name = 'flat:' + key; mesh.renderOrder = 1;
+    group.add(mesh);
+  }
+  return group;
+}

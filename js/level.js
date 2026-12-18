@@ -49,6 +49,8 @@ export function parseLevel(def, cellSize = 2) {
         ceilTex: spec.ceilTex ?? zone.ceilTex ?? def.ceilTex,
         wallTex: spec.wallTex ?? zone.wallTex ?? def.wallTex,
         stepTex: spec.stepTex ?? zone.stepTex,
+        innerWall: spec.innerWall ?? null,                      // T60 : texture des murs vus depuis cette pièce (sauf murs fissurés)
+        plinth: spec.plinth ?? zone.plinth ?? def.plinth ?? true,   // T60 : plinthe au pied des murs intérieurs
         zone: spec.zone ?? null,
       });
       if (ch === 'P') start = { x: (i + 0.5) * cell, z: (j + 0.5) * cell };
