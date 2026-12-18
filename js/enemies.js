@@ -3,6 +3,7 @@ import { cellAt } from './level.js';
 import { lineOfSight, findPath, steerToward } from './ai.js';
 import { groundAt } from './physics.js';
 import { checkStagger } from './feeding.js';
+import { PHASES, bossPhase } from './story.js';
 
 const STAG_TINT = new THREE.Color();
 // T42 : halo orangé autour d'un robot sonné (une texture partagée, chaque robot a son matériau pour l'opacité)
@@ -149,13 +150,26 @@ export class Enemy {
     if (this.dead) return null;
     // T38 : gelé, il vole en éclats au moindre coup ; réduit, un rien l'achève
     if ((this.frozen > 0 || this.tiny > 0) && damage > 0) { this.shattered = this.frozen > 0; this.health = 0; this.die(); return 'kill'; }
+    if (this.phaseShield > 0) { this.flash = 0.05; return 'hit'; }   // T63 : bouclier de colère du mini-boss
     this.health -= damage;
     this.flash = 0.12;
     if (this.health <= 0) { this.die(); return 'kill'; }
+    this.nextPhase();
     if (this.hitAction && !this.charge) this.hitAction.reset().play();
     if (checkStagger(this)) this.justStaggered = true;          // T42 : il chancelle (à exécuter)
     else this.flinchFrom(damage);                                // T45 : sursaut
     return 'hit';
+  }
+
+  // T63 : mini-boss — nouvelle tactique à 2/3 puis à 1/3 de sa vie (plus rapide, tire plus vite, réagit plus tôt ; bouclier bref)
+  nextPhase() {
+    if (!this.type?.boss) return;
+    const ph = bossPhase(this.health, this.maxHealth);
+    if (ph <= (this.phase ?? 1)) return;
+    const P = PHASES[ph], T = this.type;
+    this.type = { ...T, speed: T.speed * P.speed, reaction: T.reaction * P.reaction,
+      ...(T.fireRate ? { fireRate: T.fireRate * P.fire } : {}), ...(T.biteRate ? { biteRate: T.biteRate * P.fire } : {}) };
+    this.phase = ph; this.justPhased = ph; this.phaseShield = P.shield;
   }
 
   // T38 : rayon réducteur — rétréci pendant t secondes (les chefs y résistent)
@@ -585,6 +599,7 @@ export class Enemy {
   }
 
   update(dt, lvl) {
+    if (this.phaseShield > 0) this.phaseShield = Math.max(0, this.phaseShield - dt);
     this.mixer.update(this.frozen > 0 ? 0 : dt);
     // T38 : taille (réduit à 30 %) et teinte de givre
     this.baseScale ??= this.obj.scale.x;
@@ -647,6 +662,15 @@ export class Enemy {
         this.eye.scale.setScalar((0.35 + 0.6 * k) * Math.max(0.7, this.height / 1.5));
         this.eye.material.opacity = 0.4 + 0.6 * k;
       }
+    }
+    // T63 : bouclier de colère (phase 3 du mini-boss) : halo bleu, les coups ne passent pas
+    if (this.phaseShield > 0 || this.shieldHalo?.visible) {
+      if (!this.shieldHalo) { this.shieldHalo = new THREE.Sprite(haloMaterial()); this.shieldHalo.material.color.set(0x5aa8ff); this.shieldHalo.renderOrder = 5; this.obj.add(this.shieldHalo); }
+      const s = this.obj.scale.x || 1;
+      this.shieldHalo.visible = this.phaseShield > 0 && !this.dead;
+      this.shieldHalo.position.set(0, this.height * 0.55 / s, 0);
+      this.shieldHalo.scale.setScalar(this.height * 2.1 / s);
+      this.shieldHalo.material.opacity = 0.45 + 0.25 * Math.sin(this.phaseShield * 18);
     }
     // T45 : robot estropié — il penche et boite en avançant
     if (this.crippled && !this.dead && !(this.stagger > 0)) {

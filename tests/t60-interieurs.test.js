@@ -108,6 +108,6 @@ test('niveaux 1 et 2 : éléments muraux et images à plat en quantité raisonna
   for (const id of ['centre-ville', 'metro']) {
     const l = LEVELS.find(x => x.id === id);
     assert.ok(l.enriched.murs >= 20 && l.enriched.murs <= 90, id + ' murs ' + l.enriched.murs);
-    assert.ok(l.enriched.plats >= 10 && l.enriched.plats <= 90, id + ' plats ' + l.enriched.plats);
+    assert.ok(l.enriched.plats >= 10 && l.enriched.plats <= 140, id + ' plats ' + l.enriched.plats);
   }
 });

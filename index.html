@@ -106,6 +106,12 @@
   </nav>
 </section>
 
+<section id="note" class="screen" hidden aria-labelledby="note-title">
+  <div class="note-card"><h2 id="note-title"></h2><p class="note-text"></p><p class="note-sign"></p>
+    <button id="btn-note-close" type="button">Reposer (E)</button></div>
+</section>
+<section id="briefing" hidden aria-live="polite"><small></small><h2></h2><p></p></section>
+<section id="intro" hidden><p class="cap"></p><small>Clic ou touche : passer</small></section>
 <section id="slots" class="screen" hidden aria-labelledby="slots-title">
   <h2 id="slots-title">Charger</h2>
   <nav id="slot-list"></nav>
@@ -192,6 +198,7 @@
     <div class="cell" id="st-tally"><span class="lab">Niveau</span>
       <span class="row">Robots <b id="t-kills">0 / 0</b></span>
       <span class="row">Secrets <b id="t-secrets">0 / 0</b></span>
+      <span class="row">Notes <b id="t-notes">0 / 0</b></span>
     </div>
   </div>
   <p id="msg" role="status" aria-live="polite"></p>

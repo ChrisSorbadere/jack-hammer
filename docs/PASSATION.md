@@ -1,4 +1,4 @@
-# Passation — Jack Hammer (état au 18/12/2026, v0.78.0)
+# Passation — Jack Hammer (état au 18/12/2026, v0.79.0)
 
 Document pour reprendre le travail dans une **nouvelle conversation**, sans relire tout l'historique.
 À lire après CLAUDE.md (règles) ; le détail est dans PLAN.md (tâches et « Écarts »), PIEGES.md (erreurs à ne pas refaire)
@@ -77,6 +77,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 | Yeux des robots, mini-carte ×2 et zoom (T58) | enemies.js glowOf/GLOW, minimap.js zoomStep/layerScale | yeux toujours allumés (ambre/rouge) pour le combat dans le noir ; zoom + et − (16/32/64 m), jh-minizoom |
 | Musiques, ambiances de ville, bruitages (T59) | js/music.js (layersFor, combatState), sfx.js (BANK, ambiances à la demande) | lot de Chris du 18/12 ; couches calme/combat ; def.music |
 | Intérieurs enrichis (T60) | js/furnish.js, levelmesh.js (wallKey, PLINTH), decals.js (buildFlats) | innerWall, furnish, plinthes, flats ; planches 1 à 8 de Chris attendues |
+| Histoire et pluie (T63) | js/story.js, js/weather.js | intro, briefings, notes (NOTES[id]), mini-boss à phases ; pluie/éclairs/flaques (`weather: 'rain'`) |
 | Niveau 2 « Métro et souterrains » (T17) | js/levels/niveau-2.js (id `metro`), tests/niveau2.test.js, t17-niveau2.spec.js | 4 zones + la rame, 7 secrets, mini-boss `boss2` ; solution dans docs/spoilers |
 
 ## 4. Outils de préparation des images et des sons (tools/)

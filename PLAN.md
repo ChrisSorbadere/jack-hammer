@@ -421,6 +421,14 @@ de réserve sous chaque ligne, étoile si améliorée, arme vide en rouge ; habi
 de danger, étiquettes au pochoir) ; tient sur une ligne de 1280 à 1920 px de large.
 - [x] fait (v0.78.0) — tests/hud.test.js
 
+### T63 — Histoire et pluie (18/12, idées 7 et 9 retenues par Chris)
+But : donner une histoire à l'invasion et de l'ambiance à la ville.
+Critères : intro de la campagne (survol de la ville, 4 légendes, passable) ; briefing au début de chaque niveau ; 5 notes ou journaux
+de robots par niveau (E pour lire, panneau papier ou terminal, compteur « Notes » dans la barre) ; mini-boss à 3 phases avec message ;
+pluie à ciel ouvert (zones `weather: 'rain'`, un appel de dessin), éclairs et tonnerre, bruit de pluie, flaques ; niveau 1 : rue et toits.
+Écart : les flaques sont des images (pas de vrai reflet des néons : trop coûteux pour l'iMac).
+- [x] fait (v0.79.0) — tests/t63-histoire.test.js
+
 ## Écarts
 - 29/11 : T5 faite avant T3-T4 (packs Kenney reçus).
 - 29/11 : Chris mesure 31-37 i/s en pleine action sur PC (Linux Mint, Intel intégré). Ajout d'un réglage Qualité (Basse/Moyenne/Haute) ; ombres dynamiques réservées à « Haute » (la lumière ponctuelle à ombre coûtait 6 rendus par image). Objectif : 60 i/s en Moyenne. Mesure de performance à refaire à chaque phase.

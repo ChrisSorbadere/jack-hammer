@@ -46,6 +46,11 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   56 meubles Kenney de plus dans assets/furniture (lits, baignoire, douche, micro-ondes, machine à café, lampes, ventilateur…).
   Images à plat : `flats: [{ x, z, w, h, rot, tex, on: 'floor' | 'ceil' }]` (so_* au sol, pl_* au plafond) ; les pièces `furnish` en reçoivent
   automatiquement, ainsi que de petits éléments muraux (T61 : eq_*, et_*, us_*, cu_*, bu_*, pa_*, WALL_KITS dans furnish.js) et une hotte au-dessus des cuisinières.
+  Histoire (T63) : js/story.js — BRIEFINGS[id] (titre + 2 lignes sans rien dévoiler, affiché au début du niveau), NOTES[id] (4 ou 5 notes
+  par niveau : { kind: 'paper' | 'log', title, text, sign } ; posées automatiquement sur des bureaux ou tables libres, E pour lire ;
+  ton : témoins humains drôles ou inquiets, journaux de robots froids ; jamais d'indice sur la disposition ou les secrets) ;
+  intro de la campagne (INTRO) ; mini-boss à 3 phases automatiques (2/3 et 1/3 de vie : plus rapide, bouclier bref).
+  Météo (T63) : `weather: 'rain'` dans une zone → pluie à ciel ouvert, éclairs, tonnerre, flaques (js/weather.js).
   Meubles à portes (T27) : tout modèle avec des pièces « door… » (frigos, placards) s'ouvre avec E ; poubelles, cartons, bennes se fouillent (T23).
   Décor : `decals` (fenêtres, vitrines, affiches : images dans assets/decor, plaquées sur un mur plein, voir tests/niveau1.test.js) ;
   images de façade (rapports largeur/hauteur : WIN_ASPECT, SHOP, POSTER_ASPECT dans niveau-1.js) : 2e série du 12/12 (shop_*2, vitrine_*2, graf_*2,

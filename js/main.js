@@ -40,6 +40,7 @@ import { flickers, flickerLevel, FLICKER_SHARE, Power, blackout, nextEerie, reve
 import { Chatter, CHATTER, speaker } from './chatter.js';
 import { VoicePicker } from './voice.js';
 import { playMusic, musicDuck, musicCombat, combatState } from './music.js';
+import { rainLoop } from './sfx.js';
 import { cellAt } from './level.js';
 import { newStats, applyDamage } from './stats.js';
 import { CAMPAIGN, levelById, nextLevel, followUp } from './levels/index.js';
@@ -53,9 +54,11 @@ import { difficulty, keepEnemy, enemyHealth } from './difficulty.js';
 const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ?? '') ?? (new URLSearchParams(location.search).has('test') ? levelById('rue-essai') : null) ?? levelById(CAMPAIGN[0]);
 import { Input } from './input.js';
 import { Minimap, MINI, zoomStep } from './minimap.js';
+import { INTRO, BRIEFINGS, NOTES, PHASES } from './story.js';
+import { Rain, rainy, nextLightning, flashAt } from './weather.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.78.0';
+export const VERSION = '0.79.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -162,6 +165,8 @@ function lampsFrame() {
 }
 // T49 : lampe torche — une seule lumière, toujours dans la scène (allumer ne recompile aucun matériau)
 const TORCH = { intensity: 14, distance: 26, angle: 0.48, penumbra: 0.55 };
+const rain = new Rain(scene);   // T63 : pluie (zones weather: 'rain')
+let lightningT = nextLightning(), flashT = -1;
 const torch = new THREE.SpotLight(0xfff2d8, 0, TORCH.distance, TORCH.angle, TORCH.penumbra, 1.2);
 scene.add(torch, torch.target);
 let torchOn = false;
@@ -541,7 +546,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
       on: false, searched: false, path, h, rot, opt, t: 0, doorNodes: doors.map(o => ({ o, angle: hingeSide(o) * 1.75 })) });
     else if (opt.use || (!opt.enemy && defaultUse(path))) g.usables.push({ x, z, obj: m, use: { ...defaultUse(path), ...opt.use }, uses: 0, last: -99, on: false });
     else if (!opt.enemy && isStash(path)) g.usables.push({ x, z, obj: m, use: { stash: true }, uses: 0, last: -99, searched: false, path, h, rot, opt });
-    const pb = !opt.enemy && !doors.length && propBreak(path);
+    const pb = !opt.enemy && !doors.length && opt.use?.note == null && propBreak(path);   // T63 : une note ne se casse pas
     if (pb) {
       const bb = new THREE.Box3().setFromObject(m);
       breakables.push({ idx, m, spec: pb, usable: isStash(path) ? g.usables[g.usables.length - 1] : null,
@@ -676,6 +681,7 @@ const ui = {
   map: document.getElementById('automap'),
   mini: document.getElementById('minimap'),
   inv: document.getElementById('inv'),
+  note: document.getElementById('note'), briefing: document.getElementById('briefing'), intro: document.getElementById('intro'), tNotes: document.getElementById('t-notes'),
   threat: document.getElementById('st-threat'), threatWord: document.querySelector('#st-threat b'), threatCount: document.querySelector('#st-threat small'),
   rank: document.getElementById('st-rank'), rankLetter: document.querySelector('#st-rank b'),
   air: document.getElementById('air'), airBar: document.querySelector('#air i i'),
@@ -759,6 +765,7 @@ function refreshTally() {
   const t = tally(G);
   ui.tKills.textContent = `${t.kills} / ${t.total}`;
   ui.tSecrets.textContent = `${t.secrets} / ${t.secretsTotal}`;
+  ui.tNotes.textContent = `${G?.notesRead?.size ?? 0} / ${(G?.def.props ?? []).filter(p => p[7]?.use?.note != null).length}`;   // T63
 }
 let msgTimer = 0;
 // Répliques de Jack : sous-titre (anglais) + voix si le fichier existe
@@ -840,11 +847,14 @@ function setState(s) {
   ui.victory.hidden = s !== 'victory';
   ui.credits.hidden = s !== 'credits';
   ui.difficulty.hidden = s !== 'difficulty';
+  ui.note.hidden = s !== 'reading';
+  if (s !== 'playing') ui.briefing.hidden = true;
+  ui.intro.hidden = s !== 'intro';
   if (s === 'deadmenu') document.getElementById('btn-dead-last').hidden = !saves.latest();
   if (s === 'title') playMusic('title');
   else if (s === 'victory') playMusic('victory');
   else if (s === 'playing') playMusic(G?.def.music ?? null);
-  musicDuck(s !== 'playing' && s !== 'title' && s !== 'victory' && !(s === 'controls' && controlsFrom === 'title'));
+  musicDuck(s !== 'playing' && s !== 'title' && s !== 'victory' && s !== 'intro' && !(s === 'controls' && controlsFrom === 'title'));
   ui.hud.hidden = !(s === 'playing' || s === 'dying');
   document.body.classList.toggle('dying', s === 'dying' || s === 'deadmenu');
 }
@@ -853,16 +863,70 @@ function play() {
   if (!TEST_MODE) input.lock();
 }
 let busy = false;
-async function startLevel(diff = G?.difficulty ?? 'normal') {
+async function startLevel(diff = G?.difficulty ?? 'normal', fromNew = false) {
   if (busy) return;
-  if (G?.fresh && G.difficulty === diff) { G.fresh = false; play(); speak('start'); announceGoal(); return; }   // niveau déjà prêt et jamais joué
+  const go = () => { play(); speak('start'); brief(G.def); announceGoal(); };
+  const intro = fromNew && (!TEST_MODE || new URLSearchParams(location.search).has('intro')) && (LEVEL_DEF.id ?? null) === CAMPAIGN[0];
+  if (G?.fresh && G.difficulty === diff) { G.fresh = false; if (intro) runIntro(go); else go(); return; }   // niveau déjà prêt et jamais joué
   busy = true;
   ui.loading.hidden = false;
   try { await loadLevel(LEVEL_DEF, diff); } finally { ui.loading.hidden = true; busy = false; }
-  play();
-  speak('start');
-  announceGoal();
+  if (intro) runIntro(go); else go();
 }
+// T63 : briefing du niveau (quelques secondes, sans rien dévoiler)
+function brief(def) {
+  const b = BRIEFINGS[def.id];
+  if (!b) return;
+  const k = CAMPAIGN.indexOf(def.id);
+  ui.briefing.querySelector('small').textContent = def.secret ? 'Niveau secret' : k >= 0 ? 'Niveau ' + (k + 1) : '';
+  ui.briefing.querySelector('h2').textContent = b.title;
+  ui.briefing.querySelector('p').textContent = b.text;
+  ui.briefing.hidden = true; void ui.briefing.offsetWidth; ui.briefing.hidden = false;
+  clearTimeout(brief.t); brief.t = setTimeout(() => { ui.briefing.hidden = true; }, 6200);
+}
+// T63 : intro de la campagne — survol de la ville au-dessus du départ, légendes minutées ; clic ou touche pour passer
+let introT = -1, introDone = null;
+function runIntro(done) {
+  introT = 0; introDone = done;
+  if (document.pointerLockElement) document.exitPointerLock();
+  ui.intro.querySelector('.cap').textContent = '';
+  setState('intro');
+}
+function endIntro() {
+  if (state !== 'intro') return;
+  introT = -1; const d = introDone; introDone = null; d?.();
+}
+ui.intro.addEventListener('click', endIntro);
+addEventListener('keydown', e => { if (state === 'intro' && e.code !== 'Tab') { e.preventDefault(); endIntro(); } });
+function introFrame(dt) {
+  introT += dt;
+  const cap = [...INTRO.captions].reverse().find(c => introT >= c.t);
+  const el = ui.intro.querySelector('.cap');
+  if ((cap?.text ?? '') !== el.textContent) el.textContent = cap?.text ?? '';
+  const a = -0.6 + introT * 0.16, r = 16 - introT * 0.35, cx = player.x, cz = player.z;
+  camera.position.set(cx + Math.sin(a) * r, player.y + 9 - introT * 0.3, cz + Math.cos(a) * r);
+  camera.lookAt(cx, player.y + 1.6, cz);
+  if (introT >= INTRO.duration) endIntro();
+}
+// T63 : notes et journaux de robots (E pour lire)
+function openNote(k) {
+  const n = NOTES[G.def.id]?.[k];
+  if (!n) return;
+  (G.notesRead ??= new Set()).add(k);
+  refreshTally();
+  ui.note.classList.toggle('log', n.kind === 'log');
+  ui.note.querySelector('h2').textContent = n.title;
+  ui.note.querySelector('.note-text').textContent = n.text;
+  ui.note.querySelector('.note-sign').textContent = '— ' + n.sign;
+  sound(n.kind === 'log' ? 'bleep' : 'use', { volume: 0.6 });
+  if (document.pointerLockElement) document.exitPointerLock();
+  setState('reading');
+  noteAt = performance.now();
+}
+let noteAt = 0;
+function closeNote() { if (state === 'reading') { unlockAudio(); play(); } }
+document.getElementById('btn-note-close').addEventListener('click', closeNote);
+addEventListener('keydown', e => { if (state === 'reading' && performance.now() - noteAt > 300 && ['KeyE', 'Escape', 'Enter', 'Space'].includes(e.code)) { e.preventDefault(); closeNote(); } });   // (pas la touche qui vient de l'ouvrir)
 // T33 : l'objectif facultatif est rappelé au début du niveau (puis dans le menu pause)
 function announceGoal() {
   if (G.def.bonus) say('Objectif facultatif : ' + G.def.bonus.text, 6);
@@ -883,11 +947,11 @@ function die() {
 
 // Nouvelle partie : choix de la difficulté (en test automatique, Normal directement sauf avec ?choose)
 document.getElementById('btn-new').addEventListener('click', () => {
-  if (TEST_MODE && !new URLSearchParams(location.search).has('choose')) { unlockAudio(); startLevel('normal'); return; }
+  if (TEST_MODE && !new URLSearchParams(location.search).has('choose')) { unlockAudio(); startLevel('normal', true); return; }
   setState('difficulty');
   document.querySelector('#difficulty [data-diff="normal"]').focus();
 });
-document.querySelectorAll('#difficulty [data-diff]').forEach(b => b.addEventListener('click', () => { unlockAudio(); startLevel(b.dataset.diff); }));
+document.querySelectorAll('#difficulty [data-diff]').forEach(b => b.addEventListener('click', () => { unlockAudio(); startLevel(b.dataset.diff, true); }));
 document.getElementById('btn-diff-back').addEventListener('click', () => setState('title'));
 document.getElementById('btn-resume').addEventListener('click', () => { unlockAudio(); play(); });
 document.getElementById('btn-quit').addEventListener('click', () => setState('title'));
@@ -942,6 +1006,7 @@ input.onAction = a => {
 // Objet du décor utilisé (distributeur, lavabo, écran…)
 function useThing(u) {
   if (u.turret) { mountTurret(u.turret); return; }
+  if (u.use?.note != null) { openNote(u.use.note); return; }   // T63
   const r = useProp(u, stats, performance.now() / 1000);
   if (!r) return;
   if (r.doors) {
@@ -1104,7 +1169,7 @@ document.getElementById('btn-continue').addEventListener('click', async () => {
   G.fresh = false;
   saveTo('quick');            // sauvegarde automatique au début de chaque niveau
   play();
-  say(G.def.name, 3);
+  brief(G.def);
   speak('start');
   if (G.def.bonus) setTimeout(() => { if (state === 'playing') announceGoal(); }, 3200);
 });
@@ -2261,6 +2326,13 @@ function frame(now) {
     } else G.eerieT = 3;
     reverb(calm ? reverbFor(zdef, themeFor(G.def, zn).ambience) : null);
     applyTheme(G);
+    { // T63 : pluie à ciel ouvert, éclairs et tonnerre
+      const wet = state === 'playing' && rainy(G.def, cellAt(G.level, Math.floor(player.x / G.level.cell), Math.floor(player.z / G.level.cell))) && !player.underwater;
+      rain.update(dt, wet, player.x, player.y, player.z);
+      rainLoop(state === 'playing' ? rain.k : 0);
+      if (wet && (lightningT -= dt) <= 0) { lightningT = nextLightning(); flashT = 0; setTimeout(() => sound('thunder', { volume: 0.8 }), 400 + Math.random() * 1400); }
+      if (flashT >= 0) { flashT += dt; const f = flashAt(flashT); G.lights.userData.hemi.intensity += f * 2.8; G.lights.userData.moon.intensity += f * 1.5; if (flashT > 0.5) flashT = -1; }
+    }
     // T37 : vision nocturne (lumière d'ambiance forte + image verte) ; stimulant (bords rouges) ; leurre qui scintille
     const nv = !!player.items?.on.nightvision;
     if (nv) G.lights.userData.hemi.intensity = Math.max(2.5, G.lights.userData.hemi.intensity * 4);
@@ -2340,6 +2412,7 @@ function frame(now) {
     }
     ui.boss.hidden = !boss || state !== 'playing';
     if (boss) { ui.bossName.textContent = boss.type.boss; ui.bossBar.style.width = Math.max(0, boss.health / boss.maxHealth * 100) + '%'; }
+    if (boss?.justPhased) { const P = PHASES[boss.justPhased]; boss.justPhased = 0; say(boss.type.boss + ' : ' + P.say, 2.5); sound('alert'); shake = Math.max(shake, 0.35); }   // T63
     for (let k = nr; k < rocketPool.length; k++) rocketPool[k].visible = false;
     for (const pk of G.pickups) if (!pk.taken) {
       pk.mesh.rotation.y = now / 700 + pk.phase;
@@ -2370,6 +2443,7 @@ function frame(now) {
       camera.rotation.y += (Math.random() - 0.5) * shake * 0.15;
     }
   }
+  if (state === 'intro' && player) introFrame(dt);   // T63
   renderer.clear();
   renderer.render(scene, camera);
   if (state === 'playing') showViewmodel(vmKey());

@@ -202,6 +202,7 @@ function synth(name, t) {
     case 'powerup': tone(t, 1.2, 40, 240, 0.14, 'sawtooth'); tone(t + 0.9, 0.2, 900, 900, 0.06, 'square'); break;
     case 'torch': noise(t, 0.04, 3000, 0.25, 'highpass'); tone(t, 0.04, 2400, 1800, 0.08, 'square'); break;
     case 'heal': tone(t, 0.5, 500, 900, 0.12, 'sine'); tone(t + 0.1, 0.4, 750, 1200, 0.08, 'triangle'); break;
+    case 'thunder': noise(t, 0.3, 1400, 0.5); for (let k = 0; k < 5; k++) noise(t + 0.05 + k * 0.42, 0.85, 260 - k * 30, 1.0 - k * 0.17); break;   // T63 : tonnerre (grondement en vagues)
     case 'zap': tone(t, 0.25, 1800, 120, 0.25, 'sawtooth'); noise(t, 0.2, 4000, 0.2, 'bandpass'); break;
     case 'rocket': noise(t, 0.6, 900, 0.5); break;
     case 'explosion': noise(t, 1.1, 500, 1.0); tone(t, 0.8, 90, 25, 0.9); break;
@@ -272,6 +273,20 @@ export function jetLoop(on, level = 1) {
   }
   jetGain.gain.setTargetAtTime(on ? 0.35 * level : 0, ctx.currentTime, 0.08);
   jetSrc.playbackRate.value = level > 1 ? 1.15 : 1;
+}
+
+// T63 : bruit de pluie (souffle filtré, sans fichier) ; level 0..1
+let rainSrc = null, rainGain = null;
+export function rainLoop(level) {
+  if (!ctx || (!rainSrc && level <= 0.01)) return;
+  if (!rainSrc) {
+    rainSrc = ctx.createBufferSource(); rainSrc.buffer = noiseBuf; rainSrc.loop = true;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6500;
+    rainGain = ctx.createGain(); rainGain.gain.value = 0;
+    rainSrc.connect(hp).connect(lp).connect(rainGain).connect(master); rainSrc.start();
+  }
+  rainGain.gain.setTargetAtTime(0.16 * level, ctx.currentTime, 0.4);
 }
 
 // --- Répliques (voir voice.js) : fichiers listés dans assets/voice/index.json ---

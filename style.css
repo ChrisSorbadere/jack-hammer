@@ -293,3 +293,28 @@ body.dying .crosshair { display: none; }
   #st-tally .row { font-size: .75rem; gap: .4rem; }
   #bar .lab { font-size: .7rem; letter-spacing: .1em; }
 }
+
+/* T63 — notes à lire, briefing de niveau, intro */
+#note { background: #000a; }
+#note .note-card { max-width: 34rem; margin: auto; padding: 1.6rem 1.8rem 1.2rem; border-radius: 3px; color: #2a2418; text-align: left;
+  background: linear-gradient(#f4ecd8, #e6dbbf); box-shadow: 0 10px 30px #000c, inset 0 0 40px #b8a47a55; transform: rotate(-1deg); font-family: Georgia, 'Times New Roman', serif; }
+#note h2 { margin: 0 0 .8rem; font-size: 1.25rem; color: #3a2a18; }
+#note .note-text { font-size: 1.05rem; line-height: 1.55; white-space: pre-line; }
+#note .note-sign { text-align: right; font-style: italic; color: #6a5a40; margin: 1rem 0 .8rem; }
+#note.log .note-card { background: #06110a; color: #7dff9a; font-family: ui-monospace, 'DejaVu Sans Mono', monospace; transform: none;
+  border: 1px solid #2a6a3a; box-shadow: 0 0 30px #00ff6a33, inset 0 0 60px #00ff6a14; }
+#note.log h2 { color: #b8ffc8; font-family: inherit; } #note.log .note-sign { color: #4fbf6a; }
+#note button { font: inherit; padding: .35rem .9rem; }
+#briefing { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); text-align: center; pointer-events: none; z-index: 5;
+  padding: .9rem 1.6rem; background: #0b0d11cc; border-top: 3px solid #e0a722; border-bottom: 3px solid #e0a722; max-width: 36rem;
+  animation: brief 6s ease-in-out forwards; }
+#briefing[hidden] { display: none; }
+#briefing small { color: #e0a722; letter-spacing: .2em; text-transform: uppercase; font-weight: 800; }
+#briefing h2 { margin: .2rem 0 .4rem; font: 400 2rem/1.1 Impact, 'Arial Black', sans-serif; color: #f4efe4; letter-spacing: .05em; }
+#briefing p { margin: 0; color: #d8d2c4; }
+@keyframes brief { 0% { opacity: 0; } 8%, 85% { opacity: 1; } 100% { opacity: 0; } }
+#intro { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 12vh;
+  background: linear-gradient(transparent 60%, #000c); cursor: pointer; }
+#intro[hidden] { display: none; }
+#intro .cap { max-width: 46rem; text-align: center; font-size: 1.45rem; line-height: 1.4; color: #f4efe4; text-shadow: 0 2px 6px #000; min-height: 4.2em; transition: opacity .6s; }
+#intro small { color: #9aa0aa; margin-top: 1rem; }

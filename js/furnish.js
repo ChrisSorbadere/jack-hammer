@@ -4,6 +4,7 @@
 // Tout est déterministe (même tirage à chaque partie : les sauvegardes et les tests restent stables)
 // et ajouté à la FIN de def.props (les indices des objets déjà là ne bougent pas).
 import { cellAt } from './level.js';
+import { NOTES } from './story.js';
 
 const F = 'assets/furniture/';
 // [modèle, hauteur, profondeur] — la face avant des modèles Kenney regarde vers +Z
@@ -281,16 +282,57 @@ export function wallDecor(def, lvl) {
   return out;
 }
 
+// T63 : notes et journaux de robots posés sur des surfaces libres (bureaux, tables, comptoirs), bien répartis dans le niveau
+const NOTE_SURFACES = ['desk.json', 'deskCorner.json', 'table.json', 'tableRound.json', 'sideTable.json', 'sideTableDrawers.json',
+  'kitchenBar.json', 'kitchenCabinet.json', 'kitchenCabinetDrawer.json', 'bookcaseOpenLow.json', 'cabinetTelevision.json'];
+export const NOTE_MODEL = { paper: ['books.json', 0.12], log: ['laptop.json', 0.22] };
+export function notesFor(def, notes = NOTES[def.id] ?? []) {
+  const out = [];
+  if (!notes.length) return out;
+  const props = def.props ?? [];
+  const cand = props.filter(([name, path, , x, z, , , opt = {}]) => !opt.enemy && !opt.fly && NOTE_SURFACES.includes(path.split('/').pop())
+    && !props.some(p => p[0] !== name && !p[7]?.enemy && Math.hypot(p[3] - x, p[4] - z) < 0.5))
+    .sort((a, b) => hash(def.id + a[0]) - hash(def.id + b[0]));
+  const picked = [];
+  for (const minD of [30, 18, 8, 0]) for (const c of cand) {
+    if (picked.length >= notes.length) break;
+    if (picked.includes(c) || picked.some(p => Math.hypot(p[3] - c[3], p[4] - c[4]) < minD)) continue;
+    const [model, h] = NOTE_MODEL[notes[picked.length].kind] ?? NOTE_MODEL.paper;
+    if (hidesDecal(def.decals, c[3], c[4], c[2] + h)) continue;
+    picked.push(c);
+  }
+  picked.forEach((c, k) => {
+    const [model, h] = NOTE_MODEL[notes[k].kind] ?? NOTE_MODEL.paper;
+    out.push([`note-${def.id}-${k}`, F + model, h, c[3], c[4], c[5] + 0.3, 0.9, { fly: c[2], use: { note: k } }]);
+  });
+  return out;
+}
+
+// T63 : flaques à ciel ouvert dans les zones où il pleut (environ une case sur trente)
+export function puddlesFor(def, lvl) {
+  const out = [];
+  for (let j = 0; j < lvl.height; j++) for (let i = 0; i < lvl.width; i++) {
+    const cell = cellAt(lvl, i, j);
+    if (cell.solid || cell.door || cell.water || cell.baseCeil !== Infinity || def.zones?.[cell.zone]?.weather !== 'rain') continue;
+    const R = rng(hash(def.id + ':flaque:' + i + ',' + j));
+    if (R() > 0.035) continue;
+    const w = 1.2 + R() * 1.1;
+    out.push({ x: (i + 0.5) * lvl.cell + (R() - 0.5) * 0.6, z: (j + 0.5) * lvl.cell + (R() - 0.5) * 0.6, w, h: w * (0.7 + R() * 0.3), rot: R() * Math.PI * 2, tex: 'so_flaque.webp', on: 'floor' });
+  }
+  return out;
+}
+
 // Appliqué une fois par niveau, au chargement du module des niveaux
 export function enrich(def, lvl) {
   if (def.enriched) return def;
   const meubles = furnish(def, lvl);
-  const objets = clutter(def, [...(def.props ?? []), ...meubles]);
-  def.props = [...(def.props ?? []), ...meubles, ...objets];
+  const notes = notesFor({ ...def, props: [...(def.props ?? []), ...meubles] });
+  const objets = clutter(def, [...(def.props ?? []), ...meubles, ...notes]);
+  def.props = [...(def.props ?? []), ...meubles, ...notes, ...objets];
   const murs = wallDecor({ ...def, props: def.props }, lvl);
   if (murs.length) def.decals = [...(def.decals ?? []), ...murs];
-  const flats = flatsFor(def, lvl);
+  const flats = [...flatsFor(def, lvl), ...puddlesFor(def, lvl)];
   def.flats = [...(def.flats ?? []), ...flats];
-  def.enriched = { meubles: meubles.length, objets: objets.length, plats: flats.length, murs: murs.length };
+  def.enriched = { meubles: meubles.length, objets: objets.length, plats: flats.length, murs: murs.length, notes: notes.length };
   return def;
 }
