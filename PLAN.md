@@ -406,6 +406,13 @@ ajouté en fin de props) ; `flats` au sol et au plafond (actif dès que les plan
 niveaux 1 et 2 : 11 pièces chacun marquées ; accessibilité et règles des décalques toujours vérifiées.
 - [x] fait (v0.76.0) — tests/t60-interieurs.test.js
 
+### T61 — Planches de décor de Chris (18/12) : murs, sol, plafond
+But : brancher les 48 éléments des 8 planches (équipements, étagères, usure, cuisine, bureaux, panneaux, sol, plafond).
+Critères : découpe cut-green.py (+ vert résiduel retiré) ; wallDecor (furnish.js) : éléments muraux par genre de pièce, mêmes règles
+que les tests des décalques (mur plein, pas de chevauchement, jamais derrière un meuble, ni sur un interrupteur ou un miroir) ;
+hotte au-dessus des cuisinières ; images au sol et au plafond (≈ 1 case sur 8, une seule tache par pièce et par sorte).
+- [x] fait (v0.77.0) — tests/t60-interieurs.test.js
+
 ## Écarts
 - 29/11 : T5 faite avant T3-T4 (packs Kenney reçus).
 - 29/11 : Chris mesure 31-37 i/s en pleine action sur PC (Linux Mint, Intel intégré). Ajout d'un réglage Qualité (Basse/Moyenne/Haute) ; ombres dynamiques réservées à « Haute » (la lumière ponctuelle à ombre coûtait 6 rendus par image). Objectif : 60 i/s en Moyenne. Mesure de performance à refaire à chaque phase.

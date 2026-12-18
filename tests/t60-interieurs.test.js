@@ -72,7 +72,7 @@ test('un objet devant un décalque, plus haut que son bas, le cacherait', () => 
 });
 test('images à plat : rien sans planche ; sinon au sol et au plafond des pièces meublées', () => {
   const lvl = parseLevel(ROOM);
-  assert.equal(flatsFor(ROOM, lvl).length, 0);
+  assert.equal(flatsFor(ROOM, lvl, new Set()).length, 0);
   const f = flatsFor(ROOM, lvl, new Set(['pl_neon.webp', 'so_papiers.webp', 'pl_grille.webp', 'pl_detecteur.webp']));
   assert.ok(f.some(x => x.on === 'ceil') && f.filter(x => x.on === 'floor').length <= 1);
   const up = flatQuad({ x: 0, z: 0, w: 2, h: 1, rot: 0, on: 'floor' }, 0.01), down = flatQuad({ x: 0, z: 0, w: 2, h: 1, rot: 0, on: 'ceil' }, 3);
@@ -85,5 +85,29 @@ test('niveaux 1 et 2 enrichis, sans excès', () => {
     const l = LEVELS.find(x => x.id === id);
     assert.ok(l.enriched.meubles >= 20 && l.enriched.meubles <= 70, id + ' meubles ' + l.enriched.meubles);
     assert.ok(l.enriched.objets >= 4, id + ' objets');
+  }
+});
+import { wallDecor, WALL_ITEMS, WALL_KITS, FLAT_READY } from '../js/furnish.js';
+test('planches de Chris du 18/12 : 48 images découpées, toutes connues du jeu', () => {
+  for (const n of Object.keys(WALL_ITEMS)) assert.ok(existsSync(new URL(`../assets/decor/${n}.webp`, import.meta.url)), n);
+  for (const n of FLAT_READY) assert.ok(existsSync(new URL(`../assets/decor/${n}`, import.meta.url)), n);
+  for (const k of Object.values(WALL_KITS)) for (const n of k) assert.ok(WALL_ITEMS[n], n);
+});
+test('éléments muraux : sur un mur plein de la pièce, tournés vers elle, sans se chevaucher', () => {
+  const lvl = parseLevel(ROOM);
+  const d = wallDecor({ ...ROOM, id: 'm1' }, lvl).concat(wallDecor({ ...ROOM, id: 'm2' }, lvl));
+  assert.ok(d.length >= 1);
+  for (const e of d) {
+    const nx = Math.sin(e.rot), nz = Math.cos(e.rot);
+    assert.ok(lvl.cells[Math.floor((e.z - nz * 0.3) / 2) * lvl.width + Math.floor((e.x - nx * 0.3) / 2)].solid, 'mur derrière ' + e.tex);
+    assert.equal(lvl.cells[Math.floor((e.z + nz * 0.3) / 2) * lvl.width + Math.floor((e.x + nx * 0.3) / 2)].ch, 'm', 'pièce devant ' + e.tex);
+    assert.ok(e.inner && e.y + e.h / 2 < 3);
+  }
+});
+test('niveaux 1 et 2 : éléments muraux et images à plat en quantité raisonnable', () => {
+  for (const id of ['centre-ville', 'metro']) {
+    const l = LEVELS.find(x => x.id === id);
+    assert.ok(l.enriched.murs >= 20 && l.enriched.murs <= 90, id + ' murs ' + l.enriched.murs);
+    assert.ok(l.enriched.plats >= 10 && l.enriched.plats <= 90, id + ' plats ' + l.enriched.plats);
   }
 });
