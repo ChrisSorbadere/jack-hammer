@@ -7,6 +7,13 @@ import { checkStagger } from './feeding.js';
 const STAG_TINT = new THREE.Color();
 // T42 : halo orangé autour d'un robot sonné (une texture partagée, chaque robot a son matériau pour l'opacité)
 let haloTex = null;
+// T58 : yeux toujours allumés (lisibles dans le noir) — ambre au repos, rouge en chasse ; l'œil d'annonce (T45) prend le relais pendant la visée
+export const GLOW = { idle: 0xffa020, hunt: 0xff2a18, idleOpacity: 0.8, huntOpacity: 1, size: 0.5 };
+export function glowOf(e) {
+  if (e.dead || !e.type || e.frozen > 0 || e.tiny > 0 || e.aimT != null) return { on: false };
+  const hunt = e.state !== 'idle';
+  return { on: true, color: hunt ? GLOW.hunt : GLOW.idle, opacity: hunt ? GLOW.huntOpacity : GLOW.idleOpacity };
+}
 // T45 : lueur de l'œil avant un tir (même texture que le halo, teinte rouge)
 function eyeMaterial() {
   const m = haloMaterial(); m.color.set(0xff3a28); return m;
@@ -615,6 +622,18 @@ export class Enemy {
         if (this.halo) this.halo.visible = false;
       }
       this.stagShown = stag;
+    }
+    // T58 : yeux allumés en permanence (enfant du robot : masqué avec lui derrière les murs)
+    const gl = glowOf(this);
+    if (gl.on || this.glow?.visible) {
+      if (!this.glow && gl.on) { this.glow = new THREE.Sprite(haloMaterial()); this.glow.renderOrder = 6; this.obj.add(this.glow); }
+      this.glow.visible = gl.on;
+      if (gl.on) {
+        const s = this.obj.scale.x || 1, f = -(this.yawOffset ?? 0);
+        this.glow.position.set(Math.sin(f) * this.radius * 1.15 / s, this.height * 0.62 / s, Math.cos(f) * this.radius * 1.15 / s);
+        this.glow.scale.setScalar(GLOW.size * Math.max(0.7, this.height / 1.5) / s);
+        this.glow.material.color.setHex(gl.color); this.glow.material.opacity = gl.opacity;
+      }
     }
     // T45 : l'œil s'allume pendant l'annonce du tir
     const aiming = this.aimT != null && !!this.type && !this.dead && !this.frozen;   // (robot rendu passif en cours d'annonce : rien)

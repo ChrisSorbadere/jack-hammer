@@ -381,6 +381,14 @@ au mur, la mine laser ne change pas ; arme 0 « Grenades » (munitions = compteu
 clic maintenu 1 s = lancer long ; la touche G reste ; plus de grenades → on reprend une arme ; case Grenades surlignée quand elles sont en main.
 - [x] fait (v0.73.0) — tests/t57.test.js, tests/t57-mine-sol-grenades.spec.js
 
+### T58 — Combat dans le noir et mini-carte agrandie (18/12, demande de Chris)
+But : le combat dans le noir était très difficile (robots invisibles) ; la mini-carte trop petite.
+Critères : yeux toujours allumés sur chaque robot vivant (ambre au repos, rouge en chasse ; éteints s'il est mort, gelé, rétréci,
+passif ou pendant l'œil d'annonce T45), visibles dans le noir, masqués avec le robot derrière les murs ;
+mini-carte deux fois plus grande, zoom à 3 crans (16, 32, 64 m) sur les touches + et − (pavé numérique aussi, configurables),
+cran mémorisé (jh-minizoom), seules les cases déjà vues restent affichées ; calque borné à 16 px par case (mémoire de l'iMac).
+- [x] fait (v0.74.0) — tests/t58-yeux.test.js, tests/minimap.test.js
+
 ## Écarts
 - 29/11 : T5 faite avant T3-T4 (packs Kenney reçus).
 - 29/11 : Chris mesure 31-37 i/s en pleine action sur PC (Linux Mint, Intel intégré). Ajout d'un réglage Qualité (Basse/Moyenne/Haute) ; ombres dynamiques réservées à « Haute » (la lumière ponctuelle à ombre coûtait 6 rendus par image). Objectif : 60 i/s en Moyenne. Mesure de performance à refaire à chaque phase.

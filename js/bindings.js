@@ -37,6 +37,8 @@ export const ACTIONS = [
   { id: 'nextWeapon', label: 'Arme suivante', keys: ['WheelDown', null] },
   { id: 'prevWeapon', label: 'Arme précédente', keys: ['WheelUp', null] },
   { id: 'map', label: 'Carte (afficher / masquer)', keys: ['Tab', 'KeyM'] },
+  { id: 'miniZoomIn', label: 'Mini-carte : zoomer', keys: ['Equal', 'NumpadAdd'] },
+  { id: 'miniZoomOut', label: 'Mini-carte : voir plus loin', keys: ['Minus', 'NumpadSubtract'] },
   { id: 'quicksave', label: 'Sauvegarde rapide', keys: ['F5', null] },
   { id: 'quickload', label: 'Chargement rapide', keys: ['F9', null] },
 ];

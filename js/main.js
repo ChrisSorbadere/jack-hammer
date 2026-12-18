@@ -52,10 +52,10 @@ import { difficulty, keepEnemy, enemyHealth } from './difficulty.js';
 // premier niveau : celui de la campagne ; en test automatique, la rue d'essai (ou ?level=id)
 const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ?? '') ?? (new URLSearchParams(location.search).has('test') ? levelById('rue-essai') : null) ?? levelById(CAMPAIGN[0]);
 import { Input } from './input.js';
-import { Minimap } from './minimap.js';
+import { Minimap, MINI, zoomStep } from './minimap.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.73.0';
+export const VERSION = '0.74.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -905,6 +905,7 @@ input.onAction = a => {
   }
   if (a === 'altfire') altFire();                     // T48
   if (a === 'flashlight' && state === 'playing') { torchOn = !torchOn; sound('torch'); }   // T49
+  if ((a === 'miniZoomIn' || a === 'miniZoomOut') && state === 'playing') miniZoom(a === 'miniZoomIn' ? 1 : -1);
   if (a === 'fire' && weapons.empty) {
     sound('empty'); say(weapons.current === 'rocket' ? 'Plus de roquettes !' : weapons.current === 'grenade' ? 'Plus de grenades !' : 'Plus de munitions !');
     if (weapons.fallback()) { sound('switch'); refreshHud(); }        // T31 : on reprend une arme chargée (au pire le pistolet)
@@ -1406,6 +1407,14 @@ let mapOpen = false;
 const minimap = new Minimap(ui.mini);
 let miniOn = true;
 try { miniOn = localStorage.getItem('jh-minimap') !== '0'; } catch {}
+try { minimap.radius = zoomStep(Number(localStorage.getItem('jh-minizoom')) || MINI.radius, 0); } catch {}
+function miniZoom(dir) {   // T58 : touches + et − ; cran mémorisé
+  if (!miniOn || mapOpen) return;
+  const r = zoomStep(minimap.radius, dir);
+  if (r === minimap.radius) return;
+  minimap.radius = r; sound('switch'); say(`Mini-carte : ${r} m autour de toi`, 1.2);
+  try { localStorage.setItem('jh-minizoom', String(r)); } catch {}
+}
 {
   const box = document.getElementById('opt-minimap');
   box.checked = miniOn;

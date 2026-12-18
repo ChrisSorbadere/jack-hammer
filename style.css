@@ -119,7 +119,7 @@ body.stim #hurt { opacity: .25; background: radial-gradient(ellipse at center, t
 #automap { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - var(--bar-h)); pointer-events: none; }
 #automap[hidden] { display: none; }
 /* T55 : mini-carte, en haut à droite (au-dessus de la jauge de style) */
-#minimap { position: absolute; top: .8rem; right: .8rem; width: clamp(7.5rem, 14vh, 11rem); aspect-ratio: 1; border-radius: 50%; pointer-events: none; opacity: .92; }
+#minimap { position: absolute; top: .8rem; right: .8rem; width: clamp(15rem, 28vh, 22rem); aspect-ratio: 1; border-radius: 50%; pointer-events: none; opacity: .92; }
 #minimap[hidden] { display: none; }
 /* T41 : sous l'eau, réserve d'air */
 body.underwater #view { filter: saturate(.7) hue-rotate(-12deg) brightness(.85); }

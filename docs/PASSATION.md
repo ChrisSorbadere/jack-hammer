@@ -1,4 +1,4 @@
-# Passation — Jack Hammer (état au 18/12/2026, v0.73.0)
+# Passation — Jack Hammer (état au 18/12/2026, v0.74.0)
 
 Document pour reprendre le travail dans une **nouvelle conversation**, sans relire tout l'historique.
 À lire après CLAUDE.md (règles) ; le détail est dans PLAN.md (tâches et « Écarts »), PIEGES.md (erreurs à ne pas refaire)
@@ -74,6 +74,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 | Sons de Chris | js/sfx.js | amb_toits, feux d'artifice (victoire), boîte à musique (`use: { sound: 'musicbox' }`) |
 | Répliques de Jack (T52) | assets/voice (74 MP3 + index.json), js/voice.js | enregistrées par Chris (ElevenLabs), volume égalisé ; test : un fichier par réplique |
 | Ambiances (T53, T54) | assets/sfx/amb_*.mp3, AMBIENCES (sfx.js) | 14 ambiances : out, in, chantier, metro, toits, bureaux, parking, hangar, controle, vaisseau, arene, tunnel, egouts, centrale |
+| Yeux des robots, mini-carte ×2 et zoom (T58) | enemies.js glowOf/GLOW, minimap.js zoomStep/layerScale | yeux toujours allumés (ambre/rouge) pour le combat dans le noir ; zoom + et − (16/32/64 m), jh-minizoom |
 | Niveau 2 « Métro et souterrains » (T17) | js/levels/niveau-2.js (id `metro`), tests/niveau2.test.js, t17-niveau2.spec.js | 4 zones + la rame, 7 secrets, mini-boss `boss2` ; solution dans docs/spoilers |
 
 ## 4. Outils de préparation des images et des sons (tools/)
@@ -97,8 +98,15 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
   - Le niveau 1 en utilise une partie (façades, supérette, café, cuisine) ; **le reste est pour les niveaux suivants**.
 
 ## 5. Ce qu'on attend de Chris
-- **Retours de jeu** : son temps au niveau 1 et au niveau 2 (pour ajuster `par`, niveau 2 = 18 min provisoire), difficulté de l'arène
-  finale du niveau 2, lisibilité dans le noir ; impressions sur la mini-carte (taille, place), les mines au sol et les grenades en main (T57).
+- **Retours du 18/12** : niveaux 1 et 2 bien, tout est fluide sur l'iMac ; combat dans le noir trop difficile → T58 (yeux visibles) ;
+  mini-carte trop petite → T58 (×2, zoom). À vérifier avec lui : yeux assez visibles ? touches + et − pratiques sur son clavier ?
+- **Prompts audio du 18/12** (doc « Jack Hammer — prompts audio à générer », https://claude.ai/artifact/EjHLoa7ZZKpPXzwxnXq1tN) :
+  7 musiques (+ 2 calmes facultatives), 4 ambiances de ville à REMPLACER (out, in, chantier, toits : Chris ne les aime pas) et 6 nouvelles
+  (amb_rue_combat, amb_ruelle, amb_place, amb_commerce, amb_bar, amb_nuit → à ajouter à AMBIENCES et à répartir dans les niveaux),
+  22 sons ponctuels (remplacent les sons synthétisés de sfx.js synth()), 44 répliques (ids start-4…6, boss-*, final-*, mine-*, grenade-*,
+  charge-1, turret-*, torch-1, dark-1, nv-1, stim-1, holo-1, boots-1, toxic-1, key-*, locked-*, ammo-*, head-*, upgrade-*, rank-s/d,
+  style-1, teleport-1, swim-1, train-1, map-1, lost-1, slide-1, ladder-1, idle-*) à brancher dans voice.js LINES et aux bons moments.
+  Remplacement d'un fichier sous le même nom → incrémenter ASSET_CACHE.
 - **Écoute** : répliques de Jack (une prise ratée → renvoyer le MP3 sous le même nom) et ambiances (égouts un peu pauvres en gouttes :
   une couche de gouttes Freesound pourrait s'ajouter s'il le demande).
 - **Musiques MP3** (T15, moteur prêt) : `title`, `victory`, une par niveau (ville, metro, spatioport, vaisseau, boss) ; permettraient aussi

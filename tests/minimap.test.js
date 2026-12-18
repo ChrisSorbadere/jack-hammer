@@ -34,3 +34,20 @@ test('couleurs : mêmes repères que la grande carte ; rien pour une case jamais
 test('portée raisonnable : on voit autour de soi sans couvrir tout le niveau', () => {
   assert.ok(MINI.radius >= 10 && MINI.radius <= 24);
 });
+
+// T58 — mini-carte agrandie et zoom (demande de Chris, 18/12)
+import { zoomStep, layerScale } from '../js/minimap.js';
+test('zoom de la mini-carte : 3 crans (16, 32, 64 m), bornés, valeur inconnue → cran par défaut', () => {
+  assert.deepEqual(MINI.zooms, [16, 32, 64]);
+  assert.equal(zoomStep(16, -1), 32, 'dézoomer = voir plus loin');
+  assert.equal(zoomStep(32, -1), 64);
+  assert.equal(zoomStep(64, -1), 64, 'borné');
+  assert.equal(zoomStep(64, +1), 32);
+  assert.equal(zoomStep(16, +1), 16, 'borné');
+  assert.equal(zoomStep(99, 0), 16);
+});
+test('calque de la mini-carte : pixels par case bornés (pas de calque géant avec un grand disque)', () => {
+  assert.equal(layerScale(40, 2), 16);
+  assert.equal(layerScale(0.5, 2), 2);
+  assert.equal(layerScale(4, 2), 8);
+});
