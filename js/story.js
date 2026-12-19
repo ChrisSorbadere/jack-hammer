@@ -42,6 +42,13 @@ export const NOTES = {
     { kind: 'log', title: 'Journal d\'unité C-19 (centrale)', text: 'Le Signal est faible. Le commandant exige davantage. La turbine 3 surchauffe. Le contremaître dit que la surchauffe est « motivante ». Je ne comprends pas « motivante ».', sign: 'C-19' },
     { kind: 'paper', title: 'Carnet d\'égoutier', text: 'Trente ans dans les égouts et je n\'avais jamais vu de rats fuir vers le haut. Ce matin, ils remontaient tous. On aurait dû les suivre.', sign: 'Dédé' },
   ],
+  spatioport: [
+    { kind: 'paper', title: 'Note de la tour', text: 'Vol 7714 : pas de pilote, pas de plan de vol, pas de réponse radio. Il a quand même atterri. Parfaitement. Ensuite, il a demandé un créneau de redécollage. Poliment.', sign: 'Inès, contrôleuse aérienne' },
+    { kind: 'log', title: 'Journal d\'unité Q-31 (fret)', text: 'Chargement : 1 200 tonnes de cuivre, 340 tonnes de batteries, 1 machine à café. Motif de la machine à café : inconnu. Ordre du commandant. Ne pas discuter les ordres du commandant.', sign: 'Q-31' },
+    { kind: 'paper', title: 'Réclamation bagages', text: 'Ma valise est partie sur un vaisseau robot. Elle contenait mes chemises, le cadeau de ma belle-mère et le chat. Le chat va bien, il a appelé. Il ne veut pas revenir.', sign: 'M. Ferrand, passager' },
+    { kind: 'log', title: 'Journal d\'unité H-02 (hangars)', text: 'Un organique isolé a été signalé au centre-ville, puis dans le métro. Probabilité qu\'il atteigne le spatioport : 4 %. Mise à jour : 100 %. Mise à jour : il est derrière moi.', sign: 'H-02' },
+    { kind: 'paper', title: 'Consigne affichée au vestiaire', text: 'Rappel : on ne monte pas dans les navettes pour « voir l\'intérieur ». Kevin est monté pour voir l\'intérieur mardi. Kevin est en orbite. Pensez à Kevin.', sign: 'Le chef d\'équipe' },
+  ],
 };
 
 // Mini-boss : il change de tactique à 2/3 puis à 1/3 de sa vie (phase 1, 2, 3)

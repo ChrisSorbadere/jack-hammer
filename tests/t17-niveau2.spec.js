@@ -94,11 +94,13 @@ test('T17 — niveau 2 : parcours complet de la solution', async () => {
     // objectif facultatif : les trois sirènes
     await J(() => { for (const s of window.__jh.world.switches) if (/^sirene/.test(s.id ?? '')) s.on = true; });
     await pg.waitForFunction(() => window.__jh.triggers.list.find(t => t.id === 'sirenes').done, null, { timeout: 3000 });
-    // 8. sortie : dernier niveau de la campagne → victoire
+    // 8. sortie : bilan, puis le niveau 3 (T18)
     await tp(17, 41, -6, Math.PI);
     await pg.keyboard.down('KeyW'); await pg.waitForTimeout(900); await pg.keyboard.up('KeyW');
-    await pg.waitForSelector('#victory:not([hidden])', { timeout: 5000 });
-    assert.match(await pg.textContent('#victory .tally'), /Secrets trouvés\s*\d+ \/ 7/);
+    await pg.waitForSelector('#summary:not([hidden])', { timeout: 5000 });
+    assert.match(await pg.textContent('#summary .tally'), /Secrets trouvés\s*\d+ \/ 7/);
+    await pg.click('#btn-continue');
+    await pg.waitForFunction(() => window.__jh.level?.def.id === 'spatioport' && window.__jh.state === 'playing', null, { timeout: 60000 });
     assert.deepEqual(b.errors, []);
   } finally { await b.close(); }
 });

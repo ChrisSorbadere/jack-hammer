@@ -17,7 +17,7 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
 - Modèles : glTF converti en .json (tools/glb2json.mjs, tools/prep-gltf.mjs) ; textures ≤ 1024 px ; matériaux Lambert (assets.js).
 - Performance : machine de référence = l'iMac de Chris (décision du 06/12/2026 : on oublie le PC Linux) ; le niveau 1 y tient 60 i/s constants.
   Ne pas alourdir sans mesurer (mesure relative en rendu logiciel dans les specs).
-- Niveaux : js/levels/*.js (grille texte + légende ; vérifier les lettres en double). Voir js/levels/test-street.js comme modèle (niveau complet récent : js/levels/niveau-2.js, tests/niveau2.test.js, tests/t17-niveau2.spec.js).
+- Niveaux : js/levels/*.js (grille texte + légende ; vérifier les lettres en double). Voir js/levels/test-street.js comme modèle (niveau complet récent : js/levels/niveau-3.js, tests/niveau3.test.js, tests/t18-niveau3.spec.js).
   Chaque niveau a un `id` stable (sauvegardes), au moins une case de sortie (`exit: true`), ses zones (`zones`, `zone:` dans la légende),
   ses déclencheurs (`triggers`), caisses (`barrels`), robots cachés (`enemy: { hidden, group }`) et réservés (`enemy: { skill }`),
   un temps de référence `par` (secondes) et un objectif facultatif `bonus: { kind, text }` (js/medals.js ; le texte ne doit rien dévoiler du plan).
@@ -27,6 +27,7 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   Monter sur les objets (T26) : le dessus de chaque meuble ou caisse est un sol (saut max ≈ 1,39 m au-dessus de là où on se tient) :
   vérifier qu'aucun objet ne sert de marchepied vers une zone interdite.
   Performance : mesurer appels de dessin et triangles (renderer.info) ; les objets derrière les murs sont masqués (Culler, js/sectors.js).
+  Robots animés Quaternius : chers en rendu (squelette) → 3 ou 4 visibles à la fois au plus dans une grande salle ; découper les très grandes salles.
 - Contenu attendu dans chaque niveau (demande de Chris, 01/12/2026) : au moins 5 ou 6 secrets VARIÉS (murs coulissants, faux murs
   `fake: true`, murs fissurés, conduits, placards, interrupteurs cachés `hidden` ou à abattre `shootable`, téléporteurs `teleports`),
   au moins un lieu de vie par zone (bureaux, toilettes avec miroir `mirrors`, restaurant, librairie, cinéma, école, salle d'arcade,

@@ -1,4 +1,4 @@
-# Passation — Jack Hammer (état au 19/12/2026, v0.80.0)
+# Passation — Jack Hammer (état au 19/12/2026, v0.81.0)
 
 Document pour reprendre le travail dans une **nouvelle conversation**, sans relire tout l'historique.
 À lire après CLAUDE.md (règles) ; le détail est dans PLAN.md (tâches et « Écarts »), PIEGES.md (erreurs à ne pas refaire)
@@ -11,7 +11,8 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 - Campagne prévue : 4 niveaux + boss (T16 → T20).
   - **Niveau 1 « Centre-ville envahi »** (`centre-ville`) : rue, parking, bureaux, toits ; + niveau secret « Entrepôt clandestin ».
   - **Niveau 2 « Métro et souterrains »** (`metro`, v0.72.0, livré le 12/12 par la tâche du samedi) : station, rame, tunnels, égouts, centrale.
-  - À venir : **T18 niveau 3 « Spatioport »** (hangars, tour de contrôle, entrepôts, quais), T19 niveau 4 « Vaisseau-mère », T20 boss.
+  - **Niveau 3 « Spatioport »** (`spatioport`, v0.81.0, livré le 19/12 par la tâche du samedi) : hangars, terminal et tour de contrôle, entrepôts, quais.
+  - À venir : T19 niveau 4 « Vaisseau-mère », T20 boss.
 
 ## 2. Comment travailler (rappel des points qui coûtent cher)
 - Tout en français ; répliques du héros en anglais. Test d'abord, zéro régression, commits « Txx — … ».
@@ -79,6 +80,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 | Intérieurs enrichis (T60) | js/furnish.js, levelmesh.js (wallKey, PLINTH), decals.js (buildFlats) | innerWall, furnish, plinthes, flats ; planches 1 à 8 de Chris attendues |
 | Histoire et pluie (T63) | js/story.js, js/weather.js | intro, briefings, notes (NOTES[id]), mini-boss à phases ; pluie/éclairs/flaques (`weather: 'rain'`) |
 | Niveau 2 « Métro et souterrains » (T17) | js/levels/niveau-2.js (id `metro`), tests/niveau2.test.js, t17-niveau2.spec.js | 4 zones + la rame, 7 secrets, mini-boss `boss2` ; solution dans docs/spoilers |
+| Niveau 3 « Spatioport » (T18) | js/levels/niveau-3.js (id `spatioport`), tests/niveau3.test.js, t18-niveau3.spec.js | 4 zones, 7 secrets, robots Quaternius, mini-boss `bossMech` ; solution dans docs/spoilers |
 
 ## 4. Outils de préparation des images et des sons (tools/)
 - `cut-green.py [--outer] [--all] planche cols rows nom[:g,h,d,b] …` : planche d'éléments sur **fond vert** → WebP transparent (assets/decor),
@@ -129,11 +131,12 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
   la répétition (autocorrélation des bandes), la stéréo (corrélation) et le volume avant d'intégrer ; lui dire honnêtement qu'on ne peut pas écouter.
 
 ## 6. La suite
-- **Tâche planifiée « Jack Hammer — niveau de la semaine »** (samedi 08:54, Europe/Madrid) : prochaine séance **19/12 → niveau 3,
-  T18 « Spatioport »**. Elle suit son propre prompt. **Avant de travailler un samedi, vérifier dans `git log` ce qu'elle a livré**
+- **Tâche planifiée « Jack Hammer — niveau de la semaine »** (samedi 08:54, Europe/Madrid) : prochaine séance **26/12 → niveau 4,
+  T19 « Vaisseau-mère »**. Elle suit son propre prompt. **Avant de travailler un samedi, vérifier dans `git log` ce qu'elle a livré**
   et ne pas toucher à un niveau en cours ; si on publie pendant qu'elle travaille, elle devra intégrer nos commits (elle l'a fait le 12/12).
-  Le niveau 3 doit utiliser les **robots Quaternius** (T56, `robot()` de js/robots.js, mini-boss `bossMech` possible), les ambiances
-  `hangar`, `controle`, `parking`, les mines au sol, et le reste de CLAUDE.md.
+  Le niveau 4 utilisera la musique `vaisseau`, l'ambiance `vaisseau`/`arene`, les robots Quaternius et un mini-boss à lui.
+  Leçon du niveau 3 (rendu logiciel) : les robots animés à squelette coûtent cher ; pas plus de 3 ou 4 visibles à la fois dans une grande
+  salle, et découper les très grandes salles (murs pleins, îlots) pour limiter ce qui est vu d'un coup.
 - **Séance du 12/12 (après la passation du matin, v0.66.0 → v0.73.0)** :
   - T52 : 74 répliques de Jack branchées ; T53-T54 : 9 ambiances (Muse) ; T55 : mini-carte (disque en haut à droite, option
     « Mini-carte à l'écran », jh-minimap) — Chris l'a préférée aux autres repères de l'idée 22 ;
