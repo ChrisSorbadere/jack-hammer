@@ -35,6 +35,10 @@ const FURNITURE = {
   carpet: { url: 'assets/textures/detail_fabric.jpg', tile: 0.35, keepColor: false, color: 0x5a5e68 },
   carpetDarker: { url: 'assets/textures/detail_fabric.jpg', tile: 0.35, keepColor: false, color: 0x3c3f46 },
   carpetWhite: { url: 'assets/textures/detail_fabric.jpg', tile: 0.35, keepColor: false, color: 0xd9d3c7 },
+  // arbres et buissons du kit nature (18/12) : écorce Poly Haven, feuillage en grain de feuilles sur un vert plus naturel
+  woodBark: { url: 'assets/textures/bark_brown_02.jpg', tile: 1.2, keepColor: false },
+  leafsGreen: { url: 'assets/textures/detail_leaves.jpg', tile: 0.6, keepColor: false, color: 0x4f6b34 },
+  grass: { url: 'assets/textures/detail_leaves.jpg', tile: 0.5, keepColor: false, color: 0x4a6a32 },
 };
 export const DETAIL_MEAN = 0.8;
 export function furnitureMaterial(name) {

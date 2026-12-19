@@ -25,8 +25,8 @@ add('G', { zone: 'rue', floor: 0.2, ceil: 3.4, top: 9.6, door: { id: 'grille-par
 add('d', { zone: 'rue', floor: 0.2, ceil: 2.8, top: 9.6, door: {} });
 add('u', { furnish: 'shop', innerWall: 'painted_plaster_wall.jpg', zone: 'rue', floor: 0.2, ceil: 3.4, floorTex: 'large_floor_tiles_02.jpg', ceilTex: 'roof_plates.png' });   // supérette
 add('r', { furnish: 'storage', innerWall: 'grey_plaster.jpg', zone: 'rue', floor: 0.2, ceil: 3.0, floorTex: 'concrete.png', ceilTex: 'roof_plates.png' });              // réserve
-add('c', { furnish: 'bar', innerWall: 'plastered_wall_02.jpg', zone: 'rue', floor: 0.2, ceil: 3.4, floorTex: 'checkered_pavement_tiles.jpg', ceilTex: 'roof_plates.png' });                // café
-add('q', { furnish: 'kitchen', innerWall: 'marble_tiles.jpg', zone: 'rue', floor: 0.2, ceil: 3.0, floorTex: 'tiles.png', ceilTex: 'roof_plates.png' });                // cuisine
+add('c', { furnish: 'cafe', innerWall: 'plastered_wall_02.jpg', zone: 'rue', floor: 0.2, ceil: 3.4, floorTex: 'checkered_pavement_tiles.jpg', ceilTex: 'roof_plates.png' });                // café
+add('q', { furnish: 'kitchen', furnishProps: false, innerWall: 'marble_tiles.jpg', zone: 'rue', floor: 0.2, ceil: 3.0, floorTex: 'tiles.png', ceilTex: 'roof_plates.png' });                // cuisine
 add('j', { zone: 'rue', floor: 0.2, ceil: 2.8, top: 9.6, wallTex: 'wall.png', door: { secret: true } });
 add('z', { zone: 'rue', floor: 0.2, ceil: 2.8, floorTex: 'planks.png', ceilTex: 'roof_plates.png', secret: true });
 add('l', { zone: 'rue', floor: 5.6, ceil: Infinity, floorTex: 'metal.png', stepTex: 'wall.png', secret: true });
@@ -286,10 +286,17 @@ deco('mag_frigo_boissons', 27, 110, Sw, 0.95, 1.9); deco('mag_promos', 24.5, 100
 // café (x 40-56) et cuisine (x 58-64)
 deco('pos_menu', 40, 107.5, Ww, 1.6, 1.1); deco('tab_photo_ville', 47, 110, Sw, 1.7, 0.8); deco('horloge_bois', 51.5, 110, Sw, 2.3, 0.5);
 deco('tab_montagne', 43, 100, Nw, 1.7, 0.8); deco('pos_groupe', 52.3, 100, Nw, 1.6, 0.9);
-deco('int_extincteur', 59.5, 110, Sw, 0.8, 0.6); deco('pos_calendrier', 58, 108.3, Ww, 1.6, 0.7);
+deco('int_extincteur', 59.5, 110, Sw, 0.8, 0.6); deco('pos_calendrier', 61.6, 110, Sw, 1.6, 0.7);
 // café : étagère de tasses, ardoise du jour, horloge de bistrot ; passe-plat dans la cuisine (12/12)
 deco('mag_tasses', 44, 110, Sw, 1.9, 0.9); deco('mag_ardoise_plat', 49.3, 110, Sw, 1.55, 1.0);
-deco('mag_horloge_bistrot', 56, 106, Ew, 2.3, 0.6); deco('mag_passe_plat', 58, 106.3, Ww, 1.5, 1.0);
+deco('mag_horloge_bistrot', 56, 102.6, Ew, 2.35, 0.6); deco('mag_passe_plat', 58, 108.4, Ww, 1.5, 1.0);   // 18/12 : plus au-dessus ni à côté de la porte de la cuisine
+// 18/12 (retours de Chris) : un vrai coin bar derrière le comptoir, et une vraie cuisine
+deco('miroir_bar', 56, 108.6, Ew, 1.65, 1.15);
+decals.push({ x: 56, z: 107.1, y: 1.7, w: 0.96, h: 0.5, rot: Ew, tex: 'et_cuisine.webp', inner: true });           // étagère de bocaux derrière le comptoir
+decals.push({ x: 60.2, z: 100, y: 1.75, w: 0.9, h: 0.6, rot: Nw, tex: 'cu_casseroles.webp', inner: true });
+decals.push({ x: 61.6, z: 100, y: 1.55, w: 0.34, h: 0.32, rot: Nw, tex: 'cu_couteaux.webp', inner: true });
+decals.push({ x: 58, z: 101.6, y: 1.5, w: 0.31, h: 0.42, rot: Ww, tex: 'cu_hygiene.webp', inner: true });
+decals.push({ x: 60.4, z: 110, y: 1.45, w: 0.7, h: 0.6, rot: Sw, tex: 'cu_planches.webp', inner: true });
 // parking : loge du gardien (x 28-40, z 12-22), archives (x 2-26, z 2-8), mur est de la grande salle
 deco('tab_liege', 28, 20, Ww, 1.4, 0.7); deco('pos_calendrier', 37.5, 22, Sw, 1.4, 0.7); deco('horloge', 37, 12, Nw, 1.8, 0.4);
 deco('pos_carte', 11, 2, Nw, 1.5, 0.8); deco('pos_evacuation', 20, 8, Sw, 1.5, 0.6);
@@ -420,8 +427,9 @@ const decor = [
   P(U + 'detail-bench.json', 0.8, X(16), X(40) - 0.5, Math.PI),
   P(U + 'detail-bench.json', 0.8, X(52), X(48) + 0.4, 0),
   P(U + 'detail-awning-wide.json', 0.45, X(23.5), X(48) + 0.8, 0, 0.1, { fly: 2.85 }),
-  P(U + 'tree-small.json', 3.0, X(28), X(40), 0, 0.3),
-  P(U + 'tree-small.json', 3.0, X(50), X(40), 0, 0.3),
+  // 18/12 : vrais arbres en volume (kit nature Kenney) à la place des « petits arbres » en plans croisés
+  P('assets/nature/tree_oak.json', 4.6, X(28), X(40), 0.4, 0.25), P('assets/nature/plant_bushDetailed.json', 0.8, X(28) + 1.1, X(40) + 0.3, 1.1, 0.5),
+  P('assets/nature/tree_default.json', 4.4, X(50), X(40), 2.1, 0.25), P('assets/nature/plant_bushLarge.json', 0.75, X(50) - 1.1, X(40) - 0.2, 0.3, 0.5),
   // supérette : rayons, congélateurs, caisse, chariot, fruits
   P(MK + 'shelf-boxes.json', 1.8, X(6), X(52.5), 0, 0.85),
   P(MK + 'shelf-bags.json', 1.8, X(8), X(52.5), 0, 0.85),
@@ -438,12 +446,21 @@ const decor = [
   P(F + 'table.json', 0.8, X(24), X(51)), P(F + 'chair.json', 0.9, X(24), X(52) - 0.6, Math.PI),
   P(F + 'table.json', 0.8, X(21), X(54) - 0.6), P(F + 'chair.json', 0.9, X(22), X(54) - 0.6, -Math.PI / 2),
   P(F + 'kitchenBar.json', 1.1, X(26), X(53), -Math.PI / 2),
+  // 18/12 : comptoir prolongé (trois éléments), machine à café dessus, une table ronde de plus
+  P(F + 'kitchenBar.json', 1.1, X(26), X(53) - 1.13, -Math.PI / 2), P(F + 'kitchenBar.json', 1.1, X(26), X(53) + 1.13, -Math.PI / 2),   // éléments jointifs (1,13 m)
+  P(F + 'kitchenBarEnd.json', 1.1, X(26), X(53) + 1.83, -Math.PI / 2),
+  P(F + 'kitchenCoffeeMachine.json', 0.38, X(26) + 0.1, X(53) + 0.3, -Math.PI / 2, 0.9, { fly: 1.1 }),
+  P(F + 'tableRound.json', 0.75, X(23) + 0.5, X(53) + 0.5), P(F + 'chair.json', 0.9, X(23) - 0.4, X(53) + 0.5, Math.PI / 2),
+  P(F + 'chair.json', 0.9, X(24) + 0.4, X(53) + 0.5, -Math.PI / 2),
   P(F + 'stoolBar.json', 0.8, X(25), X(52)), P(F + 'stoolBar.json', 0.8, X(25), X(54)),
   P(A + 'vending-machine.json', 1.9, X(27) + 0.3, X(50) + 0.2, -Math.PI / 2, 0.9, { use: { heal: 10, max: 3, say: 'Mmm, robot-free soda.', empty: 'Plus rien dans la machine.' } }),
   P(F + 'kitchenStove.json', 1.0, X(31) + 0.3, X(52), -Math.PI / 2),
   P(F + 'kitchenFridgeLarge.json', 2.0, X(31) + 0.3, X(54), -Math.PI / 2),
   P(F + 'kitchenSink.json', 1.0, X(29), X(50) - 0.3, 0, 0.9, { use: { heal: 5, max: 2, say: 'Refreshing.', empty: 'Plus d\'eau.' } }),
   P(F + 'kitchenCabinet.json', 1.0, X(30), X(50) - 0.3, 0),
+  // 18/12 : plan de travail le long du mur est, de part et d'autre des plaques
+  P(F + 'kitchenCabinetDrawer.json', 1.0, X(31) + 0.3, X(53) - 0.1, -Math.PI / 2),   // (pas devant l'interrupteur du mur est, z 103)
+  P(F + 'kitchenMicrowave.json', 0.32, X(31) + 0.35, X(53) - 0.1, -Math.PI / 2, 0.9, { fly: 1.0 }),
   // corniche secrète : une enseigne
   P(U + 'detail-cables-type-a.json', 1.0, X(55), X(50), 0, 0.2),
   // station de métro

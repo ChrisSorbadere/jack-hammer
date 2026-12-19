@@ -111,3 +111,40 @@ test('niveaux 1 et 2 : éléments muraux et images à plat en quantité raisonna
     assert.ok(l.enriched.plats >= 10 && l.enriched.plats <= 140, id + ' plats ' + l.enriched.plats);
   }
 });
+import { overlaps, samePlane } from '../js/furnish.js';
+import { parseLevel as parse2, cellAt as cellAt2 } from '../js/level.js';
+test('18/12 — aucun décalque n\'en chevauche un autre sur le même mur (π et −π = même mur), dans aucun niveau', () => {
+  assert.ok(samePlane({ x: 0, z: 0, rot: Math.PI }, { x: 1, z: 0, rot: -Math.PI }));
+  for (const l of LEVELS) {
+    const D = l.decals ?? [];
+    for (let a = 0; a < D.length; a++) for (let b = a + 1; b < D.length; b++)
+      assert.ok(!overlaps(D[a], D[b], -0.02), `${l.id} : ${D[a].tex} (${D[a].x}, ${D[a].z}) chevauche ${D[b].tex} (${D[b].x}, ${D[b].z})`);
+  }
+});
+test('18/12 — aucun décalque intérieur ne déborde sur une porte', () => {
+  for (const l of LEVELS) {
+    const lvl = parse2(l);
+    for (const d of (l.decals ?? []).filter(d => d.inner)) {
+      const nx = Math.sin(d.rot), nz = Math.cos(d.rot), tx = nz, tz = -nx;
+      for (const s of [-1, 1]) {                       // les deux bords, juste devant le mur
+        const x = d.x + tx * s * (d.w / 2 - 0.05) + nx * 0.3, z = d.z + tz * s * (d.w / 2 - 0.05) + nz * 0.3;
+        const c = cellAt2(lvl, Math.floor(x / lvl.cell), Math.floor(z / lvl.cell));
+        const back = cellAt2(lvl, Math.floor((x - nx * 0.6) / lvl.cell), Math.floor((z - nz * 0.6) / lvl.cell));
+        const lintel = back.door ? back.baseCeil - c.baseFloor : 0;            // au-dessus du linteau (EXIT…), c'est voulu
+        assert.ok(!back.door || d.y - d.h / 2 >= lintel - 0.02, `${l.id} : ${d.tex} (${d.x}, ${d.z}) déborde sur une porte`);
+        void c;
+      }
+    }
+  }
+});
+test('18/12 — pas de panneau « Toilettes » ni de banc posés au hasard', () => {
+  for (const k of Object.values(WALL_KITS)) assert.ok(!k.includes('pa_toilettes'));
+  for (const kit of Object.values(KITS)) for (const [m] of kit) assert.ok(!/^bench/.test(m), m);
+});
+test('18/12 — aucun meuble posé devant un interrupteur', () => {
+  for (const l of LEVELS) for (const sw of l.switches ?? []) for (const p of l.props ?? []) {
+    if (p[7]?.enemy || p[7]?.fly || p[7]?.hidden) continue;
+    if (l.id !== 'centre-ville' && !/^(meuble|tapis|note|objet)-/.test(p[0])) continue;   // ailleurs, le décor d'origine est voulu (caisse-marchepied…)
+    assert.ok(Math.hypot(p[3] - sw.x, p[4] - sw.z) > 0.75, `${l.id} : ${p[1].split('/').pop()} (${p[3]}, ${p[4]}) devant l'interrupteur ${sw.id}`);
+  }
+});

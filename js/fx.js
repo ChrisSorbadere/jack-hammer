@@ -111,6 +111,7 @@ export function createFx(scene) {
   // particules rondes et douces (T32 : plus de petits carrés)
   const points = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.09, map: radialTexture('rgba(255,255,255,1)', 'rgba(255,255,255,0)'), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   points.frustumCulled = false;
+  points.renderOrder = 10;   // après les décalques et les vitres : l'eau d'une bouche d'incendie passe DEVANT une affiche
   scene.add(points);
   let pIdx = 0;
   const c = new THREE.Color();

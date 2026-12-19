@@ -429,6 +429,16 @@ pluie à ciel ouvert (zones `weather: 'rain'`, un appel de dessin), éclairs et 
 Écart : les flaques sont des images (pas de vrai reflet des néons : trop coûteux pour l'iMac).
 - [x] fait (v0.79.0) — tests/t63-histoire.test.js
 
+### T64 — Corrections du décor après le retour de Chris (18/12)
+Retours : eau derrière les affiches ; affiches superposées ou qui gênent une porte ; panneaux « Toilettes » dans le café ; café sans
+décor de café ; « mini-chaises » ; cuisine du café sans rien d'une cuisine et passe-plat devant la porte ; arbres plats dans la rue.
+Corrections : particules dessinées après les décalques ; comparaison des murs à un tour près (π = −π) et test sur tous les décalques
+de tous les niveaux ; aucun décalque ni meuble à côté d'une porte, test « jamais sur une porte » (sauf au-dessus du linteau) ;
+pa_toilettes retiré des listes ; bancs Kenney retirés, hauteurs recalées ; café : comptoir jointif de trois éléments, machine à café,
+miroir de bar et étagère derrière, table ronde ; cuisine : plan de travail, micro-ondes, ustensiles au mur, passe-plat déplacé
+(`furnishProps: false` : la pièce garde ses meubles d'origine) ; arbres et buissons en volume (kit nature Kenney, écorce et feuillage texturés).
+- [x] fait (v0.80.0) — tests/t60-interieurs.test.js
+
 ## Écarts
 - 29/11 : T5 faite avant T3-T4 (packs Kenney reçus).
 - 29/11 : Chris mesure 31-37 i/s en pleine action sur PC (Linux Mint, Intel intégré). Ajout d'un réglage Qualité (Basse/Moyenne/Haute) ; ombres dynamiques réservées à « Haute » (la lumière ponctuelle à ombre coûtait 6 rendus par image). Objectif : 60 i/s en Moyenne. Mesure de performance à refaire à chaque phase.

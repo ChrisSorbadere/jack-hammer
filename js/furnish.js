@@ -9,17 +9,18 @@ import { NOTES } from './story.js';
 const F = 'assets/furniture/';
 // [modèle, hauteur, profondeur] — la face avant des modèles Kenney regarde vers +Z
 export const KITS = {
-  office: [['bookcaseClosed', 2.0, 0.45], ['sideTableDrawers', 0.6, 0.45], ['pottedPlant', 1.2, 0.5], ['lampSquareFloor', 1.5, 0.35], ['bookcaseOpenLow', 0.9, 0.4]],
+  office: [['bookcaseClosed', 2.0, 0.45], ['sideTableDrawers', 0.72, 0.45], ['pottedPlant', 1.1, 0.5], ['lampSquareFloor', 1.6, 0.35], ['bookcaseOpenLow', 0.76, 0.4]],
   kitchen: [['kitchenCabinetDrawer', 0.95, 0.6], ['kitchenStoveElectric', 0.95, 0.6], ['kitchenFridgeSmall', 0.9, 0.6], ['kitchenCabinet', 0.95, 0.6]],
   bathroom: [['bathroomCabinetDrawer', 0.9, 0.45], ['trashcan', 0.5, 0.35], ['bathroomSinkSquare', 0.9, 0.5]],
-  living: [['loungeSofa', 0.85, 0.85], ['bookcaseOpenLow', 0.9, 0.4], ['sideTable', 0.55, 0.45], ['lampSquareFloor', 1.5, 0.35], ['cabinetTelevision', 0.6, 0.45]],
-  bar: [['pottedPlant', 1.2, 0.5], ['benchCushion', 0.5, 0.5], ['sideTable', 0.55, 0.45], ['speakerSmall', 0.6, 0.3]],
+  living: [['loungeSofa', 0.85, 0.85], ['bookcaseOpenLow', 0.76, 0.4], ['sideTable', 0.7, 0.45], ['lampSquareFloor', 1.6, 0.35], ['cabinetTelevision', 0.6, 0.45]],
+  // 18/12 : plus de « bancs » Kenney (étroits : on aurait dit des chaises d'enfant) ; hauteurs recalées sur une vraie chaise
+  bar: [['cabinetTelevision', 0.6, 0.45], ['pottedPlant', 1.1, 0.5], ['bookcaseOpenLow', 0.76, 0.4], ['speakerSmall', 0.6, 0.3]],
   shop: [['cardboardBoxClosed', 0.6, 0.5], ['pottedPlant', 1.2, 0.5], ['trashcan', 0.5, 0.35], ['cardboardBoxOpen', 0.6, 0.5]],
   storage: [['cardboardBoxClosed', 0.6, 0.5], ['bookcaseOpen', 2.0, 0.45], ['cardboardBoxOpen', 0.6, 0.5], ['coatRackStanding', 1.8, 0.4]],
-  lobby: [['pottedPlant', 1.4, 0.5], ['bench', 0.5, 0.5], ['pottedPlant', 1.4, 0.5]],
+  lobby: [['pottedPlant', 1.3, 0.5], ['sideTable', 0.7, 0.45], ['pottedPlant', 1.3, 0.5]],
 };
 const RUG = { office: 'rugRectangle', living: 'rugRound', bar: 'rugSquare', lobby: 'rugRectangle' };
-const FAN = new Set(['living', 'bar']);
+const FAN = new Set(['living', 'bar', 'cafe']);
 
 // Petits objets par surface : [modèle, hauteur] ; chance d'en poser un (ou deux sur un bureau)
 export const SURFACES = {
@@ -71,7 +72,7 @@ export function furnish(def, lvl) {
   const pts = busyPoints(def, lvl);
   const c = lvl.cell, dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const kindOf = cell => (!cell.solid && !cell.door && !cell.lift && !cell.water && !cell.hazard && !cell.exit && !cell.fake
-    && cell.baseCeil !== Infinity && def.legend[cell.ch]?.furnish) || null;
+    && cell.baseCeil !== Infinity && def.legend[cell.ch]?.furnishProps !== false && def.legend[cell.ch]?.furnish) || null;
   // pièces = groupes connexes de cases de même lettre meublable
   const seen = new Set();
   for (let j = 0; j < lvl.height; j++) for (let i = 0; i < lvl.width; i++) {
@@ -99,7 +100,9 @@ export function furnish(def, lvl) {
       }
       let around = 0;
       for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) if (inRoom(a + di, b + dj)) around++;
-      if (ok && wall && around >= 5) spots.push({ a, b, wall });
+      let nearDoor = false;
+      for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) if (cellAt(lvl, a + di, b + dj).door) nearDoor = true;
+      if (ok && wall && around >= 5 && !nearDoor) spots.push({ a, b, wall });
     }
     for (let k = spots.length - 1; k > 0; k--) { const r = Math.floor(R() * (k + 1)); [spots[k], spots[r]] = [spots[r], spots[k]]; }
     const want = Math.max(1, Math.min(4, Math.round(room.length / 8)));
@@ -166,7 +169,7 @@ export const FLAT_READY = new Set(['pl_neon.webp', 'pl_grille.webp', 'pl_dalle.w
   'so_flaque.webp', 'so_huile.webp', 'so_papiers.webp', 'so_verre.webp', 'so_gravats.webp', 'so_douilles.webp']);   // planches 7 et 8 reçues le 18/12
 export const FLAT_KITS = {
   ceil: { office: [['pl_neon.webp', 1.2, 1.2], ['pl_detecteur.webp', 0.25, 0.25], ['pl_grille.webp', 0.6, 0.6]],
-    bar: [['pl_grille.webp', 0.6, 0.6], ['pl_detecteur.webp', 0.25, 0.25]], kitchen: [['pl_grille.webp', 0.6, 0.6], ['pl_neon.webp', 1.2, 1.2]],
+    bar: [['pl_grille.webp', 0.6, 0.6], ['pl_detecteur.webp', 0.25, 0.25]], cafe: [['pl_grille.webp', 0.6, 0.6], ['pl_detecteur.webp', 0.25, 0.25]], kitchen: [['pl_grille.webp', 0.6, 0.6], ['pl_neon.webp', 1.2, 1.2]],
     bathroom: [['pl_grille.webp', 0.6, 0.6]], storage: [['pl_dalle.webp', 0.6, 0.5], ['pl_gaine.webp', 1.6, 0.66]],
     shop: [['pl_neon.webp', 1.2, 1.2], ['pl_gaine.webp', 1.6, 0.66]], living: [['pl_detecteur.webp', 0.25, 0.25]], lobby: [['pl_grille.webp', 0.6, 0.6]] },
   floor: { office: [['so_papiers.webp', 0.9, 0.7]], storage: [['so_huile.webp', 0.9, 0.7], ['so_gravats.webp', 0.8, 0.8]],
@@ -195,6 +198,19 @@ export function flatsFor(def, lvl, ready = FLAT_READY) {
   return out;
 }
 
+// Deux décalques sur le même mur ? (même orientation à un tour près — π et −π sont le même mur — et même plan)
+export function samePlane(a, b) {
+  if (Math.cos(a.rot - b.rot) < 0.999) return false;
+  const nx = Math.sin(a.rot), nz = Math.cos(a.rot);
+  return Math.abs((b.x - a.x) * nx + (b.z - a.z) * nz) < 0.06;
+}
+// Deux décalques se chevauchent-ils (sur le même mur, marge m) ?
+export function overlaps(a, b, m = 0.05) {
+  if (!samePlane(a, b)) return false;
+  const nx = Math.sin(a.rot), nz = Math.cos(a.rot), u = (b.x - a.x) * nz - (b.z - a.z) * nx;
+  return Math.abs(u) < (a.w + b.w) / 2 + m && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + m;
+}
+
 // Petits éléments muraux (planches 1 à 6 de Chris) : [image, hauteur (m), hauteur du centre (m), largeur/hauteur de l'image]
 export const WALL_ITEMS = {
   eq_interrupteur: [0.14, 1.1, 1.807], eq_thermostat: [0.14, 1.5, 1.373], eq_alarme: [0.16, 1.45, 1], eq_interphone: [0.32, 1.4, 0.564],
@@ -215,10 +231,11 @@ export const WALL_KITS = {
   kitchen: ['eq_interrupteur', 'cu_couteaux', 'cu_casseroles', 'cu_hygiene', 'cu_planches', 'cu_platdujour', 'et_cuisine', 'pa_glissant'],
   bathroom: ['eq_savon', 'eq_sechemains', 'pa_papier', 'et_bain', 'pa_glissant', 'us_humidite'],
   living: ['eq_interrupteur', 'eq_thermostat', 'et_livres', 'et_pateres', 'us_papierpeint', 'us_humidite', 'eq_interphone'],
-  bar: ['cu_platdujour', 'pa_fumer', 'eq_interrupteur', 'us_tag', 'et_cuisine', 'pa_toilettes'],
+  bar: ['cu_platdujour', 'pa_fumer', 'eq_interrupteur', 'us_tag', 'et_cuisine'],
+  cafe: ['cu_platdujour', 'pa_fumer', 'eq_interrupteur'],
   shop: ['pa_personnel', 'eq_alarme', 'pa_fumer', 'us_tag', 'us_brule', 'eq_interrupteur'],
   storage: ['et_archives', 'et_cles', 'bu_tableauelec', 'bu_cables', 'us_rouille', 'us_humidite', 'pa_personnel', 'et_pateres'],
-  lobby: ['pa_plan', 'eq_alarme', 'pa_toilettes', 'bu_ecran', 'pa_fumer'],
+  lobby: ['pa_plan', 'eq_alarme', 'bu_ecran', 'pa_fumer'],
 };
 // Décalques muraux ajoutés : sur un mur plein de la pièce, sans chevaucher un autre décalque, jamais derrière un meuble,
 // ni sur un interrupteur ou un miroir, et sous le plafond (mêmes règles que les tests des niveaux)
@@ -237,10 +254,8 @@ export function wallDecor(def, lvl) {
     for (const s of def.switches ?? []) { const { u, depth } = along(d, s.x, s.z); if (Math.abs(depth) < 0.5 && Math.abs(u) < d.w / 2 + 0.5) return false; }
     for (const m of def.mirrors ?? []) { const { u, depth } = along(d, m.x, m.z); if (Math.abs(depth) < 0.5 && Math.abs(u) < (d.w + m.w) / 2 + 0.2) return false; }
     for (const e of decals) {
-      if (Math.abs(e.rot - d.rot) > 1e-6) continue;
-      const { u, depth } = along(d, e.x, e.z);
-      if (Math.abs(depth) > 0.05) continue;
-      if (Math.abs(u) < (d.w + e.w) / 2 + 0.15 && Math.abs(e.y - d.y) < (d.h + e.h) / 2 + 0.15) return false;
+      if (!samePlane(e, d)) continue;
+      if (overlaps(d, e, 0.15)) return false;
     }
     return true;
   };
@@ -250,6 +265,9 @@ export function wallDecor(def, lvl) {
     if (!kind || !WALL_KITS[kind]) continue;
     const R = rng(hash(def.id + ':mur:' + i + ',' + j));
     if (R() > 0.3) continue;
+    let nearDoor = false;                                           // jamais à côté d'une porte
+    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) if (cellAt(lvl, i + di, j + dj).door) nearDoor = true;
+    if (nearDoor) continue;
     for (const [di, dj] of dirs) {
       const n = cellAt(lvl, i + di, j + dj);
       if (!n.solid || n.fake || n.breakable || n.door) continue;
@@ -277,7 +295,7 @@ export function wallDecor(def, lvl) {
     const x = Math.abs(bx) > 0.5 ? (bx > 0 ? i * c : (i + 1) * c) : p[3], z = Math.abs(bz) > 0.5 ? (bz > 0 ? j * c : (j + 1) * c) : p[4];
     const [h, , aspect] = [0.62, 0, 1.658], y = Math.min(here.baseCeil - here.baseFloor - 0.45, 2.05);
     const d = { x: +x.toFixed(3), z: +z.toFixed(3), y, w: +(h * aspect).toFixed(3), h, rot: r, tex: 'cu_hotte.webp', lit: false, inner: true };
-    if (y - h / 2 > p[2] + 0.4 && decals.every(e => Math.abs(e.rot - r) > 1e-6 || Math.hypot(e.x - d.x, e.z - d.z) > 1.2)) { decals.push(d); out.push(d); }
+    if (y - h / 2 > p[2] + 0.4 && decals.every(e => !samePlane(e, d) || Math.hypot(e.x - d.x, e.z - d.z) > 1.2)) { decals.push(d); out.push(d); }
   }
   return out;
 }

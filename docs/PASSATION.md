@@ -1,4 +1,4 @@
-# Passation — Jack Hammer (état au 18/12/2026, v0.79.0)
+# Passation — Jack Hammer (état au 19/12/2026, v0.80.0)
 
 Document pour reprendre le travail dans une **nouvelle conversation**, sans relire tout l'historique.
 À lire après CLAUDE.md (règles) ; le détail est dans PLAN.md (tâches et « Écarts »), PIEGES.md (erreurs à ne pas refaire)

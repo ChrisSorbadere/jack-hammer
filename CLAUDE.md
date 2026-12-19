@@ -40,9 +40,10 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   si `<nom>_calme` existe, fondu automatique calme (exploration) / pleine (robot en chasse à moins de 35 m).
   Intérieurs (T60, 18/12) : dans la légende d'une pièce, `innerWall: '<texture>.jpg'` (murs vus depuis la pièce : painted_plaster_wall,
   plastered_wall_02, worn_plaster_wall, grey_plaster, wooden_panels, marble_tiles (cuisine, sanitaires), painted_brick) et `furnish: '<genre>'`
-  (office, kitchen, bathroom, living, bar, shop, storage, lobby) : js/furnish.js pose quelques meubles contre les murs, un tapis, un ventilateur,
+  (office, kitchen, bathroom, living, bar, cafe, shop, storage, lobby ; `furnishProps: false` = garder seulement les meubles du niveau) : js/furnish.js pose quelques meubles contre les murs, un tapis, un ventilateur,
   et de petits objets sur les bureaux, tables et comptoirs (tirage fixe, ajouté à la fin de props) ; sols : herringbone_parquet, wood_floor,
   checkered_pavement_tiles, terrazzo_tiles, rubber_tiles, worn_tile_floor. Plinthes automatiques (`plinth: false` pour en retirer).
+  Arbres et buissons en volume : assets/nature (tree_oak, tree_default, tree_detailed, plant_bushDetailed, plant_bushLarge) — plus de « tree-small » en plans croisés.
   56 meubles Kenney de plus dans assets/furniture (lits, baignoire, douche, micro-ondes, machine à café, lampes, ventilateur…).
   Images à plat : `flats: [{ x, z, w, h, rot, tex, on: 'floor' | 'ceil' }]` (so_* au sol, pl_* au plafond) ; les pièces `furnish` en reçoivent
   automatiquement, ainsi que de petits éléments muraux (T61 : eq_*, et_*, us_*, cu_*, bu_*, pa_*, WALL_KITS dans furnish.js) et une hotte au-dessus des cuisinières.

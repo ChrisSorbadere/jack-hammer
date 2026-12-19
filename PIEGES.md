@@ -36,3 +36,8 @@
 ## Test T45 (œil avant le tir) instable dans la suite complète (18/12)
 - Dans la suite complète (machine chargée), le tir part parfois entre l'attente « aimT < 0,15 » et la lecture de l'œil (proj: 1, a: null) :
   échec 2 fois sur 4, toujours réussi relancé seul. Relancer seul avant de conclure ; à fiabiliser (lire l'œil dans la même évaluation que l'attente).
+
+## Orientation des décalques : π et −π sont le même mur (18/12)
+- Comparer deux orientations avec `Math.cos(a - b) > 0.999` (samePlane, furnish.js), jamais `a === b` : Math.atan2(-0, -1) donne −π
+  alors que les niveaux écrivent Math.PI ; le test de chevauchement passait à côté et des affiches se superposaient.
+- Avant de livrer un décor automatique : captures de TOUTES les pièces touchées (script jetable par pièce, deux vues), pas seulement de quelques-unes.
