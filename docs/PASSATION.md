@@ -1,4 +1,4 @@
-# Passation — Jack Hammer (état au 19/12/2026, v0.81.0)
+# Passation — Jack Hammer (état au 25/12/2026, v0.82.0)
 
 Document pour reprendre le travail dans une **nouvelle conversation**, sans relire tout l'historique.
 À lire après CLAUDE.md (règles) ; le détail est dans PLAN.md (tâches et « Écarts »), PIEGES.md (erreurs à ne pas refaire)
@@ -81,6 +81,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 | Histoire et pluie (T63) | js/story.js, js/weather.js | intro, briefings, notes (NOTES[id]), mini-boss à phases ; pluie/éclairs/flaques (`weather: 'rain'`) |
 | Niveau 2 « Métro et souterrains » (T17) | js/levels/niveau-2.js (id `metro`), tests/niveau2.test.js, t17-niveau2.spec.js | 4 zones + la rame, 7 secrets, mini-boss `boss2` ; solution dans docs/spoilers |
 | Niveau 3 « Spatioport » (T18) | js/levels/niveau-3.js (id `spatioport`), tests/niveau3.test.js, t18-niveau3.spec.js | 4 zones, 7 secrets, robots Quaternius, mini-boss `bossMech` ; solution dans docs/spoilers |
+| Marteau-piqueur (T65) | js/marteau.js, buildDrill dans js/main.js, tests/t65-marteau.* | modèle construit par code, mains gantées ; même méthode possible pour les autres armes |
 
 ## 4. Outils de préparation des images et des sons (tools/)
 - `cut-green.py [--outer] [--all] planche cols rows nom[:g,h,d,b] …` : planche d'éléments sur **fond vert** → WebP transparent (assets/decor),

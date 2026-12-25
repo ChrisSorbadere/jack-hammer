@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import { loadModel } from './assets.js';
+import { creerMarteau } from './marteau.js';
+
+let reflets = null;
+export function setReflets(t) { reflets = t; }        // T65 : reflets des métaux du marteau-piqueur
 
 // Apparence des objets à ramasser : modèles Kenney quand il y en a, sinon formes simples.
 function crossTexture() {
@@ -145,6 +149,8 @@ export async function pickupMesh(type) {
     for (const x of [-0.12, 0.12]) { const m = buildMine(1.6); m.position.set(x, 0.22, 0); m.rotation.y = x * 4; g.add(m); }
   } else if (type === 'grenades') {
     for (const x of [-0.08, 0.08]) { const m = buildGrenade(1.3); m.position.set(x, 0.12, 0); m.rotation.y = x * 8; g.add(m); }
+  } else if (type === 'drill') {                               // T65 : le même qu'en main, sans les mains, incliné
+    const m = creerMarteau({ env: reflets }).racine; m.position.y = 0.42; m.rotation.set(0, 0, 0.5); m.scale.setScalar(0.85); g.add(m);
   } else if (type === 'jetpack') {
     const metal = new THREE.MeshLambertMaterial({ color: 0xb8bcc6 }), red = new THREE.MeshLambertMaterial({ color: 0xc83a2a, emissive: 0x300800 });
     for (const x of [-0.13, 0.13]) {
