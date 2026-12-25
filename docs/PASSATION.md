@@ -1,8 +1,31 @@
-# Passation — Jack Hammer (état au 25/12/2026, v0.82.0)
+# Passation — Jack Hammer (état au 25/12/2026 au soir, v0.82.0 pas encore en ligne)
 
 Document pour reprendre le travail dans une **nouvelle conversation**, sans relire tout l'historique.
 À lire après CLAUDE.md (règles) ; le détail est dans PLAN.md (tâches et « Écarts »), PIEGES.md (erreurs à ne pas refaire)
 et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Chris** (solutions des niveaux).
+
+## 0. À vérifier en premier (nuit du 25 au 26/12)
+En ligne le 25/12 au soir : v0.81.0. Deux tâches se suivent ensuite ; `git log` et VERSION (js/main.js) disent ce qui est passé.
+1. **26/12 à 4 h 00 — les six armes de Chris (T66), puis publication**, dans la conversation du 25/12. Publie aussi T65 (marteau-piqueur, v0.82.0).
+   - T66 dans `git log` : lire T66 dans PLAN.md, et regarder si les six armes y sont (sinon, finir celles qui manquent).
+   - T65 seul, ou ni l'un ni l'autre : la tâche s'est arrêtée ou attend un accord. Demander à Chris de rouvrir la conversation du 25/12 :
+     **les commits non poussés n'existent que là**. Ne pas refaire le travail avant d'avoir vérifié.
+2. **26/12 à 8 h 54 — niveau 4 (T19)** par la tâche du samedi. Ne pas travailler dans le dépôt pendant qu'elle tourne.
+
+### Les armes (T65, T66)
+- Méthode validée par Chris sur le marteau-piqueur : modèle construit par code d'après une image, matériaux Standard avec reflets
+  (les autres modèles du jeu restent en Lambert), pièces fusionnées par matériau, mains gantées, pièces mobiles animées.
+- Planches de Chris (profil, dessus, 3/4 arrière, pièces séparées), jointes à la conversation du 25/12, absentes du dépôt : à lui redemander
+  s'il reste une arme à faire. Décisions : fusil à pompe à tube (ignorer le chargeur détachable dessiné) ; mitrailleuse à canons rotatifs, caisse
+  de munitions selon le profil et le 3/4 ; lance-roquettes kaki ; cryo bleu ; réducteur vert ; pistolet avec lampe. Textes déformés à refaire ou à enlever.
+- Dégâts, cadences et munitions inchangés. Objets à ramasser `shrinker`, `cryo`, `shrinkcells`, `cryotank` invisibles jusqu'à T65 : à corriger dans T66.
+- Essai du marteau hors du jeu (vue éclatée, coupe, mur à démolir) : https://claude.ai/artifact/3rv4iTsF84M9tFzH2vzujJ (privé).
+- Avis attendu de Chris : luminosité et place à l'écran, mains gantées, fluidité sur l'iMac (jamais mesurée par nous).
+
+### Pistes évoquées le 25/12, non décidées
+- **Jack en 3D** : Chris a une image de face (bras écartés). Il peut tenter la démo Trellis 2 de Microsoft
+  (huggingface.co/spaces/microsoft/TRELLIS.2, une image → .glb, sans squelette) et envoyer le .glb ; remplacerait les 4 vues du reflet.
+- **Mur qui tombe morceau par morceau** sous le marteau-piqueur, comme dans l'essai : chantier à part.
 
 ## 1. Le projet
 - FPS 3D dans le navigateur inspiré de Duke Nukem 3D, pour Chris (usage personnel). Three.js, sans outil de build, PWA.
@@ -17,8 +40,8 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 ## 2. Comment travailler (rappel des points qui coûtent cher)
 - Tout en français ; répliques du héros en anglais. Test d'abord, zéro régression, commits « Txx — … ».
 - À chaque version : VERSION (js/main.js) + CACHE_VERSION (sw.js) ; tout nouveau .js dans ASSETS de sw.js.
-- `npm test` (logique pure, ~3 s, 272 tests). Specs navigateur : `node --test --test-concurrency=1 tests/*.spec.js`
-  (61 specs, **environ 15 minutes** : la lancer en arrière-plan avec un fichier journal et un délai d'au moins 30 min, puis attendre ;
+- `npm test` (logique pure, ~7 s, 323 tests). Specs navigateur : `node --test --test-concurrency=1 tests/*.spec.js`
+  (64 specs, **environ 17 minutes** : la lancer en arrière-plan avec un fichier journal et un délai d'au moins 30 min, puis attendre ;
   ne jamais en lancer deux à la fois).
 - Le test de fluidité du niveau 1 (t16, « images/s comparables ») est une mesure relative en rendu logiciel qui varie beaucoup
   (51 à 78 % selon les essais, seuil 50 %) : en cas d'échec isolé, le relancer seul avant de conclure à une régression.
@@ -166,5 +189,6 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 
 ## 8. Message de démarrage pour la nouvelle conversation (à coller)
 > Je reprends le projet Jack Hammer (dépôt ChrisSorbadere/jack-hammer). Ajoute le dépôt à la session, clone-le, lis CLAUDE.md puis
-> docs/PASSATION.md, docs/IDEES-2.md, PLAN.md et PIEGES.md, lance `npm ci` et `npm test`, regarde dans `git log` ce que la tâche du samedi
-> a livré, puis dis-moi en quelques lignes où on en est et ce qui attend de ma part. Ensuite : [ta demande].
+> docs/PASSATION.md (commence par le §0), PLAN.md et PIEGES.md, lance `npm ci` et `npm test`. Regarde dans `git log` ce que la tâche
+> des armes (26/12, 4 h) et celle du niveau 4 (26/12, 8 h 54) ont livré, puis dis-moi en quelques lignes où on en est, sans rien dévoiler
+> des niveaux, et ce qui attend de ma part. Ensuite : [ta demande].
