@@ -5,7 +5,7 @@ Document pour reprendre le travail dans une **nouvelle conversation**, sans reli
 et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Chris** (solutions des niveaux).
 
 ## 0. À vérifier en premier
-- T65 (marteau-piqueur, v0.82.0) et T66 (les six armes, v0.83.0) sont faits.
+- T65 (marteau-piqueur, v0.82.0) et T66 (les six armes, v0.83.0) sont **en ligne** (publiés le 26/12 à 4 h 52, déploiement réussi).
 - **26/12 à 8 h 54 — niveau 4 (T19)** par la tâche du samedi : voir `git log`. Ne pas travailler dans le dépôt pendant qu'elle tourne.
 - **27/12 à 10 h — audit externe** dans une conversation neuve (lecture seule) : Chris peut transmettre son rapport, et un fichier de
   détails à spoilers qu'il ne doit pas ouvrir.
@@ -16,7 +16,12 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 - Armes décrites dans js/armes.js en pixels de la vue de profil des planches (planches absentes du dépôt) ; matériaux, mains, fusion : js/atelier.js.
   Réglages à l'écran : enMain() et VMS dans js/main.js (position `rest`, lacet, tangage, `teinte` = luminosité).
 - Essai du marteau hors du jeu (vue éclatée, coupe, mur à démolir) : https://claude.ai/artifact/3rv4iTsF84M9tFzH2vzujJ (privé).
-- Avis attendu de Chris : luminosité et place à l'écran, mains gantées, fluidité sur l'iMac (jamais mesurée par nous).
+- 9 000 à 25 000 triangles et 25 maillages au plus par arme en main ; une seule dessinée à la fois. Mesure en rendu logiciel (niveau 1) :
+  environ 14 i/s contre 16 à 17 avant, soit à peu près 15 % plus lent. **Fluidité sur l'iMac jamais mesurée : à demander à Chris en premier.**
+  Si ça rame : alléger d'abord les armes les plus lourdes, puis passer les matériaux en Lambert.
+- Le lance-roquettes n'a pas de pièce mobile. Les anciens modèles (assets/guns, assets/blaster) ne sont plus chargés mais restent dans le dépôt.
+- Avis attendu de Chris : taille, position et luminosité de chaque arme, mains gantées.
+- Défaut vu sur les captures (1280 × 720), pas corrigé : noms d'armes coupés dans la barre d'état (« LANCE-ROQUETT… », « RAYON RÉDUCTE… », « CANON CRYOGÉ… »).
 
 ### Pistes évoquées le 25/12, non décidées
 - **Jack en 3D** : Chris a une image de face (bras écartés). Il peut tenter la démo Trellis 2 de Microsoft
@@ -41,6 +46,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
   ne jamais en lancer deux à la fois).
 - Le test de fluidité du niveau 1 (t16, « images/s comparables ») est une mesure relative en rendu logiciel qui varie beaucoup
   (51 à 78 % selon les essais, seuil 50 %) : en cas d'échec isolé, le relancer seul avant de conclure à une régression.
+- Même consigne pour T45 (œil rouge avant le tir) : il échoue parfois dans la suite complète et passe seul (3 fois sur 3 le 26/12).
 - **Publication** : le mode automatique bloque le `git push` sur main sans accord explicite de Chris → committer, résumer, puis lui
   demander « Je pousse … ? » en fin de message ; après le push : `gh api "repos/ChrisSorbadere/jack-hammer/actions/runs?per_page=1"` → « success ».
 - Captures pour juger un rendu : petits scripts Playwright jetables (`?test&god&level=centre-ville`, robots passifs avec
@@ -68,7 +74,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 | Faisceau au-dessus des cartes-clés | js/worldmesh.js | pour repérer une carte posée en hauteur |
 | Décoration intérieure | assets/decor (tab_, tap_, pos_, int_…), def.decals inner: true | 48 images Gemini ; masquées une à une derrière les murs |
 | Sensation de tir (T30) | main.js shoot(), js/fx.js | recul de la vue, impacts et taches en instances (fx.counts()), tir dans la tête (TYPES.head, isHeadshot) |
-| Pistolet, crosse, grenades (T31) | js/weapons.js, js/grenades.js | touches 4, V, G ; pistolet dessiné (buildPistol) ; grenades : pas de mur fissuré |
+| Pistolet, crosse, grenades (T31) | js/weapons.js, js/grenades.js | touches 4, V, G ; modèle : js/armes.js (T66) ; grenades : pas de mur fissuré |
 | Moments forts (T41) | js/turret.js, js/water.js, main.js (trainFrame, mountTurret), levels/index.js followUp | tourelle, eau, rames, sorties et niveaux secrets |
 | Groupes et arènes (T40) | enemies.js (squad, leader, panic, findCover), js/arenas.js | def.arenas ; warpIn() ; __jh.kill(nom) dans les tests |
 | Carte automatique (T39) | js/automap.js, main.js drawMap | Tab ou M ; objet `map` (plan du secteur) ; sauvegardée |
@@ -101,7 +107,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 | Niveau 2 « Métro et souterrains » (T17) | js/levels/niveau-2.js (id `metro`), tests/niveau2.test.js, t17-niveau2.spec.js | 4 zones + la rame, 7 secrets, mini-boss `boss2` ; solution dans docs/spoilers |
 | Niveau 3 « Spatioport » (T18) | js/levels/niveau-3.js (id `spatioport`), tests/niveau3.test.js, t18-niveau3.spec.js | 4 zones, 7 secrets, robots Quaternius, mini-boss `bossMech` ; solution dans docs/spoilers |
 | Armes construites par code (T66) | js/armes.js, js/atelier.js, enMain dans js/main.js, tests/t66-armes.* | glissière, pompe, canons rotatifs, lueurs ; objets au sol copiés d'un moule (pickupmesh.js armeSol) |
-| Marteau-piqueur (T65) | js/marteau.js, buildDrill dans js/main.js, tests/t65-marteau.* | modèle construit par code, mains gantées ; même méthode possible pour les autres armes |
+| Marteau-piqueur (T65) | js/marteau.js, buildDrill dans js/main.js, tests/t65-marteau.* | modèle construit par code, tenu à deux mains |
 
 ## 4. Outils de préparation des images et des sons (tools/)
 - `cut-green.py [--outer] [--all] planche cols rows nom[:g,h,d,b] …` : planche d'éléments sur **fond vert** → WebP transparent (assets/decor),
@@ -126,19 +132,13 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 ## 5. Ce qu'on attend de Chris
 - **Retours du 18/12** : niveaux 1 et 2 bien, tout est fluide sur l'iMac ; combat dans le noir trop difficile → T58 (yeux visibles) ;
   mini-carte trop petite → T58 (×2, zoom). À vérifier avec lui : yeux assez visibles ? touches + et − pratiques sur son clavier ?
-- **Prompts audio du 18/12** (doc « Jack Hammer — prompts audio à générer », https://claude.ai/artifact/EjHLoa7ZZKpPXzwxnXq1tN) :
-  7 musiques (+ 2 calmes facultatives), 4 ambiances de ville à REMPLACER (out, in, chantier, toits : Chris ne les aime pas) et 6 nouvelles
-  (amb_rue_combat, amb_ruelle, amb_place, amb_commerce, amb_bar, amb_nuit → à ajouter à AMBIENCES et à répartir dans les niveaux),
-  22 sons ponctuels (remplacent les sons synthétisés de sfx.js synth()), 44 répliques (ids start-4…6, boss-*, final-*, mine-*, grenade-*,
-  charge-1, turret-*, torch-1, dark-1, nv-1, stim-1, holo-1, boots-1, toxic-1, key-*, locked-*, ammo-*, head-*, upgrade-*, rank-s/d,
-  style-1, teleport-1, swim-1, train-1, map-1, lost-1, slide-1, ladder-1, idle-*) à brancher dans voice.js LINES et aux bons moments.
-  Remplacement d'un fichier sous le même nom → incrémenter ASSET_CACHE.
+- **Répliques à générer sur ElevenLabs** (les 44 du doc « Jack Hammer — prompts audio à générer »,
+  https://claude.ai/artifact/EjHLoa7ZZKpPXzwxnXq1tN) : à brancher ensuite dans voice.js LINES et aux bons moments. Les musiques, ambiances
+  de ville et bruitages du même doc sont reçus et branchés (T59). Fichier remplacé sous le même nom → incrémenter ASSET_CACHE.
 - **Écoute** : répliques de Jack (une prise ratée → renvoyer le MP3 sous le même nom) et ambiances (égouts un peu pauvres en gouttes :
   une couche de gouttes Freesound pourrait s'ajouter s'il le demande).
 - **Musiques** : reçues le 18/12 (T59, synthèses générées par programme, d'après le LISEZ-MOI du zip) ; à faire juger à l'oreille par Chris.
 - **Planches de décor du 18/12** : reçues et branchées (T61) ; pl_sprinkler écarté (vue de profil).
-- **Répliques du 18/12** : les 44 du doc restent à générer sur ElevenLabs.
-- **Sons** (synthétisés pour l'instant) : chasse d'eau, eau qui coule / jet, verre brisé, canette, bips d'arcade, néon qui grésille.
 - **Performance** : ce qu'affiche `chrome://gpu` sur l'iMac et la fluidité des niveaux 1 et 2 depuis les images de décor du 12/12.
 - **Voitures, piste 2** : vrais modèles 3D. Conseil donné le 12/12 : essayer **Meshy** gratuitement sur son site (100 crédits/mois,
   ≈ 3 modèles ; licence CC BY 4.0 en gratuit) avec UNE voiture (image ChatGPT de 3/4 sur fond blanc), télécharger le .glb et l'envoyer ;
@@ -158,6 +158,8 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
   Le niveau 4 utilisera la musique `vaisseau`, l'ambiance `vaisseau`/`arene`, les robots Quaternius et un mini-boss à lui.
   Leçon du niveau 3 (rendu logiciel) : les robots animés à squelette coûtent cher ; pas plus de 3 ou 4 visibles à la fois dans une grande
   salle, et découper les très grandes salles (murs pleins, îlots) pour limiter ce qui est vu d'un coup.
+- **Séance du 25 au 26/12 (v0.81.0 → v0.83.0)** : T65 marteau-piqueur, T66 six armes d'après les planches de Chris, objets à ramasser
+  invisibles corrigés (`drill`, `shrinker`, `cryo`, `shrinkcells`, `cryotank`), test T12c réparé (il mesurait l'arme et non le niveau, voir PIEGES).
 - **Séance du 12/12 (après la passation du matin, v0.66.0 → v0.73.0)** :
   - T52 : 74 répliques de Jack branchées ; T53-T54 : 9 ambiances (Muse) ; T55 : mini-carte (disque en haut à droite, option
     « Mini-carte à l'écran », jh-minimap) — Chris l'a préférée aux autres repères de l'idée 22 ;
