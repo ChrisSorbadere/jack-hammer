@@ -87,7 +87,7 @@ export class World {
 
   // Touche E : renvoie un message à afficher, ou null
   use(p) {
-    this.lastUsed = null;
+    this.lastUsed = null; this.lastLocked = false;
     const c = this.lvl.cell;
     const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw);
     // ascenseur sous les pieds
@@ -101,6 +101,7 @@ export class World {
       const cell = cellAt(this.lvl, Math.floor(x / c), Math.floor(z / c));
       const door = this.doors.find(d => d.cells.some(e => e.cell === cell));
       if (door) {
+        this.lastLocked = !!door.locked || !!(door.key && !p.keys.has(door.key));      // T67 : réplique de Jack
         if (door.locked) return 'Cette porte s\'ouvre ailleurs.';
         if (door.key && !p.keys.has(door.key)) return `Il faut la carte ${KEY_NAMES[door.key] || door.key}.`;
         if (door.secret) { door.target = 1; door.held = true; this.lastUsed = 'secret'; return null; }

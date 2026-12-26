@@ -1,4 +1,4 @@
-# Passation — Jack Hammer (état au 26/12/2026, v0.84.0)
+# Passation — Jack Hammer (état au 26/12/2026, v0.85.0)
 
 Document pour reprendre le travail dans une **nouvelle conversation**, sans relire tout l'historique.
 À lire après CLAUDE.md (règles) ; le détail est dans PLAN.md (tâches et « Écarts »), PIEGES.md (erreurs à ne pas refaire)
@@ -7,6 +7,9 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 ## 0. À vérifier en premier
 - T65 (marteau-piqueur, v0.82.0) et T66 (les six armes, v0.83.0) sont **en ligne** (publiés le 26/12 à 4 h 52, déploiement réussi).
 - **26/12 — niveau 4 (T19) livré** par la tâche du samedi (v0.84.0, id `vaisseau`, dernier niveau de la campagne en attendant T20).
+- **26/12 — T67 (v0.85.0)** : 44 répliques de plus branchées. Pour T20 : `startVoice: 'bossStart'` et `final: true` (voir PLAN.md).
+- **Meubles construits par code** : essai d'un frigo et d'un comptoir validé par Chris (https://claude.ai/artifact/73uxJrkJAdvYyP3wnWxYpa, code dans meubles.js) ;
+  à intégrer dans une version séparée, si la fluidité mesurée par Chris sur l'iMac le permet. Ensuite, par petits lots : distributeurs, sièges et tables, sanitaires, une voiture.
 - **27/12 à 10 h — audit externe** dans une conversation neuve (lecture seule) : Chris peut transmettre son rapport, et un fichier de
   détails à spoilers qu'il ne doit pas ouvrir.
 
@@ -42,8 +45,8 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 ## 2. Comment travailler (rappel des points qui coûtent cher)
 - Tout en français ; répliques du héros en anglais. Test d'abord, zéro régression, commits « Txx — … ».
 - À chaque version : VERSION (js/main.js) + CACHE_VERSION (sw.js) ; tout nouveau .js dans ASSETS de sw.js.
-- `npm test` (logique pure, ~7 s, 325 tests). Specs navigateur : `node --test --test-concurrency=1 tests/*.spec.js`
-  (65 specs, **environ 17 minutes** : la lancer en arrière-plan avec un fichier journal et un délai d'au moins 30 min, puis attendre ;
+- `npm test` (logique pure, ~7 s, 346 tests). Specs navigateur : `node --test --test-concurrency=1 tests/*.spec.js`
+  (68 specs, **environ 17 minutes** : la lancer en arrière-plan avec un fichier journal et un délai d'au moins 30 min, puis attendre ;
   ne jamais en lancer deux à la fois).
 - Le test de fluidité du niveau 1 (t16, « images/s comparables ») est une mesure relative en rendu logiciel qui varie beaucoup
   (51 à 78 % selon les essais, seuil 50 %) : en cas d'échec isolé, le relancer seul avant de conclure à une régression.
@@ -99,7 +102,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 | Ambiance (T49) | js/mood.js, sfx.js reverb(), main.js lampsFrame/torchFrame/powerChanged | lampe torche L ; `power` dans les déclencheurs ; zones `eerie`, `reverb` |
 | Décor de Chris (T50, T51) | assets/decor, niveau-1.js (WIN_ASPECT, SHOP, POSTER_ASPECT, INNER) | façades 2e série ; intérieurs `mag_*` |
 | Sons de Chris | js/sfx.js | amb_toits, feux d'artifice (victoire), boîte à musique (`use: { sound: 'musicbox' }`) |
-| Répliques de Jack (T52) | assets/voice (74 MP3 + index.json), js/voice.js | enregistrées par Chris (ElevenLabs), volume égalisé ; test : un fichier par réplique |
+| Répliques de Jack (T52, T67) | assets/voice (118 MP3 + index.json), js/voice.js | générées par Chris (44 dernières : Muse), volume égalisé ; test : un fichier par réplique |
 | Ambiances (T53, T54) | assets/sfx/amb_*.mp3, AMBIENCES (sfx.js) | 14 ambiances : out, in, chantier, metro, toits, bureaux, parking, hangar, controle, vaisseau, arene, tunnel, egouts, centrale |
 | Yeux des robots, mini-carte ×2 et zoom (T58) | enemies.js glowOf/GLOW, minimap.js zoomStep/layerScale | yeux toujours allumés (ambre/rouge) pour le combat dans le noir ; zoom + et − (16/32/64 m), jh-minizoom |
 | Musiques, ambiances de ville, bruitages (T59) | js/music.js (layersFor, combatState), sfx.js (BANK, ambiances à la demande) | lot de Chris du 18/12 ; couches calme/combat ; def.music |
@@ -134,9 +137,6 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 ## 5. Ce qu'on attend de Chris
 - **Retours du 18/12** : niveaux 1 et 2 bien, tout est fluide sur l'iMac ; combat dans le noir trop difficile → T58 (yeux visibles) ;
   mini-carte trop petite → T58 (×2, zoom). À vérifier avec lui : yeux assez visibles ? touches + et − pratiques sur son clavier ?
-- **Répliques à générer sur ElevenLabs** (les 44 du doc « Jack Hammer — prompts audio à générer »,
-  https://claude.ai/artifact/EjHLoa7ZZKpPXzwxnXq1tN) : à brancher ensuite dans voice.js LINES et aux bons moments. Les musiques, ambiances
-  de ville et bruitages du même doc sont reçus et branchés (T59). Fichier remplacé sous le même nom → incrémenter ASSET_CACHE.
 - **Écoute** : répliques de Jack (une prise ratée → renvoyer le MP3 sous le même nom) et ambiances (égouts un peu pauvres en gouttes :
   une couche de gouttes Freesound pourrait s'ajouter s'il le demande).
 - **Musiques** : reçues le 18/12 (T59, synthèses générées par programme, d'après le LISEZ-MOI du zip) ; à faire juger à l'oreille par Chris.

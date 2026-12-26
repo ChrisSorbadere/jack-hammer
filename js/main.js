@@ -41,7 +41,7 @@ import { Projectiles } from './projectiles.js';
 import { play as sound, unlockAudio, jetLoop, ambience, playVoice, sfx, reverb } from './sfx.js';
 import { flickers, flickerLevel, FLICKER_SHARE, Power, blackout, nextEerie, reverbFor } from './mood.js';
 import { Chatter, CHATTER, speaker } from './chatter.js';
-import { VoicePicker } from './voice.js';
+import { VoicePicker, Nudge, startEvent, endEvent, killEvents } from './voice.js';
 import { playMusic, musicDuck, musicCombat, combatState } from './music.js';
 import { rainLoop } from './sfx.js';
 import { cellAt } from './level.js';
@@ -61,7 +61,7 @@ import { INTRO, BRIEFINGS, NOTES, PHASES } from './story.js';
 import { Rain, rainy, nextLightning, flashAt } from './weather.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.84.0';
+export const VERSION = '0.85.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -570,7 +570,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   g.automap = new Automap(level);                      // T39 : carte automatique
   g.arenas = new Arenas(def.arenas, level.cell);         // T40 : arènes à vagues
   // T41 : eau (surfaces translucides), souffle, rames de métro qui défilent, tourelle
-  g.breath = new Breath(); g.mounted = null; g.secretExit = null; g.returnAfter = carry?.returnAfter ?? null;
+  g.breath = new Breath(); g.nudge = new Nudge(); g.zoneWas = null; g.mounted = null; g.secretExit = null; g.returnAfter = carry?.returnAfter ?? null;
   g.trains = (def.trains || []).map(t => ({ ...t, on: t.on !== false }));
   const wpos = [];
   for (let j = 0; j < level.height; j++) for (let i = 0; i < level.width; i++) {
@@ -854,7 +854,7 @@ function play() {
 let busy = false;
 async function startLevel(diff = G?.difficulty ?? 'normal', fromNew = false) {
   if (busy) return;
-  const go = () => { play(); speak('start'); brief(G.def); announceGoal(); };
+  const go = () => { play(); speak(startEvent(G.def)); brief(G.def); announceGoal(); };
   const intro = fromNew && (!TEST_MODE || new URLSearchParams(location.search).has('intro')) && (LEVEL_DEF.id ?? null) === CAMPAIGN[0];
   if (G?.fresh && G.difficulty === diff) { G.fresh = false; if (intro) runIntro(go); else go(); return; }   // niveau déjà prêt et jamais joué
   busy = true;
@@ -953,7 +953,7 @@ input.onAction = a => {
     const u = findUsable(G.usables, player);
     if (u) { useThing(u); return; }
     const m = G.world.use(player);
-    if (m) { say(m); sound('empty'); }
+    if (m) { say(m); sound('empty'); if (!G.world.lastUsed && G.world.lastLocked) speak('locked'); }
     if (G.world.lastUsed === 'switch') sound('use');
     if (G.world.lastUsed === 'secret') sound('slide');
   }
@@ -980,6 +980,7 @@ input.onAction = a => {
   if ((a === 'miniZoomIn' || a === 'miniZoomOut') && state === 'playing') miniZoom(a === 'miniZoomIn' ? 1 : -1);
   if (a === 'fire' && weapons.empty) {
     sound('empty'); say(weapons.current === 'rocket' ? 'Plus de roquettes !' : weapons.current === 'grenade' ? 'Plus de grenades !' : 'Plus de munitions !');
+    speak('noAmmo');
     if (weapons.fallback()) { sound('switch'); refreshHud(); }        // T31 : on reprend une arme chargée (au pire le pistolet)
   }
   const slot = { weapon1: 'shotgun', weapon2: 'machinegun', weapon3: 'rocket', weapon4: 'pistol', weapon5: 'charge', weapon6: 'mine', weapon7: 'shrinker', weapon8: 'cryo', weapon9: 'drill', weapon0: 'grenade' }[a];
@@ -1111,6 +1112,7 @@ function refreshStyle(force = false) {
     ui.styleLetter.textContent = g.letter; ui.styleName.textContent = g.name;
     ui.style.style.setProperty('--sc', RANK_COLORS[g.letter]);
     if (k > styleShown && styleShown >= 0) { ui.style.classList.remove('up'); void ui.style.offsetWidth; ui.style.classList.add('up'); }
+    if (k > styleShown && styleShown >= 0 && k === GAUGE.length - 1) speak('styleMax');   // T67
     styleShown = k;
   }
   ui.styleBar.style.width = Math.round(s.fill * 100) + '%';
@@ -1139,13 +1141,16 @@ function finishLevel() {
   if (document.pointerLockElement) document.exitPointerLock();
   sound('secret');
   const next = followUp(G.def, { secretExit: G.secretExit, returnAfter: G.returnAfter });
-  if (!next) { speak('exit'); sound('fireworks'); fillTally(ui.victory.querySelector('.tally')); showMedals(ui.victory.querySelector('.medals')); showUpgrades(ui.victory, showRank(ui.victory.querySelector('.rank'))); setState('victory'); return; }
+  if (!next) { sound('fireworks'); fillTally(ui.victory.querySelector('.tally')); showMedals(ui.victory.querySelector('.medals')); const letter = showRank(ui.victory.querySelector('.rank')); showUpgrades(ui.victory, letter); speak(endEvent(letter)); setState('victory'); return; }
   ui.summary.querySelector('#summary-title').textContent = G.def.name + (G.secretExit ? ' : sortie secrète trouvée !' : ' : terminé');
-  ui.summary.querySelector('.tagline').textContent = '« ' + (speak('exit')?.text ?? WIN_LINES[0]) + ' »';
   fillTally(ui.summary.querySelector('.tally'));
   showMedals(ui.summary.querySelector('.medals'));
-  showUpgrades(ui.summary, showRank(ui.summary.querySelector('.rank')));
+  const letter = showRank(ui.summary.querySelector('.rank'));
+  showUpgrades(ui.summary, letter);
+  ui.summary.querySelector('.tagline').textContent = '« ' + (speak(endEvent(letter))?.text ?? WIN_LINES[0]) + ' »';
   setState('summary');
+  const g = G;                                           // T67 : les améliorations, une fois la première réplique dite
+  if (g.lastUpgrades.length) setTimeout(() => { if (G === g && state === 'summary') speak('upgrade'); }, 4500);
 }
 document.getElementById('btn-continue').addEventListener('click', async () => {
   const next = followUp(G.def, { secretExit: G.secretExit, returnAfter: G.returnAfter });
@@ -1159,7 +1164,7 @@ document.getElementById('btn-continue').addEventListener('click', async () => {
   saveTo('quick');            // sauvegarde automatique au début de chaque niveau
   play();
   brief(G.def);
-  speak('start');
+  speak(startEvent(G.def));
   if (G.def.bonus) setTimeout(() => { if (state === 'playing') announceGoal(); }, 3200);
 });
 document.getElementById('btn-victory-menu').addEventListener('click', () => setState('title'));
@@ -1466,7 +1471,8 @@ function onKill(e, how = {}) {
   const bonus = killBonus(e.shattered ? 'shatter' : how.by, spec => rollLoot(spec, lootCtx()));
   bonus.forEach((t, k) => { const a = k * 2.4 + Math.random(); spawnPickup(t, e.x + Math.sin(a) * 0.7, e.z + Math.cos(a) * 0.7); });
   if (bonus.length) fx.sparks({ x: e.x, y: e.y + 0.8, z: e.z }, null, 18, e.shattered ? 0x8fc8ff : 0xffd060, 4);
-  if (how.by !== 'execution') speak(G.inBarrel ? 'blast' : e.type?.kind === 'brute' ? 'big' : 'kill');
+  G.nudge.progress();
+  for (const ev of killEvents(e.type, how, G.inBarrel)) if (speak(ev)) break;
   sound('robotDeath', { volume: hearing(e) });
   fx.sparks({ x: e.x, y: e.y + e.height * 0.5, z: e.z }, null, 40, 0xffa040, 5);
   // T30 : flaque d'huile sous l'épave (pas sous un drone en l'air)
@@ -1594,9 +1600,9 @@ const ITEM_MSG = { none: 'Tu n\'en as pas.', auto: 'Les bottes s\'enfilent toute
 function useItem(id) {
   const r = player.items.use(id);
   if (!r.ok) { say(ITEM_MSG[r.why] ?? ''); sound('empty'); return; }
-  if (id === 'nightvision') { sound(r.on ? 'switch' : 'jetOff'); say(r.on ? 'Vision nocturne allumée.' : 'Vision nocturne éteinte.'); }
-  if (id === 'holo') spawnDecoy();
-  if (id === 'stim') { sound('heal'); say('Stimulant ! Plus vite, plus fort.'); }
+  if (id === 'nightvision') { sound(r.on ? 'switch' : 'jetOff'); say(r.on ? 'Vision nocturne allumée.' : 'Vision nocturne éteinte.'); if (r.on) speak('nightvision'); }
+  if (id === 'holo') { spawnDecoy(); speak('holo'); }
+  if (id === 'stim') { sound('heal'); say('Stimulant ! Plus vite, plus fort.'); speak('stim'); }
   refreshInv();
 }
 // leurre : un Jack en hologramme, à 1,5 m devant ; les robots le prennent pour cible
@@ -1645,7 +1651,7 @@ function throwCharge() {
   refreshHud();
 }
 function detonate() {
-  sound('switch');
+  sound('switch'); speak('detonate');
   G.charges.detonate().forEach((c, k) => G.delayed.push({ p: { x: c.x, y: c.y + 0.1, z: c.z }, t: 0.15 + k * 0.08, spec: CHARGE }));
   if (weapons.empty) autoSwitch = 0.6;
   refreshHud();
@@ -1661,7 +1667,7 @@ function mineSpot() {
 }
 function placeMine(h) {
   G.mines.place(G.level, h.point, h.normal);
-  sound('use'); recoil = 0.3;
+  sound('use'); recoil = 0.3; speak('minePlaced');
   if (weapons.empty) autoSwitch = 0.5;
   refreshHud();
 }
@@ -1890,7 +1896,7 @@ function execute(e) {
   fx.burst(c, 10, [0x8d939b, 0x3a3d42, 0xd0d4da], 0.12, 5);
   sound('kickHit'); sound('heal', { delay: 0.08 }); sound('crash', { volume: 0.5 });
   shake = Math.max(shake, 0.3);
-  speak('execution');
+  if (!e.type?.boss) speak('execution');                  // mini-boss : sa propre réplique (onKill)
   say(`Exécution ! +${Math.round(stats.health - before)} santé`, 1.6);
   refreshHud();
 }
@@ -1945,7 +1951,7 @@ function throwGrenade(power = 1) {
   if (weapons.grenades <= 0 && weapons.throwCool <= 0) { say('Plus de grenades !'); sound('empty'); return; }
   if (!weapons.tryThrow(GRENADE.cooldown)) return;
   throwT = 0;
-  sound('swing');
+  sound('swing'); speak('grenade');
   const o = eye(), d = aimDir(player.yaw, player.pitch);
   const start = { x: o.x + d.x * 0.4 - Math.cos(player.yaw) * 0.2, y: o.y - 0.15, z: o.z + d.z * 0.4 + Math.sin(player.yaw) * 0.2 };
   // pas de départ dans un mur : la grenade naît devant les yeux
@@ -2025,20 +2031,24 @@ function step() {
   const toxic = under.hazard === 'toxic' && player.y <= under.floor + 0.05 && !player.jetpack.active;
   const ir = player.items.update(STEP, { toxic });
   G.toxicT = ir.bootsUsed ? 0.3 : Math.max(0, (G.toxicT ?? 0) - STEP);
+  if (ir.bootsUsed && !G.bootsOn) speak('boots');              // T67 : elles s'enfilent toutes seules
+  G.bootsOn = !!ir.bootsUsed;
+  if (ir.damage) speak('toxic');
   if (ir.damage) { G.toxicDmg = (G.toxicDmg ?? 0) + ir.damage; if (G.toxicDmg >= 4) { hurt(G.toxicDmg); G.toxicDmg = 0; if (state !== 'playing') return; } }
   for (const id of ir.ended) { say(ITEMS[id].name + (id === 'nightvision' || id === 'boots' ? ' : à plat.' : ' : terminé.')); if (id === 'holo') endDecoy(); }
   if ((G.invT = (G.invT ?? 0) - STEP) <= 0 || ir.ended.length) { G.invT = 0.25; refreshInv(); }
   player.speedMul = player.items.stim ? STIM.speed : 1;
   const jetWas = player.jetpack.active;
-  player.onSlide ??= () => sound('slide');
+  player.onSlide ??= () => { sound('slide'); speak('slide'); };
   player.update(STEP, input, level);
   if (G.mounted) { turretStep(); if ((G.hudT = (G.hudT ?? 0) - STEP) <= 0) { G.hudT = 0.1; refreshHud(); } }   // T41 : aux commandes de la tourelle
   // T41 : eau — plouf, réserve d'air, noyade
-  if (player.swimming !== !!G.wasSwimming) { G.wasSwimming = player.swimming; if (player.swimming && player.vy < -2) { sound('water'); fx.sparks({ x: player.x, y: (waterAt(level, player.x, player.z) ?? player.y) + 0.1, z: player.z }, { x: 0, y: 1, z: 0 }, 24, 0xcfeaff, 3); } }
+  if (player.swimming !== !!G.wasSwimming) { G.wasSwimming = player.swimming; if (player.swimming) speak('swim'); if (player.swimming && player.vy < -2) { sound('water'); fx.sparks({ x: player.x, y: (waterAt(level, player.x, player.z) ?? player.y) + 0.1, z: player.z }, { x: 0, y: 1, z: 0 }, 24, 0xcfeaff, 3); } }
   const br = G.breath.update(STEP, player.underwater);
   if (br.gasp) sound('jetOff', { volume: 0.5 });
   if (br.damage) { G.drownDmg = (G.drownDmg ?? 0) + br.damage; if (G.drownDmg >= 3) { hurt(G.drownDmg); G.drownDmg = 0; if (state !== 'playing') return; } }
-  if (player.onLadder && Math.abs(player.vy) > 0.5 && (G.ladderT = (G.ladderT ?? 0) - STEP) <= 0) { G.ladderT = 0.32; sound('step', { volume: 0.8 }); }
+  if (player.onLadder && Math.abs(player.vy) > 0.5 && (G.ladderT = (G.ladderT ?? 0) - STEP) <= 0) { G.ladderT = 0.32; sound('step', { volume: 0.8 }); if (!G.wasLadder) speak('ladder'); G.wasLadder = true; }
+  if (!player.onLadder) G.wasLadder = false;
   if (jetWas && !player.jetpack.active) { sound('jetOff'); say('Jetpack à sec !'); }
   weapons.update(STEP);
   if (input.action('fire')) fireAction();
@@ -2106,7 +2116,8 @@ function step() {
     pk.taken = true; pk.mesh.visible = false;
     G.triggers.pickup(pk.type);
     sound(r.newWeapon ? 'weapon' : 'pickup');
-    if (r.newWeapon) speak('weapon');
+    if (r.newWeapon) speak('weapon'); else if (r.map) speak('map');
+    G.nudge.progress();
     say(r.message);
     refreshHud();
   }
@@ -2114,6 +2125,10 @@ function step() {
   G.style.update(STEP);
   for (const z of G.power.update(STEP)) powerChanged(true, z);           // T49 : le courant revient
   chatter.update(STEP);
+  {                                                                      // T67 : immobile ou perdu (jamais en plein combat)
+    const n = G.nudge.update(STEP, { x: player.x, z: player.z, yaw: player.yaw, acting: !!G.mounted || input.action('fire') });
+    if (n && !G.enemies.some(e => !e.dead && !e.hidden && e.state !== 'idle' && Math.hypot(e.x - player.x, e.z - player.z) < 25)) speak(n);
+  }
   // T46 : plusieurs robots sur Jack en même temps — « Il est seul ! »
   if ((G.aloneT = (G.aloneT ?? 0) - STEP) <= 0) {
     G.aloneT = 1;
@@ -2140,8 +2155,8 @@ function step() {
     if (bonusDone(G.def.bonus, G)) { G.bonusDone = true; sound('secret'); say('Objectif facultatif accompli !', 3.5); }
   }
   for (const ev of world.update(STEP, player)) {
-    if (ev.type === 'secret') { sound('secret'); say(`Secret trouvé ! (${ev.found}/${ev.total})`, 3); speak('secret'); refreshTally(); }
-    if (ev.type === 'key') { sound('key'); say('Carte ' + (KEY_NAMES[ev.color] || ev.color) + ' ramassée.'); refreshKeys(); }
+    if (ev.type === 'secret') { sound('secret'); say(`Secret trouvé ! (${ev.found}/${ev.total})`, 3); speak('secret'); G.nudge.progress(); refreshTally(); }
+    if (ev.type === 'key') { sound('key'); say('Carte ' + (KEY_NAMES[ev.color] || ev.color) + ' ramassée.'); speak('key'); G.nudge.progress(); refreshKeys(); }
     if (ev.type === 'door') sound(ev.door.target ? 'door' : 'doorClose');
     if (ev.type === 'lift') sound('door');
     if (ev.type === 'exit') { G.secretExit = ev.secret; finishLevel(); return; }
@@ -2151,7 +2166,7 @@ function step() {
       player.y = groundAt(level, player.x, player.z, 0.3);
       cullAll = true;
       fx.sparks({ x: player.x, y: player.y + 1, z: player.z }, null, 30, 0x60e8ff, 4);
-      sound('teleport');
+      sound('teleport'); speak('teleport');
       const fl = document.getElementById('tpflash'); fl.classList.remove('flash'); void fl.offsetWidth; fl.classList.add('flash');
     }
     if (ev.type === 'tick') sound('switch', { volume: 0.5 });
@@ -2183,7 +2198,7 @@ function mountTurret(F) {
   const t = F.turret, back = 0.95;
   player.x = t.x + Math.sin(t.rot) * back; player.z = t.z + Math.cos(t.rot) * back;
   player.yaw = t.rot; player.pitch = 0; player.vx = player.vz = 0;
-  sound('switch'); say('Tourelle : tir à volonté (E ou Sauter pour descendre).', 3);
+  sound('switch'); say('Tourelle : tir à volonté (E ou Sauter pour descendre).', 3); speak('turretOn');
   refreshHud();
 }
 function dismount() {
@@ -2209,7 +2224,7 @@ function turretStep() {
       if (r === 'kill') onKill(h.enemy, { by: 'turret' });
       h.enemy.wake(player); hitMark(false);
     } else if (h) { if (steadySurface(G.level, h.point, h.normal)) fx.decal(h.point, h.normal); fx.sparks(h.point, h.normal, 3, 0xffc080, 2.5); }
-    if (t.overheated) { sound('jetOff'); say('Surchauffe !', 1.5); }
+    if (t.overheated) { sound('jetOff'); say('Surchauffe !', 1.5); speak('turretHot'); }
   }
   t.update(STEP, firing);
 }
@@ -2222,6 +2237,7 @@ function trainFrame(dt) {
       if (tx) tx.offset.x = (tx.offset.x + dir * (t.speed ?? 14) * dt / 2) % 1;
     }
     if (zoneAt(G.level, player.x, player.z) === t.zone) {
+      if (!t.greeted) { t.greeted = true; speak('train'); }      // T67
       shake = Math.max(shake, 0.025);
       if ((t.rumbleT = (t.rumbleT ?? 0) - dt) <= 0) { t.rumbleT = 1.1; sound('rumble', { volume: 0.35 }); }
     }
@@ -2263,6 +2279,7 @@ function powerChanged(on, zone) {
   if (on) return;
   shake = Math.max(shake, 0.15);
   const here = zoneAt(G.level, player.x, player.z);
+  if (zone == null || zone === here) speak('blackout');     // T67
   if (!torchOn && (zone == null || zone === here) && !G.torchTip) { G.torchTip = true; say('Panne de courant ! Lampe torche : touche L.', 3.5); }
 }
 function frame(now) {
@@ -2302,6 +2319,7 @@ function frame(now) {
     cullAll = false;
     G.mirrors.update(player, camera);
     const zn = zoneAt(G.level, player.x, player.z), zdef = G.def.zones?.[zn] ?? {}, dark = G.power.isOff(zn);
+    if (zn !== G.zoneWas) { G.zoneWas = zn; if (zdef.eerie && !dark && !torchOn && state === 'playing') speak('dark'); }   // T67
     G.theme = blend(G.theme, dark ? blackout(themeFor(G.def, zn)) : themeFor(G.def, zn), 1 - Math.exp(-dt * (dark ? 4 : 1.5)));
     // T49 : lampes (grésillement, panne), lampe torche, sons inquiétants, écho
     lampsFrame(); torchFrame();
@@ -2400,6 +2418,7 @@ function frame(now) {
       if (e.type?.boss && !e.dead && !e.hidden && e.state !== 'idle' && Math.hypot(e.x - player.x, e.z - player.z) < 45) boss = e;
     }
     ui.boss.hidden = !boss || state !== 'playing';
+    if (boss && !boss.greeted && state === 'playing') { boss.greeted = true; speak(boss.type.final ? 'finalSeen' : 'bossSeen'); }   // T67
     if (boss) { ui.bossName.textContent = boss.type.boss; ui.bossBar.style.width = Math.max(0, boss.health / boss.maxHealth * 100) + '%'; }
     if (boss?.justPhased) { const P = PHASES[boss.justPhased]; boss.justPhased = 0; say(boss.type.boss + ' : ' + P.say, 2.5); sound('alert'); shake = Math.max(shake, 0.35); }   // T63
     for (let k = nr; k < rocketPool.length; k++) rocketPool[k].visible = false;

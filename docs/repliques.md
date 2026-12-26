@@ -178,3 +178,52 @@ Fichiers MP3 en boucle :
 | infight-1.mp3 | [delighted laugh] Ha! Robot civil war! |
 | infight-2.mp3 | [relaxed, leaning back] That's it, scrap each other. I'll wait. |
 | infight-3.mp3 | [mock sympathy] Friendly fire? Not so friendly. |
+
+## 44 répliques de plus (26/12, T67 — enregistrées, v0.85.0)
+
+| Fichier | Texte |
+|---|---|
+| start-4.mp3 | A spaceport. Guess I'm flying economy today. |
+| start-5.mp3 | Nice ship. I'll take it. |
+| start-6.mp3 | Let's meet the manager. |
+| boss-1.mp3 | Oh great. The deluxe model. |
+| boss-2.mp3 | Big guy. Bigger scrap pile. |
+| boss-3.mp3 | Boss fight? More like boss bite! |
+| final-1.mp3 | You picked the wrong planet, pal. |
+| final-2.mp3 | Invasion cancelled. Nobody touches my city. |
+| mine-1.mp3 | Step right up, tin cans. |
+| mine-2.mp3 | Watch where you're walking! |
+| grenade-1.mp3 | Catch! |
+| grenade-2.mp3 | Special delivery! |
+| charge-1.mp3 | Boom. Remote control. |
+| turret-1.mp3 | Oh, this is gonna be fun. |
+| turret-2.mp3 | Too hot! Come on, cool down! |
+| torch-1.mp3 | Who turned off the lights? Fine. I brought my own. |
+| dark-1.mp3 | Can't see a damn thing in here. |
+| nv-1.mp3 | Night vision. Now I can see you. |
+| stim-1.mp3 | Oh yeah. That's the good stuff. |
+| holo-1.mp3 | Meet my handsome twin. Shoot him. |
+| boots-1.mp3 | Nice boots. Sludge-proof and stylish. |
+| toxic-1.mp3 | Ugh. This stuff's eating my socks. |
+| key-1.mp3 | Access granted. |
+| key-2.mp3 | Who needs a password? |
+| locked-1.mp3 | Locked. Of course it is. |
+| locked-2.mp3 | Need a key. Or a rocket. |
+| ammo-1.mp3 | Out of ammo! Bad timing! |
+| ammo-2.mp3 | Uh, anyone got spare bullets? |
+| head-1.mp3 | Headshot. Still got it. |
+| head-2.mp3 | Right between the optics. |
+| upgrade-1.mp3 | Upgrades! Santa came early. |
+| upgrade-2.mp3 | More power. I like more power. |
+| rank-s.mp3 | Perfect! Somebody frame this! |
+| rank-d.mp3 | Uh. Let's not tell anyone about that one. |
+| style-1.mp3 | Can't touch this! |
+| teleport-1.mp3 | Whoa. My stomach's still back there. |
+| swim-1.mp3 | Here goes nothing. |
+| train-1.mp3 | Mind the gap, tin cans! |
+| map-1.mp3 | A map. Now we're organized. |
+| lost-1.mp3 | I've been here before. Haven't I? |
+| slide-1.mp3 | Wheee! |
+| ladder-1.mp3 | Cardio. Great. |
+| idle-1.mp3 | Hello? Robots to kill here. |
+| idle-2.mp3 | I could be on a beach right now. |

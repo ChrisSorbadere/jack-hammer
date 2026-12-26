@@ -455,6 +455,12 @@ objets à ramasser : mitrailleuse, lance-roquettes, réducteur, cryo, et `shrink
 9 000 à 25 000 triangles et 25 maillages au plus par arme en main, une seule dessinée à la fois.
 - [x] fait (v0.83.0) — tests/t66-armes.test.js, tests/t66-armes.spec.js
 
+### T67 — 44 répliques de Jack de plus (26/12)
+But : brancher les répliques du doc du 18/12 (début des niveaux 3 et 4, mini-boss, grenades, mines, tourelle, objets, carte, rangs, attente…).
+Critères : js/voice.js (LINES, RULES avec `gap`, startEvent, endEvent, killEvents, Nudge) ; sons à −16 LUFS, mono 96 kb/s ; un fichier par réplique.
+- [x] fait (v0.85.0) — tests/voice.test.js, tests/t67-repliques.spec.js
+- [ ] pour T20 : `startVoice: 'bossStart'` dans le niveau du boss, et `final: true` sur son type de robot (répliques finalSeen et finalDown)
+
 ## Écarts
 - 29/11 : T5 faite avant T3-T4 (packs Kenney reçus).
 - 29/11 : Chris mesure 31-37 i/s en pleine action sur PC (Linux Mint, Intel intégré). Ajout d'un réglage Qualité (Basse/Moyenne/Haute) ; ombres dynamiques réservées à « Haute » (la lumière ponctuelle à ombre coûtait 6 rendus par image). Objectif : 60 i/s en Moyenne. Mesure de performance à refaire à chaque phase.
@@ -521,3 +527,4 @@ objets à ramasser : mitrailleuse, lance-roquettes, réducteur, cryo, et `shrink
 - 25/12 : T65 (v0.82.0). L'ancien marteau pointait vers Jack (rotation de signe inverse) et l'objet à ramasser `drill` n'avait aucun modèle (invisible). Seule arme en matériaux « Standard » (les métaux ont besoin de reflets) : image de reflets calculée une fois au chargement. Toujours sans modèle à ramasser : `shrinker`, `cryo`, `shrinkcells`, `cryotank` (signalé à Chris).
 - 26/12 : T66 (v0.83.0). Fusil à pompe à tube : chargeur détachable de la planche ignoré. Textes des planches refaits (« ATTENTION / SOUFFLE ARRIÈRE », « 088 »). Position des armes : enMain(id, lacet, tangage) et VMS dans main.js ; le bout du canon est mesuré sur le modèle. assets/guns et assets/blaster ne sont plus chargés (gardés dans le dépôt).
 - 26/12 : T19 — niveau 4 « Vaisseau-mère » (v0.84.0, séance automatique du samedi) : 80 × 60 cases, 4 zones (soute, couloirs de l'équipage, salle des machines, pont de commandement avec l'arène) ; 7 secrets ; mini-boss `boss4` (« Garde du commandant », js/enemies.js, sur un mech) ; objectif facultatif de type `trigger` ; 5 notes de l'histoire (NOTES.vaisseau) ; moment fort : l'eau (passage à la nage) ; 3 textures Poly Haven ajoutées (metal_plate_03, rust_coarse_01, rusty_metal_sheet). Le niveau 3 n'est plus le dernier de la campagne : sa spec finit sur le bilan puis le chargement du niveau 4. Le niveau 4 est le dernier en attendant T20 (sortie → écran de victoire). Mesure relative (rendu logiciel) : pire vue 66 % de la rue d'essai. Pas de sortie secrète. À vérifier par Chris en jouant : durée réelle (par = 22 min), lisibilité de la soute (sombre exprès, vision nocturne disponible), passage à la nage, difficulté de l'arène.
+- 26/12 : T67 (v0.85.0). Les 44 répliques de Chris (Muse d'après lui, voix annoncée identique aux 74) : hauteur médiane mesurée 96 Hz contre 91 Hz. start-6, final-1 et final-2 attendent le boss (T20). « Sifflement » de start-5 et murmure de mine-1 approximatifs d'après le LISEZ-MOI du lot ; à juger par Chris.
