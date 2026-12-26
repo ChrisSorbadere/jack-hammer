@@ -41,3 +41,7 @@
 - Comparer deux orientations avec `Math.cos(a - b) > 0.999` (samePlane, furnish.js), jamais `a === b` : Math.atan2(-0, -1) donne −π
   alors que les niveaux écrivent Math.PI ; le test de chevauchement passait à côté et des affiches se superposaient.
 - Avant de livrer un décor automatique : captures de TOUTES les pièces touchées (script jetable par pièce, deux vues), pas seulement de quelques-unes.
+
+## `renderer.info` ne compte que le dernier rendu (26/12)
+- T66 : le test T12c lisait `renderer.info.render.triangles` en fin d'image, donc les triangles de l'ARME en main (dernier rendu), jamais ceux
+  du niveau. Il a échoué quand l'arme a changé. Pour mesurer le niveau : compter dans `onBeforeRender` de ses maillages.

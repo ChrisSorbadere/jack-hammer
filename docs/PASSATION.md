@@ -1,24 +1,20 @@
-# Passation — Jack Hammer (état au 25/12/2026 au soir, v0.82.0 pas encore en ligne)
+# Passation — Jack Hammer (état au 26/12/2026, v0.83.0)
 
 Document pour reprendre le travail dans une **nouvelle conversation**, sans relire tout l'historique.
 À lire après CLAUDE.md (règles) ; le détail est dans PLAN.md (tâches et « Écarts »), PIEGES.md (erreurs à ne pas refaire)
 et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Chris** (solutions des niveaux).
 
-## 0. À vérifier en premier (nuit du 25 au 26/12)
-En ligne le 25/12 au soir : v0.81.0. Deux tâches se suivent ensuite ; `git log` et VERSION (js/main.js) disent ce qui est passé.
-1. **26/12 à 4 h 00 — les six armes de Chris (T66), puis publication**, dans la conversation du 25/12. Publie aussi T65 (marteau-piqueur, v0.82.0).
-   - T66 dans `git log` : lire T66 dans PLAN.md, et regarder si les six armes y sont (sinon, finir celles qui manquent).
-   - T65 seul, ou ni l'un ni l'autre : la tâche s'est arrêtée ou attend un accord. Demander à Chris de rouvrir la conversation du 25/12 :
-     **les commits non poussés n'existent que là**. Ne pas refaire le travail avant d'avoir vérifié.
-2. **26/12 à 8 h 54 — niveau 4 (T19)** par la tâche du samedi. Ne pas travailler dans le dépôt pendant qu'elle tourne.
+## 0. À vérifier en premier
+- T65 (marteau-piqueur, v0.82.0) et T66 (les six armes, v0.83.0) sont faits.
+- **26/12 à 8 h 54 — niveau 4 (T19)** par la tâche du samedi : voir `git log`. Ne pas travailler dans le dépôt pendant qu'elle tourne.
+- **27/12 à 10 h — audit externe** dans une conversation neuve (lecture seule) : Chris peut transmettre son rapport, et un fichier de
+  détails à spoilers qu'il ne doit pas ouvrir.
 
 ### Les armes (T65, T66)
 - Méthode validée par Chris sur le marteau-piqueur : modèle construit par code d'après une image, matériaux Standard avec reflets
   (les autres modèles du jeu restent en Lambert), pièces fusionnées par matériau, mains gantées, pièces mobiles animées.
-- Planches de Chris (profil, dessus, 3/4 arrière, pièces séparées), jointes à la conversation du 25/12, absentes du dépôt : à lui redemander
-  s'il reste une arme à faire. Décisions : fusil à pompe à tube (ignorer le chargeur détachable dessiné) ; mitrailleuse à canons rotatifs, caisse
-  de munitions selon le profil et le 3/4 ; lance-roquettes kaki ; cryo bleu ; réducteur vert ; pistolet avec lampe. Textes déformés à refaire ou à enlever.
-- Dégâts, cadences et munitions inchangés. Objets à ramasser `shrinker`, `cryo`, `shrinkcells`, `cryotank` invisibles jusqu'à T65 : à corriger dans T66.
+- Armes décrites dans js/armes.js en pixels de la vue de profil des planches (planches absentes du dépôt) ; matériaux, mains, fusion : js/atelier.js.
+  Réglages à l'écran : enMain() et VMS dans js/main.js (position `rest`, lacet, tangage, `teinte` = luminosité).
 - Essai du marteau hors du jeu (vue éclatée, coupe, mur à démolir) : https://claude.ai/artifact/3rv4iTsF84M9tFzH2vzujJ (privé).
 - Avis attendu de Chris : luminosité et place à l'écran, mains gantées, fluidité sur l'iMac (jamais mesurée par nous).
 
@@ -40,8 +36,8 @@ En ligne le 25/12 au soir : v0.81.0. Deux tâches se suivent ensuite ; `git log`
 ## 2. Comment travailler (rappel des points qui coûtent cher)
 - Tout en français ; répliques du héros en anglais. Test d'abord, zéro régression, commits « Txx — … ».
 - À chaque version : VERSION (js/main.js) + CACHE_VERSION (sw.js) ; tout nouveau .js dans ASSETS de sw.js.
-- `npm test` (logique pure, ~7 s, 323 tests). Specs navigateur : `node --test --test-concurrency=1 tests/*.spec.js`
-  (64 specs, **environ 17 minutes** : la lancer en arrière-plan avec un fichier journal et un délai d'au moins 30 min, puis attendre ;
+- `npm test` (logique pure, ~7 s, 325 tests). Specs navigateur : `node --test --test-concurrency=1 tests/*.spec.js`
+  (65 specs, **environ 17 minutes** : la lancer en arrière-plan avec un fichier journal et un délai d'au moins 30 min, puis attendre ;
   ne jamais en lancer deux à la fois).
 - Le test de fluidité du niveau 1 (t16, « images/s comparables ») est une mesure relative en rendu logiciel qui varie beaucoup
   (51 à 78 % selon les essais, seuil 50 %) : en cas d'échec isolé, le relancer seul avant de conclure à une régression.
@@ -104,6 +100,7 @@ En ligne le 25/12 au soir : v0.81.0. Deux tâches se suivent ensuite ; `git log`
 | Histoire et pluie (T63) | js/story.js, js/weather.js | intro, briefings, notes (NOTES[id]), mini-boss à phases ; pluie/éclairs/flaques (`weather: 'rain'`) |
 | Niveau 2 « Métro et souterrains » (T17) | js/levels/niveau-2.js (id `metro`), tests/niveau2.test.js, t17-niveau2.spec.js | 4 zones + la rame, 7 secrets, mini-boss `boss2` ; solution dans docs/spoilers |
 | Niveau 3 « Spatioport » (T18) | js/levels/niveau-3.js (id `spatioport`), tests/niveau3.test.js, t18-niveau3.spec.js | 4 zones, 7 secrets, robots Quaternius, mini-boss `bossMech` ; solution dans docs/spoilers |
+| Armes construites par code (T66) | js/armes.js, js/atelier.js, enMain dans js/main.js, tests/t66-armes.* | glissière, pompe, canons rotatifs, lueurs ; objets au sol copiés d'un moule (pickupmesh.js armeSol) |
 | Marteau-piqueur (T65) | js/marteau.js, buildDrill dans js/main.js, tests/t65-marteau.* | modèle construit par code, mains gantées ; même méthode possible pour les autres armes |
 
 ## 4. Outils de préparation des images et des sons (tools/)
@@ -190,5 +187,5 @@ En ligne le 25/12 au soir : v0.81.0. Deux tâches se suivent ensuite ; `git log`
 ## 8. Message de démarrage pour la nouvelle conversation (à coller)
 > Je reprends le projet Jack Hammer (dépôt ChrisSorbadere/jack-hammer). Ajoute le dépôt à la session, clone-le, lis CLAUDE.md puis
 > docs/PASSATION.md (commence par le §0), PLAN.md et PIEGES.md, lance `npm ci` et `npm test`. Regarde dans `git log` ce que la tâche
-> des armes (26/12, 4 h) et celle du niveau 4 (26/12, 8 h 54) ont livré, puis dis-moi en quelques lignes où on en est, sans rien dévoiler
+> du niveau 4 (26/12, 8 h 54) a livré, puis dis-moi en quelques lignes où on en est, sans rien dévoiler
 > des niveaux, et ce qui attend de ma part. Ensuite : [ta demande].

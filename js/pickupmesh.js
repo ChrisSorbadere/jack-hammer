@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { loadModel } from './assets.js';
 import { creerMarteau } from './marteau.js';
+import { creerArme, creerMunition } from './armes.js';
 
 let reflets = null;
 export function setReflets(t) { reflets = t; }        // T65 : reflets des métaux du marteau-piqueur
@@ -34,8 +35,6 @@ const MODELS = {
   rockets: ['assets/props/grenade.json', 0.36, { tint: 0xb0ffb0 }],
   health: ['assets/props/healthpack_tube.json', 0.42, {}],
   medkit: ['assets/props/healthpack.json', 0.55, {}],
-  machinegun: ['assets/guns/rifle.json', 0.28, {}],
-  rocket: ['assets/guns/rpg.json', 0.22, { rotY: -Math.PI / 2 }],
 };
 
 // T34 : charge télécommandée (pain d'explosif, fils, voyant), détonateur, mine laser
@@ -107,12 +106,24 @@ export function buildFixture(kind) {
   return g;
 }
 
+// T65, T66 : armes et munitions construites par code, une fois par type puis copiées (géométries et matériaux partagés)
+const ARMES_SOL = {
+  drill: () => { const m = creerMarteau({ env: reflets }).racine; m.rotation.z = 0.5; m.scale.setScalar(0.85); return [m, 0.42]; },
+  ...Object.fromEntries(['machinegun', 'rocket', 'shrinker', 'cryo'].map(n => [n, () => { const m = creerArme(n, { env: reflets }).racine; m.rotation.z = 0.25; return [m, 0.32]; }])),
+  ...Object.fromEntries(['shrinkcells', 'cryotank'].map(n => [n, () => [creerMunition(n, { env: reflets }), 0.04]])),
+};
+const moules = {};
+function armeSol(type) {
+  if (!moules[type]) { const [m, y] = ARMES_SOL[type](); m.position.y = y; moules[type] = m; }
+  return moules[type].clone();
+}
+
 export async function pickupMesh(type) {
   const g = new THREE.Group();
-  if (MODELS[type]) {
+  if (ARMES_SOL[type]) g.add(armeSol(type));
+  else if (MODELS[type]) {
     const [path, h, opt] = MODELS[type];
     const m = await loadModel(path, h, opt);
-    m.rotation.z = type === 'machinegun' || type === 'rocket' ? 0 : 0;
     g.add(m);
   } else if (type === 'health' || type === 'medkit') {
     crossTex ??= crossTexture();
@@ -149,8 +160,6 @@ export async function pickupMesh(type) {
     for (const x of [-0.12, 0.12]) { const m = buildMine(1.6); m.position.set(x, 0.22, 0); m.rotation.y = x * 4; g.add(m); }
   } else if (type === 'grenades') {
     for (const x of [-0.08, 0.08]) { const m = buildGrenade(1.3); m.position.set(x, 0.12, 0); m.rotation.y = x * 8; g.add(m); }
-  } else if (type === 'drill') {                               // T65 : le même qu'en main, sans les mains, incliné
-    const m = creerMarteau({ env: reflets }).racine; m.position.y = 0.42; m.rotation.set(0, 0, 0.5); m.scale.setScalar(0.85); g.add(m);
   } else if (type === 'jetpack') {
     const metal = new THREE.MeshLambertMaterial({ color: 0xb8bcc6 }), red = new THREE.MeshLambertMaterial({ color: 0xc83a2a, emissive: 0x300800 });
     for (const x of [-0.13, 0.13]) {

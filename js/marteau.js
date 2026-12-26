@@ -3,46 +3,9 @@
 //   mains : avec les mains gantées de Jack et le tuyau d'air (arme en main) ; sinon l'objet seul (à ramasser).
 //   teinte : assombrit le tout (l'éclairage des armes en main est très fort) ;
 //   env : reflets (sans eux, les métaux sortent noirs) ; les pièces d'un même matériau sont fusionnées.
-import { mergeGeometries } from '../lib/addons/utils/BufferGeometryUtils.js';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../lib/addons/geometries/RoundedBoxGeometry.js';
-
-// Pièce de révolution à arêtes nettes. profil : contour fermé [rayon, y], sens direct. p0/dp : angle (0 = vers +Z).
-function tour(profil, p0 = 0, dp = Math.PI * 2, seg = 40, cote = 0) {
-  const pos = [], nor = [], uv = [], idx = [], n = Math.max(3, Math.round(seg * dp / (Math.PI * 2)));
-  const ys = profil.map(p => p[1]), y0 = Math.min(...ys), h = Math.max(...ys) - y0 || 1;
-  for (let i = 0; i < profil.length; i++) {
-    const [r1, a] = profil[i], [r2, b] = profil[(i + 1) % profil.length];
-    if (r1 < 1e-6 && r2 < 1e-6) continue;
-    const l = Math.hypot(r2 - r1, b - a) || 1, nr = (b - a) / l, ny = -(r2 - r1) / l, base = pos.length / 3;
-    if (cote && (nr < -0.3) !== (cote < 0)) continue;       // cote 1 : dehors seulement, -1 : alésage seulement
-    for (let k = 0; k <= n; k++) {
-      const f = p0 + dp * k / n, s = Math.sin(f), c = Math.cos(f);
-      pos.push(r1 * s, a, r1 * c, r2 * s, b, r2 * c);
-      nor.push(nr * s, ny, nr * c, nr * s, ny, nr * c);
-      uv.push(f / (Math.PI * 2), (a - y0) / h, f / (Math.PI * 2), (b - y0) / h);
-      if (k < n) { const q = base + k * 2; idx.push(q, q + 2, q + 3, q, q + 3, q + 1); }
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.setIndex(idx);
-  return g;
-}
-
-let graine = 7;
-const alea = () => (graine = (graine * 16807) % 2147483647) / 2147483647;
-
-function toile(w, h, dessin, couleur = true) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  dessin(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
-  if (couleur) t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
+import { tour, alea, semer, toile, fusionner, mainGantee, MAINS } from './atelier.js';
 
 // Peinture jaune usée : la même usure pilote la couleur, la rugosité et le métal
 function peinture(marquage) {
@@ -100,7 +63,7 @@ function materiaux(env, teinte) {
     fonte: M(0x34373c, 0.75, 0.5), acier: M(0xb9bec6, 1, 0.75, { roughnessMap: brosse }), poli: M(0xe4e8ee, 1, 0.16),
     burin: M(0x7d7a78, 1, 0.8, { roughnessMap: brosse }), pointe: M(0xd4d2cc, 1, 0.3),
     gomme: M(0x17181a, 0, 0.82), laiton: M(0xc9963a, 1, 0.3), 
-    gant: M(0x1c1d20, 0, 0.7), gantClair: M(0x34363b, 0, 0.6), peau: M(0xc98a62, 0, 0.6),
+    gant: M(MAINS.gant, 0, 0.7), gantClair: M(MAINS.gantClair, 0, 0.6), peau: M(MAINS.peau, 0, 0.6),
   };
   for (const m of Object.values(mats)) { m.envMap = env; m.envMapIntensity = 0.9 * teinte; m.color.multiplyScalar(teinte); }
   return mats;
@@ -112,28 +75,8 @@ export function coup(phase) {
   return { choc: Math.exp(-phase * 9), recul: phase < 0.62 ? Math.sin(phase / 0.62 * Math.PI / 2) : 1 - ((phase - 0.62) / 0.38) ** 2 };
 }
 
-// Un seul maillage par matériau dans chaque pièce (moins d'appels de dessin) ; `sauf` : sous-groupe mobile, laissé à part
-function fusionner(piece, sauf) {
-  piece.updateMatrixWorld(true);
-  const inverse = piece.matrixWorld.clone().invert(), lots = new Map(), aRetirer = [];
-  const visite = o => {
-    if (o === sauf) return;
-    if (o.isMesh) {
-      const ma = Array.isArray(o.material) ? o.material[0] : o.material;
-      const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
-      g.clearGroups(); g.applyMatrix4(inverse.clone().multiply(o.matrixWorld));
-      if (!lots.has(ma)) lots.set(ma, []);
-      lots.get(ma).push(g); o.geometry.dispose();
-    }
-    o.children.forEach(visite);
-  };
-  piece.children.forEach(o => { if (o !== sauf) { visite(o); aRetirer.push(o); } });
-  piece.remove(...aRetirer);
-  for (const [ma, gs] of lots) piece.add(new THREE.Mesh(mergeGeometries(gs), ma));
-}
-
 export function creerMarteau({ mains = false, env = null, teinte = 1 } = {}) {
-  graine = 7;
+  semer(7);
   const mat = materiaux(env, teinte), racine = new THREE.Group(), corps = new THREE.Group(), pieces = {};
   racine.add(corps);
   const piece = nom => { const g = new THREE.Group(); g.name = nom; corps.add(g); return pieces[nom] = g; };
@@ -203,28 +146,8 @@ export function creerMarteau({ mains = false, env = null, teinte = 1 } = {}) {
     pose(culasse, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(trajet.map(p => new THREE.Vector3(...p))), 40, 0.0125, 10), mat.gomme);
   }
 
-  // Mains gantées : doigts enroulés sur les manchons, bouts nus
-  if (mains) for (const s of [-1, 1]) {
-    const m = new THREE.Group(); m.position.set(s * 0.137, 0.302, 0); poignee.add(m);
-    for (let i = 0; i < 4; i++) {
-      const x = s * (-0.034 + i * 0.0225), r = 0.031 - (i === 3 ? 0.002 : 0), t = i === 3 ? 0.0095 : 0.0112;
-      // l'arc part du dos de la main (côté joueur, dessus) et passe devant le manchon
-      const arc = (debut, long, ma, ep) => { const g = new THREE.Group(); g.position.x = x; g.rotation.y = Math.PI / 2; m.add(g); pose(g, new THREE.TorusGeometry(r, ep, 8, 12, long), ma, 0, 0, 0, 0, 0, debut); return g; };
-      arc(0.5, -2.5, mat.gant, t); arc(-2.0, -1.25, mat.peau, t * 0.9);
-      const f = -3.25; pose(m, new THREE.SphereGeometry(t * 0.9, 10, 8), mat.peau, x, Math.sin(f) * r, -Math.cos(f) * r);
-      pose(m, new THREE.SphereGeometry(t * 1.18, 10, 8), mat.gantClair, x, Math.sin(0.35) * r * 1.08, -Math.cos(0.35) * r * 1.08);
-    }
-    pose(m, boite(0.092, 0.062, 0.034, 0.015), mat.gant, 0, 0.042, -0.016, -0.35);
-    pose(m, boite(0.05, 0.03, 0.01, 0.004), mat.gantClair, 0, 0.046, -0.035, -0.35);
-    const pouce = new THREE.Group(); pouce.position.x = -s * 0.052; pouce.rotation.y = Math.PI / 2; m.add(pouce);
-    pose(pouce, new THREE.TorusGeometry(0.031, 0.0125, 10, 16, 1.7), mat.gant, 0, 0, 0, 0, 0, 1.2);
-    pose(m, new THREE.SphereGeometry(0.0115, 12, 10), mat.peau, -s * 0.052, Math.sin(2.9) * 0.031, -Math.cos(2.9) * 0.031);
-    const bras = new THREE.Group(); bras.position.set(0, 0.065, -0.008); bras.rotation.set(0.3, 0, -s * 0.32); m.add(bras);
-    pose(bras, tour([[0, -0.015], [0.033, -0.015], [0.034, 0.05], [0, 0.05]], 0, 6.2832, 28), mat.gant).scale.z = 0.78;
-    pose(bras, tour([[0, 0.02], [0.037, 0.02], [0.037, 0.043], [0, 0.043]], 0, 6.2832, 28), mat.gantClair).scale.z = 0.78;
-    const av = new THREE.LatheGeometry([[0.029, 0.045], [0.031, 0.08], [0.039, 0.14], [0.047, 0.2], [0.05, 0.27], [0.048, 0.36], [0.05, 0.5]].map(p => new THREE.Vector2(...p)), 28);
-    pose(bras, av, mat.peau).scale.z = 0.86;
-  }
+  // Mains gantées sur les manchons
+  if (mains) for (const c of [-1, 1]) { const m = mainGantee(mat, { cote: c }); m.position.set(c * 0.137, 0.302, 0); poignee.add(m); }
 
   for (const p of [...Object.values(pieces), gachette]) fusionner(p, p === poignee ? gachette : null);
 

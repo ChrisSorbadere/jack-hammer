@@ -32,6 +32,7 @@ import { glassKind, glassAt, fixtureTarget, lightTarget, inBlast, FIXTURES, prop
 import { themeFor, zoneAt, blend } from './zones.js';
 import { pickupMesh, buildGrenade, buildFixture, buildCharge, buildDetonator, buildMine, setReflets } from './pickupmesh.js';
 import { creerMarteau } from './marteau.js';
+import { creerArme } from './armes.js';
 import { RoomEnvironment } from '../lib/addons/environments/RoomEnvironment.js';
 import { lineOfSight } from './ai.js';
 import { hitscan, spreadDirs, aimDir, explosionDamage, isHeadshot, HEADSHOT, steadySurface, raycastLevel } from './combat.js';
@@ -60,7 +61,7 @@ import { INTRO, BRIEFINGS, NOTES, PHASES } from './story.js';
 import { Rain, rainy, nextLightning, flashAt } from './weather.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.82.0';
+export const VERSION = '0.83.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -295,21 +296,29 @@ const vmFlash = new THREE.PointLight(0xffc070, 0, 3, 2); vmFlash.position.set(0.
 // T65 : reflets pour les métaux du marteau-piqueur (petite image calculée une fois)
 const reflets = (() => { const p = new THREE.PMREMGenerator(renderer), s = new RoomEnvironment(), t = p.fromScene(s, 0.03).texture; s.dispose(); p.dispose(); return t; })();
 setReflets(reflets);                // le même pour l'objet à ramasser
-let marteau = null, foreT = 0;      // marteau-piqueur en main (js/marteau.js) ; temps restant de forage
+let marteau = null, tirT = 0;       // marteau-piqueur en main (js/marteau.js) ; vient de tirer (s)
+const armes = {};                   // T66 : armes de js/armes.js en main
+// arme tenue : lacet et tangage (le canon converge vers le viseur) ; le bout du canon est mesuré sur le modèle
+function enMain(id, lacet, tangage) {
+  const a = armes[id] = creerArme(id, { mains: true, env: reflets, teinte: 0.55 });
+  a.racine.rotation.set(tangage, lacet, 0, 'YXZ');
+  VMS[id].muzzle = a.bouche.clone().applyEuler(a.racine.rotation).toArray();
+  return new THREE.Group().add(a.racine);
+}
 // Armes en main : modèle, taille, position de repos, bout du canon, recul
 const VMS = {
-  shotgun: { path: 'assets/guns/ithaca.json', h: 0.17, rest: [0.22, -0.27, -0.5], muzzle: [0, 0.1, -1.0], recoil: 1 },
-  machinegun: { path: 'assets/guns/rifle.json', h: 0.17, rest: [0.27, -0.31, -0.48], muzzle: [0, 0.1, -0.6], recoil: 0.3 },
-  rocket: { path: 'assets/guns/rpg.json', h: 0.13, rotY: -Math.PI / 2, rest: [0.3, -0.27, -0.38], muzzle: [0, 0.05, -0.85], recoil: 1.4 },
+  shotgun: { build: () => enMain('shotgun', 0.1, 0.06), rest: [0.2, -0.24, -0.42], recoil: 1 },
+  machinegun: { build: () => enMain('machinegun', 0.24, 0.05), rest: [0.27, -0.28, -0.52], recoil: 0.3 },
+  rocket: { build: () => enMain('rocket', 0.1, 0.05), rest: [0.26, -0.27, -0.5], recoil: 1.4 },
   // T34 : charge en main, détonateur (une fois les charges posées), mine laser
   charge: { build: () => tilt(buildCharge(1), 0.5, -0.3), rest: [0.2, -0.22, -0.4], muzzle: [0, 0.05, -0.1], recoil: 0.3 },
   detonator: { build: () => tilt(buildDetonator(), 0.25, -0.25), rest: [0.18, -0.2, -0.36], muzzle: [0, 0.07, 0], recoil: 0.2 },
   mine: { build: () => tilt(buildMine(0.55), 0.2, -0.6), rest: [0.17, -0.17, -0.38], muzzle: [0, 0, -0.05], recoil: 0.3 },
-  // T38 : rayon réducteur et canon cryogénique (pistolets Kenney recolorés), marteau-piqueur (T65, js/marteau.js)
-  shrinker: { path: 'assets/blaster/blaster-d.json', h: 0.16, tint: 0x70d080, rotY: Math.PI, rest: [0.24, -0.25, -0.45], muzzle: [0, 0.04, -0.4], recoil: 0.6 },
-  cryo: { path: 'assets/blaster/blaster-k.json', h: 0.17, tint: 0x9fd8ff, rotY: Math.PI, rest: [0.25, -0.26, -0.45], muzzle: [0, 0.04, -0.45], recoil: 0.1 },
+  // T65 : marteau-piqueur (js/marteau.js) ; T66 : les autres armes à feu (js/armes.js)
+  shrinker: { build: () => enMain('shrinker', 0.14, 0.05), rest: [0.23, -0.28, -0.5], recoil: 0.6 },
+  cryo: { build: () => enMain('cryo', 0.2, 0.05), rest: [0.25, -0.28, -0.48], recoil: 0.1 },
   drill: { build: buildDrill, rest: [0.3, -0.34, -0.96], muzzle: [-0.26, 0.07, -0.58], recoil: 0.1 },
-  pistol: { build: buildPistol, rest: [0.16, -0.16, -0.38], muzzle: [-0.022, 0.02, -0.19], recoil: 0.6 },
+  pistol: { build: () => enMain('pistol', 0.1, 0.04), rest: [0.14, -0.15, -0.42], recoil: 0.6 },
   grenade: { build: () => tilt(buildGrenade(1.5), 0.25, -0.4), rest: [0.17, -0.2, -0.36], muzzle: [0, 0, -0.05], recoil: 0.4 },   // T57
 };
 // T36 : échelle de bas (y0) en haut (top), dépassant d'un mètre au-dessus de la plateforme
@@ -330,27 +339,6 @@ function buildDrill() {
 function tilt(m, rx, ry) { m.rotation.set(rx, ry, 0); return new THREE.Group().add(m); }
 // arme dessinée en main : la charge devient le détonateur une fois posée
 const vmKey = () => weapons.current === 'charge' && weapons.detonator ? 'detonator' : weapons.current;
-// Pistolet (T31) : dessiné en volumes simples (glissière, carcasse, crosse inclinée, pontet), acier bruni et polymère
-function buildPistol() {
-  const g = new THREE.Group();
-  const steel = new THREE.MeshLambertMaterial({ color: 0x2c2f34 }), edge = new THREE.MeshLambertMaterial({ color: 0x5a5f66 });
-  const poly = new THREE.MeshLambertMaterial({ color: 0x1b1c1e }), box = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; };
-  box(0.046, 0.042, 0.2, steel, 0, 0.012, -0.08);               // glissière
-  box(0.03, 0.006, 0.2, edge, 0, 0.034, -0.08);                 // arête supérieure, plus claire
-  for (let k = 0; k < 5; k++) box(0.048, 0.03, 0.004, edge, 0, 0.012, 0.0 - k * 0.009);   // stries d'armement
-  box(0.008, 0.012, 0.012, steel, 0, 0.04, -0.17);              // guidon
-  box(0.02, 0.012, 0.012, steel, 0, 0.04, 0.008);               // hausse
-  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.02, 10), poly);
-  barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.012, -0.18); g.add(barrel);
-  box(0.04, 0.026, 0.16, poly, 0, -0.019, -0.07);               // carcasse
-  const grip = box(0.042, 0.13, 0.062, poly, 0, -0.085, 0.0); grip.rotation.x = 0.28;
-  const guard = box(0.008, 0.008, 0.06, poly, 0, -0.05, -0.05); guard.position.y = -0.054;
-  box(0.008, 0.03, 0.008, poly, 0, -0.04, -0.082);
-  box(0.006, 0.022, 0.006, edge, 0, -0.04, -0.045);             // détente
-  // canon tourné vers le centre de l'écran (le support garde ce réglage, l'animation tourne le tout)
-  g.rotation.set(0.03, 0.11, 0);
-  return new THREE.Group().add(g);
-}
 const vmModels = {};
 const VM_REST = new THREE.Vector3(0.3, -0.3, -0.62);
 const muzzleSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: null, blending: THREE.AdditiveBlending, depthTest: false, transparent: true }));
@@ -1262,7 +1250,7 @@ function shoot(over = null, kick = 1) {
   if (spec.kind === 'shrink' || spec.kind === 'cryo' || spec.kind === 'drill') { fireSpecial(id, spec, o); return; }
   sound({ shotgun: 'shotgun', machinegun: 'mg', rocket: 'rocket', pistol: 'pistol' }[id]);
   // T30 : recul de l'arme et de la vue (qui redescend seule), tremblement propre à chaque arme
-  recoil = VMS[id].recoil * kick; shake = Math.max(shake, SHAKE[id] * kick); flashFrames = 2;
+  recoil = VMS[id].recoil * kick; shake = Math.max(shake, SHAKE[id] * kick); flashFrames = 2; tirT = 0.16;
   punch = Math.min(0.12 * kick, punch + PUNCH[id] * kick); punchYaw += (Math.random() - 0.5) * PUNCH[id] * 0.6;
   if (weapons.empty) { autoSwitch = spec.cooldown; robotTalk('empty', speaker(G.enemies, player)); }        // chargeur vide : on passe à une arme chargée ; T46 : un robot le remarque
   const md = aimDir(player.yaw, player.pitch);
@@ -1563,7 +1551,7 @@ function fireSpecial(id, spec, o) {
     for (const e of G.enemies) if (Math.hypot(e.x - player.x, e.z - player.z) < 15) e.wake(player);
   } else if (spec.kind === 'cryo') {
     if ((G.cryoT = (G.cryoT ?? 0) - spec.cooldown) <= 0) { G.cryoT = 0.25; sound('freeze', { volume: 0.5 }); }
-    recoil = 0.08; shake = Math.max(shake, SHAKE[id]);
+    recoil = 0.08; tirT = 0.16; shake = Math.max(shake, SHAKE[id]);
     const d = spreadDirs(player.yaw, player.pitch, 1, spec.spread)[0];
     const h = hitscan(G.level, G.enemies, o, d, spec.range);
     const end = h ? h.dist : spec.range;
@@ -1573,7 +1561,7 @@ function fireSpecial(id, spec, o) {
       if (h.enemy.freeze(spec.frost)) { sound('freeze'); speak('freeze'); h.enemy.wake(player); }
     }
   } else {                                                     // marteau-piqueur
-    shake = Math.max(shake, SHAKE[id]); recoil = 0.25; foreT = 0.16;
+    shake = Math.max(shake, SHAKE[id]); recoil = 0.25; tirT = 0.16;
     if ((G.drillS = (G.drillS ?? 0) - spec.cooldown) <= 0) { G.drillS = 0.16; sound('drill'); }
     const hitRobot = strike(spec.damage * (player.items.stim ? STIM.melee : 1), spec.range, 1.1, true, 'drill');
     if (hitRobot) return;
@@ -1700,7 +1688,7 @@ function altFire() {
 function pierceBurst() {
   const A = ALT.pierce, o = eye(), md = aimDir(player.yaw, player.pitch);
   for (let k = 0; k < A.shots; k++) sound('mg', { delay: k * 0.07 });
-  recoil = VMS.machinegun.recoil * 2.5; shake = Math.max(shake, 0.1); flashFrames = 3; punch = Math.min(0.12, punch + 0.035);
+  recoil = VMS.machinegun.recoil * 2.5; tirT = 0.3; shake = Math.max(shake, 0.1); flashFrames = 3; punch = Math.min(0.12, punch + 0.035);
   fx.muzzle({ x: o.x + md.x * 0.8, y: o.y + md.y * 0.8 - 0.1, z: o.z + md.z * 0.8 });
   for (const e of G.enemies) if (Math.hypot(e.x - player.x, e.z - player.z) < 25) e.wake(player);
   let touched = 0, head = false;
@@ -2462,8 +2450,9 @@ function frame(now) {
     const m = weapons.meleeT > 0 ? Math.sin((1 - weapons.meleeT / MELEE.time) * Math.PI) : 0;
     const jitter = (vmId === 'machinegun' || vmId === 'drill') && recoil > 0.05 ? (Math.random() - 0.5) * 0.01 : 0;
     // T65 : le burin frappe et la machine s'avance tant qu'on fore
-    foreT = Math.max(0, foreT - dt);
-    const pousse = vmId === 'drill' && marteau ? marteau.maj(dt, foreT > 0) : 0;
+    tirT = Math.max(0, tirT - dt);
+    const pousse = vmId === 'drill' && marteau ? marteau.maj(dt, tirT > 0) : 0;
+    armes[vmId]?.maj(dt, { tir: tirT > 0, recul: recoil / VMS[vmId].recoil, pompe: pump });   // T66 : pièces mobiles
     viewmodel.position.set(VM_REST.x + jitter - m * 0.12, VM_REST.y + Math.sin(now / 130) * 0.012 * moving - pump * 0.06 - lower + m * 0.04, VM_REST.z + recoil * 0.14 + pump * 0.05 - m * 0.22 - pousse * 0.13);
     viewmodel.rotation.set(recoil * 0.35 - pump * 0.15 - m * 0.5, m * 0.9, pump * 0.2 + m * 0.6);
     const flashOn = flashFrames > 0;
@@ -2498,7 +2487,7 @@ function frame(now) {
 
 window.__jh = { THREE, leg, fx, renderer, scene, camera, get state() { return state; }, assetsReady: false, loadedModels: () => [...loaded] };
 if (TEST_MODE) {
-  window.__jh.vm = { models: vmModels, camera: vmCamera, get marteau() { return marteau; } };   // T65
+  window.__jh.vm = { models: vmModels, camera: vmCamera, armes, get marteau() { return marteau; }, get id() { return vmId; } };   // T65, T66
   window.__jh.loadLevel = async def => { await loadLevel(def); play(); };
   window.__jh.texOffset = name => texCache.get(name + '1x1')?.offset.x ?? null;   // T41
   window.__jh.kill = name => { const e = G.enemies.find(e => e.name === name); if (e && e.hit(1e6) === 'kill') onKill(e, { by: 'test' }); };   // T40

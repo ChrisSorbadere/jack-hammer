@@ -53,7 +53,12 @@ test('T12c — secteurs : géométrie découpée, lumières en réserve, robots 
       const total = level.reduce((n, m) => n + m.geometry.attributes.position.count / 3, 0);
       const lights = [];
       scene.traverse(o => { if (o.isPointLight && o.parent?.userData.pool) lights.push(o.intensity); });
-      return { sectors: new Set(level.map(m => m.name.split('|')[0])).size, total, drawn: renderer.info.render.triangles,
+// renderer.info ne donne que le dernier rendu (l'arme en main) : on compte les maillages du niveau réellement dessinés (T66)
+      let drawn = 0;
+      for (const m of level) m.onBeforeRender = () => { drawn += m.geometry.attributes.position.count / 3; };
+      renderer.render(scene, window.__jh.camera);
+      for (const m of level) delete m.onBeforeRender;
+      return { sectors: new Set(level.map(m => m.name.split('|')[0])).size, total, drawn,
         lights: lights.length, lit: lights.filter(i => i > 0).length, sleeping: window.__jh.enemies.filter(e => Math.hypot(e.x - window.__jh.player.x, e.z - window.__jh.player.z) > 50).length };
     });
     assert.equal(info.sectors, 18, '6 × 3 secteurs');
