@@ -80,6 +80,10 @@ export const TYPES = {
   boss2: { kind: 'brute', head: 0.74, boss: 'Contremaître de la centrale', speed: 1.8, sight: 36, fov: 0.1, attackRange: 26, reaction: 0.6, fireRate: 2.0,
     projSpeed: 15, damage: 12, spread: 0.03, volley: 6, chargeMin: 4, chargeMax: 18, chargeSpeed: 9.5, chargeTime: 2.0, chargeCool: 4, chargeDamage: 34,
     anims: { walk: 'Walk', run: 'Run', attack: 'Attack', idle: 'Idle' } },
+  // T19 : mini-boss du niveau 4 (sur un mech Quaternius) — le plus coriace : salves longues, charge rapide, voit loin
+  boss4: { kind: 'brute', head: 0.8, boss: 'Garde du commandant', speed: 2.2, sight: 38, fov: 0.1, attackRange: 26, reaction: 0.55, fireRate: 1.9,
+    projSpeed: 16, damage: 12, spread: 0.028, volley: 6, chargeMin: 4, chargeMax: 18, chargeSpeed: 9.5, chargeTime: 2.0, chargeCool: 4, chargeDamage: 34,
+    anims: { walk: 'Walk', run: 'Run', attack: 'Shoot', idle: 'Idle' } },
 };
 // T44 : robots qui s'entretuent — un robot touché par un autre (d'un autre modèle) se retourne contre lui quelques secondes
 export const INFIGHT = { time: 6, mult: 1.5 };

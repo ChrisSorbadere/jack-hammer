@@ -45,3 +45,8 @@
 ## `renderer.info` ne compte que le dernier rendu (26/12)
 - T66 : le test T12c lisait `renderer.info.render.triangles` en fin d'image, donc les triangles de l'ARME en main (dernier rendu), jamais ceux
   du niveau. Il a échoué quand l'arme a changé. Pour mesurer le niveau : compter dans `onBeforeRender` de ses maillages.
+
+## Décalque sur un bloc plein au milieu d'une salle (26/12)
+- T19 : sur la face d'un conteneur ou d'un pilier, la rotation est celle du mur de la pièce qui la regarde : face sud du bloc = « mur nord »
+  de la pièce (rot 0), face est = « mur ouest » (π/2). Quatre affiches mal tournées ou posées entre deux cases ; le test « mur plein derrière,
+  espace devant » les a toutes trouvées : le lancer avant toute capture.

@@ -49,6 +49,13 @@ export const NOTES = {
     { kind: 'log', title: 'Journal d\'unité H-02 (hangars)', text: 'Un organique isolé a été signalé au centre-ville, puis dans le métro. Probabilité qu\'il atteigne le spatioport : 4 %. Mise à jour : 100 %. Mise à jour : il est derrière moi.', sign: 'H-02' },
     { kind: 'paper', title: 'Consigne affichée au vestiaire', text: 'Rappel : on ne monte pas dans les navettes pour « voir l\'intérieur ». Kevin est monté pour voir l\'intérieur mardi. Kevin est en orbite. Pensez à Kevin.', sign: 'Le chef d\'équipe' },
   ],
+  vaisseau: [
+    { kind: 'log', title: 'Journal d\'unité Q-07 (soute)', text: 'Inventaire du butin terrestre : 14 000 grille-pain, 3 voitures, 1 canapé, 212 bornes d\'arcade. Utilité : inconnue. Le commandant dit qu\'il faut « comprendre l\'adversaire ». J\'ai essayé le canapé. Je ne comprends toujours pas.', sign: 'Q-07' },
+    { kind: 'paper', title: 'Mot gratté sur un mur de cellule', text: 'Jour 4. Ils nous servent des croquettes pour chien, mais tièdes, et avec beaucoup de respect. Le robot du soir s\'excuse à chaque fois. Je crois qu\'il m\'aime bien. Je crois que je deviens fou.', sign: 'Paul, prisonnier' },
+    { kind: 'log', title: 'Journal d\'unité M-88 (machines)', text: 'Le réacteur tient à 97 %. Un organique a été vu dans le vaisseau. Consigne : ne pas paniquer. Exécution de la consigne : en cours. Exécution de la consigne : échec partiel.', sign: 'M-88' },
+    { kind: 'paper', title: 'Fiche de l\'infirmerie', text: 'Patient : moi. Diagnostic : enlevé par des robots pendant que je sortais les poubelles. Traitement : aucun. Ils ont pris les poubelles aussi. Elles sont dans la soute, rangées par couleur.', sign: 'Dr Morel, prisonnière' },
+    { kind: 'log', title: 'Journal du pont (archivé)', text: 'Message du commandant à toutes les unités : l\'organique au crâne rasé est à bord. Il ne doit pas atteindre la passerelle. Il ne doit pas atteindre la passerelle. Répéter jusqu\'à ce que ce soit vrai.', sign: 'Officier de quart' },
+  ],
 };
 
 // Mini-boss : il change de tactique à 2/3 puis à 1/3 de sa vie (phase 1, 2, 3)

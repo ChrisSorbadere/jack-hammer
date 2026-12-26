@@ -152,3 +152,12 @@ test('T17 — contremaître de la centrale (mini-boss du niveau 2) : brute lourd
   const b = make('boss2', 4, 7, { h: 4 });
   assert.ok(!b.shrinkMe(), 'il résiste au rayon réducteur');
 });
+
+test('T19 — garde du commandant (mini-boss du niveau 4) : brute lourde sur un mech, nommée, la plus coriace', () => {
+  assert.equal(TYPES.boss4.kind, 'brute');
+  assert.match(TYPES.boss4.boss, /\w/);
+  assert.equal(TYPES.boss4.anims.attack, 'Shoot');
+  assert.ok(TYPES.boss4.volley >= TYPES.boss2.volley && TYPES.boss4.sight > TYPES.bossMech.sight);
+  const b = make('boss4', 4, 7, { h: 3.5 });
+  assert.ok(!b.shrinkMe(), 'il résiste au rayon réducteur');
+});

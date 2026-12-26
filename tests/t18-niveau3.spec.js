@@ -86,11 +86,13 @@ test('T18 — niveau 3 : parcours complet de la solution', async () => {
     }
     assert.ok(await J(() => window.__jh.enemies.some(e => e.name === 'mech-de-combat' && e.dead)), 'mini-boss détruit');
     await opened('sas-navette');
-    // 7. sortie : dernier niveau de la campagne pour l'instant → victoire
+    // 7. sortie : bilan, puis le niveau 4 (T19)
     await tp(127, 9, 0, 0);
     await pg.keyboard.down('KeyW'); await pg.waitForTimeout(900); await pg.keyboard.up('KeyW');
-    await pg.waitForSelector('#victory:not([hidden])', { timeout: 5000 });
-    assert.match(await pg.textContent('#victory .tally'), /Secrets trouvés\s*\d+ \/ 7/);
+    await pg.waitForSelector('#summary:not([hidden])', { timeout: 5000 });
+    assert.match(await pg.textContent('#summary .tally'), /Secrets trouvés\s*\d+ \/ 7/);
+    await pg.click('#btn-continue');
+    await pg.waitForFunction(() => window.__jh.level?.def.id === 'vaisseau' && window.__jh.state === 'playing', null, { timeout: 60000 });
     assert.deepEqual(b.errors, []);
   } finally { await b.close(); }
 });
