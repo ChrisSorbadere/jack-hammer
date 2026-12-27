@@ -16,6 +16,16 @@ export function themeFor(def, name) {
   };
 }
 
+// T73 : les plafonds ne reçoivent que la couleur « sol » de la lumière d'ambiance ; trop sombre, elle les rend noirs.
+// On la rapproche de la couleur « ciel », et on relève les ambiances les plus faibles (dedans seulement ; moitié moins dans les salles inquiétantes, qui restent sombres).
+// k : réglage « Luminosité des intérieurs » du joueur (0 : comme avant, 1 : conseillé, 2 : au plus clair).
+export const LUMI = { part: 0.5, eerie: 0.6, full: 1.05, up: 0.7, key: 'jh-lumi' };
+export function brighten(theme, zone = {}, k = 1) {
+  if (!zone || zone.weather || ['out', 'toits'].includes(theme.ambience)) return theme;
+  const w = Math.max(0, Math.min(2, k)) * (zone.eerie ? LUMI.eerie : 1), [sky, ground, i] = theme.hemi;
+  return { ...theme, hemi: [sky, lerpColor(ground, sky, Math.min(1, LUMI.part * w)), i + Math.max(0, LUMI.full - i) * LUMI.up * w] };
+}
+
 export function zoneAt(lvl, x, z) {
   return cellAt(lvl, Math.floor(x / lvl.cell), Math.floor(z / lvl.cell)).zone ?? null;
 }

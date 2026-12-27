@@ -29,7 +29,7 @@ import { LightPool, asleep, Culler, bulbKind } from './sectors.js';
 import { buildMirrors } from './mirrors.js';
 import { findUsable, useProp, defaultUse } from './usables.js';
 import { glassKind, glassAt, fixtureTarget, lightTarget, inBlast, FIXTURES, propBreak, propTarget, PROP_CHIPS } from './breakables.js';
-import { themeFor, zoneAt, blend } from './zones.js';
+import { themeFor, zoneAt, blend, brighten, LUMI } from './zones.js';
 import { pickupMesh, buildGrenade, buildFixture, buildCharge, buildDetonator, buildMine, setReflets } from './pickupmesh.js';
 import { creerMarteau } from './marteau.js';
 import { creerArme } from './armes.js';
@@ -64,7 +64,7 @@ import { INTRO, BRIEFINGS, NOTES, PHASES } from './story.js';
 import { Rain, rainy, nextLightning, flashAt } from './weather.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.90.0';
+export const VERSION = '0.91.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -186,6 +186,10 @@ function torchFrame() {
   torch.target.updateMatrixWorld();
 }
 // Thème de la zone courante (brouillard, lumière d'ambiance) ; la distance de vue suit le brouillard
+// T73 : luminosité des intérieurs, réglable dans les options
+let lumi = 1;
+try { const v = parseFloat(localStorage.getItem(LUMI.key)); if (v >= 0 && v <= 2) lumi = v; } catch {}
+const themeIn = (def, zn) => brighten(themeFor(def, zn), def.zones?.[zn], lumi);
 function applyTheme(g) {
   const t = g.theme, { hemi, moon } = g.lights.userData;
   scene.fog.color.setHex(t.fog[0]); scene.fog.near = t.fog[1]; scene.fog.far = t.fog[2];
@@ -507,7 +511,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   placeLights(lights, { x: level.start.x, z: level.start.z });
   g.mirrors = buildMirrors(def.mirrors, (x, z) => groundAt(level, x, z, 0.01), quality >= 1 ? 512 : 256);
   group.add(g.mirrors.group);
-  g.theme = themeFor(def, zoneAt(level, level.start.x, level.start.z));
+  g.theme = themeIn(def, zoneAt(level, level.start.x, level.start.z));
   applyTheme(g);
   await Promise.all((def.barrels || []).map(async ({ x, z }) => {
     const m = await loadModel('assets/props/barrel1.json', 1.1, {});
@@ -1263,7 +1267,7 @@ async function loadSave(d) {
     showViewmodel(vmKey());
     refreshHud(); refreshKeys(); refreshJet();
     placeLights(G.lights, player);
-    G.theme = themeFor(G.def, zoneAt(G.level, player.x, player.z)); applyTheme(G);
+    G.theme = themeIn(G.def, zoneAt(G.level, player.x, player.z)); applyTheme(G);
   } finally { ui.loading.hidden = true; busy = false; }
   play();
   say('Partie chargée.');
@@ -2025,6 +2029,11 @@ function throwGrenade(power = 1) {
 }
 
 let controlsFrom = 'title';
+{                                                          // T73
+  const el = document.getElementById('lumi'), out = document.getElementById('lumi-out'), show = () => { el.value = lumi; out.textContent = Math.round(lumi * 100) + ' %'; };
+  el.addEventListener('input', () => { lumi = +el.value; show(); try { localStorage.setItem(LUMI.key, lumi); } catch {} });
+  show();
+}
 const controlsScreen = setupControlsScreen({ input, getPlayer: () => player, onBack: () => setState(controlsFrom) });
 for (const [id, from] of [['btn-keys', 'title'], ['btn-keys-pause', 'paused']])
   document.getElementById(id).addEventListener('click', () => { controlsFrom = from; controlsScreen.render(); setState('controls'); });
@@ -2389,7 +2398,7 @@ function frame(now) {
     G.mirrors.update(player, camera);
     const zn = zoneAt(G.level, player.x, player.z), zdef = G.def.zones?.[zn] ?? {}, dark = G.power.isOff(zn);
     if (zn !== G.zoneWas) { G.zoneWas = zn; if (zdef.eerie && !dark && !torchOn && state === 'playing') speak('dark'); }   // T67
-    G.theme = blend(G.theme, dark ? blackout(themeFor(G.def, zn)) : themeFor(G.def, zn), 1 - Math.exp(-dt * (dark ? 4 : 1.5)));
+    G.theme = blend(G.theme, dark ? blackout(themeFor(G.def, zn)) : themeIn(G.def, zn), 1 - Math.exp(-dt * (dark ? 4 : 1.5)));
     // T49 : lampes (grésillement, panne), lampe torche, sons inquiétants, écho
     lampsFrame(); torchFrame();
     const calm = state === 'playing' || state === 'paused';
@@ -2579,6 +2588,7 @@ if (TEST_MODE) {
   window.__jh.loadLevel = async def => { await loadLevel(def); play(); };
   window.__jh.texOffset = name => texCache.get(name + '1x1')?.offset.x ?? null;   // T41
   window.__jh.kill = name => { const e = G.enemies.find(e => e.name === name); if (e && e.hit(1e6) === 'kill') onKill(e, { by: 'test' }); };   // T40
+  window.__jh.setLumi = v => { lumi = v; };                                  // T73
   window.__jh.readNote = k => openNote(k);                                  // T69
   window.__jh.zoneAt = (x, z) => zoneAt(G.level, x, z);
   window.__jh.updateReady = () => newVersion();

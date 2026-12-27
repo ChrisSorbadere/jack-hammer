@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseLevel, cellAt } from '../js/level.js';
-import { themeFor, zoneAt, blend, lerpColor, DEFAULT_THEME } from '../js/zones.js';
+import { themeFor, zoneAt, blend, lerpColor, brighten, DEFAULT_THEME } from '../js/zones.js';
 
 const def = {
   cell: 2,
@@ -41,4 +41,17 @@ test('transition douce entre deux thèmes', () => {
   assert.equal(blend(a, b, 0.4).ambience, 'out', 'le son change à mi-chemin');
   assert.equal(blend(a, b, 0.6).ambience, null);
   assert.deepEqual(blend(a, b, 1), b);
+});
+
+test('T73 : plafonds éclaircis dedans, pas dehors ; réglage du joueur ; salles inquiétantes plus sombres', () => {
+  const lum = c => ((c >> 16) & 255) + ((c >> 8) & 255) + (c & 255);
+  const t = { fog: [0, 5, 40], hemi: [0xc0c0c0, 0x101010, 0.5], moon: 0, ambience: 'in' };
+  const a = brighten(t, {}, 1), e = brighten(t, { eerie: true }, 1), max = brighten(t, {}, 2);
+  assert.ok(lum(a.hemi[1]) > 3 * lum(t.hemi[1])); assert.ok(a.hemi[2] > 0.5);
+  assert.ok(lum(e.hemi[1]) < lum(a.hemi[1]) && lum(e.hemi[1]) > lum(t.hemi[1]));
+  assert.ok(lum(max.hemi[1]) > lum(a.hemi[1])); assert.equal(max.hemi[0], t.hemi[0]);
+  assert.deepEqual(brighten(t, {}, 0), t, 'à 0 : comme avant');
+  assert.equal(brighten({ ...t, ambience: 'out' }, {}, 1).hemi[1], 0x101010);
+  assert.equal(brighten(t, { weather: 'rain' }, 1).hemi[1], 0x101010);
+  assert.equal(t.hemi[1], 0x101010, 'le thème d\'origine ne change pas');
 });
