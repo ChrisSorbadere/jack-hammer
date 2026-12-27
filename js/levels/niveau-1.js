@@ -249,7 +249,7 @@ poster('aff_curfew2', X(4), 62, Math.PI); poster('aff_invasion', X(14), 62, Math
 poster('aff_voyage', 126, X(52), -Math.PI / 2);
 // Enseignes (néon et rétroéclairage : éclairées) et graffitis — images de Chris
 // 2e série d'enseignes (12/12, photos) : rapport largeur / hauteur 3,71 (supérette), 4,83 (café), 4,73 (métro)
-decals.push({ x: 18, z: 98, y: 3.2, w: 4.2, h: 1.13, rot: Math.PI, tex: 'ens_superette2.webp', lit: true });
+decals.push({ x: 18, z: 98, y: 3.2, w: 4.2, h: 1.13, rot: Math.PI, tex: 'ens_superette3.webp', lit: true });
 decals.push({ x: 48, z: 98, y: 3.3, w: 4.4, h: 0.91, rot: Math.PI, tex: 'ens_cafe2.webp' });
 decals.push({ x: 122, z: 98, y: 3.35, w: 4.2, h: 0.89, rot: Math.PI, tex: 'ens_metro2.webp', lit: true });
 decals.push({ x: 33, z: 80, y: 1.35, w: 3.5, h: 1.13, rot: 0, tex: 'graf_jack.webp' });

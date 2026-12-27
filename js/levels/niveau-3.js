@@ -152,7 +152,8 @@ const rows = grid.map(r => r.join(''));
 
 // --- Décalques (images de Chris, assets/decor) ---
 // murs : nord z = 2·j0 (rot 0), sud z = 2·(j1+1) (π), ouest x = 2·i0 (π/2), est x = 2·(i1+1) (-π/2)
-const RATIO = { aff_burger2: 0.599, aff_chat2: 0.766, aff_curfew2: 0.638, aff_curfew3: 0.766, aff_defense2: 0.766, aff_energie: 0.659,
+const RATIO = { aff_curfew: 0.448, aff_defense: 0.445, aff_volt: 0.443, aff_steel: 0.445, sp_lune: 0.641, sp_mars: 0.641, sp_saturne: 0.641, sp_europe: 0.641, sp_departs: 0.641, sp_bagages: 0.641, sp_casque: 0.641, sp_decollage: 0.641, sp_equipage: 0.641, sp_douane: 0.641, sp_hotel: 0.641, si_incendie: 0.641, si_secours: 0.641, si_machine: 0.641, si_gants: 0.641, sp_graf1: 3.012, sp_graf2: 1.152, sp_graf3: 3.012, sp_graf4: 1.152, sp_graf5: 3.012, sp_graf6: 1.152,
+  aff_burger2: 0.599, aff_chat2: 0.766, aff_curfew2: 0.638, aff_curfew3: 0.766, aff_defense2: 0.766, aff_energie: 0.659,
   aff_invasion: 0.656, aff_resistance: 0.667, aff_securite: 0.656, aff_solidarite: 0.661, aff_spatial: 0.664, aff_steel2: 0.635, aff_steel3: 0.764,
   aff_ville: 0.661, aff_volt2: 0.635, aff_volt3: 0.762, aff_voyage: 0.664, aff_vr: 0.661,
   graf_jack: 3.094, graf_jack2: 1.16, graf_robots: 3.141, graf_robots2: 1.23,
@@ -171,16 +172,16 @@ const flat = (tex, x, z, rot, y, h) => decals.push({ x, z, y, w: +(h * RATIO[tex
 const [Nw, Sw, Ww, Ew] = [0, Math.PI, Math.PI / 2, -Math.PI / 2];
 
 // Hangar A (x 6-38, z 86-114, 10 m sous plafond) et hangar B (x 44-78, z 86-112)
-flat('aff_spatial', 6, 92, Ww, 2.2, 2.4); flat('aff_voyage', 6, 108, Ww, 2.2, 2.4); flat('graf_robots', 22, 114, Sw, 1.6, 1.4);
+flat('aff_spatial', 6, 92, Ww, 2.2, 2.4); flat('sp_lune', 6, 108, Ww, 2.2, 2.4); flat('sp_graf1', 22, 114, Sw, 1.6, 1.4);
 flat('aff_defense2', 32, 114, Sw, 2.0, 2.0); deco('int_exit', 14, 114, Sw, 3.0, 0.5); deco('pos_evacuation', 38, 90, Ew, 1.8, 0.9);
-deco('int_extincteur', 38, 108, Ew, 0.8, 0.6); flat('aff_invasion', 30, 86, Nw, 2.4, 2.2);
-flat('aff_steel3', 50, 112, Sw, 2.0, 2.0); flat('graf_jack', 68, 112, Sw, 1.5, 1.2); deco('pos_securite', 44, 92, Ww, 1.7, 1.0);
-deco('int_extincteur', 44, 108, Ww, 0.8, 0.6); flat('aff_energie', 48, 86, Nw, 2.2, 2.0); deco('int_aeration', 70, 86, Nw, 6.0, 1.0);
+deco('int_extincteur', 38, 108, Ew, 0.8, 0.6); flat('sp_decollage', 30, 86, Nw, 2.4, 2.2);
+flat('aff_volt', 50, 112, Sw, 2.0, 2.0); flat('graf_jack', 68, 112, Sw, 1.5, 1.2); deco('pos_securite', 44, 92, Ww, 1.7, 1.0);
+deco('int_extincteur', 44, 108, Ww, 0.8, 0.6); flat('sp_departs', 48, 86, Nw, 2.2, 2.0); deco('int_aeration', 70, 86, Nw, 6.0, 1.0);
 // passerelle de la grue (x 74-78, z 88-112)
 deco('int_armoire', 78, 102, Ew, 1.1, 1.3); deco('pos_success', 78, 92, Ew, 1.7, 0.9);
 // couloir de service (x 6-78, z 80-84), vers le portail (x 72-78, z 64-80)
-deco('pos_evacuation', 30, 80, Nw, 1.7, 0.6); flat('aff_curfew3', 48, 84, Sw, 1.6, 1.4); deco('int_exit', 72, 72, Ww, 2.9, 0.4);
-deco('int_extincteur', 78, 74, Ew, 0.8, 0.6); flat('graf_robots2', 58, 80, Nw, 1.4, 1.2);
+deco('si_secours', 30, 80, Nw, 1.7, 0.6); flat('aff_defense', 48, 84, Sw, 1.6, 1.4); deco('int_exit', 72, 72, Ww, 2.9, 0.4);
+deco('int_extincteur', 78, 74, Ew, 0.8, 0.6); flat('sp_graf2', 58, 80, Nw, 1.4, 1.2);
 // atelier (x 6-22, z 66-78)
 deco('tab_planning', 14, 66, Nw, 1.8, 0.9); deco('pos_anatomie', 6, 72, Ww, 1.7, 1.0); deco('int_armoire', 22, 70, Ew, 1.1, 1.3);
 // bar des pilotes (x 26-40, z 66-78)
@@ -194,12 +195,12 @@ deco('pos_calendrier', 54, 74, Ww, 1.6, 0.8); deco('int_radiateur', 70, 70, Ew, 
 deco('pos_film', 62, 118, Sw, 1.5, 0.9);
 
 // Terminal — hall (x 26-90, z 26-60, 9 m sous plafond)
-flat('aff_spatial', 40, 26, Nw, 3.0, 2.6); flat('aff_voyage', 54, 26, Nw, 3.0, 2.6); flat('aff_vr', 80, 26, Nw, 3.0, 2.4);
-flat('aff_curfew2', 46, 60, Sw, 2.0, 2.0); flat('aff_resistance', 58, 60, Sw, 2.0, 2.0); flat('graf_jack2', 66, 60, Sw, 1.5, 1.4);
+flat('sp_saturne', 40, 26, Nw, 3.0, 2.6); flat('sp_mars', 54, 26, Nw, 3.0, 2.6); flat('aff_vr', 80, 26, Nw, 3.0, 2.4);
+flat('aff_curfew', 46, 60, Sw, 2.0, 2.0); flat('sp_douane', 58, 60, Sw, 2.0, 2.0); flat('sp_graf6', 66, 60, Sw, 1.5, 1.4);
 flat('aff_securite', 26, 36, Ww, 2.0, 2.0); flat('aff_ville', 26, 44, Ww, 2.0, 2.0);
 deco('horloge', 60, 26, Nw, 5.5, 1.4); deco('int_guichet', 90, 32, Ew, 1.6, 1.8); deco('int_exit', 92, 43, Ew, 3.6, 0.5); deco('int_extincteur', 72, 61, Ww, 0.8, 0.6);
 deco('pos_carte', 90, 54, Ew, 1.8, 1.4);
-flat('aff_solidarite', 62, 43, Ww, 2.2, 2.0); flat('aff_volt2', 54, 43, Ew, 2.2, 2.0); deco('int_ecran', 58, 40, Sw, 2.6, 1.2); deco('pos_voyage', 58, 46, Nw, 1.7, 1.0);   // îlot deco('int_extincteur', 26, 56, Ww, 0.8, 0.6);
+flat('aff_solidarite', 62, 43, Ww, 2.2, 2.0); flat('aff_volt2', 54, 43, Ew, 2.2, 2.0); deco('int_ecran', 58, 40, Sw, 2.6, 1.2); deco('pos_groupe', 58, 46, Nw, 1.7, 1.0);   // îlot deco('int_extincteur', 26, 56, Ww, 0.8, 0.6);
 // restaurant (x 26-46, z 6-22) et cuisine (x 48-58, z 6-18)
 deco('pos_menu', 30, 6, Nw, 1.7, 1.0); deco('tab_photo_ville', 26, 12, Ww, 1.7, 0.9); deco('tab_pont', 46, 14, Ew, 1.8, 0.7);
 deco('horloge_bois', 40, 6, Nw, 2.3, 0.5);
@@ -212,20 +213,20 @@ deco('mag_journaux', 7.4, 42, Nw, 1.0, 1.9); deco('mag_chips', 14, 42, Nw, 1.0, 
 deco('mag_frigo_boissons', 6, 52, Ww, 0.95, 1.85); deco('mag_promos', 16, 58, Sw, 2.5, 0.6);
 deco('mag_rayon_pille', 10, 34, Nw, 1.0, 1.9); deco('pos_groupe', 20, 34, Nw, 1.5, 0.8);
 // pied de la tour (x 6-22, z 22-30), vigie (x 10-22, z 4-18, sol 12 m), armurerie (x 4-8, z 4-14)
-deco('pos_securite', 19, 22, Nw, 1.6, 0.9); deco('int_exit', 6, 26, Ww, 2.6, 0.35);
+deco('si_machine', 19, 22, Nw, 1.6, 0.9); deco('int_exit', 6, 26, Ww, 2.6, 0.35);
 deco('int_ecran', 13.5, 4, Nw, 1.9, 0.8); deco('tab_tableau_blanc', 22, 10, Ew, 1.7, 0.9); deco('int_hublot', 22, 15, Ew, 1.6, 0.9);
 deco('pos_carte', 10, 15.5, Ww, 1.7, 1.0);
 deco('int_armoire', 4, 8, Ww, 1.1, 1.3);
 
 // Entrepôts — couloir des bagages (x 80-86, z 60-72), entrepôt (x 82-126, z 72-102), mezzanine (x 82-94, z 92-102)
 deco('int_exit', 86, 64, Ew, 2.3, 0.35);
-flat('aff_steel2', 100, 72, Nw, 2.2, 2.0); flat('graf_robots', 112, 102, Sw, 1.4, 1.2); flat('aff_volt3', 126, 82, Ew, 2.0, 2.0);
-deco('pos_securite', 126, 90, Ew, 1.7, 1.0); deco('int_extincteur', 82, 76, Ww, 0.8, 0.6); deco('pos_evacuation', 120, 102, Sw, 1.8, 0.8);
+flat('aff_steel2', 100, 72, Nw, 2.2, 2.0); flat('sp_graf3', 112, 102, Sw, 1.4, 1.2); flat('aff_steel', 126, 82, Ew, 2.0, 2.0);
+deco('si_gants', 126, 90, Ew, 1.7, 1.0); deco('int_extincteur', 82, 76, Ww, 0.8, 0.6); deco('pos_evacuation', 120, 102, Sw, 1.8, 0.8);
 deco('tab_planning', 82, 96, Ww, 1.8, 0.9);
 deco('mag_conserves', 98, 80, Sw, 1.0, 1.9); deco('mag_rayon_pille', 101.2, 80, Sw, 1.0, 1.9); deco('mag_chips', 104, 82, Nw, 1.0, 1.9);
 deco('mag_conserves', 108, 88, Sw, 1.0, 1.9); deco('mag_rayon_pille', 114, 90, Nw, 1.0, 1.9);   // faces des rayonnages
 // bureau des douanes (x 128-142, z 72-86)
-deco('tab_liege', 135, 72, Nw, 1.7, 0.8); deco('pos_securite', 142, 84.6, Ew, 1.6, 0.9); deco('horloge', 132, 86, Sw, 2.4, 0.45);
+deco('tab_liege', 135, 72, Nw, 1.7, 0.8); deco('si_incendie', 142, 84.6, Ew, 1.6, 0.9); deco('horloge', 132, 86, Sw, 2.4, 0.45);
 // salle des saisies (x 148-156, z 72-86)
 deco('tab_portrait_homme', 152, 72, Nw, 1.6, 1.0); deco('tap_kilim', 156, 80, Ew, 1.6, 0.7);
 // chambre froide (x 128-150, z 92-112)
@@ -236,14 +237,14 @@ deco('tab_foret', 100, 116, Sw, 1.7, 0.8); deco('pos_arcade', 92, 111, Ww, 1.6, 
 // Quais — passerelle (x 94-114, z 40-46), salle d'embarquement (x 114-134, z 34-54), salon VIP (x 114-126, z 56-62),
 // dépôt de carburant (x 136-156, z 34-60), pas de tir (x 98-156, z 8-30)
 deco('pos_voyage', 104, 40, Nw, 1.7, 0.9); deco('int_hublot', 100, 46, Sw, 1.6, 0.9); deco('int_hublot', 108, 46, Sw, 1.6, 0.9);
-flat('aff_spatial', 118, 34, Nw, 2.4, 2.0); flat('aff_voyage', 128, 34, Nw, 2.4, 2.0); deco('int_guichet', 134, 48, Ew, 1.6, 1.6);
-deco('int_ecran', 114, 38, Ww, 2.4, 0.8); deco('horloge', 132, 54, Sw, 3.0, 0.6); flat('aff_curfew3', 124, 54, Sw, 1.8, 1.6);
+flat('sp_hotel', 118, 34, Nw, 2.4, 2.0); flat('sp_europe', 128, 34, Nw, 2.4, 2.0); deco('int_guichet', 134, 48, Ew, 1.6, 1.6);
+deco('int_ecran', 114, 38, Ww, 2.4, 0.8); deco('horloge', 132, 54, Sw, 3.0, 0.6); flat('sp_casque', 124, 54, Sw, 1.8, 1.6);
 deco('tab_abstrait2', 123, 56, Nw, 1.6, 0.9); deco('tab_montagne', 126, 59, Ew, 1.6, 0.8);
-deco('pos_securite', 156, 46, Ew, 1.8, 1.0); deco('pos_evacuation', 146, 34, Nw, 2.2, 0.9); flat('aff_energie', 140, 60, Sw, 2.2, 2.0);
-flat('aff_invasion', 104, 8, Nw, 4.0, 3.0); flat('aff_defense2', 140, 8, Nw, 4.0, 3.0); flat('graf_robots2', 98, 20, Ww, 1.6, 1.4);
-flat('aff_steel3', 110, 30, Sw, 3.0, 2.4); flat('graf_jack', 140, 30, Sw, 1.8, 1.4); deco('int_exit', 127, 8, Nw, 3.6, 0.5);
-deco('pos_securite', 156, 22, Ew, 4.6, 1.0);
-deco('pos_securite', 151, 8, Nw, 1.7, 0.9); deco('int_hublot', 125, 2, Nw, 1.6, 0.8); deco('pos_voyage', 130, 2, Nw, 1.5, 0.8);   // poste de tir, sas
+deco('si_machine', 156, 46, Ew, 1.8, 1.0); deco('si_secours', 146, 34, Nw, 2.2, 0.9); flat('aff_energie', 140, 60, Sw, 2.2, 2.0);
+flat('sp_bagages', 104, 8, Nw, 4.0, 3.0); flat('sp_equipage', 140, 8, Nw, 4.0, 3.0); flat('sp_graf4', 98, 20, Ww, 1.6, 1.4);
+flat('aff_burger2', 110, 30, Sw, 3.0, 2.4); flat('sp_graf5', 140, 30, Sw, 1.8, 1.4); deco('int_exit', 127, 8, Nw, 3.6, 0.5);
+deco('si_gants', 156, 22, Ew, 4.6, 1.0);
+deco('si_incendie', 151, 8, Nw, 1.7, 0.9); deco('int_hublot', 125, 2, Nw, 1.6, 0.8); deco('pos_concert', 130, 2, Nw, 1.5, 0.8);   // poste de tir, sas
 
 // --- Robots ---
 const quad = (name, i, j, rot, enemy, extra = {}) => [name, 'assets/scifi/quadshell.json', enemy.type === 'crawler' ? 0.7 : 1.5, X(i), X(j), rot, 0.7,

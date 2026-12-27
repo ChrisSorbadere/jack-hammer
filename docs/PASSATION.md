@@ -10,7 +10,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 - **26/12 — T67 (v0.85.0)** : 44 répliques de plus branchées. Pour T20 : `startVoice: 'bossStart'` et `final: true` (voir PLAN.md).
 - **Meubles construits par code** : essai d'un frigo et d'un comptoir validé par Chris (https://claude.ai/artifact/73uxJrkJAdvYyP3wnWxYpa, code dans meubles.js) ;
   à intégrer dans une version séparée, si la fluidité mesurée par Chris sur l'iMac le permet. Ensuite, par petits lots : distributeurs, sièges et tables, sanitaires, une voiture.
-- **27/12 — audit externe reçu** : T68 à T78 faits (voir PLAN.md) ; reste le décor des niveaux 1 à 3 et la taille des pièces. Le fichier de détails contient des spoilers.
+- **27/12 — audit externe reçu** : T68 à T79 faits (voir PLAN.md) ; reste la taille des pièces (niveaux 1 à 4). Le fichier de détails contient des spoilers.
 
 ### Les armes (T65, T66)
 - Méthode validée par Chris sur le marteau-piqueur : modèle construit par code d'après une image, matériaux Standard avec reflets

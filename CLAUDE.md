@@ -35,6 +35,8 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
     avec des repères (piliers, machines, niveaux de sol), jamais quatre meubles au bord d'une salle vide ;
   - chaque niveau a sa forme de lampe (`lamp` : dalle, tube, disque, bande — LAMPES dans js/habillage.js, en ajouter une), ses portes (`doorLook: { tex, color }`)
     et une famille de murs qui n'est pas celle des autres ; `habillage: '<nom>'` remplace d'un coup textures et images d'un lieu (HABILLAGES, js/habillage.js) ;
+  - affiches et graffitis : jamais deux fois la même image dans un niveau, ni celles d'un autre niveau (tests/affiches.test.js) ; en dessiner de
+    nouvelles avec tools/make-affiches.py (métro mt_*, spatioport sp_*, consignes de travail si_*) ; leur texte ne dévoile rien du plan ;
   - à bord du vaisseau (niveau 4 et boss T20) : habillage 'vaisseau' et textures coque_* (panneaux clairs, tools/make-coque.py) ;
   - T20 (boss) : `startVoice: 'bossStart'`, `final: true` dans le niveau et sur le type du boss (répliques et écran de victoire).
 - Contenu attendu dans chaque niveau (demande de Chris, 01/12/2026) : au moins 5 ou 6 secrets VARIÉS (murs coulissants, faux murs
@@ -65,7 +67,7 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   Meubles à portes (T27) : tout modèle avec des pièces « door… » (frigos, placards) s'ouvre avec E ; poubelles, cartons, bennes se fouillent (T23).
   Décor : `decals` (fenêtres, vitrines, affiches : images dans assets/decor, plaquées sur un mur plein, voir tests/niveau1.test.js) ;
   images de façade (rapports largeur/hauteur : WIN_ASPECT, SHOP, POSTER_ASPECT dans niveau-1.js) : 2e série du 12/12 (shop_*2, vitrine_*2, graf_*2,
-  ens_metro2 / ens_cafe2 / ens_superette2, aff_*2 et aff_*3, fenêtres w_cracked, w_burnt, w_curtain, w_*2, bureaux w3_*, brique w4_*) — à utiliser dans les niveaux suivants ;
+  ens_metro2 / ens_cafe2 / ens_superette3, aff_*2 et aff_*3, fenêtres w_cracked, w_burnt, w_curtain, w_*2, bureaux w3_*, brique w4_*) — à utiliser dans les niveaux suivants ;
   intérieurs de commerces et de bars (12/12) : `mag_*` et `miroir_bar` avec deco() (laverie, électronique, boulangerie, supérette, café, pharmacie,
   bar, versions saccagées mag_*_pille) — un commerce ou un bar d'un niveau en reçoit ; rayonnages posés au sol (y = h/2), le reste au mur ;
   décoration intérieure : `inner: true` (tableaux tab_*, tapisseries tap_*, posters pos_*, int_* : hublot, guichet, aération, extincteur, EXIT…,
