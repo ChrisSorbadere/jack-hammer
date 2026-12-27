@@ -32,6 +32,7 @@ export function snapshot(g) {
     automap: g.automap?.save(),
     style: g.style?.save(),
     power: g.power?.save(),                                                                              // T49 : pannes de courant                                                                              // T43 : points de style du niveau
+    carry: g.carry ?? null,                                                                               // T68 : équipement de l'entrée du niveau
     returnAfter: g.returnAfter ?? null,                                                                   // T41 : après un niveau secret
     arenas: g.arenas?.save(),                                                                            // T40                                                                          // T39
     // T34 : charges et mines posées
@@ -90,6 +91,16 @@ export function restore(g, d, hooks = {}) {
   for (const [kind, list] of Object.entries(d.broken ?? {})) for (const k of list) hooks.broken?.(kind, k);
   for (const b of g.barrels) if (d.barrels.includes(b.x + ',' + b.z)) { b.dead = true; if (b.obj) b.obj.visible = false; }
   g.time = d.time; g.kills = d.kills; g.difficulty = d.difficulty;
+}
+
+// T68 : équipement à l'entrée du niveau, pour « Recommencer ». Une sauvegarde d'avant la v0.86.0 ne le contient pas :
+// hors du premier niveau, on garde alors les armes de la sauvegarde plutôt que de tout perdre.
+export function carryOf(d, first = 'centre-ville') {
+  if (d.carry !== undefined) return d.carry;
+  if (d.level === first) return null;
+  const w = d.weapons, p = d.player;
+  return { health: 100, armor: d.stats.armor, owned: [...w.owned], ammo: { ...w.ammo }, current: w.current, grenades: w.grenades, upgrades: [...(w.upgrades ?? [])],
+    jetpack: { owned: p.jetpack.owned, fuel: p.jetpack.fuel }, items: p.items ?? {}, returnAfter: d.returnAfter ?? null };
 }
 
 export class SaveSlots {

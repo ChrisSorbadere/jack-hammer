@@ -51,7 +51,7 @@ import { summary, formatTime } from './summary.js';
 import { MEDALS, bonusDone, available, earned, record, loadRecords, saveRecords } from './medals.js';
 import { resolveTexture, textureMode } from './textures.js';
 const TEX_MODE = textureMode();
-import { snapshot, restore, SaveSlots } from './save.js';
+import { snapshot, restore, carryOf, SaveSlots } from './save.js';
 import { difficulty, keepEnemy, enemyHealth } from './difficulty.js';
 // premier niveau : celui de la campagne ; en test automatique, la rue d'essai (ou ?level=id)
 const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ?? '') ?? (new URLSearchParams(location.search).has('test') ? levelById('rue-essai') : null) ?? levelById(CAMPAIGN[0]);
@@ -61,7 +61,7 @@ import { INTRO, BRIEFINGS, NOTES, PHASES } from './story.js';
 import { Rain, rainy, nextLightning, flashAt } from './weather.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.85.0';
+export const VERSION = '0.86.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -635,6 +635,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
     player.jetpack = { owned: carry.jetpack.owned, active: false, fuel: carry.jetpack.fuel };
     player.items.load(carry.items);
   }
+  g.carry = carry && structuredClone(carry);           // T68 : équipement de l'entrée, pour « Recommencer le niveau »
   g.total = g.enemies.length;
   showViewmodel(vmKey());
   deathT = -1; recoil = 0; kickT = -1; shake = 0; punch = 0; punchYaw = 0; throwT = -1;
@@ -852,14 +853,16 @@ function play() {
   if (!TEST_MODE) input.lock();
 }
 let busy = false;
+// T68 : « Nouvelle partie » (fromNew) repart du premier niveau ; « Recommencer » reprend le niveau en cours, avec l'équipement de l'entrée
 async function startLevel(diff = G?.difficulty ?? 'normal', fromNew = false) {
   if (busy) return;
   const go = () => { play(); speak(startEvent(G.def)); brief(G.def); announceGoal(); };
+  const def = fromNew ? LEVEL_DEF : G?.def ?? LEVEL_DEF, carry = fromNew ? null : G?.carry ?? null;
   const intro = fromNew && (!TEST_MODE || new URLSearchParams(location.search).has('intro')) && (LEVEL_DEF.id ?? null) === CAMPAIGN[0];
-  if (G?.fresh && G.difficulty === diff) { G.fresh = false; if (intro) runIntro(go); else go(); return; }   // niveau déjà prêt et jamais joué
+  if (G?.fresh && G.def === def && !G.carry && G.difficulty === diff) { G.fresh = false; if (intro) runIntro(go); else go(); return; }   // niveau déjà prêt et jamais joué
   busy = true;
   ui.loading.hidden = false;
-  try { await loadLevel(LEVEL_DEF, diff); } finally { ui.loading.hidden = true; busy = false; }
+  try { await loadLevel(def, diff, carry); } finally { ui.loading.hidden = true; busy = false; }
   if (intro) runIntro(go); else go();
 }
 // T63 : briefing du niveau (quelques secondes, sans rien dévoiler)
@@ -1193,6 +1196,7 @@ async function loadSave(d) {
       broken: (kind, k) => breakThing(kind, k, true),
     });
     G.time = d.time; G.kills = d.kills; G.difficulty = d.difficulty;
+    G.returnAfter = d.returnAfter ?? null; G.carry = carryOf(d);        // T68 (restore travaille sur une copie de G)
     G.bonusDone = bonusDone(G.def.bonus, G);
     for (const e of G.enemies) if (!e.dead && !e.hidden) e.syncBox(G.level);
     G.fresh = false;
@@ -2510,6 +2514,8 @@ if (TEST_MODE) {
   window.__jh.loadLevel = async def => { await loadLevel(def); play(); };
   window.__jh.texOffset = name => texCache.get(name + '1x1')?.offset.x ?? null;   // T41
   window.__jh.kill = name => { const e = G.enemies.find(e => e.name === name); if (e && e.hit(1e6) === 'kill') onKill(e, { by: 'test' }); };   // T40
+  window.__jh.finish = (secret = null) => { G.secretExit = secret; finishLevel(); };                    // T68
+  Object.defineProperty(window.__jh, 'returnAfter', { get: () => G.returnAfter });
   window.__jh.lightsOn = () => G.lights.userData.pool.filter(l => l.intensity > 0).length;
 }
 

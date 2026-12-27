@@ -5,7 +5,7 @@ import { World } from '../js/world.js';
 import { Weapons } from '../js/weapons.js';
 import { Triggers } from '../js/triggers.js';
 import { newStats } from '../js/stats.js';
-import { snapshot, restore, SaveSlots } from '../js/save.js';
+import { snapshot, restore, SaveSlots, carryOf } from '../js/save.js';
 
 const def = {
   id: 'essai', name: 'Essai', cell: 2,
@@ -115,4 +115,13 @@ test('T34 — charges et mines posées sauvegardées, détonateur en main', asyn
   assert.equal(h.charges.list.length, 1); assert.equal(h.charges.list[0].t, Infinity);
   assert.deepEqual([h.mines.list[0].len, h.mines.list[0].fuse], [3, -1]);
   assert.ok(h.weapons.detonator);
+});
+
+test('T68 : équipement de l\'entrée — lu dans la sauvegarde, déduit des anciennes', () => {
+  const vieux = { level: 'metro', stats: { health: 4, armor: 10 }, weapons: { owned: ['shotgun', 'machinegun'], ammo: { machinegun: 9 }, current: 'machinegun', grenades: 1 }, player: { jetpack: { owned: true, fuel: 50 } } };
+  const c = carryOf(vieux);
+  assert.deepEqual(c.owned, ['shotgun', 'machinegun']); assert.equal(c.health, 100);
+  assert.equal(carryOf({ ...vieux, level: 'centre-ville' }), null, 'premier niveau : équipement de base');
+  assert.equal(carryOf({ ...vieux, carry: null }), null);
+  assert.deepEqual(carryOf({ ...vieux, carry: { health: 30 } }), { health: 30 });
 });
