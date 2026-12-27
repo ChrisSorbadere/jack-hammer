@@ -1,4 +1,4 @@
-# Passation — Jack Hammer (état au 26/12/2026, v0.88.0)
+# Passation — Jack Hammer (état au 26/12/2026, v0.92.0)
 
 Document pour reprendre le travail dans une **nouvelle conversation**, sans relire tout l'historique.
 À lire après CLAUDE.md (règles) ; le détail est dans PLAN.md (tâches et « Écarts »), PIEGES.md (erreurs à ne pas refaire)
@@ -10,7 +10,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 - **26/12 — T67 (v0.85.0)** : 44 répliques de plus branchées. Pour T20 : `startVoice: 'bossStart'` et `final: true` (voir PLAN.md).
 - **Meubles construits par code** : essai d'un frigo et d'un comptoir validé par Chris (https://claude.ai/artifact/73uxJrkJAdvYyP3wnWxYpa, code dans meubles.js) ;
   à intégrer dans une version séparée, si la fluidité mesurée par Chris sur l'iMac le permet. Ensuite, par petits lots : distributeurs, sièges et tables, sanitaires, une voiture.
-- **27/12 — audit externe reçu** : trois premiers défauts corrigés (T68 à T70, voir PLAN.md) ; ordre du reste à valider par Chris. Le fichier de détails contient des spoilers.
+- **27/12 — audit externe reçu** : T68 à T74 faits (voir PLAN.md) ; restent l'intro, la barre d'état et le décor. Le fichier de détails contient des spoilers.
 
 ### Les armes (T65, T66)
 - Méthode validée par Chris sur le marteau-piqueur : modèle construit par code d'après une image, matériaux Standard avec reflets

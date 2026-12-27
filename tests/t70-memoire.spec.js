@@ -27,12 +27,13 @@ test('T70 — la mémoire graphique ne s\'accumule plus d\'un niveau à l\'autre
       return { mo: [...window.__tex.values()].reduce((a, x) => a + x, 0) / 1048576, geo: j.renderer.info.memory.geometries };
     }, id);
     const un = await visite('centre-ville'), r = {};
+    assert.ok(un.mo < 400, 'T74, niveau 1 : ' + Math.round(un.mo) + ' Mo');
     await pg.screenshot({ path: 'tests/out-t70-avant.png' });
     for (const id of ['metro', 'spatioport', 'vaisseau']) r[id] = await visite(id);
     const retour = await visite('centre-ville');
     await pg.screenshot({ path: 'tests/out-t70-apres.png' });
     console.log('Mo de textures :', JSON.stringify({ 'centre-ville': Math.round(un.mo), ...Object.fromEntries(Object.entries(r).map(([k, v]) => [k, Math.round(v.mo)])), retour: Math.round(retour.mo) }));
-    for (const [id, v] of Object.entries(r)) assert.ok(v.mo < 512, id + ' : ' + Math.round(v.mo) + ' Mo');
+    for (const [id, v] of Object.entries(r)) assert.ok(v.mo < 400, id + ' : ' + Math.round(v.mo) + ' Mo');
     assert.ok(Math.abs(retour.mo - un.mo) < un.mo * 0.05, `retour au niveau 1 : ${un.mo} puis ${retour.mo} Mo`);
     assert.ok(retour.geo < un.geo * 1.1, `géométries : ${un.geo} puis ${retour.geo}`);
     assert.deepEqual(b.errors, []);

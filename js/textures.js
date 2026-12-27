@@ -22,6 +22,16 @@ export function resolveTexture(name, mode) {
   return { url: 'assets/urban/Textures/' + name, repeatY: 1 };
 }
 
+// T74 : images trop fines pour ce qu'on en voit → envoyées à la carte en demi-taille (quatre fois moins de mémoire).
+// Décor mural : au-dessus de 3 m, ou plus de 800 points par mètre ; plafonds : plus de 400 ; sols : plus de 800.
+// size(tex) : hauteur en points si connue (512 pour les images de décor). Une image utilisée aussi de près et en grand reste entière.
+export const FINE = { high: 3, wall: 800, ceil: 400, px: 512 };
+export function halfDecor(decals = [], flats = []) {
+  const keep = new Set(), all = new Set();
+  for (const d of decals) { all.add(d.tex); if (d.y - d.h / 2 < FINE.high && FINE.px / Math.max(d.w, d.h) < FINE.wall) keep.add(d.tex); }
+  for (const f of flats) { all.add(f.tex); if (FINE.px / Math.max(f.w, f.h) < (f.on === 'ceil' ? FINE.ceil : FINE.wall)) keep.add(f.tex); }
+  return new Set([...all].filter(t => !keep.has(t)));
+}
 // Portes et plateaux d'ascenseur en mode réaliste (la grille à barreaux garde son image transparente)
 export const WORLD_REAL = { door: 'wooden_garage_door', red: 'painted_metal_shutter', lift: 'metal_grate_rusty' };
 

@@ -49,7 +49,7 @@ import { newStats, applyDamage } from './stats.js';
 import { CAMPAIGN, levelById, nextLevel, followUp } from './levels/index.js';
 import { summary, formatTime } from './summary.js';
 import { MEDALS, bonusDone, available, earned, record, loadRecords, saveRecords } from './medals.js';
-import { resolveTexture, textureMode } from './textures.js';
+import { resolveTexture, textureMode, REAL, halfDecor } from './textures.js';
 const TEX_MODE = textureMode();
 import { AIDES, Aides } from './aides.js';
 import { HitMarks } from './repere.js';
@@ -64,7 +64,7 @@ import { INTRO, BRIEFINGS, NOTES, PHASES } from './story.js';
 import { Rain, rainy, nextLightning, flashAt } from './weather.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.91.0';
+export const VERSION = '0.92.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -119,16 +119,29 @@ function crackedTexture(base) {
   return t;
 }
 // décalques (fenêtres, vitrines, affiches) : assets/decor/<nom>
+// T74 : la même image en demi-taille (dessinée une fois sur un canevas, sans nouveau fichier à télécharger)
+function halfTexture(url) {
+  const cv = document.createElement('canvas'), t = new THREE.CanvasTexture(cv), img = new Image();
+  cv.width = cv.height = 4;
+  img.onload = () => {
+    t.dispose(); cv.width = Math.max(1, img.width >> 1); cv.height = Math.max(1, img.height >> 1);
+    const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, cv.width, cv.height); t.needsUpdate = true;
+  };
+  img.src = url;
+  return t;
+}
+let halves = new Set();                                    // images de décor en demi-taille dans le niveau qui se charge
 function decorTex(name) {
-  const key = 'decor:' + name;
+  const half = halves.has(name), key = 'decor:' + name + (half ? ':demi' : '');
   if (texCache.has(key)) return texCache.get(key);
-  const t = texLoader.load('assets/decor/' + name);
+  const t = half ? halfTexture('assets/decor/' + name) : texLoader.load('assets/decor/' + name);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = renderer.capabilities.getMaxAnisotropy();
   texCache.set(key, t);
   return t;
 }
 function tex(name, rx = 1, ry = 1) {
+  if (TEX_MODE === 'real' && REAL[name]) name = REAL[name] + '.jpg';           // T74 : une image, un seul exemplaire, quel que soit son nom
   const key = name + rx + 'x' + ry;
   if (texCache.has(key)) return texCache.get(key);
   const res = resolveTexture(name.startsWith('crack:') ? name.slice(6) : name, TEX_MODE);
@@ -480,6 +493,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   const group = new THREE.Group();
   const levelMesh = buildLevelMesh(level, name => tex(name));
   const lights = buildLights(level);
+  halves = halfDecor(def.decals, def.flats);
   const decalGroup = buildDecals(def.decals, level.cell, decorTex, (x, z) => groundAt(level, x, z, 0.01));
   const flatGroup = buildFlats(def.flats, level.cell, decorTex, (x, z) => {   // T60 : images au sol et au plafond
     const c = cellAt(level, Math.floor(x / level.cell), Math.floor(z / level.cell));

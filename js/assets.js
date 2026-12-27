@@ -65,12 +65,28 @@ function carMaterials(m) {
 const loader = new GLTFLoader();
 const cache = new Map();
 
+// T74 : les modèles d'un même kit partagent un fichier d'image, mais le chargeur en refait une texture par modèle (jusqu'à cinq
+// fois 1024 × 1024 sur la carte) : une seule est gardée par fichier.
+const shared = new Map();
+function shareTextures(gltf) {
+  const { json, associations, options } = gltf.parser, mats = new Set();
+  gltf.scene.traverse(o => { for (const m of [].concat(o.material ?? [])) mats.add(m); });
+  for (const m of mats) for (const k of ['map', 'emissiveMap', 'normalMap']) {
+    const t = m[k], ti = t && associations.get(t)?.textures, uri = ti != null && json.images?.[json.textures[ti].source]?.uri;
+    if (!uri || uri.startsWith('data:')) continue;          // image embarquée : propre à ce modèle
+    const key = [new URL((options.path ?? '') + uri, location.href).href, t.colorSpace, t.wrapS, t.wrapT, t.magFilter, t.minFilter, t.flipY, t.channel, t.offset.x, t.offset.y, t.repeat.x, t.repeat.y, t.rotation].join('|');
+    if (!shared.has(key)) shared.set(key, t);
+    m[k] = shared.get(key);
+  }
+  return gltf;
+}
+
 // Charge un modèle glTF (mis en cache) et renvoie une copie mise à l'échelle :
 // hauteur = height mètres, posée au sol (y = 0), centrée en x/z.
 // options : tint (couleur multipliée), glow (couleur de l'émissif).
 // Les animations éventuelles sont dans group.userData.clips.
 export async function loadModel(path, height, options = {}) {
-  if (!cache.has(path)) cache.set(path, loader.loadAsync(path));
+  if (!cache.has(path)) cache.set(path, loader.loadAsync(path).then(shareTextures));
   const gltf = await cache.get(path);
   const obj = cloneSkinned(gltf.scene);
   if (options.rotY) obj.rotation.y = options.rotY;   // orientation (canon vers -Z)

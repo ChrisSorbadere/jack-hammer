@@ -465,7 +465,11 @@ Critères : js/voice.js (LINES, RULES avec `gap`, startEvent, endEvent, killEven
 - [x] T68 (v0.86.0) : « Recommencer » reprend le niveau en cours avec l'équipement de l'entrée (G.carry, sauvegardé ; carryOf pour les anciennes sauvegardes) — tests/t68-recommencer.spec.js
 - [x] T69 (v0.87.0) : emplacement `auto` (début de niveau, changements de zone au calme), « Continuer », confirmation avant de quitter, notes lues sauvegardées, stockage plein signalé, mise à jour du jeu appliquée seulement à l'écran titre — tests/t69-proteger.spec.js
 - [x] T70 (v0.88.0) : mémoire graphique libérée entre deux niveaux (js/liberer.js) : 464 / 406 / 453 / 460 Mo de textures au lieu de 464 / 559 / 662 / 683 — tests/liberer.test.js, tests/t70-memoire.spec.js
-- [ ] Reste de l'audit : ordre à valider par Chris (provenance des coups, objectif en pause, lumière, aides, barre d'état, intro, décor)
+- [x] T71 (v0.89.0) : arc rouge du côté du tireur (js/repere.js ; hurt(dégâts, origine)) — tests/repere.test.js, tests/t71-coups.spec.js
+- [x] T72 (v0.90.0) : objectif principal dans la pause, touches au premier usage (js/aides.js, World.ahead ; jamais devant un passage secret), réglages au-dessus des commandes — tests/aides.test.js, tests/t72-clarte.spec.js
+- [x] T73 (v0.91.0) : plafonds et intérieurs éclaircis (brighten dans js/zones.js), réglage « Luminosité des intérieurs » (jh-lumi) ; à juger par Chris sur son écran — tests/zones.test.js, tests/t73-lumiere.spec.js
+- [x] T74 (v0.92.0) : une texture par fichier d'image (shareTextures dans js/assets.js, noms équivalents dans tex()), décor haut ou trop fin en demi-taille (halfDecor) : 342 / 326 / 351 / 360 Mo au lieu de 464 / 406 / 453 / 460 — tests/textures-demi.test.js, tests/t70-memoire.spec.js
+- [ ] Reste de l'audit : intro et barre d'état (compteur d'i/s optionnel compris), portes déjà essayées sur la carte, décor (règle des prochains niveaux, puis retouches par petits lots)
 
 ## Écarts
 - 29/11 : T5 faite avant T3-T4 (packs Kenney reçus).
