@@ -5,7 +5,7 @@ import { World } from '../js/world.js';
 import { Weapons } from '../js/weapons.js';
 import { Triggers } from '../js/triggers.js';
 import { newStats } from '../js/stats.js';
-import { snapshot, restore, SaveSlots, carryOf } from '../js/save.js';
+import { snapshot, restore, SaveSlots, carryOf, AutoSave } from '../js/save.js';
 
 const def = {
   id: 'essai', name: 'Essai', cell: 2,
@@ -61,11 +61,11 @@ test('instantané puis restauration : même endroit, santé, armes, monde', () =
   assert.equal(h.time, 12.5);
 });
 
-test('emplacements : 5 + rapide, le plus récent, données abîmées ignorées', () => {
+test('emplacements : 5 + rapide + automatique, le plus récent, données abîmées ignorées', () => {
   const mem = new Map();
   const storage = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: k => mem.delete(k) };
   const s = new SaveSlots(storage);
-  assert.equal(s.list().length, 6);
+  assert.equal(s.list().length, 7);
   assert.equal(s.latest(), null);
   s.write(2, { level: 'essai', player: {}, stats: { health: 50 } }, 'Rue', 1000);
   s.write('quick', { level: 'essai', player: {}, stats: { health: 80 } }, 'Rue', 2000);
@@ -124,4 +124,16 @@ test('T68 : équipement de l\'entrée — lu dans la sauvegarde, déduit des anc
   assert.equal(carryOf({ ...vieux, level: 'centre-ville' }), null, 'premier niveau : équipement de base');
   assert.equal(carryOf({ ...vieux, carry: null }), null);
   assert.deepEqual(carryOf({ ...vieux, carry: { health: 30 } }), { health: 30 });
+});
+
+test('T69 : sauvegarde automatique au changement de zone, seulement au calme ; stockage plein signalé', () => {
+  const a = new AutoSave(20), oui = () => true, non = () => false;
+  assert.equal(a.update(1, 'rue', oui), false, 'première zone : déjà sauvegardée au départ');
+  assert.equal(a.update(1, 'toits', non), false, 'danger : on attend');
+  assert.equal(a.update(1, 'toits', oui), true, 'dès que c\'est calme');
+  assert.equal(a.update(1, 'rue', oui), false, 'pas deux de suite');
+  assert.equal(a.update(20, 'rue', oui), true);
+  assert.equal(a.update(99, 'rue', oui), false);
+  const s = new SaveSlots({ getItem: () => null, setItem: () => { throw new Error('plein'); } });
+  assert.equal(s.write('auto', {}, 'x'), false);
 });

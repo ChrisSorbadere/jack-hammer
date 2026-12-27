@@ -51,7 +51,7 @@ import { summary, formatTime } from './summary.js';
 import { MEDALS, bonusDone, available, earned, record, loadRecords, saveRecords } from './medals.js';
 import { resolveTexture, textureMode } from './textures.js';
 const TEX_MODE = textureMode();
-import { snapshot, restore, carryOf, SaveSlots } from './save.js';
+import { snapshot, restore, carryOf, AutoSave, SaveSlots } from './save.js';
 import { difficulty, keepEnemy, enemyHealth } from './difficulty.js';
 // premier niveau : celui de la campagne ; en test automatique, la rue d'essai (ou ?level=id)
 const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ?? '') ?? (new URLSearchParams(location.search).has('test') ? levelById('rue-essai') : null) ?? levelById(CAMPAIGN[0]);
@@ -61,7 +61,7 @@ import { INTRO, BRIEFINGS, NOTES, PHASES } from './story.js';
 import { Rain, rainy, nextLightning, flashAt } from './weather.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.86.0';
+export const VERSION = '0.87.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -443,6 +443,7 @@ function mineMesh(k) {
 
 // --- Partie en cours : tout ce qui dépend du niveau (recréé à chaque (re)chargement) ---
 const input = new Input(canvas);
+let gameLoaded = false;       // modèles et niveau de l'écran titre prêts
 let G = null;                 // { def, level, world, worldMeshes, enemies, projectiles, mixers, group }
 let player = null, weapons = null, stats = null;
 let cullAll = false;          // masquage : tout retester à la prochaine image (téléporteur, chargement)
@@ -570,7 +571,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   g.automap = new Automap(level);                      // T39 : carte automatique
   g.arenas = new Arenas(def.arenas, level.cell);         // T40 : arènes à vagues
   // T41 : eau (surfaces translucides), souffle, rames de métro qui défilent, tourelle
-  g.breath = new Breath(); g.nudge = new Nudge(); g.zoneWas = null; g.mounted = null; g.secretExit = null; g.returnAfter = carry?.returnAfter ?? null;
+  g.breath = new Breath(); g.nudge = new Nudge(); g.autosave = new AutoSave(); g.zoneWas = null; g.mounted = null; g.secretExit = null; g.returnAfter = carry?.returnAfter ?? null;
   g.trains = (def.trains || []).map(t => ({ ...t, on: t.on !== false }));
   const wpos = [];
   for (let j = 0; j < level.height; j++) for (let i = 0; i < level.width; i++) {
@@ -825,8 +826,12 @@ function hurt(damage) {
 }
 
 let state = 'title';
+let updateReady = false;      // T69 : nouvelle version installée, appliquée seulement à l'écran titre (jamais en pause ou en lisant une note)
 function setState(s) {
   state = s;
+  if (s === 'title' && updateReady) { location.reload(); return; }
+  document.getElementById('quit').hidden = s !== 'quit';
+  if (s === 'title') refreshLast();
   ui.title.hidden = s !== 'title';
   ui.pause.hidden = s !== 'paused';
   if (s === 'paused') refreshGoal();
@@ -856,7 +861,7 @@ let busy = false;
 // T68 : « Nouvelle partie » (fromNew) repart du premier niveau ; « Recommencer » reprend le niveau en cours, avec l'équipement de l'entrée
 async function startLevel(diff = G?.difficulty ?? 'normal', fromNew = false) {
   if (busy) return;
-  const go = () => { play(); speak(startEvent(G.def)); brief(G.def); announceGoal(); };
+  const go = () => { saveTo('auto'); play(); speak(startEvent(G.def)); brief(G.def); announceGoal(); };
   const def = fromNew ? LEVEL_DEF : G?.def ?? LEVEL_DEF, carry = fromNew ? null : G?.carry ?? null;
   const intro = fromNew && (!TEST_MODE || new URLSearchParams(location.search).has('intro')) && (LEVEL_DEF.id ?? null) === CAMPAIGN[0];
   if (G?.fresh && G.def === def && !G.carry && G.difficulty === diff) { G.fresh = false; if (intro) runIntro(go); else go(); return; }   // niveau déjà prêt et jamais joué
@@ -946,7 +951,13 @@ document.getElementById('btn-new').addEventListener('click', () => {
 document.querySelectorAll('#difficulty [data-diff]').forEach(b => b.addEventListener('click', () => { unlockAudio(); startLevel(b.dataset.diff, true); }));
 document.getElementById('btn-diff-back').addEventListener('click', () => setState('title'));
 document.getElementById('btn-resume').addEventListener('click', () => { unlockAudio(); play(); });
-document.getElementById('btn-quit').addEventListener('click', () => setState('title'));
+// T69 : quitter demande confirmation
+document.getElementById('btn-quit').addEventListener('click', () => { document.querySelector('#quit .notice').textContent = ''; setState('quit'); document.getElementById('btn-quit-save').focus(); });
+document.getElementById('btn-quit-save').addEventListener('click', () => {
+  if (saveTo('auto')) setState('title'); else document.querySelector('#quit .notice').textContent = SAVE_FAIL;
+});
+document.getElementById('btn-quit-nosave').addEventListener('click', () => setState('title'));
+document.getElementById('btn-quit-cancel').addEventListener('click', () => setState('paused'));
 document.getElementById('btn-retry').addEventListener('click', () => { unlockAudio(); startLevel(); });
 document.getElementById('btn-dead-menu').addEventListener('click', () => setState('title'));
 input.active = () => state === 'playing';
@@ -969,7 +980,7 @@ input.onAction = a => {
   if (a === 'invPrev' || a === 'invNext') { if (player.items.cycle(a === 'invNext' ? 1 : -1)) { sound('switch', { volume: 0.5 }); refreshInv(); } }
   if (a === 'invUse') { if (player.items.selected) useItem(player.items.selected); else say('Inventaire vide.'); }
   if (a === 'grenade') throwGrenade();
-  if (a === 'quicksave') { saveTo('quick'); say('Sauvegarde rapide.'); }
+  if (a === 'quicksave') say(saveTo('quick') ? 'Sauvegarde rapide.' : SAVE_FAIL);
   if (a === 'quickload') { const d = saves.read('quick'); if (d) loadSave(d); else say('Pas de sauvegarde rapide.'); }
   if (a === 'jetpack') {
     const r = player.toggleJetpack();
@@ -1164,7 +1175,7 @@ document.getElementById('btn-continue').addEventListener('click', async () => {
   busy = true; ui.loading.hidden = false;
   try { await loadLevel(next, G.difficulty, carry); } finally { ui.loading.hidden = true; busy = false; }
   G.fresh = false;
-  saveTo('quick');            // sauvegarde automatique au début de chaque niveau
+  saveTo('auto');             // sauvegarde automatique au début de chaque niveau
   play();
   brief(G.def);
   speak(startEvent(G.def));
@@ -1176,9 +1187,20 @@ document.getElementById('btn-credits-back').addEventListener('click', () => setS
 
 // --- Sauvegarde ---
 const saves = new SaveSlots();
-const SLOT_NAMES = { quick: 'Sauvegarde rapide' };
+const SLOT_NAMES = { quick: 'Sauvegarde rapide', auto: 'Sauvegarde automatique' };
+const SAVE_FAIL = 'Sauvegarde impossible : le stockage du navigateur est plein ou bloqué.';
+// T69 : « Continuer » sur l'écran titre reprend la sauvegarde la plus récente
+function refreshLast() {
+  const l = saves.latest(), el = document.getElementById('btn-last');
+  el.hidden = !l; el.disabled = !gameLoaded;
+  if (l) el.querySelector('small').textContent = l.label;
+}
+document.getElementById('btn-last').addEventListener('click', () => { const l = saves.latest(); if (l && gameLoaded) { unlockAudio(); loadSave(saves.read(l.slot)); } });
+// sauvegarde automatique au changement de zone : Jack debout, en forme, aucun robot à ses trousses
+const calmNow = () => stats.health >= 25 && !stats.dead && player.onGround && !player.swimming && !G.mounted && !G.toxicT && !G.delayed.length && !G.arenas.list.some(a => a.state === 'fight')
+  && !G.enemies.some(e => !e.dead && !e.hidden && e.state !== 'idle' && Math.hypot(e.x - player.x, e.z - player.z) < 25);
 function saveTo(slot) {
-  saves.write(slot, snapshot({ ...G, player, stats, weapons }), G.def.name);
+  return saves.write(slot, snapshot({ ...G, player, stats, weapons }), G.def.name);
 }
 async function loadSave(d) {
   const def = levelById(d.level);
@@ -1196,6 +1218,7 @@ async function loadSave(d) {
       broken: (kind, k) => breakThing(kind, k, true),
     });
     G.time = d.time; G.kills = d.kills; G.difficulty = d.difficulty;
+    G.notesRead = new Set(d.notes ?? []);                                  // T69
     G.returnAfter = d.returnAfter ?? null; G.carry = carryOf(d);        // T68 (restore travaille sur une copie de G)
     G.bonusDone = bonusDone(G.def.bonus, G);
     for (const e of G.enemies) if (!e.dead && !e.hidden) e.syncBox(G.level);
@@ -1220,7 +1243,7 @@ function openSlots(mode, from) {
   const list = document.getElementById('slot-list');
   list.replaceChildren();
   for (const x of saves.list()) {
-    if (mode === 'save' && x.slot === 'quick') continue;
+    if (mode === 'save' && typeof x.slot !== 'number') continue;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dataset.slot = x.slot;
@@ -1235,7 +1258,7 @@ function openSlots(mode, from) {
     }
     btn.disabled = mode === 'load' && x.empty;
     btn.addEventListener('click', async () => {
-      if (mode === 'save') { saveTo(x.slot); setState(slotsFrom); say('Partie sauvegardée.'); }
+      if (mode === 'save') { const ok = saveTo(x.slot); if (ok) setState(slotsFrom); else name.textContent = SAVE_FAIL; if (ok) say('Partie sauvegardée.'); }
       else { unlockAudio(); const d = saves.read(x.slot); if (d) await loadSave(d); }
     });
     list.append(btn);
@@ -2126,6 +2149,11 @@ function step() {
     refreshHud();
   }
   G.time += STEP;
+  if (G.autosave.update(STEP, zoneAt(level, player.x, player.z), calmNow)) {      // T69
+    const ok = saveTo('auto');
+    if (msgTimer <= 0 && (ok || !G.saveWarned)) say(ok ? 'Sauvegarde automatique.' : SAVE_FAIL, ok ? 1.2 : 4);
+    if (!ok) G.saveWarned = true;
+  }
   G.style.update(STEP);
   for (const z of G.power.update(STEP)) powerChanged(true, z);           // T49 : le courant revient
   chatter.update(STEP);
@@ -2514,6 +2542,10 @@ if (TEST_MODE) {
   window.__jh.loadLevel = async def => { await loadLevel(def); play(); };
   window.__jh.texOffset = name => texCache.get(name + '1x1')?.offset.x ?? null;   // T41
   window.__jh.kill = name => { const e = G.enemies.find(e => e.name === name); if (e && e.hit(1e6) === 'kill') onKill(e, { by: 'test' }); };   // T40
+  window.__jh.readNote = k => openNote(k);                                  // T69
+  window.__jh.zoneAt = (x, z) => zoneAt(G.level, x, z);
+  window.__jh.updateReady = () => newVersion();
+  Object.defineProperty(window.__jh, 'autosave', { get: () => G.autosave });
   window.__jh.finish = (secret = null) => { G.secretExit = secret; finishLevel(); };                    // T68
   Object.defineProperty(window.__jh, 'returnAfter', { get: () => G.returnAfter });
   window.__jh.lightsOn = () => G.lights.userData.pool.filter(l => l.intensity > 0).length;
@@ -2533,20 +2565,21 @@ const assetsReady = Promise.all([
   try { await renderer.compileAsync(scene, camera); await renderer.compileAsync(vmScene, vmCamera); } catch {}
   return true;
 });
-let gameLoaded = false;
-assetsReady.then(() => { window.__jh.assetsReady = true; gameLoaded = true; }).catch(e => console.error('Modèles : ' + e.message));
+assetsReady.then(() => { gameLoaded = true; refreshLast(); window.__jh.assetsReady = true; }).catch(e => console.error('Modèles : ' + e.message));
 // « Nouvelle partie » attend la fin du chargement initial
 document.getElementById('btn-new').addEventListener('click', e => { if (!gameLoaded) e.stopImmediatePropagation(); }, true);
 requestAnimationFrame(frame);
 setState('title');
 
+// T69 : recharger la page ferait perdre la partie en pause ; la nouvelle version attend l'écran titre
+function newVersion() { updateReady = true; if (state === 'title') location.reload(); }
 if ('serviceWorker' in navigator && !TEST_MODE && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   // Nouvelle version installée → rechargement automatique (une fois), hors partie en cours
   const hadController = !!navigator.serviceWorker.controller;
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadController || reloaded || state === 'playing') return;
-    reloaded = true; location.reload();
+    if (!hadController || reloaded) return;
+    reloaded = true; newVersion();
   });
   navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
 }

@@ -1,6 +1,6 @@
 // Sauvegarde libre : instantané de la partie (joueur, armes, monde, robots, objets) en JSON,
 // et emplacements dans le stockage local (5 emplacements + sauvegarde rapide).
-export const SLOTS = [1, 2, 3, 4, 5, 'quick'];
+export const SLOTS = [1, 2, 3, 4, 5, 'quick', 'auto'];      // auto (T69) : écrite par le jeu, jamais mêlée à F5
 const PREFIX = 'jh-save-';
 const key = o => o.type + '@' + o.x + ',' + o.z;
 
@@ -29,6 +29,7 @@ export function snapshot(g) {
     barrels: g.barrels.filter(b => b.dead).map(b => b.x + ',' + b.z),
     drops: g.pickups.filter(o => o.dropped && !o.taken).map(o => ({ type: o.type, x: o.x, z: o.z })),   // butin lâché, pas encore ramassé
     stashes: (g.usables ?? []).filter(u => u.searched).map(u => u.x + ',' + u.z),                       // cachettes déjà fouillées
+    notes: [...(g.notesRead ?? [])],                                                                     // T69 : notes lues
     automap: g.automap?.save(),
     style: g.style?.save(),
     power: g.power?.save(),                                                                              // T49 : pannes de courant                                                                              // T43 : points de style du niveau
@@ -93,6 +94,17 @@ export function restore(g, d, hooks = {}) {
   g.time = d.time; g.kills = d.kills; g.difficulty = d.difficulty;
 }
 
+// T69 : quand sauvegarder tout seul — à chaque changement de zone, dès que la situation est calme (jamais en danger).
+export class AutoSave {
+  constructor(gap = 20) { this.gap = gap; this.wait = 0; this.zone = undefined; this.due = false; }
+  update(dt, zone, calm) {
+    this.wait = Math.max(0, this.wait - dt);
+    if (zone != null && zone !== this.zone) { if (this.zone !== undefined) this.due = true; this.zone = zone; }
+    if (!this.due || this.wait > 0 || !calm()) return false;
+    this.due = false; this.wait = this.gap; return true;
+  }
+}
+
 // T68 : équipement à l'entrée du niveau, pour « Recommencer ». Une sauvegarde d'avant la v0.86.0 ne le contient pas :
 // hors du premier niveau, on garde alors les armes de la sauvegarde plutôt que de tout perdre.
 export function carryOf(d, first = 'centre-ville') {
@@ -120,7 +132,8 @@ export class SaveSlots {
   }
   list() { return SLOTS.map(s => this.info(s)); }
   write(slot, data, label, date = Date.now()) {
-    this.storage.setItem(PREFIX + slot, JSON.stringify({ label, date, data }));
+    try { this.storage.setItem(PREFIX + slot, JSON.stringify({ label, date, data })); return true; }
+    catch { return false; }                               // stockage plein ou bloqué : au jeu de prévenir
   }
   latest() {
     const all = this.list().filter(x => !x.empty).sort((a, b) => b.date - a.date);

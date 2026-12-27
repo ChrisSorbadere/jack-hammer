@@ -16,7 +16,7 @@ test('T14 — choix de la difficulté : nombre de robots et dégâts subis', asy
     await pg.waitForFunction(() => window.__jh.stats.health < 100, null, { timeout: 5000 });
     const r = await J(() => ({ robots: window.__jh.enemies.length, health: window.__jh.stats.health, soldat: window.__jh.enemies.find(e => e.name === 'soldat').maxHealth }));
     await pg.keyboard.press('Escape');
-    await pg.click('#btn-quit');
+    await pg.click('#btn-quit'); await pg.click('#btn-quit-nosave');
     return r;
   };
   try {

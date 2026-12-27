@@ -156,6 +156,7 @@ body.dying .crosshair { display: none; }
 #slot-list button { min-width: 22rem; display: flex; justify-content: space-between; gap: 1.5rem; font-variant-numeric: tabular-nums; }
 #slot-list button .when { opacity: .7; font-size: .85em; }
 
+#btn-last small { display: block; font-size: .85rem; font-weight: 400; opacity: .75; }
 #difficulty nav button small { font-weight: 400; opacity: .7; }
 
 /* Bilan de niveau, victoire, crédits */

@@ -18,6 +18,7 @@
   <h1>JACK<span>HAMMER</span></h1>
   <p class="tagline">Ils ont envahi ma ville. Grosse erreur.</p>
   <nav>
+    <button id="btn-last" type="button" hidden>Continuer <small></small></button>
     <button id="btn-new" type="button">Nouvelle partie</button>
     <button id="btn-load" type="button">Charger</button>
     <button id="btn-quality" type="button">Qualité : Moyenne</button>
@@ -42,7 +43,17 @@
   <p class="version"></p>
 </section>
 
- <section id="dead" class="screen" hidden aria-labelledby="dead-title">
+<section id="quit" class="screen" hidden aria-labelledby="quit-title">
+  <h2 id="quit-title">Quitter la partie ?</h2>
+  <nav>
+    <button id="btn-quit-save" type="button">Sauvegarder et quitter</button>
+    <button id="btn-quit-nosave" type="button">Quitter sans sauvegarder</button>
+    <button id="btn-quit-cancel" type="button">Annuler</button>
+  </nav>
+  <p class="notice" role="status" aria-live="polite"></p>
+</section>
+
+<section id="dead" class="screen" hidden aria-labelledby="dead-title">
   <h2 id="dead-title">Tu es mort</h2>
   <p class="tagline"></p>
   <nav>

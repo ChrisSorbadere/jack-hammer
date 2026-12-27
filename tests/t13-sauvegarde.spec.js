@@ -29,7 +29,7 @@ test('T13 — sauvegarder, quitter, recharger (2 clics depuis le titre) ; sauveg
     assert.equal(await pg.isVisible('#slots'), true);
     await pg.click('#slot-list button[data-slot="2"]');
     assert.equal(await pg.isVisible('#pause'), true, 'retour à la pause');
-    await pg.click('#btn-quit');
+    await pg.click('#btn-quit'); await pg.click('#btn-quit-nosave');
     // titre → Charger → emplacement 2
     await pg.click('#btn-load');
     await pg.screenshot({ path: 'tests/out-t13-charger.png' });
