@@ -51,6 +51,7 @@ import { summary, formatTime } from './summary.js';
 import { MEDALS, bonusDone, available, earned, record, loadRecords, saveRecords } from './medals.js';
 import { resolveTexture, textureMode } from './textures.js';
 const TEX_MODE = textureMode();
+import { HitMarks } from './repere.js';
 import { resources, release } from './liberer.js';
 import { snapshot, restore, carryOf, AutoSave, SaveSlots } from './save.js';
 import { difficulty, keepEnemy, enemyHealth } from './difficulty.js';
@@ -62,7 +63,7 @@ import { INTRO, BRIEFINGS, NOTES, PHASES } from './story.js';
 import { Rain, rainy, nextLightning, flashAt } from './weather.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.88.0';
+export const VERSION = '0.89.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -573,7 +574,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   g.automap = new Automap(level);                      // T39 : carte automatique
   g.arenas = new Arenas(def.arenas, level.cell);         // T40 : arènes à vagues
   // T41 : eau (surfaces translucides), souffle, rames de métro qui défilent, tourelle
-  g.breath = new Breath(); g.nudge = new Nudge(); g.autosave = new AutoSave(); g.zoneWas = null; g.mounted = null; g.secretExit = null; g.returnAfter = carry?.returnAfter ?? null;
+  g.breath = new Breath(); g.nudge = new Nudge(); g.autosave = new AutoSave(); g.hits = new HitMarks(); g.zoneWas = null; g.mounted = null; g.secretExit = null; g.returnAfter = carry?.returnAfter ?? null;
   g.trains = (def.trains || []).map(t => ({ ...t, on: t.on !== false }));
   const wpos = [];
   for (let j = 0; j < level.height; j++) for (let i = 0; i < level.width; i++) {
@@ -814,8 +815,10 @@ function refreshKeys() {
     return el;
   }));
 }
-function hurt(damage) {
+// from (T71) : d'où vient le coup ({ x, z }) ; rien pour le poison ou la noyade
+function hurt(damage, from = null) {
   if (state !== 'playing' || GOD_MODE) return;
+  G.hits.add(player, from);
   const before = stats.health;
   const r = applyDamage(stats, damage * difficulty(G.difficulty).damage);
   if (!r.dead && before >= 25 && stats.health < 25) speak('lowHealth');
@@ -828,6 +831,11 @@ function hurt(damage) {
   if (r.dead) die();
 }
 
+const hitEls = [...document.querySelectorAll('#hits i')];
+function hitArcs(dt) {
+  const l = G.hits.update(dt, player);
+  hitEls.forEach((el, k) => { const m = l[k]; if (m) el.style.transform = `rotate(${m.angle.toFixed(3)}rad)`; if (m || el.style.opacity !== '0') el.style.opacity = m ? m.alpha.toFixed(2) : '0'; });
+}
 let state = 'title';
 let updateReady = false;      // T69 : nouvelle version installée, appliquée seulement à l'écran titre (jamais en pause ou en lisant une note)
 function setState(s) {
@@ -1386,7 +1394,7 @@ function explode(p, spec = WEAPONS.rocket, selfFactor = 0.5, breakWalls = true) 
   const dp = Math.hypot(me.x - p.x, me.y - p.y, me.z - p.z);
   shake = Math.max(shake, Math.max(0, 0.35 - dp * 0.02));
   const self = explosionDamage(Math.max(0, dp - 0.4), spec.radius, spec.damage * selfFactor);
-  if (self > 0 && lineOfSight(G.level, p, me)) hurt(self);
+  if (self > 0 && lineOfSight(G.level, p, me)) hurt(self, p);
 }
 // volume selon la distance (sons des robots)
 function hearing(e) { return Math.max(0.15, Math.min(1, 12 / (Math.hypot(e.x - player.x, e.z - player.z) + 2))); }
@@ -2038,7 +2046,7 @@ function step() {
   if (thinkCtx?.lvl !== level || thinkCtx.me !== player) thinkCtx = {
     lvl: level, player, me: player, projectiles, others: enemies,
     onShot: e => sound({ flyer: 'droneShot', brute: 'bruteShot' }[e.type.kind] || 'enemyShot', { volume: hearing(e) }),
-    hurt: d => { if (!G.decoy) hurt(d); },            // T37 : un coup porté au leurre ne blesse pas Jack
+    hurt: (d, e) => { if (!G.decoy) hurt(d, e); },            // T37 : un coup porté au leurre ne blesse pas Jack
     hurtEnemy: (v, d, a) => infightHit(v, d, a),      // T44 : un robot en blesse un autre
     push: (dx, dz, f) => { if (!G.decoy) player.push(dx, dz, f); },
     onEvent: (e, name) => {
@@ -2135,7 +2143,7 @@ function step() {
     if (h.p.kind === 'shrink') { shrinkHit(h); continue; }
     if (h.friendly) { infightHit(h.enemy, h.damage * INFIGHT.mult, h.p.from, h); if (state !== 'playing') return; continue; }   // T44
     fx.sparks(h, null, 10, 0x60e8ff, 2.5);
-    if (h.type === 'player') hurt(h.damage); else sound('plasmaHit');
+    if (h.type === 'player') hurt(h.damage, h.p.from ?? { x: player.x - h.p.vx, z: player.z - h.p.vz }); else sound('plasmaHit');
     if (state !== 'playing') return;
   }
   for (const pk of G.pickups) {
@@ -2324,6 +2332,7 @@ function frame(now) {
     if (hitStop > 0) hitStop -= dt;                 // T45 : arrêt sur image — le monde se fige un instant
     else acc += dt;
     while (acc >= STEP && state === 'playing') { step(); acc -= STEP; }
+    hitArcs(dt);
     if (msgTimer > 0 && (msgTimer -= dt) <= 0) ui.msg.classList.remove('show');
     if (subT > 0 && (subT -= dt) <= 0) subEl.classList.remove('show');
     if (robotSubT > 0 && (robotSubT -= dt) <= 0) robotSubEl.classList.remove('show');
