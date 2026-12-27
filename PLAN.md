@@ -474,6 +474,8 @@ Critères : js/voice.js (LINES, RULES avec `gap`, startEvent, endEvent, killEven
 - [x] T77 (v0.95.0) : portes essayées et restées fermées notées sur la carte (World.triedDoors, sauvegardées) — tests/world.test.js, tests/t77-carte-portes.spec.js
 - [x] T78 (v0.96.0) : règle du décor changée (CLAUDE.md) ; une forme de lampe par niveau ; niveau 4 habillé en vaisseau (js/habillage.js, coque_*), disposition inchangée — tests/habillage.test.js
 - [x] T79 (v0.97.0) : affiches et graffitis propres au métro (mt_*) et au spatioport (sp_*), consignes de travail (si_*), aucune reprise dans un niveau ni entre les deux ; enseigne « SUPÉRETTE » — tools/make-affiches.py, tests/affiches.test.js
+- [x] T80 (v0.98.0) : frigos (grand, petit) et comptoirs (élément, bout arrondi) construits par code (js/meubles.js), mêmes boîtes que les anciens ; intérieur du frigo dessiné seulement ouvert ; qualité Basse = anciens modèles ; comptoir en métal à bord du vaisseau — tests/t80-meubles.spec.js
+- [ ] Meubles, lots suivants (un par version, accord de Chris avant chaque mise en ligne) : 2 chaises, fauteuils, bureaux (essai à juger : docs/essais/meubles-lot2.js), 3 caisses et cartons, 4 écrans et distributeurs, 5 canapés, bibliothèques, bancs, plantes, 6 sanitaires et cuisine, 7 autos (essai dans le même fichier ; 3,7 m de long contre 2,7 m : vérifier chaque emplacement)
 - [ ] Décor, dernier lot (à valider par Chris, un niveau par version, après T20) : pièces trop grandes des niveaux 1 à 4 (à cloisonner)
 
 ## Écarts

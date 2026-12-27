@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { loadModel } from './assets.js';
+import { meuble, montrerInterieur } from './meubles.js';
 import { ResolutionScaler, resolutionRange, wantAntialias } from './perf.js';
 import { removeBox, parseLevel } from './level.js';
 import { buildLevelMesh } from './levelmesh.js';
@@ -66,7 +67,7 @@ import { buildShip, shipFrame } from './vaisseau-ciel.js';
 import { Rain, rainy, nextLightning, flashAt } from './weather.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.97.0';
+export const VERSION = '0.98.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -301,7 +302,7 @@ qualityBtn.addEventListener('click', () => {
   quality = (quality + 1) % 3;
   try { localStorage.setItem('jh-quality', quality); } catch {}
   if (wantAntialias(AA_SETTING, quality) !== AA) { location.reload(); return; }   // le lissage change : nouveau rendu
-  applyQuality();
+  applyQuality(); changerMeubles();
 });
 const aaSel = document.getElementById('aa'), aaNote = document.getElementById('aa-note');
 aaSel.value = AA_SETTING;
@@ -550,7 +551,8 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   const breakables = [];                                // T47 : objets cassables (indice = rang dans def.props, stable pour les sauvegardes)
   await Promise.all((def.props || []).map(async ([name, path, h, x, z, rot, shrink, opt = {}], idx) => {
     if (opt.enemy && !keepEnemy(opt.enemy, D.id)) return;     // robot réservé aux difficultés plus élevées
-    const m = await loadModel(path, h, opt);
+    const fin = opt.enemy ? null : meuble(path, h, { ...opt, style: def.habillage });      // T80 : meuble détaillé (pas en qualité Basse)
+    const m = (quality >= 1 && fin) || await loadModel(path, h, opt);
     m.position.set(x, groundAt(level, x, z, 0.01) + (opt.fly || 0), z); m.rotation.y = rot; m.name = name;
     m.updateMatrixWorld(true);
     cullable(m);
@@ -564,6 +566,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
       on: false, searched: false, path, h, rot, opt, t: 0, doorNodes: doors.map(o => ({ o, angle: hingeSide(o) * 1.75 })) });
     else if (opt.use || (!opt.enemy && defaultUse(path))) g.usables.push({ x, z, obj: m, use: { ...defaultUse(path), ...opt.use }, uses: 0, last: -99, on: false });
     else if (!opt.enemy && isStash(path)) g.usables.push({ x, z, obj: m, use: { stash: true }, uses: 0, last: -99, searched: false, path, h, rot, opt });
+    if (fin) (g.meubles ??= []).push({ m, path, h, opt, style: def.habillage, u: doors.length ? g.usables[g.usables.length - 1] : null });
     const pb = !opt.enemy && !doors.length && opt.use?.note == null && propBreak(path);   // T63 : une note ne se casse pas
     if (pb) {
       const bb = new THREE.Box3().setFromObject(m);
@@ -1494,6 +1497,21 @@ function hingeSide(o) {
   const b = mesh.geometry.boundingBox;
   return b.max.x <= Math.abs(b.min.x) ? 1 : -1;
 }
+// T80 : la qualité a changé en pleine partie → meubles détaillés ou simples, sans recharger le niveau
+let passeMeubles = 0;
+async function changerMeubles() {
+  const passe = ++passeMeubles;
+  for (const { m, path, h, opt, style, u } of G?.meubles ?? []) {
+    const n = (quality >= 1 && meuble(path, h, { ...opt, style })) || await loadModel(path, h, opt);
+    if (passe !== passeMeubles) return;                 // la qualité a encore changé entre-temps
+    m.clear(); m.add(...n.children);
+    if (!u) continue;
+    u.doorNodes = []; m.traverse(o => { if (o !== m && /^door/i.test(o.name)) u.doorNodes.push({ o, angle: hingeSide(o) * 1.75 }); });
+    const e = u.t * u.t * (3 - 2 * u.t);
+    for (const d of u.doorNodes) d.o.rotation.y = d.angle * e;
+    montrerInterieur(m, u.t > 0);
+  }
+}
 function animateDoors(dt) {
   for (const u of G.usables) {
     if (!u.doorNodes) continue;
@@ -1502,6 +1520,7 @@ function animateDoors(dt) {
     u.t = Math.max(0, Math.min(1, u.t + (target ? 1 : -1) * dt * 3));
     const e = u.t * u.t * (3 - 2 * u.t);
     for (const d of u.doorNodes) d.o.rotation.y = d.angle * e;
+    montrerInterieur(u.obj, u.t > 0);
   }
 }
 // carton qui s'ouvre, benne dont le couvercle se soulève

@@ -8,8 +8,8 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 - T65 (marteau-piqueur, v0.82.0) et T66 (les six armes, v0.83.0) sont **en ligne** (publiés le 26/12 à 4 h 52, déploiement réussi).
 - **26/12 — niveau 4 (T19) livré** par la tâche du samedi (v0.84.0, id `vaisseau`, dernier niveau de la campagne en attendant T20).
 - **26/12 — T67 (v0.85.0)** : 44 répliques de plus branchées. Pour T20 : `startVoice: 'bossStart'` et `final: true` (voir PLAN.md).
-- **Meubles construits par code** : essai d'un frigo et d'un comptoir validé par Chris (https://claude.ai/artifact/73uxJrkJAdvYyP3wnWxYpa, code dans meubles.js) ;
-  à intégrer dans une version séparée, si la fluidité mesurée par Chris sur l'iMac le permet. Ensuite, par petits lots : distributeurs, sièges et tables, sanitaires, une voiture.
+- **Meubles construits par code** (js/meubles.js, T80) : frigos et comptoirs dans le jeu en qualité Moyenne et Haute (accord de Chris du 27/12, sans attendre ses mesures) ;
+  la qualité Basse garde les anciens modèles. Ajouter un meuble : une fonction et une ligne dans MEUBLES, aux dimensions exactes de l'ancien. Lots suivants : voir PLAN.md.
 - **27/12 — audit externe reçu** : T68 à T79 faits (voir PLAN.md) ; reste la taille des pièces (niveaux 1 à 4). Le fichier de détails contient des spoilers.
 
 ### Les armes (T65, T66)
