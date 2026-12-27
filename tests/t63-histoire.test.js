@@ -1,7 +1,7 @@
 // T63 — histoire : intro, briefings, notes à lire, mini-boss à phases
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { INTRO, BRIEFINGS, NOTES, PHASES, bossPhase } from '../js/story.js';
+import { introPose, INTRO, BRIEFINGS, NOTES, PHASES, bossPhase } from '../js/story.js';
 import { LEVELS, CAMPAIGN } from '../js/levels/index.js';
 import { Enemy } from '../js/enemies.js';
 import { hidesDecal } from '../js/furnish.js';
@@ -63,4 +63,9 @@ test('pluie : les gouttes restent dans la boîte autour de Jack et tombent', () 
     assert.ok(p[k * 6 + 4] < p[k * 6 + 1], 'trait vers le bas');
   }
   assert.equal(g.children.length, 1, 'un seul objet (un appel de dessin)');
+});
+test('T75 : l\'intro finit exactement aux yeux de Jack, dans son regard', () => {
+  const s = { x: 7, y: 0, z: 89, yaw: -Math.PI / 2 }, f = introPose(1, s), d = introPose(0, s);
+  assert.ok(Math.abs(f.x - s.x) + Math.abs(f.z - s.z) + Math.abs(f.y - 1.62) + Math.abs(f.pitch) < 1e-9);
+  assert.ok(d.x > s.x + 30 && Math.abs(d.z - s.z) < 1e-6, 'elle part de la rue, devant lui'); assert.ok(d.y > 8 && d.pitch > 0.3);
 });

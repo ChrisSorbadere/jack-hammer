@@ -60,11 +60,12 @@ import { difficulty, keepEnemy, enemyHealth } from './difficulty.js';
 const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ?? '') ?? (new URLSearchParams(location.search).has('test') ? levelById('rue-essai') : null) ?? levelById(CAMPAIGN[0]);
 import { Input } from './input.js';
 import { Minimap, MINI, zoomStep } from './minimap.js';
-import { INTRO, BRIEFINGS, NOTES, PHASES } from './story.js';
+import { INTRO, BRIEFINGS, NOTES, PHASES, introPose } from './story.js';
+import { buildShip, shipFrame } from './vaisseau-ciel.js';
 import { Rain, rainy, nextLightning, flashAt } from './weather.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.92.0';
+export const VERSION = '0.93.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -636,6 +637,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
     if (g.usables.some(u => Math.hypot(u.x - x, u.z - z) < 1.2)) return;
     g.usables.push({ x, z, mirror: k, use: { voice: 'mirror' }, uses: 0, last: -99, on: false });
   });
+  g.ship = buildShip(def.skyShip); if (g.ship) group.add(g.ship);      // T75
   scene.add(group);
   if (old) release(old, scene, vmScene);                 // T70
   fx.setFloor((x, z) => groundAt(level, x, z, 0.05));
@@ -950,9 +952,8 @@ function introFrame(dt) {
   const cap = [...INTRO.captions].reverse().find(c => introT >= c.t);
   const el = ui.intro.querySelector('.cap');
   if ((cap?.text ?? '') !== el.textContent) el.textContent = cap?.text ?? '';
-  const a = -0.6 + introT * 0.16, r = 16 - introT * 0.35, cx = player.x, cz = player.z;
-  camera.position.set(cx + Math.sin(a) * r, player.y + 9 - introT * 0.3, cz + Math.cos(a) * r);
-  camera.lookAt(cx, player.y + 1.6, cz);
+  const p = introPose(introT / INTRO.duration, player);   // T75 : la caméra reste dans la rue
+  camera.position.set(p.x, p.y, p.z); camera.rotation.set(p.pitch, p.yaw, 0, 'YXZ');
   if (introT >= INTRO.duration) endIntro();
 }
 // T63 : notes et journaux de robots (E pour lire)
@@ -2545,6 +2546,7 @@ function frame(now) {
   }
   if (state === 'intro' && player) introFrame(dt);   // T63
   renderer.clear();
+  if (G?.ship) shipFrame(G.ship, camera);
   renderer.render(scene, camera);
   if (state === 'playing') showViewmodel(vmKey());
   if (viewmodel) viewmodel.visible = !(player?.tiny > 0) && !G?.mounted;
@@ -2626,7 +2628,9 @@ const assetsReady = Promise.all([
   try { await renderer.compileAsync(scene, camera); await renderer.compileAsync(vmScene, vmCamera); } catch {}
   return true;
 });
-assetsReady.then(() => { gameLoaded = true; refreshLast(); window.__jh.assetsReady = true; }).catch(e => console.error('Modèles : ' + e.message));
+const newBtn = document.getElementById('btn-new');
+assetsReady.then(() => { gameLoaded = true; refreshLast(); newBtn.disabled = false; newBtn.textContent = 'Nouvelle partie'; window.__jh.assetsReady = true; })
+  .catch(e => { console.error('Modèles : ' + e.message); newBtn.textContent = 'Chargement impossible : recharge la page'; });
 // « Nouvelle partie » attend la fin du chargement initial
 document.getElementById('btn-new').addEventListener('click', e => { if (!gameLoaded) e.stopImmediatePropagation(); }, true);
 requestAnimationFrame(frame);

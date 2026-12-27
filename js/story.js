@@ -13,6 +13,14 @@ export const INTRO = {
   ],
 };
 
+// T75 : trajet de la caméra pendant l'intro — elle recule dans la rue, du ciel jusqu'aux yeux de Jack, sans jamais sortir du décor.
+// k : avancement (0 à 1) ; start : { x, y, z, yaw } du joueur ; elle finit exactement à sa place, sans coupure.
+export const INTRO_PATH = { ahead: 34, high: 7.5, up: 0.34 };
+export function introPose(k, start, eye = 1.62) {
+  const t = Math.max(0, Math.min(1, k)), e = 1 - (t * t * (3 - 2 * t)), I = INTRO_PATH;
+  return { x: start.x - Math.sin(start.yaw) * I.ahead * e, z: start.z - Math.cos(start.yaw) * I.ahead * e, y: start.y + eye + I.high * e, yaw: start.yaw, pitch: I.up * Math.min(1, e * 1.4) };
+}
+
 // Briefing affiché quelques secondes au début de chaque niveau (sans rien dévoiler du plan)
 export const BRIEFINGS = {
   'centre-ville': { title: 'Centre-ville envahi', text: 'Le centre est tombé en premier. Traverser la ville, trouver qui les commande, et faire du bruit en chemin.' },

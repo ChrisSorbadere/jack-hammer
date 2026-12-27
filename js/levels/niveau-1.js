@@ -580,6 +580,7 @@ export default {
   },
   legend,
   start: [3, 44, -Math.PI / 2],
+  skyShip: { yaw: -Math.PI / 2, pitch: 0.42 },          // T75 : le vaisseau dans le ciel, au bout de la rue
   rows,
   decals,
   keys: [
