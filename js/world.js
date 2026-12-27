@@ -86,6 +86,22 @@ export class World {
   }
 
   // Touche E : renvoie un message à afficher, ou null
+  // T72 : ce que E ferait devant Jack, pour l'aide à l'écran ; jamais un passage secret ni un interrupteur caché
+  ahead(p) {
+    const c = this.lvl.cell, fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw);
+    for (let t = 0.3; t <= 2.4; t += 0.15) {
+      const x = p.x + fx * t, z = p.z + fz * t, sw = this.switches.find(s => Math.hypot(s.x - x, s.z - z) < 0.6);
+      if (sw) return sw.on || sw.shootable || sw.hidden ? null : 'switch';
+      const cell = cellAt(this.lvl, Math.floor(x / c), Math.floor(z / c));
+      const door = this.doors.find(d => d.cells.some(e => e.cell === cell));
+      if (door) return door.secret || door.locked || door.open > 0.1 ? null : 'door';
+      const lift = this.lifts.find(l => l.cells.some(e => e.cell === cell));
+      if (lift && !lift.locked) return 'lift';
+      if (cell.solid || cell.fake) return null;
+      if (t < 1.6 && cell.ceil - cell.floor < 1.75 && cell.ceil - cell.floor > 0.6 && Math.abs(cell.floor - p.y) < 0.4) return 'low';
+    }
+    return null;
+  }
   use(p) {
     this.lastUsed = null; this.lastLocked = false;
     const c = this.lvl.cell;

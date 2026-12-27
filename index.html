@@ -26,12 +26,14 @@
     <button id="btn-keys" type="button">Options et commandes</button>
     <button id="btn-credits" type="button">Crédits</button>
   </nav>
+  <p class="help" id="help-keys"></p>
   <p class="help">Souris : viser · Échap : pause · F5 : sauvegarde rapide · F9 : chargement rapide</p>
   <p class="version"></p>
 </section>
 
 <section id="pause" class="screen" hidden>
   <h2>Pause</h2>
+  <p id="pause-main" class="goal" hidden><b></b><span></span></p>
   <p id="pause-goal" class="goal" hidden></p>
   <nav>
     <button id="btn-resume" type="button">Reprendre</button>
@@ -136,10 +138,7 @@
 <section id="controls" class="screen" hidden aria-labelledby="controls-title">
   <h2 id="controls-title">Options et commandes</h2>
   <div class="controls-box">
-    <table>
-      <thead><tr><th scope="col">Action</th><th scope="col">Touche 1</th><th scope="col">Touche 2</th></tr></thead>
-      <tbody></tbody>
-    </table>
+    <h3>Réglages</h3>
     <div class="mouse-opts">
       <label for="sens">Sensibilité de la souris <output id="sens-out"></output></label>
       <input id="sens" type="range" min="0.25" max="3" step="0.05">
@@ -167,6 +166,11 @@
       <label for="vol-voice">Volume des répliques <output id="vol-voice-out"></output></label>
       <input id="vol-voice" class="vol" data-kind="voice" type="range" min="0" max="1" step="0.05">
     </div>
+    <h3>Commandes</h3>
+    <table>
+      <thead><tr><th scope="col">Action</th><th scope="col">Touche 1</th><th scope="col">Touche 2</th></tr></thead>
+      <tbody></tbody>
+    </table>
     <p class="notice" role="status" aria-live="polite"></p>
   </div>
   <nav class="row">
@@ -184,6 +188,7 @@
   <div id="style" hidden aria-hidden="true"><div class="rk"><b></b><span></span></div><i><i></i></i><ol></ol></div>
   <div id="boss" hidden><b></b><i><i></i></i></div>
   <svg id="hitmark" class="hitmark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l5 5M21 3l-5 5M3 21l5-5M21 21l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+  <p id="aide" hidden></p>
   <div id="fps"></div>
   <div id="hurt"></div>
   <div id="tpflash"></div>

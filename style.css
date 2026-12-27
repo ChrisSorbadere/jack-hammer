@@ -326,3 +326,12 @@ body.dying .crosshair { display: none; }
   #title { gap: .7rem; } #title h1 { font-size: clamp(2.4rem, 7vw, 4.6rem); }
   #title nav { gap: .4rem; } #title button { padding: .5rem 1.4rem; font-size: 1.05rem; }
 }
+/* T72 : aides à l'écran, objectif principal, réglages d'abord */
+#aide { position: absolute; left: 50%; top: 27%; transform: translateX(-50%); margin: 0; display: flex; gap: 1.4rem; white-space: nowrap; font-weight: 600;
+  padding: .4rem .9rem; background: rgba(15, 17, 26, .7); border-radius: 6px; }
+#aide[hidden] { display: none; }
+kbd { font: inherit; font-weight: 800; display: inline-block; min-width: 1.7em; text-align: center; padding: .05rem .45rem; border-radius: 4px; background: #f2a33a; color: #1a1206; }
+#pause-main b { display: block; font-size: 1.25rem; } #pause-main { color: #f3eee4; margin: 0; }
+.controls-box h3 { text-align: left; color: #f2a33a; margin: 0 0 .3rem; } .controls-box table + *, .mouse-opts + h3 { margin-top: 1.4rem; }
+.mouse-opts { margin-top: 0; }
+@media (min-width: 700px) { .mouse-opts { grid-template-columns: 1fr 1fr; gap: .4rem 1.4rem; align-items: center; } }

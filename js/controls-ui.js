@@ -109,5 +109,5 @@ export function setupControlsScreen({ input, getPlayer, onBack }) {
   });
   root.querySelector('#btn-keys-back').addEventListener('click', () => { if (capture) finish(null, true); onBack(); });
   render();
-  return { render, applyMouse };
+  return { render, applyMouse, keyName: a => keyLabel(input.bindings[a]?.find(Boolean), layout) };
 }

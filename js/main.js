@@ -51,6 +51,7 @@ import { summary, formatTime } from './summary.js';
 import { MEDALS, bonusDone, available, earned, record, loadRecords, saveRecords } from './medals.js';
 import { resolveTexture, textureMode } from './textures.js';
 const TEX_MODE = textureMode();
+import { AIDES, Aides } from './aides.js';
 import { HitMarks } from './repere.js';
 import { resources, release } from './liberer.js';
 import { snapshot, restore, carryOf, AutoSave, SaveSlots } from './save.js';
@@ -63,7 +64,7 @@ import { INTRO, BRIEFINGS, NOTES, PHASES } from './story.js';
 import { Rain, rainy, nextLightning, flashAt } from './weather.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.89.0';
+export const VERSION = '0.90.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -831,10 +832,30 @@ function hurt(damage, from = null) {
   if (r.dead) die();
 }
 
+// T72 : aides à l'écran (la touche au premier usage utile)
+const aides = new Aides(), aideEl = document.getElementById('aide');
+let aideT = 0, aideNear = null, aideShown = null;
+const keyName = a => controlsScreen.keyName(a);
+function aideStep(dt) {
+  if ((aideT -= dt) <= 0) {
+    aideT = 0.2;
+    aideNear = G.mounted || player.crouch ? null : G.world.ahead(player) ?? (findUsable(G.usables, player) ? 'object' : null)
+      ?? (G.enemies.some(e => !e.dead && !e.hidden && e.state !== 'idle' && !e.fly && Math.hypot(e.x - player.x, e.z - player.z) < 2) ? 'kick' : null);
+    if (G.time > 60) aides.offer('map');
+  }
+  const id = ui.briefing.hidden || aides.id ? aides.update(dt, aideNear, a => input.action(a)) : null;
+  if (id !== aideShown) {
+    aideShown = id; aideEl.hidden = !id;
+    if (id) aideEl.replaceChildren(...AIDES[id].actions.map((a, k) => { const s = document.createElement('span'), b = document.createElement('kbd'); b.textContent = keyName(a); s.append(b, ' ' + AIDES[id].text[k]); return s; }));
+  }
+}
 const hitEls = [...document.querySelectorAll('#hits i')];
 function hitArcs(dt) {
   const l = G.hits.update(dt, player);
   hitEls.forEach((el, k) => { const m = l[k]; if (m) el.style.transform = `rotate(${m.angle.toFixed(3)}rad)`; if (m || el.style.opacity !== '0') el.style.opacity = m ? m.alpha.toFixed(2) : '0'; });
+}
+function refreshHelp() {
+  document.getElementById('help-keys').textContent = [['use', 'ouvrir, utiliser'], ['kick', 'frapper'], ['descend', 'se baisser'], ['jump', 'sauter'], ['map', 'carte']].map(([a, t]) => keyName(a) + ' : ' + t).join(' · ');
 }
 let state = 'title';
 let updateReady = false;      // T69 : nouvelle version installée, appliquée seulement à l'écran titre (jamais en pause ou en lisant une note)
@@ -842,7 +863,7 @@ function setState(s) {
   state = s;
   if (s === 'title' && updateReady) { location.reload(); return; }
   document.getElementById('quit').hidden = s !== 'quit';
-  if (s === 'title') refreshLast();
+  if (s === 'title') { refreshLast(); refreshHelp(); }
   ui.title.hidden = s !== 'title';
   ui.pause.hidden = s !== 'paused';
   if (s === 'paused') refreshGoal();
@@ -872,7 +893,7 @@ let busy = false;
 // T68 : « Nouvelle partie » (fromNew) repart du premier niveau ; « Recommencer » reprend le niveau en cours, avec l'équipement de l'entrée
 async function startLevel(diff = G?.difficulty ?? 'normal', fromNew = false) {
   if (busy) return;
-  const go = () => { saveTo('auto'); play(); speak(startEvent(G.def)); brief(G.def); announceGoal(); };
+  const go = () => { if (def === levelById(CAMPAIGN[0])) aides.offer('base'); saveTo('auto'); play(); speak(startEvent(G.def)); brief(G.def); announceGoal(); };
   const def = fromNew ? LEVEL_DEF : G?.def ?? LEVEL_DEF, carry = fromNew ? null : G?.carry ?? null;
   const intro = fromNew && (!TEST_MODE || new URLSearchParams(location.search).has('intro')) && (LEVEL_DEF.id ?? null) === CAMPAIGN[0];
   if (G?.fresh && G.def === def && !G.carry && G.difficulty === diff) { G.fresh = false; if (intro) runIntro(go); else go(); return; }   // niveau déjà prêt et jamais joué
@@ -1104,7 +1125,9 @@ function showMedals(el) {
   return got;
 }
 function refreshGoal() {
-  const el = document.getElementById('pause-goal'), b = G?.def.bonus;
+  const el = document.getElementById('pause-goal'), b = G?.def.bonus, main = document.getElementById('pause-main'), m = BRIEFINGS[G?.def.id];
+  main.hidden = !m;                                       // T72 : l'objectif principal, relisible à tout moment
+  if (m) { main.querySelector('b').textContent = m.title; main.querySelector('span').textContent = m.text; }
   el.hidden = !b;
   if (!b) return;
   el.textContent = 'Objectif facultatif : ' + b.text + (G.bonusDone ? ' — accompli !' : '');
@@ -2129,7 +2152,7 @@ function step() {
       fx.sparks({ x: e.x, y: e.y + e.height * 0.7, z: e.z }, null, 14, 0xffb040, 3);
       sound('zap', { volume: hearing(e) * 0.6 });
       robotTalk('critical', e);
-      if (!G.execTip) { G.execTip = true; say('Robot sonné : coup de pied ou crosse pour l\'exécuter !', 3); }
+      if (!G.execTip) { G.execTip = true; say(`Robot sonné : coup de pied (${keyName('kick')}) ou crosse (${keyName('melee')}) pour l'exécuter !`, 3); }
     }
     if (asleep(e, player)) continue;           // robot lointain au repos : endormi
     const was = e.state;
@@ -2154,6 +2177,7 @@ function step() {
     pk.taken = true; pk.mesh.visible = false;
     G.triggers.pickup(pk.type);
     sound(r.newWeapon ? 'weapon' : 'pickup');
+    { const a = { grenades: 'grenade' }[pk.type] ?? pk.type; if (AIDES[a] && a !== 'map') aides.offer(a); }   // T72
     if (r.newWeapon) speak('weapon'); else if (r.map) speak('map');
     G.nudge.progress();
     say(r.message);
@@ -2165,6 +2189,7 @@ function step() {
     if (msgTimer <= 0 && (ok || !G.saveWarned)) say(ok ? 'Sauvegarde automatique.' : SAVE_FAIL, ok ? 1.2 : 4);
     if (!ok) G.saveWarned = true;
   }
+  aideStep(STEP);
   G.style.update(STEP);
   for (const z of G.power.update(STEP)) powerChanged(true, z);           // T49 : le courant revient
   chatter.update(STEP);
@@ -2323,7 +2348,7 @@ function powerChanged(on, zone) {
   shake = Math.max(shake, 0.15);
   const here = zoneAt(G.level, player.x, player.z);
   if (zone == null || zone === here) speak('blackout');     // T67
-  if (!torchOn && (zone == null || zone === here) && !G.torchTip) { G.torchTip = true; say('Panne de courant ! Lampe torche : touche L.', 3.5); }
+  if (!torchOn && (zone == null || zone === here) && !G.torchTip) { G.torchTip = true; say(`Panne de courant ! Lampe torche : touche ${keyName('flashlight')}.`, 3.5); }
 }
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
