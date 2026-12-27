@@ -319,3 +319,8 @@ body.dying .crosshair { display: none; }
 #intro[hidden] { display: none; }
 #intro .cap { max-width: 46rem; text-align: center; font-size: 1.45rem; line-height: 1.4; color: #f4efe4; text-shadow: 0 2px 6px #000; min-height: 4.2em; transition: opacity .6s; }
 #intro small { color: #9aa0aa; margin-top: 1rem; }
+/* T69 : l'écran titre a un bouton de plus : il tient aussi dans une fenêtre basse */
+@media (max-height: 820px) {
+  #title { gap: .7rem; } #title h1 { font-size: clamp(2.4rem, 7vw, 4.6rem); }
+  #title nav { gap: .4rem; } #title button { padding: .5rem 1.4rem; font-size: 1.05rem; }
+}

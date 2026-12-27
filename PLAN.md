@@ -461,6 +461,12 @@ Critères : js/voice.js (LINES, RULES avec `gap`, startEvent, endEvent, killEven
 - [x] fait (v0.85.0) — tests/voice.test.js, tests/t67-repliques.spec.js
 - [ ] pour T20 : `startVoice: 'bossStart'` dans le niveau du boss, et `final: true` sur son type de robot (répliques finalSeen et finalDown)
 
+### T68 à T70 — Corrections de l'audit externe du 27/12
+- [x] T68 (v0.86.0) : « Recommencer » reprend le niveau en cours avec l'équipement de l'entrée (G.carry, sauvegardé ; carryOf pour les anciennes sauvegardes) — tests/t68-recommencer.spec.js
+- [x] T69 (v0.87.0) : emplacement `auto` (début de niveau, changements de zone au calme), « Continuer », confirmation avant de quitter, notes lues sauvegardées, stockage plein signalé, mise à jour du jeu appliquée seulement à l'écran titre — tests/t69-proteger.spec.js
+- [x] T70 (v0.88.0) : mémoire graphique libérée entre deux niveaux (js/liberer.js) : 464 / 406 / 453 / 460 Mo de textures au lieu de 464 / 559 / 662 / 683 — tests/liberer.test.js, tests/t70-memoire.spec.js
+- [ ] Reste de l'audit : ordre à valider par Chris (provenance des coups, objectif en pause, lumière, aides, barre d'état, intro, décor)
+
 ## Écarts
 - 29/11 : T5 faite avant T3-T4 (packs Kenney reçus).
 - 29/11 : Chris mesure 31-37 i/s en pleine action sur PC (Linux Mint, Intel intégré). Ajout d'un réglage Qualité (Basse/Moyenne/Haute) ; ombres dynamiques réservées à « Haute » (la lumière ponctuelle à ombre coûtait 6 rendus par image). Objectif : 60 i/s en Moyenne. Mesure de performance à refaire à chaque phase.

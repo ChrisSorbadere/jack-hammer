@@ -51,6 +51,7 @@ import { summary, formatTime } from './summary.js';
 import { MEDALS, bonusDone, available, earned, record, loadRecords, saveRecords } from './medals.js';
 import { resolveTexture, textureMode } from './textures.js';
 const TEX_MODE = textureMode();
+import { resources, release } from './liberer.js';
 import { snapshot, restore, carryOf, AutoSave, SaveSlots } from './save.js';
 import { difficulty, keepEnemy, enemyHealth } from './difficulty.js';
 // premier niveau : celui de la campagne ; en test automatique, la rue d'essai (ou ?level=id)
@@ -61,7 +62,7 @@ import { INTRO, BRIEFINGS, NOTES, PHASES } from './story.js';
 import { Rain, rainy, nextLightning, flashAt } from './weather.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.87.0';
+export const VERSION = '0.88.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -462,6 +463,7 @@ function addCollider(level, obj, shrink, blocksRay = false) {
 // carry : santé, armure, armes et jetpack conservés d'un niveau au suivant
 async function loadLevel(def, diff = 'normal', carry = null) {
   const D = difficulty(diff);
+  const old = G && resources(G.group);                  // T70 : libéré à la fin du chargement, une fois connu ce qui resservira
   if (G) {
     scene.remove(G.group);
     G.levelMesh.traverse(o => { o.geometry?.dispose(); });
@@ -615,6 +617,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
     g.usables.push({ x, z, mirror: k, use: { voice: 'mirror' }, uses: 0, last: -99, on: false });
   });
   scene.add(group);
+  if (old) release(old, scene, vmScene);                 // T70
   fx.setFloor((x, z) => groundAt(level, x, z, 0.05));
   g.fresh = true;
   G = g;

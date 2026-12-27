@@ -11,6 +11,7 @@ const views = {};
 function jackMesh() {
   const loader = new THREE.TextureLoader();
   for (const v of ['front', 'q34', 'side', 'back']) {
+    if (views[v]) continue;                              // T70 : chargées une seule fois, pas à chaque niveau
     const t = loader.load('assets/jack/' + v + '.png', tx => { views[v].aspect = tx.image.width / tx.image.height; });
     t.colorSpace = THREE.SRGBColorSpace;
     views[v] = { tex: t, aspect: 0.45 };

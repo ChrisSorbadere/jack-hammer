@@ -50,3 +50,8 @@
 - T19 : sur la face d'un conteneur ou d'un pilier, la rotation est celle du mur de la pièce qui la regarde : face sud du bloc = « mur nord »
   de la pièce (rot 0), face est = « mur ouest » (π/2). Quatre affiches mal tournées ou posées entre deux cases ; le test « mur plein derrière,
   espace devant » les a toutes trouvées : le lancer avant toute capture.
+
+## Audit externe (27/12)
+- « Recommencer le niveau » rechargeait `LEVEL_DEF` (le niveau de la page) : les tests n'essayaient ce bouton que sur la rue d'essai — Faire plutôt : tester la mort et la reprise après un vrai passage de niveau (T68).
+- `restore({ ...G, … })` travaille sur une copie : ce qu'il écrit directement sur `g` (returnAfter) était perdu — Faire plutôt : réécrire ces champs sur `G` dans loadSave.
+- Retirer un groupe de la scène ne libère rien sur la carte graphique — Faire plutôt : release() de js/liberer.js (T70), et charger une seule fois les textures communes (vues de Jack).
