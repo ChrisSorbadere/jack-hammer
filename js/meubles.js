@@ -1,75 +1,15 @@
-// T80 — Meubles construits par code (essai validé par Chris le 26/12) : frigos et comptoirs, aux dimensions exactes des anciens modèles
-// (collisions, disposition et sauvegardes ne bougent pas). Utilisés en qualité Moyenne et Haute ; en Basse, le jeu garde les anciens modèles.
+// T80, T81 — Meubles et autos construits par code (essais validés par Chris les 26 et 27/12), aux dimensions exactes des anciens modèles
+// (collisions, disposition et sauvegardes ne bougent pas ; l'auto est plus longue que l'ancienne berline).
+// Utilisés en qualité Moyenne et Haute ; en Basse, le jeu garde les anciens meubles et la version légère de l'auto.
 // Une seule géométrie et un seul jeu de matières par meuble, partagés entre toutes les copies.
 import * as THREE from 'three';
-import { mergeGeometries } from '../lib/addons/utils/BufferGeometryUtils.js';
-import { RoundedBoxGeometry } from '../lib/addons/geometries/RoundedBoxGeometry.js';
+import { matieres, Etabli, montrerInterieur } from './atelier-meubles.js';
+import { chaise, fauteuil, bureau, CHAISE, FAUTEUIL, BUREAU } from './sieges.js';
+import { auto, AUTO, couleurAuto } from './auto.js';
+export { montrerInterieur };
 
 export const FRIGO = { l: 1.13, h: 2.0, p: 0.88 }, COMPTOIR = { l: 1.126, h: 1.1, p: 0.55 }, PETIT = { l: 0.644, h: 0.9, p: 0.438 }, BOUT = { l: 0.266, h: 1.1, p: 0.55 };
 
-let mats = null;
-export function matieres(base = 'assets/textures/') {
-  if (mats) return mats;
-  const tex = (f, t) => { const x = new THREE.TextureLoader().load(base + f); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; x.repeat.set(1 / t, 1 / t); return x; };
-  // reflet d'intérieur dessiné : plafond clair, murs, sol sombre, deux fenêtres (petite image, pas de reflet calculé)
-  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
-  const g = c.getContext('2d'), d = g.createLinearGradient(0, 0, 0, 128);
-  d.addColorStop(0, '#d9dde0'); d.addColorStop(0.4, '#8d9296'); d.addColorStop(0.52, '#4d4f52'); d.addColorStop(1, '#1d1c1c');
-  g.fillStyle = d; g.fillRect(0, 0, 256, 128); g.filter = 'blur(5px)'; g.fillStyle = '#fff';
-  for (const x of [22, 96, 150, 214]) g.fillRect(x, 30, 16, 34);
-  const env = new THREE.CanvasTexture(c); env.mapping = THREE.EquirectangularReflectionMapping; env.colorSpace = THREE.SRGBColorSpace;
-  // inox brossé : fines rayures horizontales
-  const b = document.createElement('canvas'); b.width = b.height = 256; const k = b.getContext('2d');
-  k.fillStyle = '#c3c6c8'; k.fillRect(0, 0, 256, 256);
-  let s = 11; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
-  for (let i = 0; i < 900; i++) { k.fillStyle = `rgba(${r() < 0.5 ? '255,255,255' : '40,46,52'},${0.03 + r() * 0.06})`; k.fillRect(r() * 256 - 60, r() * 256, 60 + r() * 200, 1); }
-  const inox = new THREE.CanvasTexture(b); inox.wrapS = inox.wrapT = THREE.RepeatWrapping; inox.colorSpace = THREE.SRGBColorSpace; inox.repeat.set(2, 2); inox.anisotropy = 4;
-  const gr = document.createElement('canvas'); gr.width = gr.height = 256; const q = gr.getContext('2d');
-  q.fillStyle = '#34332f'; q.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 5200; i++) { q.fillStyle = ['#57544c', '#1c1c1b', '#7d7565', '#45443f', '#a39a86'][Math.min(4, r() * r() * 7 | 0)]; const t = 0.6 + r() * 2; q.fillRect(r() * 256, r() * 256, t, t); }
-  const granit = new THREE.CanvasTexture(gr); granit.wrapS = granit.wrapT = THREE.RepeatWrapping; granit.colorSpace = THREE.SRGBColorSpace; granit.repeat.set(1.776, 1.776); granit.anisotropy = 4;
-  const L = o => new THREE.MeshLambertMaterial({ shadowSide: THREE.DoubleSide, ...o });
-  return mats = {
-    inox: L({ map: inox, color: 0xb4b8bc, envMap: env, combine: THREE.MixOperation, reflectivity: 0.3 }),
-    chrome: L({ color: 0xc9cdd0, envMap: env, combine: THREE.MixOperation, reflectivity: 0.6 }),
-    laiton: L({ color: 0xc08a35, envMap: env, combine: THREE.MultiplyOperation, reflectivity: 0.45, emissive: 0x2a1a04 }),
-    divers: L({ vertexColors: true }),                                              // plastique, aliments : une couleur par pièce, un seul dessin
-    lueur: L({ vertexColors: true, emissive: 0x59636a }),                           // intérieur éclairé du frigo
-    verre: L({ color: 0xbfe0e6, transparent: true, opacity: 0.28, depthWrite: false, envMap: env, combine: THREE.MixOperation, reflectivity: 0.3 }),
-    chene: L({ map: tex('wood_oak.jpg', 0.9), color: 0xc2b3a1 }),
-    cheneClair: L({ map: tex('wood_oak.jpg', 0.9), color: 0xe4d5c2 }),
-    noir: L({ map: tex('wood_dark.jpg', 0.9), color: 0x8a7a70 }),
-    tole: L({ color: 0xaeb9c4, envMap: env, combine: THREE.MixOperation, reflectivity: 0.12 }), sombre: L({ color: 0x2a3038 }),
-    granit: L({ map: granit, envMap: env, combine: THREE.AddOperation, reflectivity: 0.16 }),
-  };
-}
-
-// Établi : on empile des géométries par matière, puis une seule fusion par matière.
-class Etabli {
-  constructor() { this.lots = new Map(); }
-  add(m, g, x = 0, y = 0, z = 0, coul = 0xffffff, rot = null) {
-    g = g.index ? g.toNonIndexed() : g;
-    if (rot) g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...rot)));
-    g.translate(x, y, z); g.clearGroups();
-    const n = g.attributes.position.count, p = g.attributes.position, q = g.attributes.normal, uv = new Float32Array(n * 2), c = new Float32Array(n * 3), k = new THREE.Color(coul);
-    for (let i = 0; i < n; i++) {      // texture plaquée selon la face, fil du bois vertical sur les montants
-      const ax = Math.abs(q.getX(i)), ay = Math.abs(q.getY(i)), az = Math.abs(q.getZ(i));
-      const [u, v] = ay >= ax && ay >= az ? [p.getX(i), p.getZ(i)] : az >= ax ? [p.getX(i), p.getY(i)] : [p.getZ(i), p.getY(i)];
-      uv[i * 2] = u; uv[i * 2 + 1] = v; c[i * 3] = k.r; c[i * 3 + 1] = k.g; c[i * 3 + 2] = k.b;
-    }
-    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
-    if (!this.lots.has(m)) this.lots.set(m, []);
-    this.lots.get(m).push(g); return this;
-  }
-  boite(m, l, h, p, x, y, z, coul, r = 0, seg = 1) { return this.add(m, r ? new RoundedBoxGeometry(l, h, p, seg, r) : new THREE.BoxGeometry(l, h, p), x, y, z, coul); }
-  tube(m, r, h, x, y, z, coul, rot, seg = 10, r2 = r) { return this.add(m, new THREE.CylinderGeometry(r2, r, h, seg), x, y, z, coul, rot); }
-  tour(m, prof, x, y, z, coul, seg = 8) { return this.add(m, new THREE.LatheGeometry(prof.map(a => new THREE.Vector2(...a)), seg), x, y, z, coul); }
-  groupe(nom) {
-    const g = new THREE.Group(); g.name = nom;
-    for (const [m, l] of this.lots) { const o = new THREE.Mesh(mergeGeometries(l), m); o.castShadow = o.receiveShadow = m !== mats.verre; g.add(o); }
-    return g;
-  }
-}
 const bouteille = (e, m, x, y, z, h, r, coul, bouchon, etiquette) => {
   e.tour(m, [[0, 0], [r, 0], [r, h * 0.56], [r * 0.38, h * 0.76], [r * 0.38, h * 0.95]], x, y, z, coul);
   e.tube(m, r * 0.46, h * 0.07, x, y + h * 0.965, z, bouchon, null, 6);
@@ -78,7 +18,6 @@ const bouteille = (e, m, x, y, z, h, r, coul, bouchon, etiquette) => {
 
 // ce qu'on ne voit que porte ouverte (montrerInterieur) : pas dessiné le reste du temps
 function interieur(e, nom) { const g = e.groupe(nom); g.userData.interieur = true; g.visible = false; return g; }
-export function montrerInterieur(obj, oui) { obj.traverse(o => { if (o.userData.interieur) o.visible = oui; }); }
 
 export function frigo() {
   const M = matieres(), { l, h, p } = FRIGO, g = new THREE.Group(), pied = 0.1, ep = 0.045, porteP = 0.075;
@@ -253,19 +192,30 @@ export function petitFrigo() {
   return g;
 }
 
+// deux versions de l'auto : détaillée de près, légère de loin (LOD) ; la légère seule en qualité Basse
+function voiture(couleur, basse) {
+  if (basse) return auto(couleur, true);
+  const l = new THREE.LOD(); l.addLevel(auto(couleur), 0); l.addLevel(auto(couleur, true), 14); return l;
+}
+const F = 'assets/furniture/', C = 'assets/cars/';
 export const MEUBLES = {
-  'assets/furniture/kitchenFridgeLarge.json': { build: frigo, ...FRIGO },
-  'assets/furniture/kitchenFridgeSmall.json': { build: petitFrigo, ...PETIT },
-  'assets/furniture/kitchenBar.json': { build: comptoir, ...COMPTOIR, styles: true },
-  'assets/furniture/kitchenBarEnd.json': { build: boutComptoir, ...BOUT, styles: true },
+  [F + 'kitchenFridgeLarge.json']: { build: frigo, ...FRIGO },
+  [F + 'kitchenFridgeSmall.json']: { build: petitFrigo, ...PETIT },
+  [F + 'kitchenBar.json']: { build: comptoir, ...COMPTOIR, styles: true },
+  [F + 'kitchenBarEnd.json']: { build: boutComptoir, ...BOUT, styles: true },
+  [F + 'chair.json']: { build: chaise, ...CHAISE, styles: true },
+  [F + 'chairDesk.json']: { build: fauteuil, ...FAUTEUIL },
+  [F + 'desk.json']: { build: bureau, ...BUREAU, styles: true },
+  [C + 'sedan.json']: { auto: true, ...AUTO }, [C + 'hatchback-sports.json']: { auto: true, ...AUTO },
 };
 const modeles = new Map();
-// Même contrat que loadModel (groupe posé au sol, centré, hauteur demandée) ; null si ce meuble n'a pas de version détaillée
-export function meuble(path, height, { style = null, tint, flat } = {}) {
+// Même contrat que loadModel (groupe posé au sol, centré, hauteur demandée) ; null si l'ancien modèle doit servir.
+// quality : 0 = Basse (anciens meubles, auto légère) ; x, z : emplacement (couleur de l'auto)
+export function meuble(path, height, { style = null, tint, flat, quality = 1, x = 0, z = 0 } = {}) {
   const D = MEUBLES[path];
-  if (!D || tint || flat) return null;
-  const cle = D.styles && style === 'vaisseau' ? path + '|vaisseau' : path;
-  if (!modeles.has(cle)) modeles.set(cle, D.build(D.styles ? style : undefined));
+  if (!D || tint || flat || (quality < 1 && !D.auto)) return null;
+  const v = D.styles && style === 'vaisseau' ? 'vaisseau' : D.auto ? couleurAuto(x, z) + (quality < 1 ? 'b' : '') : '', cle = path + '|' + v;
+  if (!modeles.has(cle)) modeles.set(cle, D.auto ? voiture(couleurAuto(x, z), quality < 1) : D.build(D.styles ? style : undefined));
   const wrap = new THREE.Group(), o = modeles.get(cle).clone();
   o.scale.setScalar(height / D.h); wrap.add(o); wrap.userData.clips = [];
   return wrap;

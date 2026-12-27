@@ -436,7 +436,7 @@ const decor = [
   // armurerie (secret)
   P(PR + 'crate.json', 1.0, X(60), X(23)), P(F + 'bookcaseClosed.json', 1.6, X(62), 46.5, 0, 0.9),
   // salle des trophées : le butin exposé (voiture, bornes, caddie) ; rien de haut sous la galerie
-  P(CR + 'sedan.json', 1.5, X(57), X(7) + 0.5, Math.PI / 2, 0.85), P(A + 'claw-machine.json', 1.8, X(52), 21.4, Math.PI, 0.9),
+  P(CR + 'sedan.json', 1.5, X(57) - 0.7, X(7) + 0.3, Math.PI / 2, 0.85), P(A + 'claw-machine.json', 1.8, X(52), 21.4, Math.PI, 0.9),
   P(A + 'arcade-machine.json', 1.8, X(61), 21.4, Math.PI, 0.9, screen(0xffc040)), P(MK + 'display-fruit.json', 1.0, X(54), X(9), 0, 0.85),
   // arène : caisses (abris)
   P(PR + 'crate.json', 1.2, X(66), X(12), 0.3, 0.95), P(PR + 'crate.json', 1.2, X(72), X(25), -0.4, 0.95), P(PR + 'crate.json', 1.2, X(70), X(9), 0.1, 0.95),

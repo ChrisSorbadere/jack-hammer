@@ -475,7 +475,9 @@ Critères : js/voice.js (LINES, RULES avec `gap`, startEvent, endEvent, killEven
 - [x] T78 (v0.96.0) : règle du décor changée (CLAUDE.md) ; une forme de lampe par niveau ; niveau 4 habillé en vaisseau (js/habillage.js, coque_*), disposition inchangée — tests/habillage.test.js
 - [x] T79 (v0.97.0) : affiches et graffitis propres au métro (mt_*) et au spatioport (sp_*), consignes de travail (si_*), aucune reprise dans un niveau ni entre les deux ; enseigne « SUPÉRETTE » — tools/make-affiches.py, tests/affiches.test.js
 - [x] T80 (v0.98.0) : frigos (grand, petit) et comptoirs (élément, bout arrondi) construits par code (js/meubles.js), mêmes boîtes que les anciens ; intérieur du frigo dessiné seulement ouvert ; qualité Basse = anciens modèles ; comptoir en métal à bord du vaisseau — tests/t80-meubles.spec.js
-- [ ] Meubles, lots suivants (un par version, accord de Chris avant chaque mise en ligne) : 2 chaises, fauteuils, bureaux (essai à juger : docs/essais/meubles-lot2.js), 3 caisses et cartons, 4 écrans et distributeurs, 5 canapés, bibliothèques, bancs, plantes, 6 sanitaires et cuisine, 7 autos (essai dans le même fichier ; 3,7 m de long contre 2,7 m : vérifier chaque emplacement)
+- [x] T81 (v0.99.0) : chaises, fauteuils de bureau et bureaux construits par code (js/sieges.js ; outils communs : js/atelier-meubles.js), en métal clair à bord du vaisseau ; 2 ou 3 dessins par meuble — tests/t80-meubles.spec.js
+- [x] T82 (v0.99.0) : petite auto à hayon à sa vraie taille (js/auto.js) à la place des berlines et des sportives, 6 couleurs, version légère au-delà de 14 m et en Basse ; un test vérifie que chaque auto a sa place
+- [ ] Meubles, lots suivants (un par version, accord de Chris avant chaque mise en ligne) : 3 caisses et cartons, 4 écrans et distributeurs, 5 canapés, bibliothèques, bancs, plantes, 6 sanitaires et cuisine ; taxi, police, van et 4×4 gardent l'ancien modèle
 - [ ] Décor, dernier lot (à valider par Chris, un niveau par version, après T20) : pièces trop grandes des niveaux 1 à 4 (à cloisonner)
 
 ## Écarts
