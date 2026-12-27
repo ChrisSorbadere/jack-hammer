@@ -35,6 +35,11 @@
   <h2>Pause</h2>
   <p id="pause-main" class="goal" hidden><b></b><span></span></p>
   <p id="pause-goal" class="goal" hidden></p>
+  <div id="st-tally">
+    <span class="row">Robots <b id="t-kills">0 / 0</b></span>
+    <span class="row">Secrets <b id="t-secrets">0 / 0</b></span>
+    <span class="row">Notes <b id="t-notes">0 / 0</b></span>
+  </div>
   <nav>
     <button id="btn-resume" type="button">Reprendre</button>
     <button id="btn-save" type="button">Sauvegarder</button>
@@ -92,6 +97,7 @@
 
 <section id="victory" class="screen" hidden aria-labelledby="victory-title">
   <h2 id="victory-title">Victoire !</h2>
+  <p id="victory-suite" hidden>À suivre : le commandant de l'invasion t'attend.</p>
   <p class="tagline">« Invasion cancelled. You're welcome, Earth. »</p>
   <dl class="tally"></dl>
   <ul class="medals" aria-label="Médailles"></ul>
@@ -144,6 +150,8 @@
       <input id="sens" type="range" min="0.25" max="3" step="0.05">
       <label class="check"><input id="invert" type="checkbox"> Inverser l'axe vertical</label>
       <label class="check"><input id="opt-minimap" type="checkbox"> Mini-carte à l'écran</label>
+      <label class="check"><input id="opt-fps" type="checkbox"> Compteur d'images par seconde</label>
+      <span></span>
       <label for="lumi">Luminosité des intérieurs <output id="lumi-out"></output></label>
       <input id="lumi" type="range" min="0" max="2" step="0.1">
       <label for="res">Résolution</label>
@@ -207,17 +215,12 @@
       <div class="stat" id="st-gren"><span class="lab">Grenades</span><b>2</b></div>
       <div class="stat" id="st-jet" hidden><span class="lab">Jetpack</span><b>100 %</b><i class="gauge"><i></i></i></div>
     </div>
-    <div class="cell" id="st-gear"><span class="lab">Équipement</span>
+    <div class="cell" id="st-gear" hidden><span class="lab">Équipement</span>
       <div class="gear"><ol id="inv" aria-label="Inventaire"></ol>
         <div id="st-rank" title="Jauge de style"><b>–</b><i><i></i></i></div></div>
     </div>
     <div class="cell" id="st-threat" data-level="0"><span class="lab">Menace</span>
       <span class="row"><i class="led"></i><b>Calme</b></span><small>aucun robot</small>
-    </div>
-    <div class="cell" id="st-tally"><span class="lab">Niveau</span>
-      <span class="row">Robots <b id="t-kills">0 / 0</b></span>
-      <span class="row">Secrets <b id="t-secrets">0 / 0</b></span>
-      <span class="row">Notes <b id="t-notes">0 / 0</b></span>
     </div>
   </div>
   <p id="msg" role="status" aria-live="polite"></p>

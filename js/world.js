@@ -102,6 +102,11 @@ export class World {
     }
     return null;
   }
+  // T77 : portes essayées et encore fermées (milieu, couleur de carte ou null) — seulement ce que Jack a déjà vu
+  triedDoors(keys = new Set()) {
+    const c = this.lvl.cell, mid = (d, k) => (d.cells.reduce((t, e) => t + e[k], 0) / d.cells.length + 0.5) * c;
+    return this.doors.filter(d => d.tried && d.open < 0.5 && (d.locked || (d.key && !keys.has(d.key)))).map(d => ({ x: mid(d, 'i'), z: mid(d, 'j'), key: d.locked ? null : d.key }));
+  }
   use(p) {
     this.lastUsed = null; this.lastLocked = false;
     const c = this.lvl.cell;
@@ -117,8 +122,9 @@ export class World {
       const cell = cellAt(this.lvl, Math.floor(x / c), Math.floor(z / c));
       const door = this.doors.find(d => d.cells.some(e => e.cell === cell));
       if (door) {
-        this.lastLocked = !!door.locked || !!(door.key && !p.keys.has(door.key));      // T67 : réplique de Jack
-        if (door.locked) return 'Cette porte s\'ouvre ailleurs.';
+        this.lastLocked = !!door.locked || !!(door.key && !p.keys.has(door.key));
+        if (this.lastLocked && !door.secret) door.tried = true;               // T77 : notée sur la carte      // T67 : réplique de Jack
+        if (door.locked) return 'Cette porte s\'ouvre ailleurs. Je la note sur la carte.';
         if (door.key && !p.keys.has(door.key)) return `Il faut la carte ${KEY_NAMES[door.key] || door.key}.`;
         if (door.secret) { door.target = 1; door.held = true; this.lastUsed = 'secret'; return null; }
         door.target = door.open > 0.5 && door.target === 1 ? 0 : 1;

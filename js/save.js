@@ -15,7 +15,7 @@ export function snapshot(g) {
     stats: { health: stats.health, armor: stats.armor },
     weapons: { owned: [...w.owned], ammo: { ...w.ammo }, current: w.current, grenades: w.grenades, detonator: !!w.detonator, upgrades: [...(w.upgrades ?? [])] },
     world: {
-      doors: world.doors.map(d => ({ open: d.open, target: d.target, locked: d.locked, held: d.held })),
+      doors: world.doors.map(d => ({ open: d.open, target: d.target, locked: d.locked, held: d.held, tried: !!d.tried })),
       lifts: world.lifts.map(l => ({ pos: l.pos, target: l.target })),
       keys: world.keys.map(k => k.taken),
       switches: world.switches.map(s => s.on),

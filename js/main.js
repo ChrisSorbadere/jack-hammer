@@ -65,7 +65,7 @@ import { buildShip, shipFrame } from './vaisseau-ciel.js';
 import { Rain, rainy, nextLightning, flashAt } from './weather.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.93.0';
+export const VERSION = '0.95.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -505,6 +505,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
   const worldMeshes = createWorldMeshes(world, name => tex(name), TEX_MODE === 'real');
   group.add(worldMeshes.group);
   fx.clear();                        // impacts et taches du niveau précédent
+  msgQueue.length = 0;
   mapOpen = false; ui.map && (ui.map.hidden = true);
   const g = { def, level, world, worldMeshes, enemies: [], projectiles: new Projectiles(), grenades: new Grenades(), charges: new Grenades({ contact: false }), mines: new Mines(), delayed: [], mixers: [], group, levelMesh, pickups: [],
     triggers: new Triggers(def.triggers, level.cell), barrels: [], blasts: [], lights, lightT: 0, time: 0, kills: 0, difficulty: D.id, usables: [], style: new StyleMeter(), power: new Power(),
@@ -762,6 +763,7 @@ function hitMark(head) {
   el.classList.add('show'); el.classList.toggle('head', !!head);
 }
 function refreshArms() {
+  ui.arms.classList.toggle('peu', weapons.owned.size <= 6);           // T76 : armes possédées seulement, plus grandes s'il y en a peu
   const G8 = weaponGauges(weapons);   // T62 : jauge de réserve, étoile si l'arme est améliorée
   ui.arms.innerHTML = weaponSlots(weapons).map(w => `<li class="${w.owned ? 'owned' : ''}${w.current ? ' current' : ''}${w.owned && w.ammo === 0 ? ' empty' : ''}" style="--f:${Math.round(G8[w.id].fill * 100)}%"><span>${w.slot}</span><span>${ARM_NAMES[w.id]}${G8[w.id].upgraded ? '<i class="up" title="Améliorée">★</i>' : ''}</span><b>${w.owned ? w.ammo : '–'}</b></li>`).join('');
 }
@@ -821,7 +823,20 @@ function speak(event) {
   playVoice(line.id).then(d => { if (d) subT = Math.max(subT, d + 0.4); });
   return line;
 }
+// T76 : un message reste au moins une seconde à l'écran ; ceux qui arrivent entre-temps attendent leur tour (trois au plus)
+const msgQueue = [];
+let msgAge = 9;
+function msgStep(dt) {
+  msgAge += dt;
+  if (msgAge >= 1 && msgQueue.length) showMsg(...msgQueue.shift());
+  if (msgTimer > 0 && (msgTimer -= dt) <= 0) ui.msg.classList.remove('show');
+}
 function say(text, time = 2.5) {
+  if (msgTimer > 0 && msgAge < 1 && ui.msg.textContent !== text) { if (!msgQueue.some(m => m[0] === text)) { msgQueue.push([text, time]); if (msgQueue.length > 3) msgQueue.shift(); } return; }
+  showMsg(text, time);
+}
+function showMsg(text, time) {
+  msgAge = 0;
   ui.msg.textContent = text;
   ui.msg.classList.add('show');
   msgTimer = time;
@@ -1208,7 +1223,10 @@ function finishLevel() {
   if (document.pointerLockElement) document.exitPointerLock();
   sound('secret');
   const next = followUp(G.def, { secretExit: G.secretExit, returnAfter: G.returnAfter });
-  if (!next) { sound('fireworks'); fillTally(ui.victory.querySelector('.tally')); showMedals(ui.victory.querySelector('.medals')); const letter = showRank(ui.victory.querySelector('.rank')); showUpgrades(ui.victory, letter); speak(endEvent(letter)); setState('victory'); return; }
+  if (!next) { sound('fireworks');
+    const suite = CAMPAIGN.includes(G.def.id) && !G.def.final;           // T76 : tant que le combat du boss n'existe pas (T20 : `final: true`)
+    document.getElementById('victory-suite').hidden = !suite; document.getElementById('victory-title').textContent = suite ? 'Niveau terminé !' : 'Victoire !';
+    fillTally(ui.victory.querySelector('.tally')); showMedals(ui.victory.querySelector('.medals')); const letter = showRank(ui.victory.querySelector('.rank')); showUpgrades(ui.victory, letter); speak(endEvent(letter)); setState('victory'); return; }
   ui.summary.querySelector('#summary-title').textContent = G.def.name + (G.secretExit ? ' : sortie secrète trouvée !' : ' : terminé');
   fillTally(ui.summary.querySelector('.tally'));
   showMedals(ui.summary.querySelector('.medals'));
@@ -1619,6 +1637,13 @@ function drawMap() {
     if (m.seen[j * lvl.width + i] !== 1) continue;
     g.fillStyle = KEY_COLORS[k.color] ?? '#fff'; g.fillRect(ox + (k.x / lvl.cell) * s - 3, oy + (k.z / lvl.cell) * s - 3, 6, 6);
   }
+  // T77 : portes essayées et restées fermées — pastille à la couleur de la carte demandée, blanche si elle s'ouvre d'ailleurs
+  for (const d of G.world.triedDoors(player.keys)) {
+    const x = ox + d.x / lvl.cell * s, y = oy + d.z / lvl.cell * s, r = Math.max(7, s * 0.8);
+    g.fillStyle = '#12141a'; g.strokeStyle = d.key ? KEY_COLORS[d.key] : '#ffffff'; g.lineWidth = 2.5;
+    g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(x - r * 0.4, y - r * 0.4); g.lineTo(x + r * 0.4, y + r * 0.4); g.moveTo(x + r * 0.4, y - r * 0.4); g.lineTo(x - r * 0.4, y + r * 0.4); g.stroke();
+  }
   // Jack : flèche dans le sens du regard
   const px = ox + player.x / lvl.cell * s, pz = oy + player.z / lvl.cell * s, a = player.yaw;
   g.save(); g.translate(px, pz); g.rotate(-a);
@@ -1710,6 +1735,7 @@ function endDecoy() {
 function refreshInv() {
   const inv = player.items, el = ui.inv;
   const l = inv.list();
+  document.getElementById('st-gear').hidden = !l.length;               // T76 : la case n'apparaît qu'avec un ustensile
   if (!l.length) { el.innerHTML = '<li class="none">Aucun ustensile</li>'; return; }   // T62 : dans la barre d'état
   el.replaceChildren(...l.map(id => {
     const li = document.createElement('li'), I = ITEMS[id];
@@ -2049,6 +2075,13 @@ let controlsFrom = 'title';
   el.addEventListener('input', () => { lumi = +el.value; show(); try { localStorage.setItem(LUMI.key, lumi); } catch {} });
   show();
 }
+{                                                          // T76 : compteur d'images par seconde, au choix
+  const el = document.getElementById('opt-fps'); let on = true;
+  try { on = localStorage.getItem('jh-fps') !== '0'; } catch {}
+  const show = () => { el.checked = on; document.getElementById('fps').hidden = !on; };
+  el.addEventListener('change', () => { on = el.checked; show(); try { localStorage.setItem('jh-fps', on ? '1' : '0'); } catch {} });
+  show();
+}
 const controlsScreen = setupControlsScreen({ input, getPlayer: () => player, onBack: () => setState(controlsFrom) });
 for (const [id, from] of [['btn-keys', 'title'], ['btn-keys-pause', 'paused']])
   document.getElementById(id).addEventListener('click', () => { controlsFrom = from; controlsScreen.render(); setState('controls'); });
@@ -2382,7 +2415,7 @@ function frame(now) {
     else acc += dt;
     while (acc >= STEP && state === 'playing') { step(); acc -= STEP; }
     hitArcs(dt);
-    if (msgTimer > 0 && (msgTimer -= dt) <= 0) ui.msg.classList.remove('show');
+    msgStep(dt);
     if (subT > 0 && (subT -= dt) <= 0) subEl.classList.remove('show');
     if (robotSubT > 0 && (robotSubT -= dt) <= 0) robotSubEl.classList.remove('show');
     // jetpack : flammes sous les pieds, souffle, jauge
@@ -2605,6 +2638,7 @@ if (TEST_MODE) {
   window.__jh.texOffset = name => texCache.get(name + '1x1')?.offset.x ?? null;   // T41
   window.__jh.kill = name => { const e = G.enemies.find(e => e.name === name); if (e && e.hit(1e6) === 'kill') onKill(e, { by: 'test' }); };   // T40
   window.__jh.setLumi = v => { lumi = v; };                                  // T73
+  window.__jh.say = (t, s) => say(t, s);                                    // T76
   window.__jh.readNote = k => openNote(k);                                  // T69
   window.__jh.zoneAt = (x, z) => zoneAt(G.level, x, z);
   window.__jh.updateReady = () => newVersion();

@@ -102,3 +102,14 @@ test('ascenseur : E dessus le fait monter, puis redescendre', () => {
   for (let t = 0; t < 3; t += 0.1) w.update(0.1, pl);
   assert.equal(cellAt(lvl, 2, 5).floor, 0);
 });
+
+test('T77 : portes essayées notées sur la carte, tant qu\'elles restent fermées ; jamais un passage secret', () => {
+  const l = parseLevel({ ...def, rows: def.rows.map((r, j) => j === 5 ? '#.L..S...#' : r), legend: { ...def.legend, S: { door: { secret: true } } } }), w = new World(l);
+  assert.deepEqual(w.triedDoors(), [], 'rien avant d\'avoir essayé');
+  const rouge = player(9, 7), grille = player(9, 9), simple = player(9, 5);
+  w.use(rouge); w.use(grille); w.use(simple); w.use(player(9, 11));
+  assert.deepEqual(w.triedDoors().map(d => d.key), ['red', null]);
+  assert.deepEqual(w.triedDoors(new Set(['red'])).map(d => d.key), [null], 'carte trouvée : plus rien à noter');
+  w.act({ open: 'gate', unlock: true }, grille);
+  assert.deepEqual(w.triedDoors(new Set(['red'])), []);
+});

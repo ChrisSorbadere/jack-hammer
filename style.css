@@ -335,3 +335,23 @@ kbd { font: inherit; font-weight: 800; display: inline-block; min-width: 1.7em; 
 .controls-box h3 { text-align: left; color: #f2a33a; margin: 0 0 .3rem; } .controls-box table + *, .mouse-opts + h3 { margin-top: 1.4rem; }
 .mouse-opts { margin-top: 0; }
 @media (min-width: 700px) { .mouse-opts { grid-template-columns: 1fr 1fr; gap: .4rem 1.4rem; align-items: center; } }
+/* T76 : barre d'état lisible — armes possédées en grand, équipement seulement s'il y en a, compteurs dans la pause */
+#arms li:not(.owned) { display: none; }
+#bar #st-arms { flex: 1 1 26rem; }
+#arms { font-size: .95rem; line-height: 1.3; gap: 2px .5rem; grid-template-rows: none; grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#arms.peu { font-size: 1.05rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#bar #st-gear { flex: 0 0 20.5rem; } #bar #st-gear[hidden] { display: none; }
+#inv li, #inv li b { font-size: .95rem; }
+#bar .cell.wide { min-width: 12.5rem; }
+#st-threat small { font-size: .8rem; }
+#fps[hidden] { display: none; }
+#st-tally { display: flex; gap: 1.6rem; justify-content: center; flex-wrap: wrap; font-size: 1.05rem; } #st-tally b { color: #ffb43c; font-variant-numeric: tabular-nums; margin-left: .3rem; }
+#victory-suite { font-size: 1.2rem; color: #ffe2a8; } #victory-suite[hidden] { display: none; }
+@media (max-width: 1500px) {
+  #bar #st-arms { flex: 1 1 20rem; } #arms { font-size: .82rem; } #arms.peu { font-size: .95rem; }
+  #bar #st-gear { flex: 0 0 15.5rem; } #inv li, #inv li b { font-size: .82rem; } #inv li { gap: .15rem; }
+  #bar .cell.wide { min-width: 10.5rem; } #bar .cell.wide .lab { letter-spacing: .04em; }
+}
+#arms:not(.peu) { line-height: 1.14; font-size: .9rem; }
+@media (max-width: 1500px) { #bar #st-inv { flex: 0 0 8.4rem; } #st-rank { display: none; } #bar #st-gear { flex: 0 0 13.2rem; } #arms:not(.peu) { font-size: .82rem; } }
+@media (max-width: 1500px) { #bar #st-health, #bar #st-armor { flex: 1 0 5.6rem; } #bar .cell.wide { min-width: 9.8rem; } #bar #st-arms { flex: 1 1 18rem; } }
