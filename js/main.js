@@ -51,6 +51,7 @@ import { summary, formatTime } from './summary.js';
 import { MEDALS, bonusDone, available, earned, record, loadRecords, saveRecords } from './medals.js';
 import { resolveTexture, textureMode, REAL, halfDecor } from './textures.js';
 const TEX_MODE = textureMode();
+import { LAMPES, lampAlongX } from './habillage.js';
 import { AIDES, Aides } from './aides.js';
 import { HitMarks } from './repere.js';
 import { resources, release } from './liberer.js';
@@ -65,7 +66,7 @@ import { buildShip, shipFrame } from './vaisseau-ciel.js';
 import { Rain, rainy, nextLightning, flashAt } from './weather.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.95.0';
+export const VERSION = '0.96.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -245,8 +246,11 @@ function buildLights(lvl) {
     l.glowBase = glow.clone();
     if (kind === 'ceiling') {          // plafonnier : dalle lumineuse sous le plafond, dans son cadre
       const lamp = new THREE.Group();
-      lamp.add(new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.05, 0.8), new THREE.MeshLambertMaterial({ color: 0x9a9ea6 })));
-      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.02, 0.66), new THREE.MeshBasicMaterial({ color: glow }));
+      const F = LAMPES[lvl.def.lamp] ?? LAMPES.dalle, cadre = new THREE.MeshLambertMaterial({ color: 0x9a9ea6 });   // T78 : une forme par niveau
+      const long = F.l && lampAlongX(lvl, l.x, l.z, F.l), box = (a, h, b) => long ? new THREE.BoxGeometry(a, h, b) : new THREE.BoxGeometry(b, h, a);
+      lamp.add(new THREE.Mesh(F.d ? new THREE.CylinderGeometry(F.d / 2, F.d / 2, 0.06, 24) : box(F.l, 0.05, F.w), cadre));
+      const panel = new THREE.Mesh(F.d ? new THREE.CylinderGeometry(F.d / 2 - 0.08, F.d / 2 - 0.08, 0.02, 24) : box(F.l - 0.14, 0.02, F.double ? F.w - 0.12 : F.w * 0.8 - 0.02), new THREE.MeshBasicMaterial({ color: glow }));
+      if (F.double) { const b = new THREE.Mesh(box(F.l - 0.1, 0.03, 0.05), cadre); b.position.y = -0.035; lamp.add(b); }
       panel.position.y = -0.03; lamp.add(panel); l.glow = panel;
       lamp.position.set(l.x, cell.baseCeil - 0.03, l.z); group.add(lamp);
     } else if (kind === 'bulb') {
@@ -2244,6 +2248,7 @@ function step() {
   if (G.autosave.update(STEP, zoneAt(level, player.x, player.z), calmNow)) {      // T69
     const ok = saveTo('auto');
     if (msgTimer <= 0 && (ok || !G.saveWarned)) say(ok ? 'Sauvegarde automatique.' : SAVE_FAIL, ok ? 1.2 : 4);
+    if (ok) msgAge = 9;                                  // simple information : le message suivant la remplace aussitôt
     if (!ok) G.saveWarned = true;
   }
   aideStep(STEP);

@@ -528,6 +528,7 @@ const lights = [
 
 export default {
   id: 'spatioport',
+  lamp: 'disque', doorLook: { tex: 'blue_metal_plate.jpg', color: 0xe8eef4 },   // T78
   name: 'Spatioport',
   music: 'spatioport',                                // T59 : musique du niveau (assets/music)
   par: 20 * 60,                                       // temps de référence (T33), à ajuster selon les parties de Chris

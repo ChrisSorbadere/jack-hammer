@@ -495,6 +495,7 @@ const lights = [
 
 export default {
   id: 'vaisseau',
+  habillage: 'vaisseau', lamp: 'bande', doorLook: { tex: 'coque_porte.jpg' }, plinthTex: 'coque_sol.jpg',   // T78
   name: 'Vaisseau-mère',
   music: 'vaisseau',                                  // T59 : musique du niveau (assets/music)
   par: 22 * 60,                                       // temps de référence (T33), à ajuster selon les parties de Chris

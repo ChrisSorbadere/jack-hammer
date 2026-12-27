@@ -561,6 +561,7 @@ const lights = [
 
 export default {
   id: 'metro',
+  lamp: 'tube',   // T78
   name: 'Métro et souterrains',
   music: 'metro',                                    // T59 : musique du niveau (assets/music)
   par: 18 * 60,                                     // temps de référence (T33), à ajuster selon les parties de Chris

@@ -469,7 +469,11 @@ Critères : js/voice.js (LINES, RULES avec `gap`, startEvent, endEvent, killEven
 - [x] T72 (v0.90.0) : objectif principal dans la pause, touches au premier usage (js/aides.js, World.ahead ; jamais devant un passage secret), réglages au-dessus des commandes — tests/aides.test.js, tests/t72-clarte.spec.js
 - [x] T73 (v0.91.0) : plafonds et intérieurs éclaircis (brighten dans js/zones.js), réglage « Luminosité des intérieurs » (jh-lumi) ; à juger par Chris sur son écran — tests/zones.test.js, tests/t73-lumiere.spec.js
 - [x] T74 (v0.92.0) : une texture par fichier d'image (shareTextures dans js/assets.js, noms équivalents dans tex()), décor haut ou trop fin en demi-taille (halfDecor) : 342 / 326 / 351 / 360 Mo au lieu de 464 / 406 / 453 / 460 — tests/textures-demi.test.js, tests/t70-memoire.spec.js
-- [ ] Reste de l'audit : intro et barre d'état (compteur d'i/s optionnel compris), portes déjà essayées sur la carte, décor (règle des prochains niveaux, puis retouches par petits lots)
+- [x] T75 (v0.93.0) : intro dans la rue (introPose), vaisseau dans le ciel du niveau 1 (js/vaisseau-ciel.js, `skyShip`), « Chargement… » sur le bouton — tests/t75-intro.spec.js
+- [x] T76 (v0.95.0) : barre d'état (armes possédées en grand, équipement seulement s'il y en a, compteurs dans la pause), compteur d'images optionnel, file de messages, « Niveau terminé ! / À suivre » tant que T20 n'existe pas — tests/t76-barre.spec.js
+- [x] T77 (v0.95.0) : portes essayées et restées fermées notées sur la carte (World.triedDoors, sauvegardées) — tests/world.test.js, tests/t77-carte-portes.spec.js
+- [x] T78 (v0.96.0) : règle du décor changée (CLAUDE.md) ; une forme de lampe par niveau ; niveau 4 habillé en vaisseau (js/habillage.js, coque_*), disposition inchangée — tests/habillage.test.js
+- [ ] Décor, lots suivants (à valider par Chris) : pièces trop grandes des niveaux 1 à 4 (à cloisonner), affiches et graffitis répétés des niveaux 2 et 3
 
 ## Écarts
 - 29/11 : T5 faite avant T3-T4 (packs Kenney reçus).

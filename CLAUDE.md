@@ -28,9 +28,18 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   vérifier qu'aucun objet ne sert de marchepied vers une zone interdite.
   Performance : mesurer appels de dessin et triangles (renderer.info) ; les objets derrière les murs sont masqués (Culler, js/sectors.js).
   Robots animés Quaternius : chers en rendu (squelette) → 3 ou 4 visibles à la fois au plus dans une grande salle ; découper les très grandes salles.
+- DÉCOR : règle changée le 27/12/2026 (accord de Chris, après l'audit externe) ; elle passe AVANT ce qui suit et avant le prompt de la tâche du samedi :
+  - le lieu commande le décor. Un lieu de vie (bureaux, toilettes, cuisine, bar…) seulement s'il se justifie là où l'on est : un ou deux par niveau
+    suffisent, plus un par zone. Pas d'affiches de la ville, de papier peint, de parquet ni de ventilateurs hors de la Terre ;
+  - pièces à l'échelle : toilettes 12 à 30 m², cuisine ou bureau 15 à 50 m², salle commune 100 m² au plus ; les grandes surfaces pour les halls et les arènes,
+    avec des repères (piliers, machines, niveaux de sol), jamais quatre meubles au bord d'une salle vide ;
+  - chaque niveau a sa forme de lampe (`lamp` : dalle, tube, disque, bande — LAMPES dans js/habillage.js, en ajouter une), ses portes (`doorLook: { tex, color }`)
+    et une famille de murs qui n'est pas celle des autres ; `habillage: '<nom>'` remplace d'un coup textures et images d'un lieu (HABILLAGES, js/habillage.js) ;
+  - à bord du vaisseau (niveau 4 et boss T20) : habillage 'vaisseau' et textures coque_* (panneaux clairs, tools/make-coque.py) ;
+  - T20 (boss) : `startVoice: 'bossStart'`, `final: true` dans le niveau et sur le type du boss (répliques et écran de victoire).
 - Contenu attendu dans chaque niveau (demande de Chris, 01/12/2026) : au moins 5 ou 6 secrets VARIÉS (murs coulissants, faux murs
   `fake: true`, murs fissurés, conduits, placards, interrupteurs cachés `hidden` ou à abattre `shootable`, téléporteurs `teleports`),
-  au moins un lieu de vie par zone (bureaux, toilettes avec miroir `mirrors`, restaurant, librairie, cinéma, école, salle d'arcade,
+  des lieux de vie (voir DÉCOR ci-dessus ; bureaux, toilettes avec miroir `mirrors`, restaurant, librairie, cinéma, école, salle d'arcade,
   supérette…) meublé avec assets/furniture, assets/arcade, assets/market, et des objets utilisables (`opt.use` : distributeur, lavabo,
   écrans). Exemples de chaque mécanique : js/levels/test-street.js. D'autres kits Kenney CC0 (factory, space-station, city-commercial,
   food, modular-space…) se récupèrent sur le miroir GitHub shorepine/kenney (git sparse-checkout de 3d/<kit>, puis tools/glb2json.mjs ;

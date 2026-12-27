@@ -59,7 +59,7 @@ test('T69 — sauvegarde automatique à part, « Continuer », confirmation avan
     // stockage plein : un message, pas de plantage
     await J(() => { Storage.prototype.setItem = () => { throw new DOMException('plein', 'QuotaExceededError'); }; });
     await pg.keyboard.press('F5');
-    assert.match(await pg.textContent('#msg'), /impossible/);
+    await pg.waitForFunction(() => /impossible/.test(document.getElementById('msg').textContent), null, { timeout: 5000 });   // T76 : les messages se suivent
     // mise à jour du jeu pendant la pause : elle attend l'écran titre
     await J(() => { window.__jh.marque = 1; });
     await pg.keyboard.press('Escape'); await J(() => window.__jh.updateReady());
