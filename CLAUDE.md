@@ -28,6 +28,8 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   vérifier qu'aucun objet ne sert de marchepied vers une zone interdite.
   Performance : mesurer appels de dessin et triangles (renderer.info) ; les objets derrière les murs sont masqués (Culler, js/sectors.js).
   Robots animés Quaternius : chers en rendu (squelette) → 3 ou 4 visibles à la fois au plus dans une grande salle ; découper les très grandes salles.
+- TÉLÉPHONE (T83) : le jeu se joue aussi au doigt. Une nouvelle action (js/bindings.js) doit avoir son bouton, ou une entrée dans menu() (js/tactile.js), et un nom dans BOUTONS
+  si une aide la cite. Ne jamais écrire une touche en dur dans un message : keyName(action). Un niveau ne doit rien exiger d'impossible au doigt.
 - DÉCOR : règle changée le 27/12/2026 (accord de Chris, après l'audit externe) ; elle passe AVANT ce qui suit et avant le prompt de la tâche du samedi :
   - le lieu commande le décor. Un lieu de vie (bureaux, toilettes, cuisine, bar…) seulement s'il se justifie là où l'on est : un ou deux par niveau
     suffisent, plus un par zone. Pas d'affiches de la ville, de papier peint, de parquet ni de ventilateurs hors de la Terre ;

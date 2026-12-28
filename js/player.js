@@ -55,6 +55,7 @@ export class Player {
     if (input.action('back')) f -= 1;
     if (input.action('right')) s += 1;
     if (input.action('left')) s -= 1;
+    if (input.axis) { f = Math.max(-1, Math.min(1, f + input.axis.f)); s = Math.max(-1, Math.min(1, s + input.axis.s)); }   // T83 : joystick, vitesse dosée
     if (input.action('turnLeft')) this.yaw += 2.5 * dt;
     if (input.action('turnRight')) this.yaw -= 2.5 * dt;
     // accroupi : touche « Descendre » au sol (en vol, elle sert au jetpack) ; on ne se relève que s'il y a la place
@@ -80,7 +81,7 @@ export class Player {
     const head = tiny ? 0.5 : this.prone ? PLAYER.crawlHeight : this.crouch ? PLAYER.crouchHeight : HEAD;
     const targetEye = tiny ? 0.32 : this.prone ? PLAYER.crawlEye : this.crouch ? PLAYER.crouchEye : PLAYER.eye;
     this.eye = (this.eye ?? PLAYER.eye) + (targetEye - (this.eye ?? PLAYER.eye)) * Math.min(1, dt * 12);
-    const len = Math.hypot(f, s) || 1;
+    const len = Math.max(1, Math.hypot(f, s));
     const speed = (this.prone ? PLAYER.walk * 0.35 : this.crouch ? PLAYER.walk * 0.5 : input.action('run') ? PLAYER.run : PLAYER.walk) * (this.speedMul ?? 1) * (this.tiny > 0 ? 0.7 : 1) * (this.swimming ? WATER.slow : 1);   // T37 : stimulant ; T38 : réduit ; T41 : nage
     // Avant = -Z quand yaw = 0 (convention Three.js)
     let dx = ((-sin * f) + (cos * s)) / len * speed * dt;

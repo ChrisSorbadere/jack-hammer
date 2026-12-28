@@ -477,6 +477,9 @@ Critères : js/voice.js (LINES, RULES avec `gap`, startEvent, endEvent, killEven
 - [x] T80 (v0.98.0) : frigos (grand, petit) et comptoirs (élément, bout arrondi) construits par code (js/meubles.js), mêmes boîtes que les anciens ; intérieur du frigo dessiné seulement ouvert ; qualité Basse = anciens modèles ; comptoir en métal à bord du vaisseau — tests/t80-meubles.spec.js
 - [x] T81 (v0.99.0) : chaises, fauteuils de bureau et bureaux construits par code (js/sieges.js ; outils communs : js/atelier-meubles.js), en métal clair à bord du vaisseau ; 2 ou 3 dessins par meuble — tests/t80-meubles.spec.js
 - [x] T82 (v0.99.0) : petite auto à hayon à sa vraie taille (js/auto.js) à la place des berlines et des sportives, 6 couleurs, version légère au-delà de 14 m et en Basse ; un test vérifie que chaque auto a sa place
+- [x] T83 (v0.100.0) : jeu sur téléphone (cahier, section 10) — js/tactile.js (logique : joystick, visée, aide, roue, menu), js/tactile-ui.js (doigts, plein écran, réglages), input.press / release / axis ; tests/tactile.test.js, tests/t83-tactile.spec.js
+- [ ] Téléphone, à ajuster après l'essai de Chris sur son realme (tailles, sensibilité, aide à la visée, fluidité) ; plus tard : gyroscope
+- [ ] v0.100.x : alléger la recherche de chemin des robots (moitié du calcul en combat au niveau 3 : 11 à 15 ms par image, mesuré le 27/12), regagner une partie de l'affichage du niveau 1 (+ 33 % depuis la v0.73.0), garder le banc d'essai dans tools/
 - [ ] Meubles, lots suivants (un par version, accord de Chris avant chaque mise en ligne) : 3 caisses et cartons, 4 écrans et distributeurs, 5 canapés, bibliothèques, bancs, plantes, 6 sanitaires et cuisine ; taxi, police, van et 4×4 gardent l'ancien modèle
 - [ ] Décor, dernier lot (à valider par Chris, un niveau par version, après T20) : pièces trop grandes des niveaux 1 à 4 (à cloisonner)
 

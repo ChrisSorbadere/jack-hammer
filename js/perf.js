@@ -19,7 +19,7 @@ export class ResolutionScaler {
 // Plage de résolution (rapport de pixels) : automatique selon la qualité, ou fixée (fraction de la définition de l'écran)
 export function resolutionRange(q, fixed, dpr) {
   if (fixed > 0) { const r = fixed * dpr; return [r, r]; }
-  return [q.min, Math.min(dpr, q.max)];
+  return [Math.min(q.min, dpr), Math.min(dpr, q.max)];
 }
 
 // Lissage des contours (MSAA) : très coûteux sur les puces Intel anciennes ; par défaut seulement en qualité Haute (indice 2)

@@ -1,5 +1,5 @@
 # Jack Hammer — Cahier des charges
-Version : 1.5 — 30 novembre 2026
+Version : 1.6 — 28 décembre 2026 (ajout du jeu sur téléphone, section 10)
 
 ## 1. But
 Recréer le plaisir d'un FPS des années 90 dans l'esprit de Duke Nukem 3D, sans copie (ni personnage, ni nom, ni visuels d'origine). Les versions existantes ont mal vieilli : l'objectif est un jeu fluide, lisible et amusant à rejouer.
@@ -8,7 +8,7 @@ Usage strictement personnel, non commercial.
 ## 2. Utilisateurs et appareils
 - Joueur : Chris seul.
 - Appareil : PC, clavier + souris, dans un navigateur récent (Chrome/Edge/Firefox).
-- Mobile : hors V1.
+- Téléphone (Android, Chrome ; realme GT Neo2 de Chris) : depuis la v0.100.0, voir section 10.
 
 ## 3. Usages principaux (parcours)
 1. Ouvrir le jeu → écran titre.
@@ -88,7 +88,6 @@ Action la plus fréquente : jouer. Le chargement d'une sauvegarde doit se faire 
 - Bruitages : enregistrements libres de droits (CC0 ou équivalent), repli sur des sons générés.
 
 ### Plus tard
-- Contrôles tactiles pour téléphone.
 - Armes et ennemis supplémentaires.
 - Niveaux supplémentaires.
 
@@ -122,3 +121,22 @@ Action la plus fréquente : jouer. Le chargement d'une sauvegarde doit se faire 
 - Répliques : Claude écrit une première liste, Chris ajoute les siennes.
 - Choix des packs Kenney : à faire à l'étape graphisme.
 - Apparence du héros (mains/armes visibles, portrait dans le HUD ?).
+
+## 10. Jeu sur téléphone (validé par Chris le 28/12/2026)
+**Principe** : une seule version adaptative. La couche tactile déclenche les actions existantes ; mêmes niveaux, aucun fork.
+- **Boutons** : tirer (garder le doigt et glisser = viser), sauter, s'accroupir (un appui baisse, un autre relève ; glissade en courant), ouvrir/utiliser,
+  grenade, coup de pied, arme (appui = suivante, appui long = roue), pause, menu ＋ (objets, lampe, jetpack, crosse, tir secondaire, sauvegarde rapide).
+  Toucher la mini-carte ouvre la grande carte.
+- **Joystick** sous le pouce gauche, où qu'il se pose ; poussé à fond, Jack court. **Visée** à droite, aide légère réglable (aucune, légère, forte) et sensibilité.
+- **Détection** : les commandes apparaissent au doigt, disparaissent au clavier ou à la souris. Sur l'iMac, rien ne change.
+- **Écran** : plein écran paysage demandé par le bouton qui lance le jeu ; message en portrait ; encoche évitée ; zoom et défilement bloqués ; barre d'état compacte.
+- **Interruption** (appel, autre appli) : pause et sauvegarde automatique. **Vibration** au tir et quand Jack est touché, désactivable.
+- **Image** : modèles de la qualité Basse, plus de points que sur ordinateur, ajustée pour viser 60 i/s.
+- **Hors V1** : gyroscope, boutons déplaçables, iPhone, manette.
+- **Échec si** : les commandes changent sur l'iMac, un niveau devient infinissable au doigt, les boutons cachent l'action.
+
+Critères :
+- [x] Trois doigts à la fois : je cours, je vise et je tire (tests/t83-tactile.spec.js).
+- [x] Chaque bouton fait son action ; aucun ne se touche ni ne sort de l'écran, de 760 × 310 à 915 × 412.
+- [x] En portrait ou à l'arrière-plan : le jeu est en pause.
+- [ ] Sur le realme : confort des pouces, fluidité, chauffe et batterie (à juger par Chris).

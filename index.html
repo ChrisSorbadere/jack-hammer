@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Jack Hammer</title>
 <meta name="theme-color" content="#1b1f2e">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -18,8 +18,8 @@
   <h1>JACK<span>HAMMER</span></h1>
   <p class="tagline">Ils ont envahi ma ville. Grosse erreur.</p>
   <nav>
-    <button id="btn-last" type="button" hidden>Continuer <small></small></button>
-    <button id="btn-new" type="button" disabled>Chargement…</button>
+    <button id="btn-last" type="button" data-jouer hidden>Continuer <small></small></button>
+    <button id="btn-new" type="button" data-jouer disabled>Chargement…</button>
     <button id="btn-load" type="button">Charger</button>
     <button id="btn-quality" type="button">Qualité : Moyenne</button>
     <button id="btn-tex" type="button">Textures : réalistes</button>
@@ -27,7 +27,7 @@
     <button id="btn-credits" type="button">Crédits</button>
   </nav>
   <p class="help" id="help-keys"></p>
-  <p class="help">Souris : viser · Échap : pause · F5 : sauvegarde rapide · F9 : chargement rapide</p>
+  <p class="help souris">Souris : viser · Échap : pause · F5 : sauvegarde rapide · F9 : chargement rapide</p>
   <p class="version"></p>
 </section>
 
@@ -41,7 +41,7 @@
     <span class="row">Notes <b id="t-notes">0 / 0</b></span>
   </div>
   <nav>
-    <button id="btn-resume" type="button">Reprendre</button>
+    <button id="btn-resume" type="button" data-jouer>Reprendre</button>
     <button id="btn-save" type="button">Sauvegarder</button>
     <button id="btn-load-pause" type="button">Charger</button>
     <button id="btn-keys-pause" type="button">Options et commandes</button>
@@ -64,8 +64,8 @@
   <h2 id="dead-title">Tu es mort</h2>
   <p class="tagline"></p>
   <nav>
-    <button id="btn-retry" type="button">Recommencer le niveau</button>
-    <button id="btn-dead-last" type="button">Recharger la dernière sauvegarde</button>
+    <button id="btn-retry" type="button" data-jouer>Recommencer le niveau</button>
+    <button id="btn-dead-last" type="button" data-jouer>Recharger la dernière sauvegarde</button>
     <button id="btn-load-dead" type="button">Charger une partie</button>
     <button id="btn-dead-menu" type="button">Menu principal</button>
   </nav>
@@ -91,7 +91,7 @@
   <div class="rank" aria-live="polite"></div>
   <ul class="ups" aria-label="Améliorations débloquées" hidden></ul>
   <nav>
-    <button id="btn-continue" type="button">Continuer</button>
+    <button id="btn-continue" type="button" data-jouer>Continuer</button>
   </nav>
 </section>
 
@@ -127,10 +127,10 @@
 
 <section id="note" class="screen" hidden aria-labelledby="note-title">
   <div class="note-card"><h2 id="note-title"></h2><p class="note-text"></p><p class="note-sign"></p>
-    <button id="btn-note-close" type="button">Reposer (E)</button></div>
+    <button id="btn-note-close" type="button">Reposer<span class="souris"> (E)</span></button></div>
 </section>
 <section id="briefing" hidden aria-live="polite"><small></small><h2></h2><p></p></section>
-<section id="intro" hidden><p class="cap"></p><small>Clic ou touche : passer</small></section>
+<section id="intro" hidden><p class="cap"></p><small><span class="souris">Clic ou touche : passer</span><span class="doigt">Toucher : passer</span></small></section>
 <section id="slots" class="screen" hidden aria-labelledby="slots-title">
   <h2 id="slots-title">Charger</h2>
   <nav id="slot-list"></nav>
@@ -146,8 +146,14 @@
   <div class="controls-box">
     <h3>Réglages</h3>
     <div class="mouse-opts">
-      <label for="sens">Sensibilité de la souris <output id="sens-out"></output></label>
-      <input id="sens" type="range" min="0.25" max="3" step="0.05">
+      <label class="doigt" for="t-sens">Sensibilité de la visée <output id="t-sens-out"></output></label>
+      <input class="doigt" id="t-sens" type="range" min="0.4" max="2.5" step="0.05">
+      <label class="doigt" for="t-aide">Aide à la visée</label>
+      <select class="doigt" id="t-aide"><option value="legere">Légère</option><option value="forte">Forte</option><option value="non">Aucune</option></select>
+      <label class="check doigt"><input id="t-vibre" type="checkbox"> Vibrations</label>
+      <span class="doigt"></span>
+      <label class="souris" for="sens">Sensibilité de la souris <output id="sens-out"></output></label>
+      <input class="souris" id="sens" type="range" min="0.25" max="3" step="0.05">
       <label class="check"><input id="invert" type="checkbox"> Inverser l'axe vertical</label>
       <label class="check"><input id="opt-minimap" type="checkbox"> Mini-carte à l'écran</label>
       <label class="check"><input id="opt-fps" type="checkbox"> Compteur d'images par seconde</label>
@@ -176,18 +182,36 @@
       <label for="vol-voice">Volume des répliques <output id="vol-voice-out"></output></label>
       <input id="vol-voice" class="vol" data-kind="voice" type="range" min="0" max="1" step="0.05">
     </div>
-    <h3>Commandes</h3>
-    <table>
+    <h3 class="souris">Commandes</h3>
+    <table class="souris">
       <thead><tr><th scope="col">Action</th><th scope="col">Touche 1</th><th scope="col">Touche 2</th></tr></thead>
       <tbody></tbody>
     </table>
     <p class="notice" role="status" aria-live="polite"></p>
   </div>
   <nav class="row">
-    <button id="btn-keys-reset" type="button">Par défaut</button>
+    <button id="btn-keys-reset" class="souris" type="button">Par défaut</button>
     <button id="btn-keys-back" type="button">Retour</button>
   </nav>
 </section>
+
+<!-- T83 : commandes tactiles, affichées seulement au doigt (js/tactile-ui.js) -->
+<section id="tactile" hidden aria-label="Commandes tactiles">
+  <div id="t-base"><i></i></div>
+  <button type="button" class="t-pause" data-a="pause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>Pause</span></button>
+  <button type="button" class="t-plus" data-a="plus" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Menu</span></button>
+  <button type="button" class="t-tir" data-a="fire" aria-label="Tir"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg><span>Tir</span></button>
+  <button type="button" class="t-saut" data-a="jump" aria-label="Saut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l7-7 7 7M12 5v14"/></svg><span>Saut</span></button>
+  <button type="button" class="t-bas" data-a="descend" aria-label="Baisser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l7 7 7-7M12 19V5"/></svg><span>Baisser</span></button>
+  <button type="button" class="t-ouvrir" data-a="use" aria-label="Ouvrir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h11v17M4 21h16M13.5 12.5v.5"/></svg><span>Ouvrir</span></button>
+  <button type="button" class="t-gren" data-a="grenade" aria-label="Grenade"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="15" r="6"/><path d="M11 9V5h4l3 3M8 5h3"/></svg><span>Grenade</span></button>
+  <button type="button" class="t-pied" data-a="kick" aria-label="Pied"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v10l-1 5h13v-2c0-2-5-2-6-4V3M7 21h13"/></svg><span>Pied</span></button>
+  <button type="button" class="t-arme" data-a="arme" aria-label="Arme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17v4h-8l-1 3H8l-1 5H4l1-8H3zM17 8V6"/></svg><span>Arme</span></button>
+  <button type="button" class="t-carte" data-a="map" aria-label="Carte"><span>Carte</span></button>
+  <div id="t-roue" class="t-choix" hidden></div>
+  <div id="t-menu" class="t-choix" hidden></div>
+</section>
+<div id="tourne"><p>Tourne ton téléphone</p><button type="button" data-jouer>Passer en paysage</button></div>
 
 <div id="hud" hidden>
   <div class="crosshair"></div>

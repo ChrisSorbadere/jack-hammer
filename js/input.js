@@ -10,6 +10,8 @@ export class Input {
     this.capturing = false;           // écran des commandes en attente d'une touche
     this.bindings = loadBindings();
     this.onAction = null;             // (action) => void, appelé à l'appui
+    this.virtual = new Map();         // T83 : actions tenues par un bouton à l'écran → vrai si le doigt est déjà parti
+    this.axis = null;                 // T83 : joystick { f, s }, de -1 à 1
     const press = code => {
       if (this.capturing) return;
       if (!this.keys.has(code)) for (const a of actionsFor(this.bindings, code)) this.onAction?.(a);
@@ -43,6 +45,12 @@ export class Input {
   }
   lock() { this.target.requestPointerLock?.()?.catch?.(() => {}); }
   down(code) { return this.keys.has(code); }
-  action(id) { return (this.bindings[id] || []).some(k => k && this.keys.has(k)); }
+  action(id) { return this.virtual.has(id) || (this.bindings[id] || []).some(k => k && this.keys.has(k)); }
+  uses(code) { return actionsFor(this.bindings, code).length > 0; }
+  // T83 : boutons à l'écran. Un appui très bref reste vu par au moins un pas de simulation (flush).
+  press(id) { this.virtual.set(id, false); this.onAction?.(id); }
+  release(id) { if (this.virtual.has(id)) this.virtual.set(id, true); }
+  releaseAll() { this.virtual.clear(); }
+  flush() { for (const [id, parti] of this.virtual) if (parti) this.virtual.delete(id); }
   consumeMouse() { const d = [this.mouseDX, this.mouseDY]; this.mouseDX = this.mouseDY = 0; return d; }
 }

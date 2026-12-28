@@ -10,6 +10,8 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 - **26/12 — T67 (v0.85.0)** : 44 répliques de plus branchées. Pour T20 : `startVoice: 'bossStart'` et `final: true` (voir PLAN.md).
 - **Meubles construits par code** (js/meubles.js, T80 à T82) : frigos, comptoirs, chaises, fauteuils, bureaux et autos dans le jeu en qualité Moyenne et Haute (accord de Chris du 27/12, sans attendre ses mesures) ;
   la qualité Basse garde les anciens modèles. Ajouter un meuble : une fonction et une ligne dans MEUBLES, aux dimensions exactes de l'ancien. Lots suivants : voir PLAN.md.
+- **28/12 — téléphone (T83, v0.100.0)** : couche tactile unique (js/tactile.js, js/tactile-ui.js), tout le style sous `body.tactile`. Essai sans téléphone :
+  `start({ mobile: true })` de tests/browser.js (800 × 360, écran tactile) et `Input.dispatchTouchEvent` pour plusieurs doigts. Retour de Chris attendu sur son realme GT Neo2.
 - **27/12 — audit externe reçu** : T68 à T79 faits (voir PLAN.md) ; reste la taille des pièces (niveaux 1 à 4). Le fichier de détails contient des spoilers.
 
 ### Les armes (T65, T66)

@@ -55,3 +55,8 @@
 - « Recommencer le niveau » rechargeait `LEVEL_DEF` (le niveau de la page) : les tests n'essayaient ce bouton que sur la rue d'essai — Faire plutôt : tester la mort et la reprise après un vrai passage de niveau (T68).
 - `restore({ ...G, … })` travaille sur une copie : ce qu'il écrit directement sur `g` (returnAfter) était perdu — Faire plutôt : réécrire ces champs sur `G` dans loadSave.
 - Retirer un groupe de la scène ne libère rien sur la carte graphique — Faire plutôt : release() de js/liberer.js (T70), et charger une seule fois les textures communes (vues de Jack).
+
+## Commandes tactiles (28/12)
+- Un appui très bref peut commencer et finir entre deux pas de simulation : `input.release` ne retire l'action qu'après un pas (`flush`).
+- Après un toucher, Chrome envoie aussi un faux clic de souris (donc un tir) : `preventDefault` sur `touchstart` dans la couche tactile.
+- La sélection « tactile ou souris » suit le dernier appareil utilisé (pointerType), jamais seulement `matchMedia` : un PC peut avoir les deux.

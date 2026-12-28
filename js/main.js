@@ -39,7 +39,7 @@ import { lineOfSight } from './ai.js';
 import { hitscan, spreadDirs, aimDir, explosionDamage, isHeadshot, HEADSHOT, steadySurface, raycastLevel } from './combat.js';
 import { createFx } from './fx.js';
 import { Projectiles } from './projectiles.js';
-import { play as sound, unlockAudio, jetLoop, ambience, playVoice, sfx, reverb } from './sfx.js';
+import { play as sound, unlockAudio, silence, jetLoop, ambience, playVoice, sfx, reverb } from './sfx.js';
 import { flickers, flickerLevel, FLICKER_SHARE, Power, blackout, nextEerie, reverbFor } from './mood.js';
 import { Chatter, CHATTER, speaker } from './chatter.js';
 import { VoicePicker, Nudge, startEvent, endEvent, killEvents } from './voice.js';
@@ -61,13 +61,15 @@ import { difficulty, keepEnemy, enemyHealth } from './difficulty.js';
 // premier niveau : celui de la campagne ; en test automatique, la rue d'essai (ou ?level=id)
 const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ?? '') ?? (new URLSearchParams(location.search).has('test') ? levelById('rue-essai') : null) ?? levelById(CAMPAIGN[0]);
 import { Input } from './input.js';
+import { creerTactile, MOBILE } from './tactile-ui.js';
+import { BOUTONS, NETTETE, sauteImage } from './tactile.js';
 import { Minimap, MINI, zoomStep } from './minimap.js';
 import { INTRO, BRIEFINGS, NOTES, PHASES, introPose } from './story.js';
 import { buildShip, shipFrame } from './vaisseau-ciel.js';
 import { Rain, rainy, nextLightning, flashAt } from './weather.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.99.0';
+export const VERSION = '0.100.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -270,7 +272,8 @@ const QUALITIES = [
   { name: 'Haute', min: 0.7, max: 2, shadows: true },
 ];
 const scaler = new ResolutionScaler();
-let quality = 1;
+if (MOBILE) QUALITIES.forEach((q, k) => Object.assign(q, NETTETE[k]));   // T83 : téléphone
+let quality = MOBILE ? 0 : 1;
 try { const q = +localStorage.getItem('jh-quality'); if (q >= 0 && q < 3 && localStorage.getItem('jh-quality') !== null) quality = q; } catch {}
 const qualityBtn = document.getElementById('btn-quality');
 // Résolution fixe choisie dans les options (0 = automatique)
@@ -726,7 +729,7 @@ function refreshHud() {
   ui.healthBox.classList.toggle('low', stats.health <= 25);
   ui.armor.textContent = Math.ceil(stats.armor);
   ui.armorBox.classList.toggle('none', stats.armor <= 0);
-  ui.weapon.textContent = vmKey() === 'detonator' ? 'Détonateur' : WEAPONS[weapons.current].name + (weapons.alt ? ' +R' : '');   // T48 : tir secondaire disponible
+  ui.weapon.textContent = vmKey() === 'detonator' ? 'Détonateur' : WEAPONS[weapons.current].name + (weapons.alt ? (tactile.on ? ' +' : ' +R') : '');   // T48 : tir secondaire disponible
   const inf = WEAPONS[weapons.current].infinite;
   ui.ammo.textContent = inf ? '∞' : weapons.ammo[weapons.current];
   ui.ammoBox.classList.toggle('low', !inf && weapons.ammo[weapons.current] <= 5);
@@ -866,7 +869,7 @@ function hurt(damage, from = null) {
   const r = applyDamage(stats, damage * difficulty(G.difficulty).damage);
   if (!r.dead && before >= 25 && stats.health < 25) speak('lowHealth');
   G.style.hurt(damage);                                  // T43 : la jauge de style baisse
-  sound('hurt');
+  sound('hurt'); tactile.vibre(45);
   ui.hurt.classList.remove('flash'); void ui.hurt.offsetWidth; ui.hurt.classList.add('flash');
   shake = Math.max(shake, 0.1);
   ouch();
@@ -877,7 +880,7 @@ function hurt(damage, from = null) {
 // T72 : aides à l'écran (la touche au premier usage utile)
 const aides = new Aides(), aideEl = document.getElementById('aide');
 let aideT = 0, aideNear = null, aideShown = null;
-const keyName = a => controlsScreen.keyName(a);
+const keyName = a => (tactile.on && BOUTONS[a]) || controlsScreen.keyName(a);
 function aideStep(dt) {
   if ((aideT -= dt) <= 0) {
     aideT = 0.2;
@@ -885,10 +888,11 @@ function aideStep(dt) {
       ?? (G.enemies.some(e => !e.dead && !e.hidden && e.state !== 'idle' && !e.fly && Math.hypot(e.x - player.x, e.z - player.z) < 2) ? 'kick' : null);
     if (G.time > 60) aides.offer('map');
   }
-  const id = ui.briefing.hidden || aides.id ? aides.update(dt, aideNear, a => input.action(a)) : null;
+  const id = ui.briefing.hidden || aides.id ? aides.update(dt, aideNear, a => input.action(a) || (a === 'forward' && input.axis?.f > 0)) : null;
   if (id !== aideShown) {
     aideShown = id; aideEl.hidden = !id;
-    if (id) aideEl.replaceChildren(...AIDES[id].actions.map((a, k) => { const s = document.createElement('span'), b = document.createElement('kbd'); b.textContent = keyName(a); s.append(b, ' ' + AIDES[id].text[k]); return s; }));
+    tactile.signaler(id ? AIDES[id].actions : []);
+    if (id) aideEl.replaceChildren(...AIDES[id].actions.map((a, k) => { const s = document.createElement('span'), b = document.createElement('kbd'); b.textContent = keyName(a); s.append(b, ' ' + (tactile.on ? AIDES[id].text[k].replace(' (garder appuyé)', '') : AIDES[id].text[k])); return s; }));
   }
 }
 const hitEls = [...document.querySelectorAll('#hits i')];
@@ -897,7 +901,7 @@ function hitArcs(dt) {
   hitEls.forEach((el, k) => { const m = l[k]; if (m) el.style.transform = `rotate(${m.angle.toFixed(3)}rad)`; if (m || el.style.opacity !== '0') el.style.opacity = m ? m.alpha.toFixed(2) : '0'; });
 }
 function refreshHelp() {
-  document.getElementById('help-keys').textContent = [['use', 'ouvrir, utiliser'], ['kick', 'frapper'], ['descend', 'se baisser'], ['jump', 'sauter'], ['map', 'carte']].map(([a, t]) => keyName(a) + ' : ' + t).join(' · ');
+  document.getElementById('help-keys').textContent = tactile.on ? 'Pouce gauche : bouger, à fond pour courir · Pouce droit : viser · Appui long sur Arme : toutes les armes' : [['use', 'ouvrir, utiliser'], ['kick', 'frapper'], ['descend', 'se baisser'], ['jump', 'sauter'], ['map', 'carte']].map(([a, t]) => keyName(a) + ' : ' + t).join(' · ');
 }
 let state = 'title';
 let updateReady = false;      // T69 : nouvelle version installée, appliquée seulement à l'écran titre (jamais en pause ou en lisant une note)
@@ -925,11 +929,13 @@ function setState(s) {
   else if (s === 'playing') playMusic(G?.def.music ?? null);
   musicDuck(s !== 'playing' && s !== 'title' && s !== 'victory' && s !== 'intro' && !(s === 'controls' && controlsFrom === 'title'));
   ui.hud.hidden = !(s === 'playing' || s === 'dying');
+  if (s !== 'playing') tactile.lacher();                   // T83
+  tactile.montrer();
   document.body.classList.toggle('dying', s === 'dying' || s === 'deadmenu');
 }
 function play() {
   setState('playing');
-  if (!TEST_MODE) input.lock();
+  if (!TEST_MODE && !tactile.on) input.lock();
 }
 let busy = false;
 // T68 : « Nouvelle partie » (fromNew) repart du premier niveau ; « Recommencer » reprend le niveau en cours, avec l'équipement de l'entrée
@@ -1673,7 +1679,7 @@ function drawMap() {
   g.fillStyle = '#ffb43c'; g.beginPath(); g.moveTo(0, -9); g.lineTo(6, 7); g.lineTo(0, 3); g.lineTo(-6, 7); g.closePath(); g.fill();
   g.restore();
   g.fillStyle = '#f2a33a'; g.font = '700 16px system-ui, sans-serif'; g.textAlign = 'center';
-  g.fillText(`${G.def.name} — ${Math.round(m.ratio * 100)} % exploré · Tab pour fermer`, W / 2, oy - 12);
+  g.fillText(`${G.def.name} — ${Math.round(m.ratio * 100)} % exploré${tactile.on ? '' : ' · Tab pour fermer'}`, W / 2, oy - 12);
 }
 
 // --- T38 : armes à idées (2) ---
@@ -2105,6 +2111,19 @@ let controlsFrom = 'title';
   el.addEventListener('change', () => { on = el.checked; show(); try { localStorage.setItem('jh-fps', on ? '1' : '0'); } catch {} });
   show();
 }
+// T83 : commandes tactiles (téléphone) ; sans écran tactile, rien ne s'affiche et rien ne change
+const tactile = creerTactile({ input, getState: () => state, getPlayer: () => player, getWeapons: () => weapons, mapOpen: () => mapOpen,
+  getScene: () => ({ enemies: G.enemies, level: G.level, mounted: G.mounted }), onPause: () => setState('paused'),
+  onChange: on => {
+    if (on) { if (document.pointerLockElement) document.exitPointerLock(); } else if (state === 'playing' && !TEST_MODE) input.lock();
+    resize(); refreshHelp(); if (G) refreshHud();
+  } });
+// téléphone : un appel ou un changement d'appli met en pause et sauvegarde
+document.addEventListener('visibilitychange', () => {
+  if (!tactile.on) return;
+  silence(document.hidden);
+  if (document.hidden && state === 'playing') { saveTo('auto'); setState('paused'); }
+});
 const controlsScreen = setupControlsScreen({ input, getPlayer: () => player, onBack: () => setState(controlsFrom) });
 for (const [id, from] of [['btn-keys', 'title'], ['btn-keys-pause', 'paused']])
   document.getElementById(id).addEventListener('click', () => { controlsFrom = from; controlsScreen.render(); setState('controls'); });
@@ -2122,18 +2141,18 @@ addEventListener('keydown', e => {
   stats.armor = 100;
   sound('weapon'); say('Triche : tout l\'arsenal !', 3); refreshHud(); refreshInv();
 });
-input.onLockChange = locked => { if (!locked && state === 'playing' && !TEST_MODE) setState('paused'); };
+input.onLockChange = locked => { if (!locked && state === 'playing' && !TEST_MODE && !tactile.on) setState('paused'); };
 addEventListener('keydown', e => {
   if (e.code === 'Escape' && TEST_MODE && state === 'playing') setState('paused');
 });
 document.querySelectorAll('.version').forEach(el => el.textContent = 'v' + VERSION);
 
-const BAR_H = 96;   // hauteur de la barre d'état (--bar-h dans style.css)
+const BAR_H = () => tactile.on ? 40 : 96;   // hauteur de la barre d'état (--bar-h dans style.css)
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = vmCamera.aspect = innerWidth / innerHeight;
   // l'arme tenue remonte au-dessus de la barre d'état (comme dans les jeux des années 90)
-  vmCamera.setViewOffset(innerWidth, innerHeight, 0, BAR_H * 0.75, innerWidth, innerHeight);
+  vmCamera.setViewOffset(innerWidth, innerHeight, 0, BAR_H() * 0.75, innerWidth, innerHeight);
   camera.updateProjectionMatrix(); vmCamera.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize(); applyQuality();
@@ -2192,7 +2211,7 @@ function step() {
   if (!player.onLadder) G.wasLadder = false;
   if (jetWas && !player.jetpack.active) { sound('jetOff'); say('Jetpack à sec !'); }
   weapons.update(STEP);
-  if (input.action('fire')) fireAction();
+  if (input.action('fire')) { const c = weapons.cool; fireAction(); if (weapons.cool > c) tactile.vibre(weapons.spec.cooldown < 0.2 ? 8 : 22); }
   else if (G.grenHold != null) { const h = G.grenHold; G.grenHold = null; if (weapons.current === 'grenade') throwGrenade(throwPower(h)); }   // T57
   // T48 : roquettes téléguidées — elles suivent le point visé
   if (projectiles.list.some(p => p.guided)) {
@@ -2232,7 +2251,7 @@ function step() {
       fx.sparks({ x: e.x, y: e.y + e.height * 0.7, z: e.z }, null, 14, 0xffb040, 3);
       sound('zap', { volume: hearing(e) * 0.6 });
       robotTalk('critical', e);
-      if (!G.execTip) { G.execTip = true; say(`Robot sonné : coup de pied (${keyName('kick')}) ou crosse (${keyName('melee')}) pour l'exécuter !`, 3); }
+      if (!G.execTip) { G.execTip = true; say(`Robot sonné : coup de pied (${keyName('kick')})${tactile.on ? '' : ` ou crosse (${keyName('melee')})`} pour l'exécuter !`, 3); }
     }
     if (asleep(e, player)) continue;           // robot lointain au repos : endormi
     const was = e.state;
@@ -2362,6 +2381,7 @@ function turretStep() {
   player.pitch = Math.max(-0.5, Math.min(0.45, player.pitch));
   const firing = input.action('fire');
   if (firing && t.tryFire()) {
+    tactile.vibre(8);
     const o = { x: t.x - Math.sin(player.yaw) * 0.9, y: t.y + TURRET.eye, z: t.z - Math.cos(player.yaw) * 0.9 };
     sound('mg', { volume: 0.9 }); shake = Math.max(shake, 0.05); punch = Math.min(0.06, punch + 0.006); fx.muzzle(o);
     const d = spreadDirs(player.yaw, player.pitch, 1, TURRET.spread)[0];
@@ -2429,15 +2449,16 @@ function powerChanged(on, zone) {
   shake = Math.max(shake, 0.15);
   const here = zoneAt(G.level, player.x, player.z);
   if (zone == null || zone === here) speak('blackout');     // T67
-  if (!torchOn && (zone == null || zone === here) && !G.torchTip) { G.torchTip = true; say(`Panne de courant ! Lampe torche : touche ${keyName('flashlight')}.`, 3.5); }
+  if (!torchOn && (zone == null || zone === here) && !G.torchTip) { G.torchTip = true; say(`Panne de courant ! Lampe torche : ${tactile.on ? '' : 'touche '}${keyName('flashlight')}.`, 3.5); }
 }
 function frame(now) {
+  if (tactile.on && sauteImage(now - last)) { requestAnimationFrame(frame); return; }   // T83 : écran à 120 Hz
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   const live = state === 'playing' || state === 'dying' || state === 'deadmenu';
   if (state === 'playing') {
     if (hitStop > 0) hitStop -= dt;                 // T45 : arrêt sur image — le monde se fige un instant
-    else acc += dt;
-    while (acc >= STEP && state === 'playing') { step(); acc -= STEP; }
+    else if (!tactile.fige()) { tactile.image(dt); acc += dt; }      // T83 : roue des armes ou menu ouvert → le jeu attend
+    while (acc >= STEP && state === 'playing') { step(); acc -= STEP; input.flush(); }
     hitArcs(dt);
     msgStep(dt);
     if (subT > 0 && (subT -= dt) <= 0) subEl.classList.remove('show');
@@ -2691,6 +2712,7 @@ assetsReady.then(() => { gameLoaded = true; refreshLast(); newBtn.disabled = fal
   .catch(e => { console.error('Modèles : ' + e.message); newBtn.textContent = 'Chargement impossible : recharge la page'; });
 // « Nouvelle partie » attend la fin du chargement initial
 document.getElementById('btn-new').addEventListener('click', e => { if (!gameLoaded) e.stopImmediatePropagation(); }, true);
+tactile.demarrer();
 requestAnimationFrame(frame);
 setState('title');
 

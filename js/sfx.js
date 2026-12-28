@@ -98,6 +98,8 @@ function ac() {
   return ctx;
 }
 export function unlockAudio() { ac(); }
+// T83 : appli passée à l'arrière-plan sur téléphone → plus un son (reprend au retour)
+export function silence(on) { if (ctx) (on ? ctx.suspend() : ctx.resume()).catch(() => {}); }
 export function audioContext() { return ac(); }   // T59 : partagé avec la musique
 
 // T49 : écho (tunnels, parking, grands halls) — réponse impulsionnelle calculée (bruit qui décroît), fondu entre les lieux
