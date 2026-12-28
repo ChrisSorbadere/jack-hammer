@@ -51,6 +51,8 @@ export function creerMaj({ version, getState, onRetour, avantRedemarrage }) {
   const App = plugin('App'), LU = plugin('LiveUpdate');
   App?.addListener('backButton', () => { if (onRetour() === 'quitter') App.exitApp(); });
 
+  document.getElementById('btn-sortir').addEventListener('click', () => App?.exitApp());
+
   // --- APK : mises à jour ---
   if (essai() === version) essai(null);
   LU?.ready().catch(() => {});                   // le jeu a démarré : sans cet appel, retour automatique à la version précédente

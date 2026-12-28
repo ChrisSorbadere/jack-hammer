@@ -70,7 +70,7 @@ import { buildShip, shipFrame } from './vaisseau-ciel.js';
 import { Rain, rainy, nextLightning, flashAt } from './weather.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.101.0';
+export const VERSION = '0.101.1';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 

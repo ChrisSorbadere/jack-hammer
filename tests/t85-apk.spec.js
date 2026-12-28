@@ -76,6 +76,7 @@ test('APK : bouton « Rechercher une mise à jour » (déjà à jour, nouvel APK
       await p.evaluate(() => document.getElementById('btn-export').click()); await appel(b, 'share');
       await p.context().setOffline(true); await p.evaluate(() => document.getElementById('btn-maj').click()); await notice(/Pas de connexion/);
       await p.evaluate(() => window.__natif.ecoute.backButton()); await appel(b, 'exitApp');
+      await p.evaluate(() => { window.__natif.appels.length = 0; }); await p.tap('#btn-sortir'); await appel(b, 'exitApp');
     } finally { await b.close(); }
   }
 });
@@ -85,7 +86,7 @@ test('Site : exporter, puis importer sur un autre appareil ; aucun bouton de l\'
   try {
     const p = b.page, options = () => p.evaluate(() => document.getElementById('btn-keys').click());
     await p.evaluate(() => { localStorage.setItem('jh-save-1', '{"essai":1}'); localStorage.setItem('jh-volume', '{"music":0.2}'); }); await options();
-    assert.ok(!(await p.isVisible('#btn-maj')));
+    assert.ok(!(await p.isVisible('#btn-maj'))); assert.equal(await p.evaluate(() => getComputedStyle(document.getElementById('btn-sortir')).display), 'none');
     const [d] = await Promise.all([p.waitForEvent('download'), p.click('#btn-export')]), f = await d.path();
     assert.match(d.suggestedFilename(), /^jack-hammer-parties-\d{4}-\d\d-\d\d\.json$/);
     await p.evaluate(() => localStorage.setItem('jh-save-1', 'autre'));

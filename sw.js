@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'jh-0.101.0';
+const CACHE_VERSION = 'jh-0.101.1';
 const ASSET_CACHE = 'jh-assets-3';      // modèles, textures, sons : gardés d'une version à l'autre
 const ASSETS = ['./', './index.html', './style.css', './manifest.json', './favicon.ico', './icons/icon-192.png', './icons/favicon-32.png',
   './js/main.js', './js/level.js', './js/physics.js', './js/player.js', './js/input.js', './js/tactile.js', './js/tactile-ui.js', './js/partage.js', './js/maj.js',
