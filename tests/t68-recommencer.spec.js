@@ -60,3 +60,25 @@ test('T68 — partie rechargée, puis mort : recommencer garde l\'équipement de
     assert.deepEqual(b.errors, []);
   } finally { await b.close(); }
 });
+
+// Signalé par Chris le 28/12 : au premier niveau, la deuxième mort suivie de « Recommencer » rendait la main à un Jack mort (santé 0, tête penchée).
+test('T87 — premier niveau : mourir et recommencer trois fois de suite, toujours vivant et debout ; une sauvegarde à 0 de santé repart du début du niveau', async () => {
+  const b = await start(), pg = b.page;
+  try {
+    await pg.goto(b.url + '?test&level=centre-ville');
+    await pg.waitForFunction(() => window.__jh?.assetsReady, null, { timeout: 60000 });
+    await calme(pg); await pg.click('#btn-new'); await joue(pg);
+    const depart = await etat(pg), debout = async quoi => {
+      await calme(pg);
+      assert.deepEqual(await etat(pg), depart, quoi);
+      await pg.waitForTimeout(300);
+      assert.ok(Math.abs(await pg.evaluate(() => window.__jh.camera.rotation.z)) < 0.05, 'tête droite, ' + quoi);
+    };
+    for (let k = 1; k <= 3; k++) { await meurs(pg); await pg.click('#btn-retry'); await joue(pg); await debout('recommencer n° ' + k); }
+    await meurs(pg); await pg.click('#btn-dead-menu'); await pg.click('#btn-new'); await joue(pg); await debout('nouvelle partie après une mort');
+    await pg.evaluate(() => { const o = JSON.parse(localStorage.getItem('jh-save-auto')); o.data.stats.health = 0; o.date = Date.now() + 1000; localStorage.setItem('jh-save-auto', JSON.stringify(o)); });
+    await pg.reload(); await pg.waitForFunction(() => window.__jh?.assetsReady, null, { timeout: 60000 });
+    await pg.click('#btn-last'); await joue(pg); await debout('sauvegarde abîmée');
+    assert.deepEqual(b.errors, []);
+  } finally { await b.close(); }
+});

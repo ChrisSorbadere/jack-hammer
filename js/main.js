@@ -70,7 +70,7 @@ import { buildShip, shipFrame } from './vaisseau-ciel.js';
 import { Rain, rainy, nextLightning, flashAt } from './weather.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.101.1';
+export const VERSION = '0.101.2';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -935,6 +935,7 @@ function setState(s) {
   document.body.classList.toggle('dying', s === 'dying' || s === 'deadmenu');
 }
 function play() {
+  if (G) G.fresh = false;                                  // T87 : dès qu'on y joue, un niveau n'est plus « jamais joué » (sinon « Recommencer » rendait un Jack mort)
   setState('playing');
   if (!TEST_MODE && !tactile.on) input.lock();
 }
@@ -1293,7 +1294,9 @@ async function loadSave(d) {
   busy = true;
   ui.loading.hidden = false;
   try {
-    await loadLevel(def, d.difficulty);
+    const mort = !(d.stats?.health > 0);                                 // T87 : partie enregistrée à 0 de santé (ancien défaut) : reprise au début du niveau
+    await loadLevel(def, d.difficulty, mort ? carryOf(d) : null);
+    if (!mort) {
     restore({ ...G, player, stats, weapons, enemies: G.enemies }, d, {
       killEnemy: e => { e.dead = true; e.health = 0; e.obj.visible = false; removeBox(G.level, e.box); },
       revealEnemy: e => e.reveal(G.level, player),
@@ -1307,6 +1310,7 @@ async function loadSave(d) {
     G.returnAfter = d.returnAfter ?? null; G.carry = carryOf(d);        // T68 (restore travaille sur une copie de G)
     G.bonusDone = bonusDone(G.def.bonus, G);
     for (const e of G.enemies) if (!e.dead && !e.hidden) e.syncBox(G.level);
+    }
     G.fresh = false;
     if (G.world.changes.length) rebuildLevelMesh();
     G.world.apply();

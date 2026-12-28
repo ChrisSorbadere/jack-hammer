@@ -64,3 +64,4 @@
 - APK : un paquet de mise à jour ne contient pas tout assets/ (78 Mo) mais seulement ce qui diffère de apk/base-assets.json ; le reste est lu dans l'APK par MainActivity.java. Régénérer ces empreintes ferait disparaître des images chez Chris (T85).
 - APK : modules natifs par `Capacitor.registerPlugin`, jamais `Capacitor.Plugins.X` ; ni service worker ni `requestFullscreen` dans l'APK (T85).
 - APK : pas de `android:appCategory="game"` : le realme de Chris range alors l'appli dans « Jeux » et elle disparaît de la liste des applis (T86).
+- `G.fresh` (niveau prêt et jamais joué) doit être faux dès qu'on joue : remis à faux dans play(). Tester « Recommencer » plusieurs fois de suite, pas une seule (T87).

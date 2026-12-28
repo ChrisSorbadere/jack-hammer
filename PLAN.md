@@ -481,6 +481,7 @@ Critères : js/voice.js (LINES, RULES avec `gap`, startEvent, endEvent, killEven
 - [x] T84 (v0.100.1) : premier essai de Chris (60 i/s à 150 %, « presque parfait ») — vue verticale plus ample et réglable, glisser depuis tous les boutons de droite, aide « Pouce droit », tailles proportionnelles à la hauteur (son écran : environ 600 × 270 points)
 - [x] T85 (v0.101.0) : APK Android jouable sans connexion (dossier apk/, Capacitor 8, compilé par GitHub Actions), mises à jour légères sans réinstaller (js/maj.js), parties à exporter et importer (js/partage.js) ; docs/APK.md ; tests/partage.test.js, tests/t85-apk.spec.js
 - [x] T86 (v0.101.1) : l'APK n'est plus déclaré comme un jeu (realme le retirait de la liste des applis), bouton « Quitter le jeu » sur l'écran titre de l'APK
+- [x] T87 (v0.101.2) : au premier niveau, la deuxième mort puis « Recommencer » rendait un Jack mort (niveau rechargé encore noté « jamais joué ») ; une sauvegarde à 0 de santé reprend au début du niveau
 - [ ] APK : essai de Chris (hors connexion, bouton retour, import de ses parties), puis première mise à jour reçue sans réinstaller ; déclaration du paquet dans l'Android Developer Console
 - [ ] Téléphone, à ajuster après l'essai de Chris sur son realme (tailles, sensibilité, aide à la visée, fluidité) ; plus tard : gyroscope
 - [ ] v0.100.x : alléger la recherche de chemin des robots (moitié du calcul en combat au niveau 3 : 11 à 15 ms par image, mesuré le 27/12), regagner une partie de l'affichage du niveau 1 (+ 33 % depuis la v0.73.0), garder le banc d'essai dans tools/
