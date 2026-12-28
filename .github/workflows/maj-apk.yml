@@ -1,0 +1,50 @@
+name: Mise à jour du jeu dans l'APK
+
+# À chaque nouvelle version : paquet léger (code + images ou sons nouveaux) que l'APK télécharge tout seul.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'version.json'
+      - '.github/workflows/maj-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  paquet:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./version.json').version")
+          echo "V=$V" >> $GITHUB_ENV
+          if gh release view "maj-v$V" >/dev/null 2>&1; then echo "EXISTE=1" >> $GITHUB_ENV; fi
+
+      - name: Paquet (index.html à la racine du zip)
+        if: env.EXISTE != '1'
+        run: |
+          (cd apk && npm ci --ignore-scripts)
+          node apk/prepare.mjs --paquet
+          (cd apk/paquet && zip -qr "../../jack-hammer-maj-${V}.zip" .)
+          ls -la jack-hammer-maj-*.zip
+
+      - name: Publier
+        if: env.EXISTE != '1'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: maj-v${{ env.V }}
+          name: Jack Hammer ${{ env.V }} (mise à jour)
+          body: Paquet téléchargé automatiquement par le jeu installé sur le téléphone. Rien à installer à la main.
+          files: jack-hammer-maj-*.zip
+          prerelease: true
+          make_latest: false

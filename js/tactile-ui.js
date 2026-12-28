@@ -145,7 +145,7 @@ export function creerTactile({ input, getState, getPlayer, getWeapons, getScene,
 
   // --- plein écran paysage (demandé par un appui sur un bouton qui lance le jeu) ---
   async function pleinEcran() {
-    if (!on) return;
+    if (!on || document.body.classList.contains('apk')) return;     // T85 : l'APK est déjà en plein écran paysage
     try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch { /* refusé : on joue quand même */ }
     try { await screen.orientation.lock('landscape'); } catch { /* pas possible ici : message « Tourne ton téléphone » */ }
   }

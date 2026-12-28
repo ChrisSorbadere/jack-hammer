@@ -9,11 +9,12 @@ const ROOT = new URL('..', import.meta.url).pathname;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
 
 // { mobile: true } : téléphone couché (800 × 360, écran tactile, 3 points par pixel)
-export async function start({ mobile = false } = {}) {
+// { dossier: 'apk/www/' } : servir un autre dossier que la racine du dépôt
+export async function start({ mobile = false, dossier = '' } = {}) {
   const server = createServer(async (req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (p.endsWith('/')) p += 'index.html';
-    try { const b = await readFile(join(ROOT, normalize(p))); res.writeHead(200, { 'content-type': TYPES[extname(p)] || 'application/octet-stream' }); res.end(b); }
+    try { const b = await readFile(join(ROOT, dossier, normalize(p))); res.writeHead(200, { 'content-type': TYPES[extname(p)] || 'application/octet-stream' }); res.end(b); }
     catch { res.writeHead(404); res.end(); }
   }).listen(0);
   const port = server.address().port;

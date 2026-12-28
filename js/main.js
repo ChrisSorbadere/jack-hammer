@@ -62,6 +62,7 @@ import { difficulty, keepEnemy, enemyHealth } from './difficulty.js';
 const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ?? '') ?? (new URLSearchParams(location.search).has('test') ? levelById('rue-essai') : null) ?? levelById(CAMPAIGN[0]);
 import { Input } from './input.js';
 import { creerTactile, MOBILE } from './tactile-ui.js';
+import { creerMaj, NATIF } from './maj.js';
 import { BOUTONS, NETTETE, sauteImage, echelle } from './tactile.js';
 import { Minimap, MINI, zoomStep } from './minimap.js';
 import { INTRO, BRIEFINGS, NOTES, PHASES, introPose } from './story.js';
@@ -69,7 +70,7 @@ import { buildShip, shipFrame } from './vaisseau-ciel.js';
 import { Rain, rainy, nextLightning, flashAt } from './weather.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.100.1';
+export const VERSION = '0.101.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -930,7 +931,7 @@ function setState(s) {
   musicDuck(s !== 'playing' && s !== 'title' && s !== 'victory' && s !== 'intro' && !(s === 'controls' && controlsFrom === 'title'));
   ui.hud.hidden = !(s === 'playing' || s === 'dying');
   if (s !== 'playing') tactile.lacher();                   // T83
-  tactile.montrer();
+  tactile.montrer(); maj.ecran();
   document.body.classList.toggle('dying', s === 'dying' || s === 'deadmenu');
 }
 function play() {
@@ -2124,6 +2125,15 @@ document.addEventListener('visibilitychange', () => {
   silence(document.hidden);
   if (document.hidden && state === 'playing') { saveTo('auto'); setState('paused'); }
 });
+// T85 : APK (mises à jour, bouton retour d'Android) et parties à emporter
+const maj = creerMaj({ version: VERSION, getState: () => state,
+  onRetour() {
+    if (state === 'title') return 'quitter';
+    if (state === 'playing') { setState('paused'); return; }
+    const b = { paused: 'btn-resume', controls: 'btn-keys-back', slots: 'btn-slots-back', credits: 'btn-credits-back', difficulty: 'btn-diff-back', quit: 'btn-quit-cancel', reading: 'btn-note-close', victory: 'btn-victory-menu' }[state];
+    if (b) document.getElementById(b).click();
+  },
+  avantRedemarrage: () => { if (state === 'paused') saveTo('auto'); } });
 const controlsScreen = setupControlsScreen({ input, getPlayer: () => player, onBack: () => setState(controlsFrom) });
 for (const [id, from] of [['btn-keys', 'title'], ['btn-keys-pause', 'paused']])
   document.getElementById(id).addEventListener('click', () => { controlsFrom = from; controlsScreen.render(); setState('controls'); });
@@ -2718,7 +2728,7 @@ setState('title');
 
 // T69 : recharger la page ferait perdre la partie en pause ; la nouvelle version attend l'écran titre
 function newVersion() { updateReady = true; if (state === 'title') location.reload(); }
-if ('serviceWorker' in navigator && !TEST_MODE && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+if ('serviceWorker' in navigator && !NATIF && !TEST_MODE && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   // Nouvelle version installée → rechargement automatique (une fois), hors partie en cours
   const hadController = !!navigator.serviceWorker.controller;
   let reloaded = false;

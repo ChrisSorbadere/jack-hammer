@@ -140,3 +140,13 @@ Critères :
 - [x] Chaque bouton fait son action ; aucun ne se touche ni ne sort de l'écran, de 760 × 310 à 915 × 412.
 - [x] En portrait ou à l'arrière-plan : le jeu est en pause.
 - [ ] Sur le realme : confort des pouces, fluidité, chauffe et batterie (à juger par Chris).
+
+## 11. Version Android (demande de Chris du 28/12/2026)
+- Un APK qui contient tout le jeu : il se joue sans connexion, dès le premier lancement.
+- Installé une seule fois : les versions suivantes arrivent dans le jeu quand le téléphone est en ligne ; elles s'appliquent au lancement si rien n'a été touché,
+  sinon un bandeau « Redémarrer » s'affiche sur l'écran titre et en pause, jamais pendant l'action.
+- Les parties du site et celles de l'APK sont séparées : export et import dans Options et commandes.
+- [ ] Mode avion → l'APK s'ouvre et le jeu se lance.
+- [ ] Bouton retour d'Android en jeu → pause ; sur l'écran titre → quitter.
+- [ ] Parties exportées depuis le site → importées dans l'APK, on reprend au même endroit.
+- [ ] Nouvelle version publiée → reçue sans réinstaller, parties gardées.

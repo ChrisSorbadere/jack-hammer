@@ -13,7 +13,7 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   Chromium = /usr/bin/google-chrome via tests/browser.js ; URL `?test` sans verrouillage souris, `?test&god` joueur invulnérable ;
   rendre les robots passifs AVANT « Nouvelle partie » quand le test ne porte pas sur eux).
 - Zéro régression : tous les tests passent avant chaque commit. Messages de commit « Txx — … ».
-- À chaque version : incrémenter VERSION (js/main.js) ET CACHE_VERSION (sw.js) ; ajouter tout nouveau .js à la liste ASSETS de sw.js.
+- À chaque version : incrémenter VERSION (js/main.js), CACHE_VERSION (sw.js) ET "version" dans version.json (sinon l'APK de Chris ne voit pas la mise à jour ; testé par partage.test.js) ; ajouter tout nouveau .js à la liste ASSETS de sw.js.
 - Modèles : glTF converti en .json (tools/glb2json.mjs, tools/prep-gltf.mjs) ; textures ≤ 1024 px ; matériaux Lambert (assets.js).
 - Performance : machine de référence = l'iMac de Chris (décision du 06/12/2026 : on oublie le PC Linux) ; le niveau 1 y tient 60 i/s constants.
   Ne pas alourdir sans mesurer (mesure relative en rendu logiciel dans les specs).
@@ -30,6 +30,9 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   Robots animés Quaternius : chers en rendu (squelette) → 3 ou 4 visibles à la fois au plus dans une grande salle ; découper les très grandes salles.
 - TÉLÉPHONE (T83) : le jeu se joue aussi au doigt. Une nouvelle action (js/bindings.js) doit avoir son bouton, ou une entrée dans menu() (js/tactile.js), et un nom dans BOUTONS
   si une aide la cite. Ne jamais écrire une touche en dur dans un message : keyName(action). Un niveau ne doit rien exiger d'impossible au doigt.
+- APK (T85, docs/APK.md) : le jeu entier est dans l'APK, installé UNE fois ; ensuite chaque version poussée arrive toute seule (paquet léger, maj-apk.yml).
+  Ne jamais régénérer apk/base-assets.json ni augmenter "natif" (version.json) sans raison : c'est l'APK installé chez Chris qui sert de référence.
+  Fichiers du jeu toujours sous assets/, js/, lib/ ou icons/ (un autre dossier : l'ajouter à apk/prepare.mjs) ; aucun chargement depuis Internet.
 - DÉCOR : règle changée le 27/12/2026 (accord de Chris, après l'audit externe) ; elle passe AVANT ce qui suit et avant le prompt de la tâche du samedi :
   - le lieu commande le décor. Un lieu de vie (bureaux, toilettes, cuisine, bar…) seulement s'il se justifie là où l'on est : un ou deux par niveau
     suffisent, plus un par zone. Pas d'affiches de la ville, de papier peint, de parquet ni de ventilateurs hors de la Terre ;

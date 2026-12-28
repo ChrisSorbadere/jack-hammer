@@ -1,0 +1,11 @@
+{
+  "appId": "io.github.chrissorbadere.jackhammer",
+  "appName": "Jack Hammer",
+  "webDir": "www",
+  "backgroundColor": "#1b1f2e",
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "SystemBars": { "style": "DARK", "hidden": true, "insetsHandling": "disable" },
+    "LiveUpdate": { "readyTimeout": 30000, "autoDeleteBundles": true }
+  }
+}

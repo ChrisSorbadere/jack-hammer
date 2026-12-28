@@ -1,0 +1,15 @@
+{
+  "name": "jack-hammer-apk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Jack Hammer — enveloppe Android (Capacitor). Version du jeu : version.json à la racine du dépôt.",
+  "dependencies": {
+    "@capacitor/android": "8.5.3",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/cli": "8.5.3",
+    "@capacitor/core": "8.5.3",
+    "@capacitor/filesystem": "8.1.6",
+    "@capacitor/share": "8.0.3",
+    "@capawesome/capacitor-live-update": "8.10.0"
+  }
+}

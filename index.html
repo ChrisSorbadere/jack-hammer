@@ -139,6 +139,7 @@
   </nav>
 </section>
 
+<button id="bandeau-maj" type="button" hidden></button>
 <div id="loading" hidden>Chargement…</div>
 
 <section id="controls" class="screen" hidden aria-labelledby="controls-title">
@@ -184,6 +185,15 @@
       <label for="vol-voice">Volume des répliques <output id="vol-voice-out"></output></label>
       <input id="vol-voice" class="vol" data-kind="voice" type="range" min="0" max="1" step="0.05">
     </div>
+    <h3>Mes parties</h3>
+    <nav class="row outils">
+      <button id="btn-export" type="button">Exporter mes parties</button>
+      <button id="btn-import" type="button">Importer des parties</button>
+      <button id="btn-import-oui" type="button" hidden>Remplacer</button>
+      <button id="btn-maj" class="apk-seul" type="button">Rechercher une mise à jour</button>
+    </nav>
+    <input id="import-fichier" type="file" accept=".json,application/json,text/plain" aria-label="Fichier de parties" hidden>
+    <p id="maj-notice" class="notice" role="status" aria-live="polite"></p>
     <h3 class="souris">Commandes</h3>
     <table class="souris">
       <thead><tr><th scope="col">Action</th><th scope="col">Touche 1</th><th scope="col">Touche 2</th></tr></thead>

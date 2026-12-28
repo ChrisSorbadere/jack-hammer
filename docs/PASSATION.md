@@ -12,6 +12,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
   la qualité Basse garde les anciens modèles. Ajouter un meuble : une fonction et une ligne dans MEUBLES, aux dimensions exactes de l'ancien. Lots suivants : voir PLAN.md.
 - **28/12 — téléphone (T83, v0.100.0)** : couche tactile unique (js/tactile.js, js/tactile-ui.js), tout le style sous `body.tactile`. Essai sans téléphone :
   `start({ mobile: true })` de tests/browser.js (800 × 360, écran tactile) et `Input.dispatchTouchEvent` pour plusieurs doigts. Retour de Chris attendu sur son realme GT Neo2.
+- **28/12 — APK (T85, v0.101.0)** : tout est dans docs/APK.md (clé, compilation, mises à jour, ce qui obligerait à réinstaller).
 - **27/12 — audit externe reçu** : T68 à T79 faits (voir PLAN.md) ; reste la taille des pièces (niveaux 1 à 4). Le fichier de détails contient des spoilers.
 
 ### Les armes (T65, T66)

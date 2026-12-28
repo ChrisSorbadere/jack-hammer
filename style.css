@@ -414,3 +414,11 @@ body.tactile #bar .cell::after { display: none; }   /* rivets : ils mordaient su
 @media (orientation: portrait) {
   body.tactile #tourne { display: grid !important; position: fixed; inset: 0; z-index: 60; place-content: center; gap: 1.2rem; padding: 2rem; text-align: center; background: #1b1f2e; font-size: 1.4rem; font-weight: 800; color: #f2a33a; }
 }
+
+/* T85 : parties à emporter et mises à jour de l'APK */
+body:not(.apk) .apk-seul { display: none; }
+.controls-box nav.outils { margin: .4rem 0 0; }
+.controls-box .mouse-opts + h3 { margin-top: 1.4rem; }
+/* coin en haut à droite, sur deux lignes : ne couvre aucun bouton, même sur un écran de 600 × 270 points */
+#bandeau-maj { position: fixed; z-index: 60; right: max(.6rem, env(safe-area-inset-right)); top: .6rem; max-width: 22vw; min-width: 0; min-height: 44px; padding: .4rem .7rem; font-size: .8rem; line-height: 1.25; text-wrap: balance; background: #f2a33a; color: #1b1f2e; font-weight: 700; }
+#bandeau-maj[hidden] { display: none; }
