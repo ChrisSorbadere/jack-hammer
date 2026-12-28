@@ -2,6 +2,7 @@
 // Une aide disparaît pour de bon dès que Jack a fait le geste, ou après trois affichages. Mémorisé d'une partie à l'autre.
 export const AIDES = {
   base: { actions: ['forward', 'run', 'jump'], text: ['avancer', 'courir', 'sauter'], time: 7 },
+  look: { actions: ['look'], text: ['glisser pour regarder partout, en haut et en bas'], time: 9, tactile: true },   // T83 : au doigt seulement
   door: { actions: ['use'], text: ['ouvrir'] },
   switch: { actions: ['use'], text: ['actionner'] },
   lift: { actions: ['use'], text: ['ascenseur'] },

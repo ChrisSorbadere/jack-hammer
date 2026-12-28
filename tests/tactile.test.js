@@ -18,6 +18,7 @@ test('joystick : zone morte, vitesse dosée, course au bord avec une marge', () 
 });
 test('visée : proportionnelle au doigt, plus rapide sur un geste vif, sensibilité réglable', () => {
   const doux = lookAngle(4, 16), vif = lookAngle(40, 16); assert.ok(vif / 40 > doux / 4); near(lookAngle(-4, 16), -doux); near(lookAngle(4, 16, 2), doux * 2);
+  near(lookAngle(3, 16, 1, 0.75), doux, 1e-9);   // même geste, même angle sur un écran plus petit
 });
 const salle = parseLevel({ cell: 2, rows: ['#########', '#.......#', '#.......#', '#...#...#', '#.......#', '#.......#', '#########'] });
 const robot = (x, z, o = {}) => ({ x, z, y: 0, height: 1.8, radius: 0.4, dead: false, hidden: false, ...o });

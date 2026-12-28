@@ -1,20 +1,21 @@
 // T83 — Couche tactile : joystick sous le pouce gauche, visée à droite, boutons, roue des armes, menu ＋.
 // Elle ne fait que déclencher les actions existantes (input.press / input.release) : clavier et souris inchangés.
-import { stick, lookAngle, cible, aide, roue, menu, AIDES_VISEE } from './tactile.js';
+import { stick, lookAngle, echelle, STICK, VERTICAL, cible, aide, roue, menu, AIDES_VISEE } from './tactile.js';
 
-const LONG = 320, KEY = 'jh-tactile';
+const LONG = 320, BREF = 160, GLISSE = 7, KEY = 'jh-tactile';
 const ECRAN = () => matchMedia('(hover: none) and (pointer: coarse)').matches;
 export const MOBILE = ECRAN();
 
 export function creerTactile({ input, getState, getPlayer, getWeapons, getScene, onChange, onPause, onMap, mapOpen }) {
   const root = document.getElementById('tactile'), $ = s => root.querySelector(s);
   const base = $('#t-base'), knob = $('#t-base i'), wheel = $('#t-roue'), more = $('#t-menu'), crouchBtn = $('[data-a="descend"]');
-  let opts = { sens: 1, aide: 'legere', vibre: true };
+  let opts = { sens: 1, sensV: 1, aide: 'legere', vibre: true };
   try { opts = { ...opts, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* réglages abîmés : par défaut */ }
   if (!(opts.aide in AIDES_VISEE)) opts.aide = 'legere';
   opts.sens = Math.min(2.5, Math.max(0.4, +opts.sens || 1));
+  opts.sensV = Math.min(2.5, Math.max(0.4, +opts.sensV || 1));
   const doigts = new Map();        // pointerId → { role, … }
-  let on = false, baisse = false, target = null, targetT = 0, looking = 0, courir = false;
+  let on = false, baisse = false, target = null, targetT = 0, looking = 0, courir = false, hautBas = 0;
 
   const press = a => input.press(a), release = a => input.release(a);
   function redresser() { if (baisse) { baisse = false; release('descend'); crouchBtn.classList.remove('on'); } }
@@ -65,6 +66,12 @@ export function creerTactile({ input, getState, getPlayer, getWeapons, getScene,
     baisse = true; crouchBtn.classList.add('on');
   }
 
+  function partir(d) {
+    if (!d.attend || d.parti || d.bouge) return;
+    d.parti = true; clearTimeout(d.t);
+    if (d.a === 'descend') descendre(d); else press(d.a);
+  }
+
   root.addEventListener('touchstart', e => e.preventDefault(), { passive: false });   // ni clic fantôme, ni zoom, ni sélection
   root.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
   root.addEventListener('contextmenu', e => e.preventDefault());
@@ -85,8 +92,9 @@ export function creerTactile({ input, getState, getPlayer, getWeapons, getScene,
     el.classList.add('appui'); doigts.set(e.pointerId, d);
     if (a === 'pause') { onPause(); return; }
     if (a === 'plus') { doigts.delete(e.pointerId); el.classList.remove('appui'); ouvrirMenu(); return; }
+    // un doigt qui glisse depuis un bouton de droite regarde : l'action part au lever, ou si le doigt reste en place
     if (a === 'arme') { d.t = setTimeout(() => { d.long = true; el.classList.remove('appui'); ouvrirRoue(); }, LONG); return; }
-    if (a === 'descend') { descendre(d); return; }
+    if (a === 'descend' || a === 'use' || a === 'grenade' || a === 'kick') { d.attend = true; d.t = setTimeout(() => partir(d), BREF); return; }
     if (a === 'jump' && !getPlayer().jetpack.active && !getPlayer().swimming) redresser();
     press(a);
   });
@@ -94,15 +102,16 @@ export function creerTactile({ input, getState, getPlayer, getWeapons, getScene,
     const d = doigts.get(e.pointerId);
     if (!d) return;
     if (d.role === 'stick') {
-      const r = stick(e.clientX - d.x, e.clientY - d.y, courir);
+      const r = stick(e.clientX - d.x, e.clientY - d.y, courir, STICK.radius * echelle(innerHeight));
       if (r.run !== courir) { courir = r.run; if (courir) press('run'); else release('run'); base.classList.toggle('court', courir); }
       input.axis = r.f || r.s ? r : null;
       knob.style.transform = `translate(${r.kx}px, ${r.ky}px)`;
-    } else if (d.role === 'vue' || d.a === 'fire') {        // le bouton Tir sert aussi à viser
-      const dx = e.clientX - d.x, dy = e.clientY - d.y, ms = e.timeStamp - d.at, p = getPlayer(), f = aide(target, AIDES_VISEE[opts.aide], 0, false).frein;
+    } else if (d.role === 'vue' || (d.role === 'bouton' && !d.long && !['pause', 'map'].includes(d.a))) {        // tous les boutons de droite servent aussi à viser
+      const ech = echelle(innerHeight), dx = e.clientX - d.x, dy = e.clientY - d.y, ms = e.timeStamp - d.at, p = getPlayer(), f = aide(target, AIDES_VISEE[opts.aide], 0, false).frein;
       d.x = e.clientX; d.y = e.clientY; d.at = e.timeStamp;
-      if (d.role === 'bouton' && !d.bouge) { d.gx = (d.gx ?? 0) + dx; d.gy = (d.gy ?? 0) + dy; if (Math.hypot(d.gx, d.gy) < 5) return; d.bouge = true; }   // un simple appui ne bouge pas la vue
-      input.mouseDX += lookAngle(dx, ms, opts.sens) * f / p.sensitivity; input.mouseDY += lookAngle(dy, ms, opts.sens) * f * 0.8 / p.sensitivity;
+      if (d.role === 'bouton' && !d.bouge) { d.gx = (d.gx ?? 0) + dx; d.gy = (d.gy ?? 0) + dy; if (Math.hypot(d.gx, d.gy) < GLISSE * ech) return; d.bouge = true; if (!d.parti) clearTimeout(d.t); }   // un simple appui ne bouge pas la vue
+      input.mouseDX += lookAngle(dx, ms, opts.sens, ech) * f / p.sensitivity; const v = lookAngle(dy, ms, opts.sens * opts.sensV * VERTICAL, ech) * f; input.mouseDY += v / p.sensitivity;
+      hautBas += Math.abs(v);
       looking = 0.25;
     } else if (d.long || d.role === 'choix') {              // roue : glisser jusqu'à l'arme
       const c = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('[data-choix]') ?? null;
@@ -116,7 +125,8 @@ export function creerTactile({ input, getState, getPlayer, getWeapons, getScene,
     if (d.role === 'stick') { input.axis = null; if (courir) { courir = false; release('run'); } base.classList.remove('actif', 'court'); base.style.left = base.style.top = ''; knob.style.transform = ''; return; }
     if (d.role === 'choix') { if (e.type === 'pointerup') choisir(d.el); return; }
     if (d.role !== 'bouton') return;
-    if (d.a === 'arme') { if (d.long) { if (d.choix && e.type === 'pointerup') choisir(d.choix); } else if (e.type === 'pointerup') { press('nextWeapon'); release('nextWeapon'); } return; }
+    if (d.a === 'arme') { if (d.long) { if (d.choix && e.type === 'pointerup') choisir(d.choix); } else if (e.type === 'pointerup' && !d.bouge) { press('nextWeapon'); release('nextWeapon'); } return; }
+    if (e.type === 'pointerup') partir(d);
     if (d.a === 'descend') { if (d.garde) release('descend'); return; }
     release(d.a);
   };
@@ -145,16 +155,17 @@ export function creerTactile({ input, getState, getPlayer, getWeapons, getScene,
   matchMedia('(orientation: portrait)').addEventListener('change', e => pauseSi(e.matches));
 
   // --- réglages ---
-  const sens = document.getElementById('t-sens'), out = document.getElementById('t-sens-out'), sel = document.getElementById('t-aide'), vib = document.getElementById('t-vibre');
-  const garder = () => { sens.value = opts.sens; out.textContent = '× ' + opts.sens.toFixed(2).replace('.', ','); sel.value = opts.aide; vib.checked = opts.vibre; try { localStorage.setItem(KEY, JSON.stringify(opts)); } catch { /* stockage plein */ } };
+  const sens = document.getElementById('t-sens'), out = document.getElementById('t-sens-out'), sensV = document.getElementById('t-sensv'), outV = document.getElementById('t-sensv-out'), sel = document.getElementById('t-aide'), vib = document.getElementById('t-vibre');
+  const garder = () => { sens.value = opts.sens; out.textContent = '× ' + opts.sens.toFixed(2).replace('.', ','); sensV.value = opts.sensV; outV.textContent = '× ' + opts.sensV.toFixed(2).replace('.', ','); sel.value = opts.aide; vib.checked = opts.vibre; try { localStorage.setItem(KEY, JSON.stringify(opts)); } catch { /* stockage plein */ } };
   sens.addEventListener('input', () => { opts.sens = +sens.value; garder(); });
+  sensV.addEventListener('input', () => { opts.sensV = +sensV.value; garder(); });
   sel.addEventListener('change', () => { opts.aide = sel.value; garder(); });
   vib.addEventListener('change', () => { opts.vibre = vib.checked; garder(); vibre(40); });
   garder();
 
   const carte = $('[data-a="map"]');
   return {
-    get on() { return on; }, fige, vibre, montrer, lacher, pleinEcran, opts,
+    get on() { return on; }, /* il a trouvé comment lever ou baisser la tête */ get regarde() { return hautBas > 0.35; }, fige, vibre, montrer, lacher, pleinEcran, opts,
     demarrer() { activer(ECRAN()); },
     // appelé à chaque image de jeu, avant les pas de simulation
     image(dt) {

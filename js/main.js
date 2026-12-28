@@ -62,14 +62,14 @@ import { difficulty, keepEnemy, enemyHealth } from './difficulty.js';
 const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ?? '') ?? (new URLSearchParams(location.search).has('test') ? levelById('rue-essai') : null) ?? levelById(CAMPAIGN[0]);
 import { Input } from './input.js';
 import { creerTactile, MOBILE } from './tactile-ui.js';
-import { BOUTONS, NETTETE, sauteImage } from './tactile.js';
+import { BOUTONS, NETTETE, sauteImage, echelle } from './tactile.js';
 import { Minimap, MINI, zoomStep } from './minimap.js';
 import { INTRO, BRIEFINGS, NOTES, PHASES, introPose } from './story.js';
 import { buildShip, shipFrame } from './vaisseau-ciel.js';
 import { Rain, rainy, nextLightning, flashAt } from './weather.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.100.0';
+export const VERSION = '0.100.1';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -888,7 +888,7 @@ function aideStep(dt) {
       ?? (G.enemies.some(e => !e.dead && !e.hidden && e.state !== 'idle' && !e.fly && Math.hypot(e.x - player.x, e.z - player.z) < 2) ? 'kick' : null);
     if (G.time > 60) aides.offer('map');
   }
-  const id = ui.briefing.hidden || aides.id ? aides.update(dt, aideNear, a => input.action(a) || (a === 'forward' && input.axis?.f > 0)) : null;
+  const id = ui.briefing.hidden || aides.id ? aides.update(dt, aideNear, a => input.action(a) || (a === 'forward' && input.axis?.f > 0) || (a === 'look' && tactile.regarde)) : null;
   if (id !== aideShown) {
     aideShown = id; aideEl.hidden = !id;
     tactile.signaler(id ? AIDES[id].actions : []);
@@ -941,7 +941,7 @@ let busy = false;
 // T68 : « Nouvelle partie » (fromNew) repart du premier niveau ; « Recommencer » reprend le niveau en cours, avec l'équipement de l'entrée
 async function startLevel(diff = G?.difficulty ?? 'normal', fromNew = false) {
   if (busy) return;
-  const go = () => { if (def === levelById(CAMPAIGN[0])) aides.offer('base'); saveTo('auto'); play(); speak(startEvent(G.def)); brief(G.def); announceGoal(); };
+  const go = () => { if (def === levelById(CAMPAIGN[0])) aides.offer('base'); if (tactile.on) aides.offer('look'); saveTo('auto'); play(); speak(startEvent(G.def)); brief(G.def); announceGoal(); };
   const def = fromNew ? LEVEL_DEF : G?.def ?? LEVEL_DEF, carry = fromNew ? null : G?.carry ?? null;
   const intro = fromNew && (!TEST_MODE || new URLSearchParams(location.search).has('intro')) && (LEVEL_DEF.id ?? null) === CAMPAIGN[0];
   if (G?.fresh && G.def === def && !G.carry && G.difficulty === diff) { G.fresh = false; if (intro) runIntro(go); else go(); return; }   // niveau déjà prêt et jamais joué
@@ -2147,7 +2147,7 @@ addEventListener('keydown', e => {
 });
 document.querySelectorAll('.version').forEach(el => el.textContent = 'v' + VERSION);
 
-const BAR_H = () => tactile.on ? 40 : 96;   // hauteur de la barre d'état (--bar-h dans style.css)
+const BAR_H = () => tactile.on ? 40 * echelle(innerHeight) : 96;   // hauteur de la barre d'état (--bar-h dans style.css)
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = vmCamera.aspect = innerWidth / innerHeight;

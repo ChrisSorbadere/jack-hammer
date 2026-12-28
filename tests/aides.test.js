@@ -6,7 +6,7 @@ const memoire = () => { const m = new Map(); return { getItem: k => m.get(k) ?? 
 const rien = () => false;
 
 test('T72 : chaque aide cite une commande qui existe', () => {
-  for (const [id, a] of Object.entries(AIDES)) { assert.equal(a.actions.length, a.text.length, id); for (const x of a.actions) assert.ok(ACTIONS.some(y => y.id === x), id + ' : ' + x); }
+  for (const [id, a] of Object.entries(AIDES)) { assert.equal(a.actions.length, a.text.length, id); for (const x of a.actions) assert.ok(a.tactile || ACTIONS.some(y => y.id === x), id + ' : ' + x); }
 });
 test('T72 : l\'aide reste devant la porte, disparaît une fois le geste fait, et ne revient plus', () => {
   const s = memoire(), a = new Aides(s);

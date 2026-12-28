@@ -3,6 +3,8 @@ import { raycastLevel } from './combat.js';
 import { ORDER, WEAPONS } from './weapons.js';
 
 // Joystick : R en pixels ; au-delà du bord, Jack court (avec une marge pour ne pas hésiter entre marche et course)
+// R = 52 points pour un écran de 360 de haut (echelle)
+export const echelle = h => Math.min(1.2, Math.max(0.65, h / 360));
 export const STICK = { radius: 52, dead: 0.16, run: 1, walk: 0.86 };
 export function stick(dx, dy, running = false, R = STICK.radius) {
   const m = Math.hypot(dx, dy) / R;
@@ -13,11 +15,14 @@ export function stick(dx, dy, running = false, R = STICK.radius) {
 
 // Visée au doigt : radians par pixel ; un geste vif tourne un peu plus (demi-tour d'un seul geste)
 export const LOOK = 0.0056;
-export function lookAngle(px, ms, sens = 1) {
+// éch : taille de l'écran, pour que le même geste du pouce tourne autant sur tous les téléphones
+export function lookAngle(px, ms, sens = 1, ech = 1) {
+  px /= ech;
   const v = Math.abs(px) / Math.max(4, ms);
   return px * LOOK * sens * (1 + Math.min(0.9, Math.max(0, v - 0.5) * 0.6));
 }
 
+export const VERTICAL = 1.05;            // un demi-écran de haut ≈ 60°
 // Aide à la visée : la vue freine sur un robot visible proche du viseur, et s'y laisse un peu attirer
 export const AIDES_VISEE = { non: 0, legere: 1, forte: 2 };
 const CONE = [0, 0.075, 0.13], FREIN = [0, 0.35, 0.5], VITESSE = [0, 0.55, 1.3], PORTEE = 32;
@@ -65,7 +70,7 @@ export function menu({ items, jetpack, weapons }) {
 }
 
 // Noms des boutons à l'écran, pour les aides et les messages
-export const BOUTONS = { forward: 'Joystick', run: 'À fond', jump: 'Saut', use: 'Ouvrir', descend: 'Baisser', kick: 'Pied', grenade: 'Grenade', weapon5: 'Arme (appui long)', weapon6: 'Arme (appui long)',
+export const BOUTONS = { forward: 'Joystick', run: 'À fond', jump: 'Saut', use: 'Ouvrir', descend: 'Baisser', look: 'Pouce droit', kick: 'Pied', grenade: 'Grenade', weapon5: 'Arme (appui long)', weapon6: 'Arme (appui long)',
   nightvision: 'Menu +', holo: 'Menu +', stim: 'Menu +', flashlight: 'Menu +', melee: 'Menu +', map: 'Mini-carte' };
 
 // Netteté sur téléphone : écran très dense, donc plus de points que sur ordinateur, à qualité de modèles égale

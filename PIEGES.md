@@ -60,3 +60,4 @@
 - Un appui très bref peut commencer et finir entre deux pas de simulation : `input.release` ne retire l'action qu'après un pas (`flush`).
 - Après un toucher, Chrome envoie aussi un faux clic de souris (donc un tir) : `preventDefault` sur `touchstart` dans la couche tactile.
 - La sélection « tactile ou souris » suit le dernier appareil utilisé (pointerType), jamais seulement `matchMedia` : un PC peut avoir les deux.
+- Un téléphone à affichage agrandi n'a qu'environ 600 × 270 points : jamais de minimum en px dans la couche tactile, tout en dvh ou `var(--u)` (T84).

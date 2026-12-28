@@ -48,6 +48,8 @@ test('T83 — bouger, courir, viser et tirer en même temps ; tous les boutons',
     await T.touche('.t-pied'); assert.ok(await J(() => window.__jh.weapons.kickCool > 0));
     const arme = await J(() => window.__jh.weapons.current); await T.touche('.t-arme'); assert.notEqual(await J(() => window.__jh.weapons.current), arme);
     await T.touche('.t-carte'); assert.ok(await pg.isVisible('#automap')); await T.touche('.t-carte'); assert.equal(await pg.isVisible('#automap'), false);
+    const recus = await J(async () => { const { Input } = await import('./js/input.js'); window.__recus = []; const o = Input.prototype.press; Input.prototype.press = function (a) { window.__recus.push(a); return o.call(this, a); }; return 1; }); assert.equal(recus, 1);
+    for (const [s, a] of [['.t-saut', 'jump'], ['.t-ouvrir', 'use'], ['.t-gren', 'grenade'], ['.t-tir', 'fire'], ['.t-pied', 'kick']]) { await J(() => { window.__recus.length = 0; }); await T.touche(s); assert.deepEqual(await J(() => window.__recus), [a], 'un appui = une seule action'); }
     // roue des armes : appui long, glisser, lâcher ; le jeu attend
     await T.pose(9, ...await T.centre('.t-arme')); await pg.waitForTimeout(500); assert.ok(await pg.isVisible('#t-roue')); await pg.screenshot({ path: 'tests/out-t83-roue.png' });
     const t0 = await J(() => window.__jh.weapons.cool); await T.glisse(9, ...await T.centre('#t-roue [data-choix="weapon1"]')); await T.leve(9); await pg.waitForTimeout(150);
@@ -65,13 +67,16 @@ test('T83 — bouger, courir, viser et tirer en même temps ; tous les boutons',
 test('T83 — boutons assez grands, séparés et dans l\'écran sur plusieurs tailles de téléphone ; portrait et changement d\'appli', async () => {
   const { page: pg, J, jouer, errors, close } = await telephone();
   try {
-    await jouer();
-    for (const [width, height] of [[800, 360], [873, 393], [760, 310], [915, 412]]) {
+    await jouer(); await J(() => { const j = window.__jh; j.player.jetpack.owned = true; j.player.jetpack.fuel = 100; j.weapons.give('charge', 10); j.weapons.select('charge'); }); await pg.waitForTimeout(300);
+    for (const [width, height] of [[800, 360], [600, 270], [873, 393], [760, 310], [915, 412]]) {
       await pg.setViewportSize({ width, height }); await pg.waitForTimeout(200);
       const pb = await J(() => {
         const l = [...document.querySelectorAll('#tactile > button')].map(e => { const r = e.getBoundingClientRect(); return { n: e.dataset.a, x: r.x + r.width / 2, y: r.y + r.height / 2, r: r.width / 2 }; }), out = [];
-        for (const a of l) { if (a.r < 21) out.push('petit ' + a.n); if (a.x - a.r < 0 || a.x + a.r > innerWidth || a.y - a.r < 0 || a.y + a.r > innerHeight) out.push('dehors ' + a.n); for (const b of l) if (a !== b && Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r - 1) out.push(a.n + ' touche ' + b.n); }
+        for (const a of l) { if (a.r < innerHeight * 0.055) out.push('petit ' + a.n); if (a.x - a.r < 0 || a.x + a.r > innerWidth || a.y - a.r < 0 || a.y + a.r > innerHeight) out.push('dehors ' + a.n); for (const b of l) if (a !== b && Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r - 1) out.push(a.n + ' touche ' + b.n); }
         const bar = document.getElementById('bar').getBoundingClientRect(); for (const a of l) if (a.x + a.r * 0.8 > bar.left && a.x - a.r * 0.8 < bar.right && a.y + a.r * 0.8 > bar.top) out.push(a.n + ' sur la barre');
+        const fin = document.getElementById('st-inv').getBoundingClientRect(), mini = document.getElementById('minimap').getBoundingClientRect(), mr = mini.width / 2;
+        if (fin.right > bar.right + 1 || bar.left < 0) out.push('barre débordée');
+        for (const a of l) if (a.n !== 'map' && Math.hypot(a.x - mini.x - mr, a.y - mini.y - mr) < a.r + mr - 1) out.push(a.n + ' sur la mini-carte');
         return out;
       });
       assert.deepEqual(pb, [], width + ' × ' + height);
@@ -106,4 +111,24 @@ test('T83 — glissade, options du téléphone, plein écran ; sur ordinateur ri
     assert.deepEqual(await o.page.evaluate(() => [document.body.classList.contains('tactile'), document.getElementById('tactile').hidden, document.getElementById('bar').offsetHeight, !!document.fullscreenElement]), [false, true, 96, false]);
     assert.match(await o.page.textContent('#btn-quality'), /Moyenne/); assert.deepEqual(o.errors, []);
   } finally { await o.close(); }
+});
+
+test('T83 — regarder en haut et en bas : depuis le vide ou un bouton, même angle sur un petit écran, sans déclencher le bouton', async () => {
+  const { page: pg, J, T, jouer, errors, close } = await telephone();
+  try {
+    await jouer(); const angles = [];
+    for (const [w, h] of [[800, 360], [600, 270]]) {
+      await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(300);
+      const geste = async (x, y, dy) => { await J(() => { window.__jh.player.pitch = 0; }); await T.pose(5, x, y); for (let k = 1; k <= 10; k++) { await T.glisse(5, x, y + dy * k / 10, 1); await pg.waitForTimeout(16); } await T.leve(5); await pg.waitForTimeout(200); return J(() => window.__jh.player.pitch * 180 / Math.PI); };
+      const bas = await geste(w * 0.55, h * 0.25, h / 2), haut = await geste(w * 0.55, h * 0.7, -h / 2);
+      assert.ok(bas < -50 && bas > -80 && haut > 50 && haut < 80, `${w} : ${bas} ${haut}`); angles.push(haut);
+      const avant = await J(() => [window.__jh.weapons.grenades, window.__jh.weapons.current, window.__jh.weapons.kickCool]);
+      for (const s of ['.t-ouvrir', '.t-gren', '.t-pied', '.t-arme', '.t-bas']) { const [x, y] = await T.centre(s); assert.ok(await geste(x, y, -h * 0.3) > 25, s); }
+      assert.deepEqual(await J(() => [window.__jh.weapons.grenades, window.__jh.weapons.current, window.__jh.weapons.kickCool]), avant, 'glisser ne déclenche pas le bouton');
+      assert.ok(!(await J(pos)).crouch);
+      await pg.screenshot({ path: `tests/out-t83-${w}.png` });
+    }
+    assert.ok(Math.abs(angles[0] - angles[1]) < 8, angles.join());
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
 });
