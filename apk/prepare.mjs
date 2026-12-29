@@ -11,7 +11,7 @@ const ICI = dirname(fileURLToPath(import.meta.url)), RACINE = dirname(ICI), opti
 const base = option === '--paquet' ? JSON.parse(readFileSync(join(ICI, 'base-assets.json'), 'utf8')) : null, SORTIE = join(ICI, base ? 'paquet' : 'www');
 const fichiers = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? fichiers(join(d, e.name)) : [join(d, e.name)]);
 rmSync(SORTIE, { recursive: true, force: true }); mkdirSync(SORTIE, { recursive: true });
-for (const f of ['style.css', 'manifest.json', 'favicon.ico', 'version.json', 'js', 'lib', 'icons']) cpSync(join(RACINE, f), join(SORTIE, f), { recursive: true });
+for (const f of ['style.css', 'manifest.json', 'favicon.ico', 'version.json', 'js', 'lib', 'icons']) cpSync(join(RACINE, f), join(SORTIE, f), { recursive: true, filter: x => !/icons[\\/](.*-512|maskable.*|apple.*)\.png$/.test(x) });   // grandes icônes : pour le site seulement
 const html = readFileSync(join(RACINE, 'index.html'), 'utf8'), tete = '<script src="./capacitor.js"></script>\n';
 if (!html.includes('<script type="importmap">')) throw new Error('index.html : importmap introuvable');
 writeFileSync(join(SORTIE, 'index.html'), html.replace('<script type="importmap">', tete + '<script type="importmap">'));
