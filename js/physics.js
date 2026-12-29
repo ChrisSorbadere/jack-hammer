@@ -39,6 +39,11 @@ function hitBox(lvl, x, z, r, y) {
 }
 function blocked(lvl, x, z, r, y, head) { return gridBlocked(lvl, x, z, r, y, head) || !!hitBox(lvl, x, z, r, y); }
 
+// Le bord avant du corps (côté où il va) est-il dans une case infranchissable ?
+function murDevant(lvl, x, z, d, r, y, axis, head) {
+  const s = Math.sign(d) * r, a = axis === 'x' ? cellOf(lvl, x + s, z - r) : cellOf(lvl, x - r, z + s), b = axis === 'x' ? cellOf(lvl, x + s, z + r) : cellOf(lvl, x + r, z + s);
+  return cellBlocks(a, y, head) || cellBlocks(b, y, head);
+}
 function slideAxis(lvl, x, z, d, r, y, axis, head) {
   const cur = axis === 'x' ? x : z;
   if (d === 0) return cur;
@@ -48,7 +53,10 @@ function slideAxis(lvl, x, z, d, r, y, axis, head) {
   const b = !gridBlocked(lvl, nx, nz, r, y, head) && hitBox(lvl, nx, nz, r, y);
   let v;
   if (b) v = axis === 'x' ? (d > 0 ? b.minX - r - eps : b.maxX + r + eps) : (d > 0 ? b.minZ - r - eps : b.maxZ + r + eps);
-  else { const c = lvl.cell; v = d > 0 ? Math.floor((cur + r) / c + 1) * c - r - eps : Math.ceil((cur - r) / c - 1) * c + r + eps; }
+  else if (murDevant(lvl, nx, nz, d, r, y, axis, head)) {
+    // T90 : la limite est le bord du mur touché. Avant, un corps entré d'un cheveu dans un mur (bousculade) visait le mur suivant et passait à travers.
+    const c = lvl.cell; v = d > 0 ? Math.floor((cur + d + r) / c) * c - r - eps : (Math.floor((cur + d - r) / c) + 1) * c + r + eps;
+  } else { const c = lvl.cell; v = d > 0 ? Math.floor((cur + r) / c + 1) * c - r - eps : Math.ceil((cur - r) / c - 1) * c + r + eps; }
   return d > 0 ? Math.max(cur, Math.min(v, cur + d)) : Math.min(cur, Math.max(v, cur + d));
 }
 

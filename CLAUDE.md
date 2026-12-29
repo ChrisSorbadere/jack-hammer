@@ -13,6 +13,8 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   Chromium = /usr/bin/google-chrome via tests/browser.js ; URL `?test` sans verrouillage souris, `?test&god` joueur invulnérable ;
   rendre les robots passifs AVANT « Nouvelle partie » quand le test ne porte pas sur eux).
 - Zéro régression : tous les tests passent avant chaque commit. Messages de commit « Txx — … ».
+  Exception (accord de Chris, 29/12/2026) : si seul l'affichage d'un menu change (style.css, index.html, écrans de menu), `npm test` + les specs des menus
+  suffisent (t13, t83, t85, t89 et celle de l'écran touché) ; série complète pour tout ce qui touche au jeu lui-même.
 - À chaque version : incrémenter VERSION (js/main.js), CACHE_VERSION (sw.js) ET "version" dans version.json (sinon l'APK de Chris ne voit pas la mise à jour ; testé par partage.test.js) ; ajouter tout nouveau .js à la liste ASSETS de sw.js.
 - Modèles : glTF converti en .json (tools/glb2json.mjs, tools/prep-gltf.mjs) ; textures ≤ 1024 px ; matériaux Lambert (assets.js).
 - Performance : machine de référence = l'iMac de Chris (décision du 06/12/2026 : on oublie le PC Linux) ; le niveau 1 y tient 60 i/s constants.

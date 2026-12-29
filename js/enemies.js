@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { cellAt } from './level.js';
 import { lineOfSight, findPath, steerToward } from './ai.js';
-import { groundAt } from './physics.js';
+import { groundAt, moveCircle } from './physics.js';
 import { checkStagger } from './feeding.js';
 import { PHASES, bossPhase } from './story.js';
 
@@ -290,9 +290,9 @@ export class Enemy {
     const body = { x: this.x, z: this.z, y: this.fly ? this.y : this.y };
     const p = steerToward(lvl, body, g, speed * dt, Math.min(this.radius, 0.9));
     this.x = p.x; this.z = p.z;
-    this.separate(ctx.others);
+    this.separate(ctx.others, lvl);
     const ground = groundAt(lvl, this.x, this.z, 0.3);
-    this.y = this.fly ? Math.max(this.y, ground + 0.6) : ground;
+    if (Number.isFinite(ground)) this.y = this.fly ? Math.max(this.y, ground + 0.6) : ground;       // T90 : dans un mur, il n'y a pas de sol (−Infinity)
     this.syncBox(lvl);
     return Math.hypot(this.x - before.x, this.z - before.z);
   }
@@ -306,11 +306,13 @@ export class Enemy {
   }
 
   // Écarte les ennemis qui se chevauchent (essaims)
-  separate(others = []) {
+  separate(others = [], lvl = null) {
     for (const o of others) {
       if (o === this || o.dead || o.hidden || !!o.fly !== !!this.fly) continue;
       const dx = this.x - o.x, dz = this.z - o.z, d = Math.hypot(dx, dz), min = (this.radius + o.radius) * 0.8;
-      if (d > 1e-4 && d < min) { this.x += dx / d * (min - d) * 0.5; this.z += dz / d * (min - d) * 0.5; }
+      if (!(d > 1e-4 && d < min)) continue;
+      const k = (min - d) * 0.5 / d, p = lvl ? moveCircle(lvl, this, dx * k, dz * k, Math.min(this.radius, 0.9), this.y) : { x: this.x + dx * k, z: this.z + dz * k };   // T90 : jamais poussé dans un mur
+      this.x = p.x; this.z = p.z;
     }
   }
 
@@ -444,7 +446,8 @@ export class Enemy {
     const ground = groundAt(lvl, this.x, this.z, 0.3);
     const cell = cellAt(lvl, Math.floor(this.x / lvl.cell), Math.floor(this.z / lvl.cell));
     const want = Math.min(ground + this.fly, cell.ceil - this.height - 0.3) + Math.sin(this.t * 2.1) * 0.15;
-    this.y += (want - this.y) * Math.min(1, dt * 3);
+    if (!Number.isFinite(this.y)) this.y = Number.isFinite(want) ? want : cell.floor + this.fly;
+    if (Number.isFinite(want)) this.y += (want - this.y) * Math.min(1, dt * 3);
     this.obj.position.y = this.y;
   }
 

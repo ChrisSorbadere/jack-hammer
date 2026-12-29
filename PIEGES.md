@@ -65,3 +65,6 @@
 - APK : modules natifs par `Capacitor.registerPlugin`, jamais `Capacitor.Plugins.X` ; ni service worker ni `requestFullscreen` dans l'APK (T85).
 - APK : pas de `android:appCategory="game"` : le realme de Chris range alors l'appli dans « Jeux » et elle disparaît de la liste des applis (T86).
 - `G.fresh` (niveau prêt et jamais joué) doit être faux dès qu'on joue : remis à faux dans play(). Tester « Recommencer » plusieurs fois de suite, pas une seule (T87).
+- `groundAt` vaut −Infinity quand les quatre coins sont dans un mur, et −Infinity + … donne NaN : toujours tester `Number.isFinite` avant d'en faire une hauteur. Un NaN dans le regard ou la position de Jack = écran noir définitif, HUD intact (T90).
+- Déplacer un corps sans passer par moveCircle (bousculade, recul) peut l'enfoncer dans un mur (T90).
+- La boucle `frame` attrape les erreurs et les renvoie par `reportError` : les specs les voient toujours dans `errors` (T90).

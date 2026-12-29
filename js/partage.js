@@ -1,5 +1,5 @@
 // T85 — Logique pure (testée) : parties à emporter (export / import) et choix d'une mise à jour de l'APK.
-export const EXCLUES = ['jh-maj-essai'];
+export const EXCLUES = ['jh-maj-essai', 'jh-incidents'];
 
 /** Toutes les données du jeu (parties, réglages, médailles) en un texte. */
 export function exporter(storage, version, date = new Date().toISOString()) {

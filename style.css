@@ -424,3 +424,7 @@ body:not(.apk) .apk-seul { display: none; }
 /* coin en haut à droite, sur deux lignes : ne couvre aucun bouton, même sur un écran de 600 × 270 points */
 #bandeau-maj { position: fixed; z-index: 60; right: max(.6rem, env(safe-area-inset-right)); top: .6rem; max-width: 22vw; min-width: 0; min-height: 44px; padding: .4rem .7rem; font-size: .8rem; line-height: 1.25; text-wrap: balance; background: #f2a33a; color: #1b1f2e; font-weight: 700; }
 #bandeau-maj[hidden] { display: none; }
+
+/* T90 : affichage 3D coupé par l'appareil */
+#coupure { position: fixed; inset: 0; z-index: 70; display: grid; place-content: center; justify-items: center; gap: 1rem; padding: 1.5rem; text-align: center; background: #0b0d14ee; font-size: 1.05rem; }
+#coupure[hidden] { display: none; } #coupure p { max-width: 34rem; margin: 0; }

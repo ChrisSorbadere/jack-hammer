@@ -484,6 +484,7 @@ Critères : js/voice.js (LINES, RULES avec `gap`, startEvent, endEvent, killEven
 - [x] T87 (v0.101.2) : au premier niveau, la deuxième mort puis « Recommencer » rendait un Jack mort (niveau rechargé encore noté « jamais joué ») ; une sauvegarde à 0 de santé reprend au début du niveau
 - [x] T88 (v0.101.3) : icône choisie par Chris (portrait, tools/icone/jack.jpg, tools/make-icone.py), site et APK ; nouvel APK nécessaire pour l'icône du téléphone
 - [x] T89 (v0.101.4) : écrans « Charger » et « Sauvegarder » lisibles sur téléphone (cases sans chevauchement, parties récentes d'abord, « Retour » toujours visible)
+- [x] T90 (v0.102.0) : écran noir du niveau 1 sur téléphone (drone enfoncé dans un mur → hauteur invalide → aide à la visée → regard de Jack NaN) ; collisions : un corps entré d'un cheveu dans un mur ne le traverse plus ; une erreur ne fige plus le jeu ; 3D coupée → pause et reprise ; journal des incidents (js/incidents.js, Options)
 - [ ] APK : essai de Chris (hors connexion, bouton retour, import de ses parties), puis première mise à jour reçue sans réinstaller ; déclaration du paquet dans l'Android Developer Console
 - [ ] Téléphone, à ajuster après l'essai de Chris sur son realme (tailles, sensibilité, aide à la visée, fluidité) ; plus tard : gyroscope
 - [ ] v0.100.x : alléger la recherche de chemin des robots (moitié du calcul en combat au niveau 3 : 11 à 15 ms par image, mesuré le 27/12), regagner une partie de l'affichage du niveau 1 (+ 33 % depuis la v0.73.0), garder le banc d'essai dans tools/

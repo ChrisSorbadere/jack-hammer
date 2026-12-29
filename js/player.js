@@ -46,8 +46,12 @@ export class Player {
   push(dx, dz, force) { this.pushX = (this.pushX || 0) + dx * force; this.pushZ = (this.pushZ || 0) + dz * force; this.vy = Math.max(this.vy, 2.5); this.onGround = false; }
   update(dt, input, lvl) {
     const [mx, my] = input.consumeMouse();
-    this.yaw -= mx * this.sensitivity;
-    this.pitch -= my * this.sensitivity * (this.invertY ? -1 : 1);
+    if (Number.isFinite(mx)) this.yaw -= mx * this.sensitivity;
+    if (Number.isFinite(my)) this.pitch -= my * this.sensitivity * (this.invertY ? -1 : 1);
+    // T90 : un regard invalide (NaN) rend l'écran noir pour toujours : on reprend le dernier bon
+    if (!Number.isFinite(this.yaw)) this.yaw = this.bonYaw ?? 0;
+    if (!Number.isFinite(this.pitch)) this.pitch = 0;
+    this.bonYaw = this.yaw;
     this.pitch = Math.max(-1.45, Math.min(1.45, this.pitch));
 
     let f = 0, s = 0;

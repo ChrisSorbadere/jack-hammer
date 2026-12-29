@@ -34,6 +34,7 @@ export function cible(eye, yaw, pitch, enemies, lvl, force) {
     const dx = e.x - eye.x, dz = e.z - eye.z, dy = e.y + e.height * 0.6 - eye.y, h = Math.hypot(dx, dz), d = Math.hypot(h, dy);
     if (d > PORTEE || d < 1) continue;
     const ey = norm(Math.atan2(-dx, -dz) - yaw), ep = Math.atan2(dy, h) - pitch, a = Math.hypot(ey, ep);
+    if (!Number.isFinite(a)) continue;                       // T90 : robot à la position invalide
     if (a > CONE[force] + Math.atan((e.radius ?? 0.4) / d) || (best && a >= best.a)) continue;
     // un mur ou un meuble devant : pas d'aide (elle ne doit jamais trahir un robot caché) ; la boîte du robot lui-même ne compte pas
     const free = d - (e.radius ?? 0.4) - 0.45;

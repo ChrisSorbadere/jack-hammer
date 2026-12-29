@@ -63,6 +63,7 @@ const LEVEL_DEF = levelById(new URLSearchParams(location.search).get('level') ??
 import { Input } from './input.js';
 import { creerTactile, MOBILE } from './tactile-ui.js';
 import { creerMaj, NATIF } from './maj.js';
+import { noter, lire as lireIncidents, enTexte } from './incidents.js';
 import { BOUTONS, NETTETE, sauteImage, echelle } from './tactile.js';
 import { Minimap, MINI, zoomStep } from './minimap.js';
 import { INTRO, BRIEFINGS, NOTES, PHASES, introPose } from './story.js';
@@ -70,7 +71,7 @@ import { buildShip, shipFrame } from './vaisseau-ciel.js';
 import { Rain, rainy, nextLightning, flashAt } from './weather.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.101.4';
+export const VERSION = '0.102.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -2141,7 +2142,7 @@ const maj = creerMaj({ version: VERSION, getState: () => state,
   avantRedemarrage: () => { if (state === 'paused') saveTo('auto'); } });
 const controlsScreen = setupControlsScreen({ input, getPlayer: () => player, onBack: () => setState(controlsFrom) });
 for (const [id, from] of [['btn-keys', 'title'], ['btn-keys-pause', 'paused']])
-  document.getElementById(id).addEventListener('click', () => { controlsFrom = from; controlsScreen.render(); setState('controls'); });
+  document.getElementById(id).addEventListener('click', () => { controlsFrom = from; controlsScreen.render(); setState('controls'); document.getElementById('controls').dispatchEvent(new Event('ouvert')); });
 // T38 : code de triche à la Duke — taper « jhstuff » en jeu donne tout l'arsenal et les ustensiles
 let cheatBuf = '';
 addEventListener('keydown', e => {
@@ -2466,8 +2467,39 @@ function powerChanged(on, zone) {
   if (zone == null || zone === here) speak('blackout');     // T67
   if (!torchOn && (zone == null || zone === here) && !G.torchTip) { G.torchTip = true; say(`Panne de courant ! Lampe torche : ${tactile.on ? '' : 'touche '}${keyName('flashlight')}.`, 3.5); }
 }
+// T90 : une erreur dans une image ne fige plus le jeu ; elle est notée, et la partie se met en pause si elle se répète
+let rates = 0;
+const contexte = () => ({ version: VERSION, niveau: G?.def?.id, jack: player ? [player.x, player.y, player.z, player.yaw, player.pitch].map(v => Number.isFinite(v) ? +v.toFixed(2) : String(v)) : null, arme: weapons?.current, tactile: !!tactile.on });
+function incident(quoi) { try { noter(localStorage, quoi, contexte()); } catch { /* stockage bloqué */ } }
 function frame(now) {
-  if (tactile.on && sauteImage(now - last)) { requestAnimationFrame(frame); return; }   // T83 : écran à 120 Hz
+  requestAnimationFrame(frame);
+  if (perdu) return;
+  try { image(now); rates = Math.max(0, rates - 0.25); } catch (e) {     // une image sans pas de simulation réussit toujours : on redescend doucement
+    acc = 0; const avant = rates++, trop = avant < 30 && rates >= 30;
+    if (avant < 1 || trop) { incident(e?.stack ?? e); (globalThis.reportError ?? console.error)(e); }
+    if (trop) rates = 1;
+    if (trop && state === 'playing') { setState('paused'); say('Le jeu a rencontré une erreur. Reprends, ou charge ta dernière partie.', 6); }
+  }
+}
+// T90 : 3D coupée par l'appareil (mémoire, mise en veille…) : pause, sauvegarde, puis reprise dès qu'elle revient
+let perdu = false;
+canvas.addEventListener('webglcontextlost', e => {
+  e.preventDefault(); perdu = true; incident('affichage 3D coupé');
+  if (state === 'playing') { if (stats.health > 0) saveTo('auto'); setState('paused'); }
+  document.getElementById('coupure').hidden = false;
+});
+canvas.addEventListener('webglcontextrestored', () => { perdu = false; document.getElementById('coupure').hidden = true; resize(); });
+document.getElementById('btn-relancer').addEventListener('click', () => location.reload());
+{ // journal des incidents, dans les Options : le bouton n'apparaît que s'il y a quelque chose à copier
+  const b = document.getElementById('btn-incidents');
+  document.getElementById('controls').addEventListener('ouvert', () => { b.hidden = !lireIncidents(localStorage).length; });
+  b.addEventListener('click', async () => {
+    const t = enTexte(lireIncidents(localStorage)), dire = m => { document.getElementById('maj-notice').textContent = m; };
+    try { await navigator.clipboard.writeText(t); dire('Journal copié : colle-le dans un message à Claude.'); } catch { dire(t); }
+  });
+}
+function image(now) {
+  if (tactile.on && sauteImage(now - last)) return;   // T83 : écran à 120 Hz
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   const live = state === 'playing' || state === 'dying' || state === 'deadmenu';
   if (state === 'playing') {
@@ -2688,7 +2720,6 @@ function frame(now) {
     fpsEl.textContent = Math.round(fps) + ' i/s · ' + Math.round(scaler.ratio * 100) + ' %';
     frames = 0; fpsT = 0;
   }
-  requestAnimationFrame(frame);
 }
 
 window.__jh = { THREE, leg, fx, renderer, scene, camera, get state() { return state; }, assetsReady: false, loadedModels: () => [...loaded] };

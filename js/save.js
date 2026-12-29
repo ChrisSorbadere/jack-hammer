@@ -48,7 +48,7 @@ export function snapshot(g) {
 // hooks.broken(kind, index) : vitre, lumière, miroir ou bouche d'incendie déjà cassé (T32)
 export function restore(g, d, hooks = {}) {
   const { player: p, stats, weapons: w, world } = g;
-  Object.assign(p, { x: d.player.x, y: d.player.y, z: d.player.z, yaw: d.player.yaw, pitch: d.player.pitch, vy: 0 });
+  Object.assign(p, { x: d.player.x, y: d.player.y, z: d.player.z, yaw: d.player.yaw, pitch: d.player.pitch ?? 0, vy: 0 });   // T90 : une sauvegarde faite écran noir a un regard vide
   p.keys = new Set(d.player.keys);
   p.jetpack = { owned: d.player.jetpack.owned, active: false, fuel: d.player.jetpack.fuel };
   if (d.player.items && p.items) p.items.load(d.player.items);
@@ -72,7 +72,7 @@ export function restore(g, d, hooks = {}) {
     const e = g.enemies.find(e => e.name === s.name);
     if (!e) continue;
     if (s.dead) { hooks.killEnemy?.(e); continue; }
-    e.health = s.health; e.x = s.x; e.z = s.z; e.y = s.y;
+    e.health = s.health; e.x = s.x; e.z = s.z; e.y = s.y ?? e.y;
     e.obj.position.x = s.x; e.obj.position.z = s.z;
     if (e.hidden && !s.hidden) hooks.revealEnemy?.(e);
     if (s.awake) hooks.wakeEnemy?.(e);
