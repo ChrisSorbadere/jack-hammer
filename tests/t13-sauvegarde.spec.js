@@ -33,7 +33,7 @@ test('T13 — sauvegarder, quitter, recharger (2 clics depuis le titre) ; sauveg
     // titre → Charger → emplacement 2
     await pg.click('#btn-load');
     await pg.screenshot({ path: 'tests/out-t13-charger.png' });
-    assert.equal(await pg.isDisabled('#slot-list button[data-slot="1"]'), true, 'emplacement vide grisé');
+    assert.equal(await pg.locator('#slot-list button[data-slot="1"]').count(), 0, 'emplacement vide absent de « Charger » (T89)');
     assert.match(await pg.textContent('#slot-list button[data-slot="2"]'), /Rue d'essai/);
     await pg.click('#slot-list button[data-slot="2"]');
     await pg.waitForFunction(() => window.__jh.state === 'playing', null, { timeout: 30000 });

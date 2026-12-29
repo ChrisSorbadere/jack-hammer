@@ -70,7 +70,7 @@ import { buildShip, shipFrame } from './vaisseau-ciel.js';
 import { Rain, rainy, nextLightning, flashAt } from './weather.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.101.3';
+export const VERSION = '0.101.4';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -1331,21 +1331,22 @@ function openSlots(mode, from) {
   document.getElementById('slots-title').textContent = mode === 'save' ? 'Sauvegarder' : 'Charger';
   const list = document.getElementById('slot-list');
   list.replaceChildren();
-  for (const x of saves.list()) {
-    if (mode === 'save' && typeof x.slot !== 'number') continue;
+  // T89 : « Charger » ne montre que les parties enregistrées, la plus récente d'abord ; « Sauvegarder » garde les emplacements dans l'ordre
+  const cases = mode === 'save' ? saves.list().filter(x => typeof x.slot === 'number') : saves.list().filter(x => !x.empty).sort((a, b) => b.date - a.date);
+  if (!cases.length) { const p = document.createElement('p'); p.className = 'notice'; p.textContent = 'Aucune partie enregistrée.'; list.append(p); }
+  for (const x of cases) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dataset.slot = x.slot;
     const name = document.createElement('span');
-    name.textContent = (SLOT_NAMES[x.slot] ?? 'Emplacement ' + x.slot) + (x.empty ? ' — vide' : ' — ' + x.label);
+    name.textContent = (SLOT_NAMES[x.slot] ?? 'Emplacement ' + x.slot) + (x.empty ? ' · vide' : ' · ' + x.label);
     btn.append(name);
     if (!x.empty) {
       const when = document.createElement('span');
       when.className = 'when';
-      when.textContent = new Date(x.date).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) + ' · santé ' + Math.ceil(x.health ?? 0);
+      when.textContent = new Date(x.date).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(/,? (?=\d+:)/, ' à ') + ' · santé ' + Math.ceil(x.health ?? 0);
       btn.append(when);
     }
-    btn.disabled = mode === 'load' && x.empty;
     btn.addEventListener('click', async () => {
       if (mode === 'save') { const ok = saveTo(x.slot); if (ok) setState(slotsFrom); else name.textContent = SAVE_FAIL; if (ok) say('Partie sauvegardée.'); }
       else { unlockAudio(); const d = saves.read(x.slot); if (d) await loadSave(d); }
