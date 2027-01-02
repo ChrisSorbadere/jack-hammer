@@ -12,7 +12,8 @@ export const HABILLAGES = {
     innerWall: { grey_plaster: 'coque_mur', painted_plaster_wall: 'coque_mur', plastered_wall_02: 'coque_mur', marble_tiles: 'coque_mur', wooden_panels: 'coque_mur_bleu', painted_brick: 'coque_mur' },
     floorTex: { checkered_pavement_tiles: 'coque_sol', worn_tile_floor: 'coque_sol', large_floor_tiles_02: 'coque_sol', dirty_carpet: 'coque_sol', laminate_floor_02: 'coque_sol', herringbone_parquet: 'coque_sol', terrazzo_tiles: 'coque_sol', rubber_tiles: 'coque_sol' },
     wallTex: { metal_plate_02: 'coque_mur' },
-    ceil: { soute: 'coque_plafond.jpg', couloirs: 'coque_plafond.jpg', machines: 'coque_plafond.jpg', pont: 'coque_plafond.jpg' },
+    ceil: { soute: 'coque_plafond.jpg', couloirs: 'coque_plafond.jpg', machines: 'coque_plafond.jpg', pont: 'coque_plafond.jpg',
+      arrivee: 'coque_plafond.jpg', labos: 'coque_plafond.jpg', quartiers: 'coque_plafond.jpg', noyau: 'coque_plafond_noir.jpg' },   // T20 : zones du boss
     // images de la Terre : remplacées partout, sauf dans la soute où les robots entassent leur butin (les affiches de la ville, elles, partent aussi)
     terre: /^(aff_|pos_(voyage|film|concert|groupe|arcade|success|calendrier|menu|anatomie|evacuation|carte)|tab_|tap_|horloge|barometre|diplome|graf_|mag_|us_papierpeint|us_humidite|et_livres|bu_(organigramme|graphique|reunion)|int_cloison)/,
     butin: 'soute', toujours: /^(aff_|graf_)/,
@@ -32,9 +33,10 @@ export function habiller(def, lvl) {
   }
   for (const [z, t] of Object.entries(S.ceil)) if (def.zones[z]) { def.zones[z].ceilTex ??= t; const w = S.wallTex[base(def.zones[z].wallTex ?? '')]; if (w) def.zones[z].wallTex = w + '.jpg'; }
   let n = 0;
+  const butin = [].concat(def.butin ?? S.butin);          // T20 : un niveau peut garder les images de la Terre ailleurs (le butin du commandant)
   def.decals = def.decals.map(d => {
     const nom = base(d.tex), zone = cellAt(lvl, Math.floor((d.x + Math.sin(d.rot) * 0.5) / lvl.cell), Math.floor((d.z + Math.cos(d.rot) * 0.5) / lvl.cell)).zone;
-    if (!S.terre.test(nom) || (zone === S.butin && !S.toujours.test(nom))) return d;
+    if (!S.terre.test(nom) || (butin.includes(zone) && !S.toujours.test(nom))) return d;
     const liste = d.h >= 1.2 ? S.grandes : S.petites, tex = liste[n++ % liste.length], r = RATIO[tex];
     const h = +Math.min(d.h, d.w / r, 1.3).toFixed(3);       // jamais plus grande que celle qu'elle remplace
     return { ...d, tex: tex + '.webp', h, w: +(h * r).toFixed(3), lit: LUIT.has(tex) };
@@ -46,7 +48,7 @@ export function habiller(def, lvl) {
 }
 
 // Plafonniers : une forme par niveau (`lamp` dans le niveau ; « dalle » par défaut). [longueur, largeur] en mètres ; rond : diamètre
-export const LAMPES = { dalle: { l: 0.8, w: 0.8 }, tube: { l: 1.7, w: 0.2 }, disque: { d: 0.95 }, bande: { l: 1.8, w: 0.34, double: true } };
+export const LAMPES = { dalle: { l: 0.8, w: 0.8 }, tube: { l: 1.7, w: 0.2 }, disque: { d: 0.95 }, bande: { l: 1.8, w: 0.34, double: true }, hexa: { d: 1.0, seg: 6 } };   // hexa : T20
 // une lampe longue se met dans le sens où elle a de la place : vrai = le long de X
 export function lampAlongX(lvl, x, z, long) {
   const c = lvl.cell, libre = (a, b) => !cellAt(lvl, Math.floor(a / c), Math.floor(b / c)).solid, m = long / 2 + 0.1;

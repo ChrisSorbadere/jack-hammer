@@ -8,7 +8,7 @@ import { groundAt } from './physics.js';
 import { World, KEY_NAMES } from './world.js';
 import { createWorldMeshes } from './worldmesh.js';
 import { setupControlsScreen } from './controls-ui.js';
-import { Enemy, shieldBlocks, KAMIKAZE_BLAST, INFIGHT } from './enemies.js';
+import { Enemy, shieldBlocks, KAMIKAZE_BLAST, INFIGHT, guardOn } from './enemies.js';
 import { Weapons, WEAPONS, KICK, MELEE, PUNCH, SHAKE, ORDER, DRILL_WALL, throwPower } from './weapons.js';
 import { Grenades, GRENADE, CHARGE } from './grenades.js';
 import { Mines, MINE } from './mines.js';
@@ -66,12 +66,12 @@ import { creerMaj, NATIF } from './maj.js';
 import { noter, lire as lireIncidents, enTexte } from './incidents.js';
 import { BOUTONS, NETTETE, sauteImage, echelle } from './tactile.js';
 import { Minimap, MINI, zoomStep } from './minimap.js';
-import { INTRO, BRIEFINGS, NOTES, PHASES, introPose } from './story.js';
+import { INTRO, BRIEFINGS, NOTES, PHASES, ENDING, introPose } from './story.js';
 import { buildShip, shipFrame } from './vaisseau-ciel.js';
 import { Rain, rainy, nextLightning, flashAt } from './weather.js';
 import { Player, PLAYER } from './player.js';
 
-export const VERSION = '0.102.0';
+export const VERSION = '0.103.0';
 const TEST_MODE = new URLSearchParams(location.search).has('test');
 const GOD_MODE = TEST_MODE && new URLSearchParams(location.search).has('god');   // tests : le joueur ne prend pas de dégâts
 
@@ -253,8 +253,8 @@ function buildLights(lvl) {
       const lamp = new THREE.Group();
       const F = LAMPES[lvl.def.lamp] ?? LAMPES.dalle, cadre = new THREE.MeshLambertMaterial({ color: 0x9a9ea6 });   // T78 : une forme par niveau
       const long = F.l && lampAlongX(lvl, l.x, l.z, F.l), box = (a, h, b) => long ? new THREE.BoxGeometry(a, h, b) : new THREE.BoxGeometry(b, h, a);
-      lamp.add(new THREE.Mesh(F.d ? new THREE.CylinderGeometry(F.d / 2, F.d / 2, 0.06, 24) : box(F.l, 0.05, F.w), cadre));
-      const panel = new THREE.Mesh(F.d ? new THREE.CylinderGeometry(F.d / 2 - 0.08, F.d / 2 - 0.08, 0.02, 24) : box(F.l - 0.14, 0.02, F.double ? F.w - 0.12 : F.w * 0.8 - 0.02), new THREE.MeshBasicMaterial({ color: glow }));
+      lamp.add(new THREE.Mesh(F.d ? new THREE.CylinderGeometry(F.d / 2, F.d / 2, 0.06, F.seg ?? 24) : box(F.l, 0.05, F.w), cadre));
+      const panel = new THREE.Mesh(F.d ? new THREE.CylinderGeometry(F.d / 2 - 0.08, F.d / 2 - 0.08, 0.02, F.seg ?? 24) : box(F.l - 0.14, 0.02, F.double ? F.w - 0.12 : F.w * 0.8 - 0.02), new THREE.MeshBasicMaterial({ color: glow }));
       if (F.double) { const b = new THREE.Mesh(box(F.l - 0.1, 0.03, 0.05), cadre); b.position.y = -0.035; lamp.add(b); }
       panel.position.y = -0.03; lamp.add(panel); l.glow = panel;
       lamp.position.set(l.x, cell.baseCeil - 0.03, l.z); group.add(lamp);
@@ -583,7 +583,7 @@ async function loadLevel(def, diff = 'normal', carry = null) {
       g.enemies.push(new Enemy({ name, obj: m, clips: m.userData.clips, idle: opt.anim, health: enemyHealth(opt.enemy.health, D.id),
         radius: Math.max(0.3, Math.min(size.x, size.z) * 0.5 * shrink), height: size.y, fly: opt.fly || 0, box,
         type: opt.enemy.type, yawOffset: opt.enemy.yawOffset ?? 0, group: opt.enemy.group, hidden: !!opt.enemy.hidden,
-        squad: opt.enemy.squad ?? null, leader: !!opt.enemy.leader }));
+        squad: opt.enemy.squad ?? null, leader: !!opt.enemy.leader, guard: opt.enemy.guard ?? null }));   // T20 : guard
       if (opt.enemy.hidden) removeBox(level, box);
       const en = g.enemies[g.enemies.length - 1], T = en.type;
       if (T) { T.reaction *= D.reaction; for (const k of ['fireRate', 'biteRate']) if (T[k]) T[k] *= D.fire; }
@@ -1241,7 +1241,8 @@ function finishLevel() {
   const next = followUp(G.def, { secretExit: G.secretExit, returnAfter: G.returnAfter });
   if (!next) { sound('fireworks');
     const suite = CAMPAIGN.includes(G.def.id) && !G.def.final;           // T76 : tant que le combat du boss n'existe pas (T20 : `final: true`)
-    document.getElementById('victory-suite').hidden = !suite; document.getElementById('victory-title').textContent = suite ? 'Niveau terminé !' : 'Victoire !';
+    document.getElementById('victory-suite').hidden = !suite; document.getElementById('victory-title').textContent = suite ? 'Niveau terminé !' : G.def.final ? ENDING.title : 'Victoire !';
+    const epi = document.getElementById('victory-epilogue'); epi.hidden = !G.def.final; epi.textContent = G.def.final ? ENDING.text : '';   // T20 : épilogue
     fillTally(ui.victory.querySelector('.tally')); showMedals(ui.victory.querySelector('.medals')); const letter = showRank(ui.victory.querySelector('.rank')); showUpgrades(ui.victory, letter); speak(endEvent(letter)); setState('victory'); return; }
   ui.summary.querySelector('#summary-title').textContent = G.def.name + (G.secretExit ? ' : sortie secrète trouvée !' : ' : terminé');
   fillTally(ui.summary.querySelector('.tally'));
@@ -2262,6 +2263,11 @@ function step() {
     }
   }
   for (const e of enemies) {
+    if (e.guard) e.guarded = guardOn(e, world.switches);   // T20 : chef protégé par ses générateurs
+    if (e.justGuarded) {
+      e.justGuarded = false;
+      if (!(G.guardTip > 0)) { G.guardTip = 7; say('Un bouclier protège ' + (e.type?.boss ? 'le ' + e.type.boss.toLowerCase() : 'ce robot') + '. Il est alimenté quelque part…', 3); }
+    }
     if (e.justStaggered) {                     // T42 : robot sonné — signal, et l'astuce la première fois
       e.justStaggered = false;
       fx.sparks({ x: e.x, y: e.y + e.height * 0.7, z: e.z }, null, 14, 0xffb040, 3);
@@ -2439,8 +2445,8 @@ function warpIn(e) {
 function arenaEvent(ev) {
   const a = ev.arena;
   if (ev.type === 'start') { for (const d of a.doors || []) G.world.act({ close: d, lock: true }, player); say('Les portes se verrouillent !', 3); sound('beep'); shake = Math.max(shake, 0.1); }
-  if (ev.type === 'wave') { runAction({ spawn: ev.group }); say(`Vague ${ev.n} / ${a.waves.length}`, 2.5); }
-  if (ev.type === 'clear') { for (const d of a.doors || []) G.world.act({ open: d, unlock: true }, player); say('Arène nettoyée !', 3); sound('secret'); speak('arenaClear'); }
+  if (ev.type === 'wave') { runAction({ spawn: ev.group }); if (a.waves.length > 1) say(`Vague ${ev.n} / ${a.waves.length}`, 2.5); }   // T20 : pas de « Vague 1 / 1 »
+  if (ev.type === 'clear') { for (const d of a.doors || []) G.world.act({ open: d, unlock: true }, player); say(a.clearSay ?? 'Arène nettoyée !', 3); sound('secret'); if (a.waves.length > 1) speak('arenaClear'); }   // T20 : clearSay
 }
 // Actions des déclencheurs côté jeu (le monde gère portes, ascenseurs, éboulements)
 function runAction(a) {
@@ -2637,6 +2643,8 @@ function image(now) {
     }
     ui.boss.hidden = !boss || state !== 'playing';
     if (boss && !boss.greeted && state === 'playing') { boss.greeted = true; speak(boss.type.final ? 'finalSeen' : 'bossSeen'); }   // T67
+    if (G.guardTip > 0) G.guardTip -= gdt;
+    ui.boss.classList.toggle('garde', !!boss?.guarded);                                                   // T20 : barre grisée sous le bouclier
     if (boss) { ui.bossName.textContent = boss.type.boss; ui.bossBar.style.width = Math.max(0, boss.health / boss.maxHealth * 100) + '%'; }
     if (boss?.justPhased) { const P = PHASES[boss.justPhased]; boss.justPhased = 0; say(boss.type.boss + ' : ' + P.say, 2.5); sound('alert'); shake = Math.max(shake, 0.35); }   // T63
     for (let k = nr; k < rocketPool.length; k++) rocketPool[k].visible = false;

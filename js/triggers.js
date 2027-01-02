@@ -7,6 +7,7 @@
 //     pickup: 'jetpack'         objet de ce type ramassé
 //     key: 'red'                carte possédée
 //     after: 'id'               un autre déclencheur s'est déjà produit
+//     phase: 2                  T20 : un chef (type.boss) en vie est à cette phase ou au-delà (2 à 2/3 de sa vie, 3 à 1/3)
 //   Actions : renvoyées telles quelles ; le monde exécute open/close/lift/collapse (World.act),
 //   le jeu exécute spawn/wake/say/sound/shake.
 export class Triggers {
@@ -31,6 +32,7 @@ export class Triggers {
     if (w.pickup && !this.picked.has(w.pickup)) return false;
     if (w.key && !player.keys?.has(w.key)) return false;
     if (w.after && !this.list.find(t => t.id === w.after)?.done) return false;
+    if (w.phase && !enemies.some(e => !e.dead && !e.hidden && e.type?.boss && (e.phase ?? 1) >= w.phase)) return false;
     return true;
   }
 

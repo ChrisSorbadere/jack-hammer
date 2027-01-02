@@ -137,6 +137,8 @@ body.underwater #hurt { opacity: .3; background: radial-gradient(ellipse at cent
 #boss b { display: block; font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; color: #ffb0a0; text-shadow: 0 2px 3px #000; margin-bottom: .25rem; }
 #boss > i { display: block; height: 10px; background: #2a1414cc; border: 1px solid #ff705080; border-radius: 5px; overflow: hidden; }
 #boss > i > i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #c02010, #ff6a30); transition: width .15s; }
+#boss.garde > i { border-color: #5aa8ffa0; } #boss.garde > i > i { background: linear-gradient(90deg, #3a6a9a, #8ac4ff); }   /* T20 : bouclier */
+#victory-epilogue { max-width: 38rem; margin: 0 auto .8rem; line-height: 1.5; color: #d8dde6; }
 /* T30 : marque de touche sur le viseur (rouge : dans la tête) */
 .hitmark { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; transform: translate(-50%, -50%); color: #fff; opacity: 0; pointer-events: none; }
 .hitmark.show { animation: hitmark 260ms ease-out; }

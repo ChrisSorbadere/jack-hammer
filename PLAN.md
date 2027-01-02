@@ -350,13 +350,13 @@ Un niveau trop gros pour une séance : continuer la semaine suivante ; tant qu'i
 - [x] fait (26/12, v0.84.0 : js/levels/niveau-4.js, id `vaisseau` ; solution dans docs/spoilers/niveau-4.md)
 ### T20 — Boss : commandant de l'invasion (arène)
 Critères : 8.13, 8.14
-- [ ] fait (une case par niveau au moment venu)
+- [x] fait (02/01, v0.103.0 : js/levels/boss.js, id `boss`, `final: true` ; solution dans docs/spoilers/niveau-5.md)
 
 ## Phase 5 — Finitions
 
 ### T21 — Bilans de niveau, écrans de victoire et de mort, menus complets
 Critères : 8.13, 8.18
-- [x] fait (écran de victoire du boss à compléter en T20)
+- [x] fait (écran de victoire du boss : titre « Invasion annulée » et épilogue, T20)
 
 ### T22 — Hors ligne, icônes, performance, déploiement GitHub Pages
 Critères : 8.1, 8.15
@@ -459,7 +459,7 @@ objets à ramasser : mitrailleuse, lance-roquettes, réducteur, cryo, et `shrink
 But : brancher les répliques du doc du 18/12 (début des niveaux 3 et 4, mini-boss, grenades, mines, tourelle, objets, carte, rangs, attente…).
 Critères : js/voice.js (LINES, RULES avec `gap`, startEvent, endEvent, killEvents, Nudge) ; sons à −16 LUFS, mono 96 kb/s ; un fichier par réplique.
 - [x] fait (v0.85.0) — tests/voice.test.js, tests/t67-repliques.spec.js
-- [ ] pour T20 : `startVoice: 'bossStart'` dans le niveau du boss, et `final: true` sur son type de robot (répliques finalSeen et finalDown)
+- [x] pour T20 : `startVoice: 'bossStart'` dans le niveau du boss, et `final: true` sur son type de robot (répliques finalSeen et finalDown)
 
 ### T68 à T70 — Corrections de l'audit externe du 27/12
 - [x] T68 (v0.86.0) : « Recommencer » reprend le niveau en cours avec l'équipement de l'entrée (G.carry, sauvegardé ; carryOf pour les anciennes sauvegardes) — tests/t68-recommencer.spec.js
@@ -558,3 +558,4 @@ Critères : js/voice.js (LINES, RULES avec `gap`, startEvent, endEvent, killEven
 - 26/12 : T66 (v0.83.0). Fusil à pompe à tube : chargeur détachable de la planche ignoré. Textes des planches refaits (« ATTENTION / SOUFFLE ARRIÈRE », « 088 »). Position des armes : enMain(id, lacet, tangage) et VMS dans main.js ; le bout du canon est mesuré sur le modèle. assets/guns et assets/blaster ne sont plus chargés (gardés dans le dépôt).
 - 26/12 : T19 — niveau 4 « Vaisseau-mère » (v0.84.0, séance automatique du samedi) : 80 × 60 cases, 4 zones (soute, couloirs de l'équipage, salle des machines, pont de commandement avec l'arène) ; 7 secrets ; mini-boss `boss4` (« Garde du commandant », js/enemies.js, sur un mech) ; objectif facultatif de type `trigger` ; 5 notes de l'histoire (NOTES.vaisseau) ; moment fort : l'eau (passage à la nage) ; 3 textures Poly Haven ajoutées (metal_plate_03, rust_coarse_01, rusty_metal_sheet). Le niveau 3 n'est plus le dernier de la campagne : sa spec finit sur le bilan puis le chargement du niveau 4. Le niveau 4 est le dernier en attendant T20 (sortie → écran de victoire). Mesure relative (rendu logiciel) : pire vue 66 % de la rue d'essai. Pas de sortie secrète. À vérifier par Chris en jouant : durée réelle (par = 22 min), lisibilité de la soute (sombre exprès, vision nocturne disponible), passage à la nage, difficulté de l'arène.
 - 26/12 : T67 (v0.85.0). Les 44 répliques de Chris (Muse d'après lui, voix annoncée identique aux 74) : hauteur médiane mesurée 96 Hz contre 91 Hz. start-6, final-1 et final-2 attendent le boss (T20). « Sifflement » de start-5 et murmure de mine-1 approximatifs d'après le LISEZ-MOI du lot ; à juger par Chris.
+- 02/01 : T20 — combat final « Le commandant » (v0.103.0, séance automatique du samedi) : 64 × 48 cases, 4 zones (quai des navettes, laboratoires, quartiers du commandant, salle du trône) ; 6 secrets ; chef final `commandant` (js/enemies.js, `final: true`, mech de 5 m) ; objectif facultatif de type `group` ; 5 notes (NOTES.boss) ; épilogue sur l'écran de victoire (ENDING, js/story.js). La campagne est complète : le niveau 4 finit sur le bilan puis charge le combat final. Moteur : déclencheur `phase` (phase du chef), robot protégé `guard: [interrupteurs]` (halo bleu, barre grisée, message), `butin` (zone où les images de la Terre restent, js/habillage.js), lampe `hexa`, `clearSay` d'une arène (et plus de « Vague 1 / 1 »). 7 textures dessinées par tools/make-citadelle.py (coque_quai, coque_labo, coque_ivoire, coque_noir, coque_sol_noir, coque_plafond_noir, coque_porte_noir). Mesure relative (rendu logiciel) : pire vue 67 % de la rue d'essai. À vérifier par Chris en jouant : difficulté du commandant (2 400 PV avant difficulté, bouclier tant que les générateurs tiennent), lisibilité de la salle du trône (sombre), course de la porte temporisée (12 s), durée réelle (par = 16 min).

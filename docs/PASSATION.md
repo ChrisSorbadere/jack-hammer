@@ -5,6 +5,8 @@ Document pour reprendre le travail dans une **nouvelle conversation**, sans reli
 et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Chris** (solutions des niveaux).
 
 ## 0. À vérifier en premier
+- **02/01 — combat final (T20) livré** par la tâche du samedi (v0.103.0, id `boss`, `final: true`) : **la campagne est complète** (4 niveaux + le commandant, écran de victoire avec épilogue).
+  La tâche planifiée du samedi n'a plus de niveau à construire : demander à Chris s'il faut la mettre en pause ou lui donner une autre mission.
 - T65 (marteau-piqueur, v0.82.0) et T66 (les six armes, v0.83.0) sont **en ligne** (publiés le 26/12 à 4 h 52, déploiement réussi).
 - **26/12 — niveau 4 (T19) livré** par la tâche du samedi (v0.84.0, id `vaisseau`, dernier niveau de la campagne en attendant T20).
 - **26/12 — T67 (v0.85.0)** : 44 répliques de plus branchées. Pour T20 : `startVoice: 'bossStart'` et `final: true` (voir PLAN.md).
@@ -42,7 +44,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
   - **Niveau 2 « Métro et souterrains »** (`metro`, v0.72.0, livré le 12/12 par la tâche du samedi) : station, rame, tunnels, égouts, centrale.
   - **Niveau 3 « Spatioport »** (`spatioport`, v0.81.0, livré le 19/12 par la tâche du samedi) : hangars, terminal et tour de contrôle, entrepôts, quais.
   - **Niveau 4 « Vaisseau-mère »** (`vaisseau`, v0.84.0, livré le 26/12 par la tâche du samedi) : soute, couloirs, machines, pont et arène.
-  - À venir : T20 boss (le niveau 4 finit pour l'instant sur l'écran de victoire).
+  - **Combat final « Le commandant »** (`boss`, v0.103.0, livré le 02/01 par la tâche du samedi) : quai des navettes, laboratoires, quartiers du commandant, salle du trône ; épilogue.
 
 ## 2. Comment travailler (rappel des points qui coûtent cher)
 - Tout en français ; répliques du héros en anglais. Test d'abord, zéro régression, commits « Txx — … ».
@@ -112,6 +114,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
 | Histoire et pluie (T63) | js/story.js, js/weather.js | intro, briefings, notes (NOTES[id]), mini-boss à phases ; pluie/éclairs/flaques (`weather: 'rain'`) |
 | Niveau 2 « Métro et souterrains » (T17) | js/levels/niveau-2.js (id `metro`), tests/niveau2.test.js, t17-niveau2.spec.js | 4 zones + la rame, 7 secrets, mini-boss `boss2` ; solution dans docs/spoilers |
 | Niveau 4 « Vaisseau-mère » (T19) | js/levels/niveau-4.js (id `vaisseau`), tests/niveau4.test.js, t19-niveau4.spec.js | 4 zones, 7 secrets, mini-boss `boss4`, passage à la nage ; solution dans docs/spoilers |
+| Combat final (T20) | js/levels/boss.js (id `boss`), tests/boss.test.js, t20-boss.spec.js, t20-moteur.test.js | chef `commandant` protégé par 3 générateurs (`guard`), renforts aux phases (`phase`), épilogue (ENDING) ; solution dans docs/spoilers/niveau-5.md |
 | Niveau 3 « Spatioport » (T18) | js/levels/niveau-3.js (id `spatioport`), tests/niveau3.test.js, t18-niveau3.spec.js | 4 zones, 7 secrets, robots Quaternius, mini-boss `bossMech` ; solution dans docs/spoilers |
 | Armes construites par code (T66) | js/armes.js, js/atelier.js, enMain dans js/main.js, tests/t66-armes.* | glissière, pompe, canons rotatifs, lueurs ; objets au sol copiés d'un moule (pickupmesh.js armeSol) |
 | Marteau-piqueur (T65) | js/marteau.js, buildDrill dans js/main.js, tests/t65-marteau.* | modèle construit par code, tenu à deux mains |
@@ -156,7 +159,7 @@ et CAHIER-DES-CHARGES.md (périmètre). **Ne pas ouvrir docs/spoilers/ devant Ch
   la répétition (autocorrélation des bandes), la stéréo (corrélation) et le volume avant d'intégrer ; lui dire honnêtement qu'on ne peut pas écouter.
 
 ## 6. La suite
-- **Tâche planifiée « Jack Hammer — niveau de la semaine »** (samedi 08:54, Europe/Madrid) : prochaine séance **2/01 → T20 « Boss »** (niveau 4 livré le 26/12). Elle suit son propre prompt. **Avant de travailler un samedi, vérifier dans `git log` ce qu'elle a livré**
+- **Tâche planifiée « Jack Hammer — niveau de la semaine »** (samedi 08:54, Europe/Madrid) : T20 « Boss » livré le 02/01 : plus aucun niveau prévu, la tâche n'a plus rien à construire (à mettre en pause ou à réorienter avec Chris). Elle suit son propre prompt. **Avant de travailler un samedi, vérifier dans `git log` ce qu'elle a livré**
   et ne pas toucher à un niveau en cours ; si on publie pendant qu'elle travaille, elle devra intégrer nos commits (elle l'a fait le 12/12).
   Le niveau 4 utilisera la musique `vaisseau`, l'ambiance `vaisseau`/`arene`, les robots Quaternius et un mini-boss à lui.
   Leçon du niveau 3 (rendu logiciel) : les robots animés à squelette coûtent cher ; pas plus de 3 ou 4 visibles à la fois dans une grande

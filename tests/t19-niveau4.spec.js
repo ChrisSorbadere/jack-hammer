@@ -1,5 +1,5 @@
 // T19 — Niveau 4 « Vaisseau-mère » : chargement, énigmes et déclencheurs dans l'ordre de la solution (salle de tri, poste, sas,
-// geôliers, carte bleue, éboulement, trois stabilisateurs dont un à la nage, téléporteur de la galerie), arène et sortie ;
+// geôliers, carte bleue, éboulement, trois stabilisateurs dont un à la nage, téléporteur de la galerie), arène, sortie et passage au combat final ;
 // mesure relative des images/s (rendu logiciel) face à la rue d'essai.
 // ⚠️ Ce test suit la solution (docs/spoilers/niveau-4.md) : ne pas le montrer à Chris.
 import { test } from 'node:test';
@@ -106,11 +106,13 @@ test('T19 — niveau 4 : parcours complet de la solution', async () => {
     }
     assert.ok(await J(() => window.__jh.enemies.some(e => e.name === 'garde-du-commandant' && e.dead)), 'mini-boss détruit');
     await opened('sas-sortie');
-    // 7. sortie : dernier niveau de la campagne pour l'instant → victoire
+    // 7. sortie : bilan, puis le combat final (T20)
     await tp(143, 7, 0, N);
     await pg.keyboard.down('KeyW'); await pg.waitForTimeout(900); await pg.keyboard.up('KeyW');
-    await pg.waitForSelector('#victory:not([hidden])', { timeout: 5000 });
-    assert.match(await pg.textContent('#victory .tally'), /Secrets trouvés\s*\d+ \/ 7/);
+    await pg.waitForSelector('#summary:not([hidden])', { timeout: 5000 });
+    assert.match(await pg.textContent('#summary .tally'), /Secrets trouvés\s*\d+ \/ 7/);
+    await pg.click('#btn-continue');
+    await pg.waitForFunction(() => window.__jh.level?.def.id === 'boss' && window.__jh.state === 'playing', null, { timeout: 60000 });
     assert.deepEqual(b.errors, []);
   } finally { await b.close(); }
 });

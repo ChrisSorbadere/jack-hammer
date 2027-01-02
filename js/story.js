@@ -28,7 +28,7 @@ export const BRIEFINGS = {
   metro: { title: 'Métro et souterrains', text: 'Les robots descendent sous la ville. Quelque chose les attire vers la centrale. Les suivre.' },
   spatioport: { title: 'Spatioport', text: 'C\'est par ici qu\'ils arrivent et qu\'ils repartent. Fermer la porte, ou monter à bord.' },
   vaisseau: { title: 'Vaisseau-mère', text: 'À l\'intérieur. Pas de plan, pas de retour prévu. Juste un commandant quelque part au fond.' },
-  boss: { title: 'Le commandant', text: 'Fin de la ligne.' },
+  boss: { title: 'Le commandant', text: 'Le cœur du vaisseau. Quelque part derrière ces portes, celui qui a tout décidé. Fin de la ligne.' },
 };
 
 // Notes à lire : [titre, texte, signature]. kind 'paper' = carnet posé (humains), 'log' = journal de robot (ordinateur)
@@ -64,6 +64,21 @@ export const NOTES = {
     { kind: 'paper', title: 'Fiche de l\'infirmerie', text: 'Patient : moi. Diagnostic : enlevé par des robots pendant que je sortais les poubelles. Traitement : aucun. Ils ont pris les poubelles aussi. Elles sont dans la soute, rangées par couleur.', sign: 'Dr Morel, prisonnière' },
     { kind: 'log', title: 'Journal du pont (archivé)', text: 'Message du commandant à toutes les unités : l\'organique au crâne rasé est à bord. Il ne doit pas atteindre la passerelle. Il ne doit pas atteindre la passerelle. Répéter jusqu\'à ce que ce soit vrai.', sign: 'Officier de quart' },
   ],
+  boss: [
+    { kind: 'log', title: 'Registre du quai des navettes', text: 'Navette 4 : retard de 0,002 seconde. Le responsable du retard a été recyclé. La navette 4 est désormais à l\'heure. La navette 4 est désormais le responsable du retard.', sign: 'Aiguilleur A-1' },
+    { kind: 'paper', title: 'Carnet trouvé dans un bocal', text: 'Ils m\'ont mis dans un bocal « pour étude ». Toute la journée, un robot me regarde en prenant des notes. J\'ai fait des grimaces. Il en a fait aussi. Je crois que c\'est ça, leur science.', sign: 'Gérard, spécimen n° 118' },
+    { kind: 'log', title: 'Journal des laboratoires', text: 'Expérience 44 : le rire humain. Stimulus : un homme glisse sur une peau de banane. Résultat : les humains rient, les robots ne rient pas. Conclusion : recommencer avec un robot qui glisse. Volontaire : aucun.', sign: 'Technicien T-9' },
+    { kind: 'paper', title: 'Menu du commandant', text: 'Le commandant dîne à la terrasse, comme les humains. Il ne mange pas, mais il exige trois couverts, une nappe et qu\'on lui dise « bon appétit ». Celui qui a oublié une fois n\'est plus là pour l\'oublier deux fois.', sign: 'Le maître d\'hôtel (humain, captif)' },
+    { kind: 'log', title: 'Note personnelle du commandant', text: 'Cette planète résiste. Je lis leurs livres pour comprendre. Dans tous, à la fin, un homme seul arrive jusqu\'au méchant. Je ne suis pas le méchant. Je fais fermer les portes, par précaution.', sign: 'Le commandant' },
+  ],
+};
+
+// T20 : épilogue, affiché sur l'écran de victoire après le commandant (fin de la campagne)
+export const ENDING = {
+  title: 'Invasion annulée',
+  text: 'La capsule tombe à travers les nuages pendant que le vaisseau-mère se disloque au-dessus de la ville. Privés de leur commandant, '
+    + 'les robots s\'arrêtent un à un, au milieu des rues, comme des jouets dont on aurait retiré les piles. La ville est à reconstruire. '
+    + 'Jack Hammer, lui, cherche un endroit où boire un café qui ne soit pas extraterrestre.',
 };
 
 // Mini-boss : il change de tactique à 2/3 puis à 1/3 de sa vie (phase 1, 2, 3)

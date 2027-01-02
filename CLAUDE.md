@@ -45,7 +45,8 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   - affiches et graffitis : jamais deux fois la même image dans un niveau, ni celles d'un autre niveau (tests/affiches.test.js) ; en dessiner de
     nouvelles avec tools/make-affiches.py (métro mt_*, spatioport sp_*, consignes de travail si_*) ; leur texte ne dévoile rien du plan ;
   - à bord du vaisseau (niveau 4 et boss T20) : habillage 'vaisseau' et textures coque_* (panneaux clairs, tools/make-coque.py) ;
-  - T20 (boss) : `startVoice: 'bossStart'`, `final: true` dans le niveau et sur le type du boss (répliques et écran de victoire).
+  - T20 (boss, fait : js/levels/boss.js) : `startVoice: 'bossStart'`, `final: true` dans le niveau et sur le type du boss (répliques, écran de victoire et épilogue ENDING de js/story.js) ;
+    `butin: ['zone']` garde les images de la Terre dans ces zones malgré l'habillage.
 - Contenu attendu dans chaque niveau (demande de Chris, 01/12/2026) : au moins 5 ou 6 secrets VARIÉS (murs coulissants, faux murs
   `fake: true`, murs fissurés, conduits, placards, interrupteurs cachés `hidden` ou à abattre `shootable`, téléporteurs `teleports`),
   des lieux de vie (voir DÉCOR ci-dessus ; bureaux, toilettes avec miroir `mirrors`, restaurant, librairie, cinéma, école, salle d'arcade,
@@ -98,6 +99,8 @@ Publié sur GitHub Pages : https://chrissorbadere.github.io/jack-hammer/
   Armes 7-8-9 (T38) : objets `shrinker` (+ `shrinkcells`), `cryo` (+ `cryotank`), `drill` ; le marteau-piqueur perce les murs fissurés,
   donc ne le placer qu'où cela ne casse pas la progression ; un miroir près du rayon réducteur = gag garanti.
   Carte (T39) : automatique ; un objet `map` (plan du secteur) par niveau, plutôt en milieu de parcours.
+  Combat final (T20) : déclencheur `when: { phase: 2 | 3 }` (un chef en vie à cette phase) ; robot protégé `enemy: { guard: ['id', …] }` (aucun dégât tant qu'un de ces
+  interrupteurs n'est pas allumé : générateurs `shootable`) ; arène à une vague : `clearSay` (message de fin), pas de « Vague 1 / 1 ».
   Groupes (T40) : `enemy: { squad, leader }` (au moins une escouade avec chef par niveau) ; des objets hauts (caisses, comptoirs) près des
   soldats pour qu'ils se mettent à couvert ; une arène à vagues par niveau : `arenas: [{ id, area: [i0, j0, i1, j1], doors, waves, pause }]`.
   Moments forts (T41) : un par niveau — tourelle `fixtures: [{ kind: 'turret', x, z, rot }]` ; eau `water: profondeur` dans la légende (sortie

@@ -84,7 +84,13 @@ export const TYPES = {
   boss4: { kind: 'brute', head: 0.8, boss: 'Garde du commandant', speed: 2.2, sight: 38, fov: 0.1, attackRange: 26, reaction: 0.55, fireRate: 1.9,
     projSpeed: 16, damage: 12, spread: 0.028, volley: 6, chargeMin: 4, chargeMax: 18, chargeSpeed: 9.5, chargeTime: 2.0, chargeCool: 4, chargeDamage: 34,
     anims: { walk: 'Walk', run: 'Run', attack: 'Shoot', idle: 'Idle' } },
+  // T20 : le commandant de l'invasion (chef final, sur un mech géant) — salves très larges, charge écrasante, voit tout le noyau
+  commandant: { kind: 'brute', head: 0.8, boss: 'Commandant de l\'invasion', final: true, speed: 1.9, sight: 46, fov: 0.1, attackRange: 30, reaction: 0.5,
+    fireRate: 1.8, projSpeed: 17, damage: 13, spread: 0.03, volley: 7, chargeMin: 5, chargeMax: 20, chargeSpeed: 10, chargeTime: 2.0, chargeCool: 5,
+    chargeDamage: 40, anims: { walk: 'Walk', run: 'Run', attack: 'Shoot', idle: 'Idle' } },
 };
+// T20 : robot protégé par des générateurs (enemy.guard = ids d'interrupteurs) : vrai tant que l'un d'eux n'est pas allumé (abattu)
+export const guardOn = (e, switches = []) => !!e.guard?.length && e.guard.some(id => !switches.find(s => s.id === id)?.on);
 // T44 : robots qui s'entretuent — un robot touché par un autre (d'un autre modèle) se retourne contre lui quelques secondes
 export const INFIGHT = { time: 6, mult: 1.5 };
 // T45 : combat lisible — annonce avant chaque tir (l'œil s'allume, un bip monte), sursaut sous les coups, robot estropié
@@ -123,8 +129,8 @@ export function findCover(lvl, e, player, reach = 10) {
 }
 
 export class Enemy {
-  constructor({ name, obj, clips = [], health = 60, radius = 0.6, height = 1.5, fly = 0, idle = 'Idle', box = null, type = null, yawOffset = 0, group = null, hidden = false, squad = null, leader = false }) {
-    Object.assign(this, { name, obj, health, maxHealth: health, radius, height, fly, box, yawOffset, group, hidden, squad, leader });   // T40 : escouade, chef
+  constructor({ name, obj, clips = [], health = 60, radius = 0.6, height = 1.5, fly = 0, idle = 'Idle', box = null, type = null, yawOffset = 0, group = null, hidden = false, squad = null, leader = false, guard = null }) {
+    Object.assign(this, { name, obj, health, maxHealth: health, radius, height, fly, box, yawOffset, group, hidden, squad, leader, guard });   // T20 : guard   // T40 : escouade, chef
     if (hidden) obj.visible = false;
     this.type = type && TYPES[type] ? { id: type, ...TYPES[type] } : null;
     this.head = this.type?.head ?? null;     // gardé même si le robot est rendu passif (tests)
@@ -155,6 +161,7 @@ export class Enemy {
     // T38 : gelé, il vole en éclats au moindre coup ; réduit, un rien l'achève
     if ((this.frozen > 0 || this.tiny > 0) && damage > 0) { this.shattered = this.frozen > 0; this.health = 0; this.die(); return 'kill'; }
     if (this.phaseShield > 0) { this.flash = 0.05; return 'hit'; }   // T63 : bouclier de colère du mini-boss
+    if (this.guarded) { this.flash = 0.05; this.justGuarded = true; return 'hit'; }   // T20 : bouclier des générateurs
     this.health -= damage;
     this.flash = 0.12;
     if (this.health <= 0) { this.die(); return 'kill'; }
@@ -184,7 +191,7 @@ export class Enemy {
   }
   // T38 : canon cryogénique — le froid s'accumule ; à 1, le robot est gelé (8 s ; 3 s pour un chef)
   freeze(amount) {
-    if (this.dead) return false;
+    if (this.dead || this.guarded) return false;
     if (this.frozen > 0) return false;
     this.frost = Math.min(1, (this.frost ?? 0) + amount * (this.type?.boss ? 0.25 : 1));
     if (this.frost < 1) return false;
@@ -671,13 +678,13 @@ export class Enemy {
       }
     }
     // T63 : bouclier de colère (phase 3 du mini-boss) : halo bleu, les coups ne passent pas
-    if (this.phaseShield > 0 || this.shieldHalo?.visible) {
+    if (this.phaseShield > 0 || this.guarded || this.shieldHalo?.visible) {
       if (!this.shieldHalo) { this.shieldHalo = new THREE.Sprite(haloMaterial()); this.shieldHalo.material.color.set(0x5aa8ff); this.shieldHalo.renderOrder = 5; this.obj.add(this.shieldHalo); }
       const s = this.obj.scale.x || 1;
-      this.shieldHalo.visible = this.phaseShield > 0 && !this.dead;
+      this.shieldHalo.visible = (this.phaseShield > 0 || !!this.guarded) && !this.dead && !this.hidden;
       this.shieldHalo.position.set(0, this.height * 0.55 / s, 0);
       this.shieldHalo.scale.setScalar(this.height * 2.1 / s);
-      this.shieldHalo.material.opacity = 0.45 + 0.25 * Math.sin(this.phaseShield * 18);
+      this.shieldHalo.material.opacity = 0.45 + 0.25 * Math.sin((this.guarded ? this.t * 3 : this.phaseShield) * 18);
     }
     // T45 : robot estropié — il penche et boite en avançant
     if (this.crippled && !this.dead && !(this.stagger > 0)) {
